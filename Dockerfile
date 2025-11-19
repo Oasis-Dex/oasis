@@ -55,7 +55,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     -w -s -linkmode=external -extldflags '-Wl,-z,muldefs -static'" \
     -trimpath \
     -o /osmosis/build/osmosisd \
-    /osmosis/cmd/osmosisd/main.go
+    /osmosis/cmd/oasisd/main.go
 
 # --------------------------------------------------------
 # Runner

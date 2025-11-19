@@ -2,7 +2,7 @@
 go clean --modcache
 git stash
 git checkout v1.0.1
-go install ./cmd/osmosisd/
+go install ./cmd/oasisd/
 Run the below commands
 ```
     #!/bin/bash
@@ -75,7 +75,7 @@ Upgrade Osmosis Cosmos SDK version to `v0.42.5-0.20210630100106-ea1ec79c739b`
 go mod download github.com/cosmos/cosmos-sdk
 git stash
 git checkout min_commission_change_validation_change_ignore
-go install ./cmd/osmosisd/
+go install ./cmd/oasisd/
 osmosisd start --home=$HOME/.osmosisd
 
 # check on terminal2

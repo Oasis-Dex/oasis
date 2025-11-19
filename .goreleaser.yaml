@@ -7,7 +7,7 @@ env:
 
 builds:
   - id: osmosisd-linux-amd64
-    main: ./cmd/osmosisd
+    main: ./cmd/oasisd
     binary: osmosisd
     hooks:
       pre:
@@ -37,7 +37,7 @@ builds:
       - osusergo
 
   - id: osmosisd-linux-arm64
-    main: ./cmd/osmosisd
+    main: ./cmd/oasisd
     binary: osmosisd
     hooks:
       pre:
@@ -67,7 +67,7 @@ builds:
       - osusergo
 
   - id: osmosisd-darwin-amd64
-    main: ./cmd/osmosisd/main.go
+    main: ./cmd/oasisd/main.go
     binary: osmosisd
     hooks:
       pre:
@@ -97,7 +97,7 @@ builds:
       - static_wasm
 
   - id: osmosisd-darwin-arm64
-    main: ./cmd/osmosisd/main.go
+    main: ./cmd/oasisd/main.go
     binary: osmosisd
     hooks:
       pre:

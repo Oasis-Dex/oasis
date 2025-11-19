@@ -26,7 +26,7 @@ This is a fork of Osmosis adapted for Oasis with the following key changes:
 ```bash
 make build
 # or
-go install ./cmd/osmosisd
+go install ./cmd/oasisd
 ```
 
 ### Initialize & Start LocalNet
@@ -83,7 +83,7 @@ Send tokens:
    - Fixed hardcoded `"osmovaloper"` string to use `appparams.Bech32PrefixValAddr` (line 810)
    - Wrapped hardcoded `osmo` address funding logic in `if appparams.Bech32PrefixAccAddr == "osmo"` block (lines 996-1049)
 
-5. **cmd/osmosisd/cmd/root.go**
+5. **cmd/oasisd/cmd/root.go**
    - Changed temp app initialization chain ID from `"osmosis-1"` to `"oasis-1"` (line 361)
 
 6. **x/protorev/types/params.go**

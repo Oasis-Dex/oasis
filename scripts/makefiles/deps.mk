@@ -28,7 +28,7 @@ deps-go.sum: go.mod
 deps-draw:
 	@# requires brew install graphviz or apt-get install graphviz
 	go get github.com/RobotsAndPencils/goviz
-	@goviz -i ./cmd/osmosisd -d 2 | dot -Tpng -o dependency-graph.png
+	@goviz -i ./cmd/oasisd -d 2 | dot -Tpng -o dependency-graph.png
 
 dpes-clean:
 	rm -rf $(CURDIR)/artifacts/

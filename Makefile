@@ -169,7 +169,7 @@ build: build-check-version go.sum
 		$(MAKE) update-deps; \
 	fi
 	mkdir -p $(BUILDDIR)/
-	GOWORK=off go build -mod=readonly $(BUILD_FLAGS) -o $(BUILDDIR)/ $(GO_MODULE)/cmd/osmosisd
+	GOWORK=off go build -mod=readonly $(BUILD_FLAGS) -o $(BUILDDIR)/ $(GO_MODULE)/cmd/oasisd
 	@if [ -n "$(SDK_HASH)" ] || [ -n "$(COMET_HASH)" ]; then \
 		mv go.mod.backup go.mod; \
 		mv go.sum.backup go.sum; \
@@ -183,7 +183,7 @@ install: build-check-version go.sum
 		cp go.sum go.sum.backup; \
 		$(MAKE) update-deps; \
 	fi
-	GOWORK=off go install -mod=readonly $(BUILD_FLAGS) $(GO_MODULE)/cmd/osmosisd
+	GOWORK=off go install -mod=readonly $(BUILD_FLAGS) $(GO_MODULE)/cmd/oasisd
 	@if [ -n "$(SDK_HASH)" ] || [ -n "$(COMET_HASH)" ]; then \
 		mv go.mod.backup go.mod; \
 		mv go.sum.backup go.sum; \

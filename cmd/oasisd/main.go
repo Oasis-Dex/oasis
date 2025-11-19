@@ -7,7 +7,7 @@ import (
 
 	osmosis "github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/app/params"
-	"github.com/dubious-tom/oasis/v31/cmd/osmosisd/cmd"
+	"github.com/dubious-tom/oasis/v31/cmd/oasisd/cmd"
 )
 
 func main() {
