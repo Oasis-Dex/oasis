@@ -339,3 +339,5 @@ exclude github.com/gogo/protobuf v1.3.3
 replace github.com/dubious-tom/oasis/oasismath => ./oasismath
 
 replace github.com/dubious-tom/oasis/oasisutils => ./oasisutils
+
+replace github.com/dubious-tom/oasis/x/epochs => ./x/epochs

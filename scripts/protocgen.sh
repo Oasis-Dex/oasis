@@ -5,7 +5,7 @@ set -eo pipefail
 echo "Generating gogo proto code"
 cd proto
 
-proto_dirs=$(find ./osmosis -path -prune -o -name '*.proto' -print0 | xargs -0 -n1 dirname | sort | uniq)
+proto_dirs=$(find ./oasis -path -prune -o -name '*.proto' -print0 | xargs -0 -n1 dirname | sort | uniq)
 for dir in $proto_dirs; do
   for file in $(find "${dir}" -maxdepth 1 -name '*.proto'); do
     if grep go_package $file &>/dev/null; then
@@ -22,7 +22,7 @@ cd ..
 # Note: Proto files are suffixed with the current binary version.
 cp -r github.com/dubious-tom/oasis/v31/* ./
 cp -r github.com/dubious-tom/oasis/oasisutils ./
-cp -r github.com/osmosis-labs/osmosis/x/epochs ./x/
+cp -r github.com/dubious-tom/oasis/x/epochs ./x/
 rm -rf github.com
 
 go mod tidy

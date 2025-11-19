@@ -1,0 +1,6 @@
+syntax = "proto3";
+package oasis.cosmwasmpool.v1beta1;
+
+option go_package = "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/types";
+
+service Msg {}
