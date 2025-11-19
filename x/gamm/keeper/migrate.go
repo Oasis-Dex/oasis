@@ -5,7 +5,7 @@ import (
 	"sort"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -124,8 +124,8 @@ func (k Keeper) OverwriteMigrationRecords(ctx sdk.Context, migrationInfo gammmig
 	// delete all existing migration records
 	// this is done for both replace and update migration calls because, regardless of whether we are replacing all or updating a few,
 	// the resulting migrationInfo that gets passed into this function is the complete set of migration records.
-	osmoutils.DeleteAllKeysFromPrefix(store, types.KeyPrefixMigrationInfoBalancerPool)
-	osmoutils.DeleteAllKeysFromPrefix(store, types.KeyPrefixMigrationInfoCLPool)
+	oasisutils.DeleteAllKeysFromPrefix(store, types.KeyPrefixMigrationInfoBalancerPool)
+	oasisutils.DeleteAllKeysFromPrefix(store, types.KeyPrefixMigrationInfoCLPool)
 
 	for _, balancerToCLPoolLink := range migrationInfo.BalancerToConcentratedPoolLinks {
 		balancerToClPoolKey := types.GetKeyPrefixMigrationInfoBalancerPool(balancerToCLPoolLink.BalancerPoolId)

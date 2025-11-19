@@ -12,7 +12,7 @@ import (
 	"github.com/tidwall/gjson"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/app"
 	"github.com/osmosis-labs/osmosis/x/ibc-hooks/types"
 )
@@ -108,7 +108,7 @@ func (suite *HooksTestSuite) TestWasmHooksAsyncAcks() {
 
 		allAcks = osmosisApp.IBCKeeper.ChannelKeeper.GetAllPacketAcks(suite.chainA.GetContext())
 		suite.Require().Equal(totalExpectedAcks, len(allAcks))
-		suite.Require().False(osmoutils.IsAckError(writtenAck))
+		suite.Require().False(oasisutils.IsAckError(writtenAck))
 		ackBase64 := gjson.ParseBytes(writtenAck).Get("result").String()
 		// decode base64
 		ackBytes, err := base64.StdEncoding.DecodeString(ackBase64)

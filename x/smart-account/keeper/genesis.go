@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/smart-account/types"
 
 	storetypes "cosmossdk.io/store/types"
@@ -69,7 +69,7 @@ func (k Keeper) AddAuthenticatorWithId(ctx sdk.Context, account sdk.AccAddress, 
 	if err != nil {
 		return err
 	}
-	osmoutils.MustSet(ctx.KVStore(k.storeKey),
+	oasisutils.MustSet(ctx.KVStore(k.storeKey),
 		types.KeyAccountId(account, id),
 		&types.AccountAuthenticator{
 			Id:     id,

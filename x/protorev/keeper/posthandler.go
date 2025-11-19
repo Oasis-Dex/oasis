@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
@@ -118,7 +118,7 @@ func (k Keeper) ProtoRevTrade(ctx sdk.Context, swappedPools []SwapToBackrun) (er
 	// recover from panic
 	defer func() {
 		if r := recover(); r != nil {
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("protorev failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("protorev failed due to internal reason: %v", r)

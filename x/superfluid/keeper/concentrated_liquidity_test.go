@@ -8,7 +8,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/keeper"

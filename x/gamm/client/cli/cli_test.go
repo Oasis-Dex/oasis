@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/suite"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/gamm/client/cli"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -21,7 +21,7 @@ import (
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 )
 
-var testAddresses = osmoutils.CreateRandomAccounts(3)
+var testAddresses = oasisutils.CreateRandomAccounts(3)
 
 type IntegrationTestSuite struct {
 	suite.Suite

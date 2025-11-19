@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/downtime-detector/client/cli"
 	"github.com/dubious-tom/oasis/v31/x/downtime-detector/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/downtime-detector/types"

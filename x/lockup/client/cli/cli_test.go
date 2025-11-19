@@ -6,13 +6,13 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
-var testAddresses = osmoutils.CreateRandomAccounts(3)
+var testAddresses = oasisutils.CreateRandomAccounts(3)
 
 func TestLockTokensCmd(t *testing.T) {
 	desc, _ := NewLockTokensCmd()

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"

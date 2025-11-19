@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/downtime-detector/types"
 )
 
@@ -16,7 +16,7 @@ func (k *Keeper) GetLastBlockTime(ctx sdk.Context) (time.Time, error) {
 	if len(timeBz) == 0 {
 		return time.Time{}, errors.New("no last block time stored in state. Should not happen, did initialization happen correctly?")
 	}
-	timeV, err := osmoutils.ParseTimeString(string(timeBz))
+	timeV, err := oasisutils.ParseTimeString(string(timeBz))
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -25,7 +25,7 @@ func (k *Keeper) GetLastBlockTime(ctx sdk.Context) (time.Time, error) {
 
 func (k *Keeper) StoreLastBlockTime(ctx sdk.Context, t time.Time) {
 	store := ctx.KVStore(k.storeKey)
-	timeBz := osmoutils.FormatTimeString(t)
+	timeBz := oasisutils.FormatTimeString(t)
 	store.Set(types.GetLastBlockTimestampKey(), []byte(timeBz))
 }
 
@@ -35,7 +35,7 @@ func (k *Keeper) GetLastDowntimeOfLength(ctx sdk.Context, dur types.Downtime) (t
 	if len(timeBz) == 0 {
 		return time.Time{}, errors.New("no last time stored in state. Should not happen, did initialization happen correctly?")
 	}
-	timeV, err := osmoutils.ParseTimeString(string(timeBz))
+	timeV, err := oasisutils.ParseTimeString(string(timeBz))
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -44,6 +44,6 @@ func (k *Keeper) GetLastDowntimeOfLength(ctx sdk.Context, dur types.Downtime) (t
 
 func (k *Keeper) StoreLastDowntimeOfLength(ctx sdk.Context, dur types.Downtime, t time.Time) {
 	store := ctx.KVStore(k.storeKey)
-	timeBz := osmoutils.FormatTimeString(t)
+	timeBz := oasisutils.FormatTimeString(t)
 	store.Set(types.GetLastDowntimeOfLengthKey(dur), []byte(timeBz))
 }

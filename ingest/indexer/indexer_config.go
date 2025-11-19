@@ -3,7 +3,7 @@ package indexer
 import (
 	servertypes "github.com/cosmos/cosmos-sdk/server/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 	service "github.com/dubious-tom/oasis/v31/ingest/indexer/service/client"
 )
@@ -40,7 +40,7 @@ var DefaultConfig = Config{
 
 // NewConfigFromOptions returns a new indexer config from the given options.
 func NewConfigFromOptions(opts servertypes.AppOptions) Config {
-	isEnabled := osmoutils.ParseBool(opts, groupOptName, "is-enabled", false)
+	isEnabled := oasisutils.ParseBool(opts, groupOptName, "is-enabled", false)
 
 	if !isEnabled {
 		return Config{
@@ -48,14 +48,14 @@ func NewConfigFromOptions(opts servertypes.AppOptions) Config {
 		}
 	}
 
-	maxPublishDelay := osmoutils.ParseInt(opts, groupOptName, "max-publish-delay")
-	gcpProjectId := osmoutils.ParseString(opts, groupOptName, "gcp-project-id")
-	blockTopicId := osmoutils.ParseString(opts, groupOptName, "block-topic-id")
-	transactionTopicId := osmoutils.ParseString(opts, groupOptName, "transaction-topic-id")
-	poolTopicId := osmoutils.ParseString(opts, groupOptName, "pool-topic-id")
-	tokenSupplyTopicId := osmoutils.ParseString(opts, groupOptName, "token-supply-topic-id")
-	tokenSupplyOffsetTopicId := osmoutils.ParseString(opts, groupOptName, "token-supply-offset-topic-id")
-	pairTopicID := osmoutils.ParseString(opts, groupOptName, "pair-topic-id")
+	maxPublishDelay := oasisutils.ParseInt(opts, groupOptName, "max-publish-delay")
+	gcpProjectId := oasisutils.ParseString(opts, groupOptName, "gcp-project-id")
+	blockTopicId := oasisutils.ParseString(opts, groupOptName, "block-topic-id")
+	transactionTopicId := oasisutils.ParseString(opts, groupOptName, "transaction-topic-id")
+	poolTopicId := oasisutils.ParseString(opts, groupOptName, "pool-topic-id")
+	tokenSupplyTopicId := oasisutils.ParseString(opts, groupOptName, "token-supply-topic-id")
+	tokenSupplyOffsetTopicId := oasisutils.ParseString(opts, groupOptName, "token-supply-offset-topic-id")
+	pairTopicID := oasisutils.ParseString(opts, groupOptName, "pair-topic-id")
 
 	return Config{
 		IsEnabled:                isEnabled,

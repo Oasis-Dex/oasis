@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/suite"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"

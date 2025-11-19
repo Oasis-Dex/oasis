@@ -1,6 +1,6 @@
 package types
 
-import "github.com/osmosis-labs/osmosis/osmoutils/observability"
+import "github.com/dubious-tom/oasis/oasisutils/observability"
 
 var (
 	// incentives_group_gauge_sync_failure

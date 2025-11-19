@@ -16,7 +16,7 @@ import (
 	errorsmod "cosmossdk.io/errors"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	"github.com/dubious-tom/oasis/v31/x/smart-account/authenticator"
 	"github.com/dubious-tom/oasis/v31/x/smart-account/types"
@@ -74,7 +74,7 @@ func (k Keeper) GetAuthenticatorDataForAccount(
 	ctx sdk.Context,
 	account sdk.AccAddress,
 ) ([]*types.AccountAuthenticator, error) {
-	accountAuthenticators, err := osmoutils.GatherValuesFromStorePrefix(
+	accountAuthenticators, err := oasisutils.GatherValuesFromStorePrefix(
 		ctx.KVStore(k.storeKey),
 		types.KeyAccount(account),
 		k.unmarshalAccountAuthenticator,
@@ -159,7 +159,7 @@ const FirstAuthenticatorId = 1
 func (k Keeper) InitializeOrGetNextAuthenticatorId(ctx sdk.Context) uint64 {
 	store := ctx.KVStore(k.storeKey)
 	nextAuthenticatorId := gogotypes.UInt64Value{}
-	found, err := osmoutils.Get(store, types.KeyNextAccountAuthenticatorId(), &nextAuthenticatorId)
+	found, err := oasisutils.Get(store, types.KeyNextAccountAuthenticatorId(), &nextAuthenticatorId)
 	if err != nil {
 		panic(err)
 	}
@@ -173,7 +173,7 @@ func (k Keeper) InitializeOrGetNextAuthenticatorId(ctx sdk.Context) uint64 {
 // SetNextAuthenticatorId sets next authenticator id.
 func (k Keeper) SetNextAuthenticatorId(ctx sdk.Context, authenticatorId uint64) {
 	store := ctx.KVStore(k.storeKey)
-	osmoutils.MustSet(store, types.KeyNextAccountAuthenticatorId(), &gogotypes.UInt64Value{Value: authenticatorId})
+	oasisutils.MustSet(store, types.KeyNextAccountAuthenticatorId(), &gogotypes.UInt64Value{Value: authenticatorId})
 }
 
 // AddAuthenticator adds an authenticator to an account, this function is used to add multiple
@@ -195,7 +195,7 @@ func (k Keeper) AddAuthenticator(ctx sdk.Context, account sdk.AccAddress, authen
 
 	k.SetNextAuthenticatorId(ctx, id+1)
 
-	osmoutils.MustSet(ctx.KVStore(k.storeKey),
+	oasisutils.MustSet(ctx.KVStore(k.storeKey),
 		types.KeyAccountId(account, id),
 		&types.AccountAuthenticator{
 			Id:     id,
@@ -211,7 +211,7 @@ func (k Keeper) RemoveAuthenticator(ctx sdk.Context, account sdk.AccAddress, aut
 	key := types.KeyAccountId(account, authenticatorId)
 
 	var existing types.AccountAuthenticator
-	found, err := osmoutils.Get(store, key, &existing)
+	found, err := oasisutils.Get(store, key, &existing)
 	if err != nil {
 		return errorsmod.Wrap(err, "failed to get authenticator")
 	}

@@ -17,7 +17,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/app/keepers"
 )
 
@@ -72,7 +72,7 @@ func NewAppConstructor(chainId string) network.AppConstructor {
 
 // NewOTELConfigFromOptions returns a new DataDog config from the given options.
 func NewOTELConfigFromOptions(opts servertypes.AppOptions) OTELConfig {
-	isEnabled := osmoutils.ParseBool(opts, "otel", "enabled", false)
+	isEnabled := oasisutils.ParseBool(opts, "otel", "enabled", false)
 
 	if !isEnabled {
 		return OTELConfig{
@@ -80,7 +80,7 @@ func NewOTELConfigFromOptions(opts servertypes.AppOptions) OTELConfig {
 		}
 	}
 
-	serviceName := osmoutils.ParseString(opts, "otel", "service-name")
+	serviceName := oasisutils.ParseString(opts, "otel", "service-name")
 
 	return OTELConfig{
 		Enabled:     isEnabled,

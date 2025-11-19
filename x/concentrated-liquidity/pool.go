@@ -12,8 +12,8 @@ import (
 	errorsmod "cosmossdk.io/errors"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/accum"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/accum"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	types "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -112,7 +112,7 @@ func (k Keeper) getPoolById(ctx sdk.Context, poolId uint64) (types.ConcentratedP
 	store := ctx.KVStore(k.storeKey)
 	pool := model.Pool{}
 	key := types.KeyPool(poolId)
-	found, err := osmoutils.Get(store, key, &pool)
+	found, err := oasisutils.Get(store, key, &pool)
 	if err != nil {
 		panic(err)
 	}
@@ -123,7 +123,7 @@ func (k Keeper) getPoolById(ctx sdk.Context, poolId uint64) (types.ConcentratedP
 }
 
 func (k Keeper) GetPools(ctx sdk.Context) ([]poolmanagertypes.PoolI, error) {
-	return osmoutils.GatherValuesFromStorePrefix(
+	return oasisutils.GatherValuesFromStorePrefix(
 		ctx.KVStore(k.storeKey), types.PoolPrefix, func(value []byte) (poolmanagertypes.PoolI, error) {
 			pool := model.Pool{}
 			err := k.cdc.Unmarshal(value, &pool)
@@ -144,7 +144,7 @@ func (k Keeper) setPool(ctx sdk.Context, pool types.ConcentratedPoolExtension) e
 	}
 	store := ctx.KVStore(k.storeKey)
 	key := types.KeyPool(pool.GetId())
-	osmoutils.MustSet(store, key, poolModel)
+	oasisutils.MustSet(store, key, poolModel)
 	return nil
 }
 
@@ -261,7 +261,7 @@ func (k Keeper) GetSerializedPools(ctx sdk.Context, pagination *query.PageReques
 	pageRes, err := query.Paginate(poolStore, pagination, func(key, _ []byte) error {
 		pool := model.Pool{}
 		// Get the next pool from the poolStore and pass it to the pool variable
-		_, err := osmoutils.Get(poolStore, key, &pool)
+		_, err := oasisutils.Get(poolStore, key, &pool)
 		if err != nil {
 			return err
 		}
@@ -396,7 +396,7 @@ func (k Keeper) GetUserUnbondingPositions(ctx sdk.Context, address sdk.AccAddres
 func (k Keeper) GetPositionIDsByPoolID(ctx sdk.Context, poolID uint64) ([]uint64, error) {
 	key := types.KeyPoolPosition(poolID)
 	key = append(key, types.KeySeparator...)
-	positionIDs, err := osmoutils.GatherValuesFromStorePrefixWithKeyParser(ctx.KVStore(k.storeKey), key, parsePositionIDFromPoolLink)
+	positionIDs, err := oasisutils.GatherValuesFromStorePrefixWithKeyParser(ctx.KVStore(k.storeKey), key, parsePositionIDFromPoolLink)
 	if err != nil {
 		return nil, err
 	}

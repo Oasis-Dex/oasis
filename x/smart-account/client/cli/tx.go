@@ -9,7 +9,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/smart-account/types"
 )
 

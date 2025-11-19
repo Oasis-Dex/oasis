@@ -24,7 +24,7 @@ import (
 	govtypesv1beta1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"

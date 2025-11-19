@@ -10,7 +10,7 @@ import (
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	cosmwasmutils "github.com/osmosis-labs/osmosis/osmoutils/cosmwasm"
+	cosmwasmutils "github.com/dubious-tom/oasis/oasisutils/cosmwasm"
 )
 
 // Pool encapsulates all data and behavior for interacting with a CW pool.

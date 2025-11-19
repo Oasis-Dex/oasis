@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/query"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/model"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/types"
 )
@@ -16,7 +16,7 @@ import (
 // SetPool stores the given pool in state.
 func (k Keeper) SetPool(ctx sdk.Context, pool types.CosmWasmExtension) {
 	store := ctx.KVStore(k.storeKey)
-	osmoutils.MustSet(store, types.FormatPoolsPrefix(pool.GetId()), pool.GetStoreModel())
+	oasisutils.MustSet(store, types.FormatPoolsPrefix(pool.GetId()), pool.GetStoreModel())
 }
 
 // GetPoolById returns a CosmWasmExtension that corresponds to the requested pool id. Returns error if pool id is not found.
@@ -24,7 +24,7 @@ func (k Keeper) GetPoolById(ctx sdk.Context, poolId uint64) (types.CosmWasmExten
 	store := ctx.KVStore(k.storeKey)
 	pool := model.CosmWasmPool{}
 	key := types.FormatPoolsPrefix(poolId)
-	found, err := osmoutils.Get(store, key, &pool)
+	found, err := oasisutils.Get(store, key, &pool)
 	if err != nil {
 		panic(err)
 	}
@@ -47,7 +47,7 @@ func (k Keeper) GetSerializedPools(ctx sdk.Context, pagination *query.PageReques
 	pageRes, err := query.Paginate(poolStore, pagination, func(key, _ []byte) error {
 		pool := model.Pool{}
 		// Get the next pool from the poolStore and pass it to the pool variable
-		_, err := osmoutils.Get(poolStore, key, &pool)
+		_, err := oasisutils.Get(poolStore, key, &pool)
 		if err != nil {
 			return err
 		}

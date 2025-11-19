@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/hashicorp/go-metrics"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 )
 
 type EpochHooks interface {
@@ -67,7 +67,7 @@ func panicCatchingEpochHook(
 		return hookFn(ctx, epochIdentifier, epochNumber)
 	}
 	// TODO: Thread info for which hook this is, may be dependent on larger hook system refactoring
-	err := osmoutils.ApplyFuncIfNoError(ctx, wrappedHookFn)
+	err := oasisutils.ApplyFuncIfNoError(ctx, wrappedHookFn)
 	if err != nil {
 		telemetry.IncrCounterWithLabels([]string{}, 1, []metrics.Label{
 			{

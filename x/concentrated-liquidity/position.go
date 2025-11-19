@@ -14,9 +14,9 @@ import (
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/accum"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/accum"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -99,7 +99,7 @@ func (k Keeper) HasAnyPositionForPool(ctx sdk.Context, poolId uint64) (bool, err
 		}
 		return bz[0] != 0, nil
 	}
-	return osmoutils.HasAnyAtPrefix(store, poolPositionKey, parse)
+	return oasisutils.HasAnyAtPrefix(store, poolPositionKey, parse)
 }
 
 // GetAllPositionsForPoolId gets all the position for a specific poolId and store prefix.
@@ -160,7 +160,7 @@ func (k Keeper) GetPosition(ctx sdk.Context, positionId uint64) (model.Position,
 	positionIdKey := types.KeyPositionId(positionId)
 
 	positionStruct := &model.Position{}
-	found, err := osmoutils.Get(store, positionIdKey, positionStruct)
+	found, err := oasisutils.Get(store, positionIdKey, positionStruct)
 	if err != nil {
 		return model.Position{}, err
 	}
@@ -311,7 +311,7 @@ func (k Keeper) SetPosition(ctx sdk.Context,
 
 	// Set the position ID to position mapping.
 	positionIdKey := types.KeyPositionId(positionId)
-	osmoutils.MustSet(store, positionIdKey, &position)
+	oasisutils.MustSet(store, positionIdKey, &position)
 
 	// Set the address-pool-position ID mapping (value set to true).
 	addressPoolIdPositionIdKey := types.KeyAddressPoolIdPositionId(owner, poolId, positionId)
@@ -638,7 +638,7 @@ func (k Keeper) positionHasActiveUnderlyingLockAndUpdate(ctx sdk.Context, positi
 func (k Keeper) GetFullRangeLiquidityInPool(ctx sdk.Context, poolId uint64) (oasismath.Dec, error) {
 	store := ctx.KVStore(k.storeKey)
 	poolIdLiquidityKey := types.KeyFullRangeLiquidityPrefix(poolId)
-	currentTotalFullRangeLiquidity, err := osmoutils.GetDec(store, poolIdLiquidityKey)
+	currentTotalFullRangeLiquidity, err := oasisutils.GetDec(store, poolIdLiquidityKey)
 	if err != nil {
 		return oasismath.Dec{}, err
 	}
@@ -651,7 +651,7 @@ func (k Keeper) updateFullRangeLiquidityInPool(ctx sdk.Context, poolId uint64, l
 	// Get previous total liquidity.
 	poolIdLiquidityKey := types.KeyFullRangeLiquidityPrefix(poolId)
 	currentTotalFullRangeLiquidityDecProto := sdk.DecProto{}
-	found, err := osmoutils.Get(store, poolIdLiquidityKey, &currentTotalFullRangeLiquidityDecProto)
+	found, err := oasisutils.Get(store, poolIdLiquidityKey, &currentTotalFullRangeLiquidityDecProto)
 	if err != nil {
 		return err
 	}
@@ -664,7 +664,7 @@ func (k Keeper) updateFullRangeLiquidityInPool(ctx sdk.Context, poolId uint64, l
 	// Add the liquidity of the new position to the total liquidity.
 	newTotalFullRangeLiquidity := currentTotalFullRangeLiquidity.Add(liquidity)
 
-	osmoutils.MustSetDec(store, poolIdLiquidityKey, newTotalFullRangeLiquidity)
+	oasisutils.MustSetDec(store, poolIdLiquidityKey, newTotalFullRangeLiquidity)
 	return nil
 }
 

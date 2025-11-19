@@ -18,7 +18,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
@@ -78,22 +78,22 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	// Set two records
 	poolIndexKey1 := types.FormatHistoricalPoolIndexTWAPKey(twapRecord1.PoolId, twapRecord1.Asset0Denom, twapRecord1.Asset1Denom, twapRecord1.Time)
 	poolIndexKey2 := types.FormatHistoricalPoolIndexTWAPKey(twapRecord2.PoolId, twapRecord2.Asset0Denom, twapRecord2.Asset1Denom, twapRecord2.Time)
-	osmoutils.MustSet(store, poolIndexKey1, &twapRecord1)
-	osmoutils.MustSet(store, poolIndexKey2, &twapRecord2)
+	oasisutils.MustSet(store, poolIndexKey1, &twapRecord1)
+	oasisutils.MustSet(store, poolIndexKey2, &twapRecord2)
 
 	// The time index key is a bit manual since we removed the old code that did this programmatically.
 	var buffer bytes.Buffer
-	timeS1 := osmoutils.FormatTimeString(twapRecord1.Time)
+	timeS1 := oasisutils.FormatTimeString(twapRecord1.Time)
 	fmt.Fprintf(&buffer, "%s%d%s%s%s%s%s%s", HistoricalTWAPTimeIndexPrefix, twapRecord1.PoolId, KeySeparator, twapRecord1.Asset0Denom, KeySeparator, twapRecord1.Asset1Denom, KeySeparator, timeS1)
 	timeIndexKey1 := buffer.Bytes()
-	timeS2 := osmoutils.FormatTimeString(twapRecord2.Time)
+	timeS2 := oasisutils.FormatTimeString(twapRecord2.Time)
 	fmt.Fprintf(&buffer, "%s%d%s%s%s%s%s%s", HistoricalTWAPTimeIndexPrefix, twapRecord2.PoolId, KeySeparator, twapRecord2.Asset0Denom, KeySeparator, twapRecord2.Asset1Denom, KeySeparator, timeS2)
 	timeIndexKey2 := buffer.Bytes()
-	osmoutils.MustSet(store, timeIndexKey1, &twapRecord1)
-	osmoutils.MustSet(store, timeIndexKey2, &twapRecord2)
+	oasisutils.MustSet(store, timeIndexKey1, &twapRecord1)
+	oasisutils.MustSet(store, timeIndexKey2, &twapRecord2)
 
 	// TWAP records indexed by time should exist
-	twapRecords, err := osmoutils.GatherValuesFromStorePrefix(store, []byte(HistoricalTWAPTimeIndexPrefix), types.ParseTwapFromBz)
+	twapRecords, err := oasisutils.GatherValuesFromStorePrefix(store, []byte(HistoricalTWAPTimeIndexPrefix), types.ParseTwapFromBz)
 	s.Require().NoError(err)
 	s.Require().Len(twapRecords, 2)
 	s.Require().Equal(twapRecord1, twapRecords[0])
@@ -206,7 +206,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	//
 
 	// TWAP records indexed by time should be untouched since endblocker hasn't run yet.
-	twapRecords, err = osmoutils.GatherValuesFromStorePrefix(store, []byte(HistoricalTWAPTimeIndexPrefix), types.ParseTwapFromBz)
+	twapRecords, err = oasisutils.GatherValuesFromStorePrefix(store, []byte(HistoricalTWAPTimeIndexPrefix), types.ParseTwapFromBz)
 	s.Require().NoError(err)
 	s.Require().Len(twapRecords, 2)
 
@@ -217,7 +217,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	})
 
 	// Since the prune limit was 1, 1 TWAP record indexed by time should be completely removed, leaving one more.
-	// twapRecords, err = osmoutils.GatherValuesFromStorePrefix(store, []byte(HistoricalTWAPTimeIndexPrefix), types.ParseTwapFromBz)
+	// twapRecords, err = oasisutils.GatherValuesFromStorePrefix(store, []byte(HistoricalTWAPTimeIndexPrefix), types.ParseTwapFromBz)
 	// s.Require().NoError(err)
 	// s.Require().Len(twapRecords, 1)
 	// s.Require().Equal(twapRecord2, twapRecords[0])

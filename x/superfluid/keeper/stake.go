@@ -10,7 +10,7 @@ import (
 	errorsmod "cosmossdk.io/errors"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
@@ -466,7 +466,7 @@ func (k Keeper) mintOsmoTokensAndDelegate(ctx sdk.Context, osmoAmount oasismath.
 		return err
 	}
 
-	err = osmoutils.ApplyFuncIfNoError(ctx, func(cacheCtx sdk.Context) error {
+	err = oasisutils.ApplyFuncIfNoError(ctx, func(cacheCtx sdk.Context) error {
 		bondDenom, err := k.sk.BondDenom(cacheCtx)
 		if err != nil {
 			return err
@@ -514,7 +514,7 @@ func (k Keeper) forceUndelegateAndBurnOsmoTokens(ctx sdk.Context,
 	} else if err != nil {
 		return err
 	}
-	err = osmoutils.ApplyFuncIfNoError(ctx, func(cacheCtx sdk.Context) error {
+	err = oasisutils.ApplyFuncIfNoError(ctx, func(cacheCtx sdk.Context) error {
 		undelegatedCoins, err := k.sk.InstantUndelegate(cacheCtx, intermediaryAcc.GetAccAddress(), valAddr, shares)
 		if err != nil {
 			return err

@@ -7,7 +7,7 @@ import (
 
 	"github.com/cosmos/gogoproto/proto"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 
 	"cosmossdk.io/store/prefix"
@@ -111,12 +111,12 @@ func (k Keeper) addGaugeIDForDenom(ctx sdk.Context, ID uint64, denom string) err
 // TODO: explore if we can store this better, this has GroupGaugeId in key and value
 func (k Keeper) SetGroup(ctx sdk.Context, group types.Group) {
 	store := ctx.KVStore(k.storeKey)
-	osmoutils.MustSet(store, types.KeyGroupByGaugeID(group.GroupGaugeId), &group)
+	oasisutils.MustSet(store, types.KeyGroupByGaugeID(group.GroupGaugeId), &group)
 }
 
 // GetAllGroupGauges gets all the groupGauges that is in state.
 func (k Keeper) GetAllGroups(ctx sdk.Context) ([]types.Group, error) {
-	return osmoutils.GatherValuesFromStorePrefix(ctx.KVStore(k.storeKey), types.KeyPrefixGroup, k.ParseGroupFromBz)
+	return oasisutils.GatherValuesFromStorePrefix(ctx.KVStore(k.storeKey), types.KeyPrefixGroup, k.ParseGroupFromBz)
 }
 
 // GetAllGroupsGauges iterates through all groups, sequentially pulls the gauges from each, and returns just the gauges.

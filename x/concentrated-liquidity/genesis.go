@@ -8,8 +8,8 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/accum"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/accum"
 	types "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types/genesis"
 )
@@ -266,5 +266,5 @@ func (k Keeper) initOrUpdateAccumPosition(ctx sdk.Context, accumumulator *accum.
 		Options:               options,
 	}
 
-	osmoutils.MustSet(ctx.KVStore(k.storeKey), accum.FormatPositionPrefixKey(accumumulator.GetName(), index), &position)
+	oasisutils.MustSet(ctx.KVStore(k.storeKey), accum.FormatPositionPrefixKey(accumumulator.GetName(), index), &position)
 }

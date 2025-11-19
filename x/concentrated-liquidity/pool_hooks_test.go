@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
@@ -292,11 +292,11 @@ func (s *KeeperTestSuite) TestPoolHooks() {
 			s.Require().True(expectedTriggers.DenomsSubsetOf(balances), "expected balance to include: %s, actual balances: %s", expectedTriggers, balances)
 
 			// Derive actions that should not have been triggered
-			notTriggeredActions := osmoutils.Filter(func(s string) bool { return osmoutils.Contains(tc.actionPrefixes, s) }, allHooks)
+			notTriggeredActions := oasisutils.Filter(func(s string) bool { return oasisutils.Contains(tc.actionPrefixes, s) }, allHooks)
 
 			// Ensure that hooks that weren't set weren't triggered
 			for _, action := range notTriggeredActions {
-				s.Require().False(osmoutils.Contains(balances, sdk.NewCoin(action, oasismath.NewInt(1))), "expected balance to not include: %s, actual balances: %s", action, balances)
+				s.Require().False(oasisutils.Contains(balances, sdk.NewCoin(action, oasismath.NewInt(1))), "expected balance to not include: %s, actual balances: %s", action, balances)
 			}
 		})
 	}

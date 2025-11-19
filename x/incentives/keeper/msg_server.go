@@ -3,7 +3,7 @@ package keeper
 import (
 	"context"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 
 	errorsmod "cosmossdk.io/errors"
@@ -46,7 +46,7 @@ func (server msgServer) CreateGauge(goCtx context.Context, msg *types.MsgCreateG
 	ctx.EventManager().EmitEvents(sdk.Events{
 		sdk.NewEvent(
 			types.TypeEvtCreateGauge,
-			sdk.NewAttribute(types.AttributeGaugeID, osmoutils.Uint64ToString(gaugeID)),
+			sdk.NewAttribute(types.AttributeGaugeID, oasisutils.Uint64ToString(gaugeID)),
 		),
 	})
 
@@ -73,7 +73,7 @@ func (server msgServer) AddToGauge(goCtx context.Context, msg *types.MsgAddToGau
 	ctx.EventManager().EmitEvents(sdk.Events{
 		sdk.NewEvent(
 			types.TypeEvtAddToGauge,
-			sdk.NewAttribute(types.AttributeGaugeID, osmoutils.Uint64ToString(msg.GaugeId)),
+			sdk.NewAttribute(types.AttributeGaugeID, oasisutils.Uint64ToString(msg.GaugeId)),
 		),
 	})
 
@@ -95,7 +95,7 @@ func (server msgServer) CreateGroup(goCtx context.Context, msg *types.MsgCreateG
 	ctx.EventManager().EmitEvents(sdk.Events{
 		sdk.NewEvent(
 			types.TypeEvtCreateGroup,
-			sdk.NewAttribute(types.AttributeGroupID, osmoutils.Uint64ToString(groupID)),
+			sdk.NewAttribute(types.AttributeGroupID, oasisutils.Uint64ToString(groupID)),
 		),
 	})
 

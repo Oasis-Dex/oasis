@@ -10,8 +10,8 @@ import (
 	flag "github.com/spf13/pflag"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 
 	"github.com/cosmos/cosmos-sdk/client"
@@ -369,7 +369,7 @@ func parseUpdateUnpoolWhitelistArgsToContent(flags *flag.FlagSet) (govtypesv1bet
 		return nil, err
 	}
 
-	poolIds, err := osmoutils.ParseUint64SliceFromString(poolIdsStr, ",")
+	poolIds, err := oasisutils.ParseUint64SliceFromString(poolIdsStr, ",")
 	if err != nil {
 		return nil, err
 	}

@@ -13,7 +13,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/wasmbinding"
 
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
@@ -438,11 +438,11 @@ func GetStructAndFill(queryPath, module, structName string, structArguments ...s
 			v.PoolId = poolId
 			v.BaseAsset = structArguments[1]
 			v.QuoteAsset = structArguments[2]
-			startTime, err := osmoutils.ParseTimeString(structArguments[3])
+			startTime, err := oasisutils.ParseTimeString(structArguments[3])
 			if err != nil {
 				return nil, err
 			}
-			endTime, err := osmoutils.ParseTimeString(structArguments[4])
+			endTime, err := oasisutils.ParseTimeString(structArguments[4])
 			if err != nil {
 				return nil, err
 			}
@@ -459,7 +459,7 @@ func GetStructAndFill(queryPath, module, structName string, structArguments ...s
 			v.PoolId = poolId
 			v.BaseAsset = structArguments[1]
 			v.QuoteAsset = structArguments[2]
-			startTime, err := osmoutils.ParseTimeString(structArguments[3])
+			startTime, err := oasisutils.ParseTimeString(structArguments[3])
 			if err != nil {
 				return nil, err
 			}
@@ -474,11 +474,11 @@ func GetStructAndFill(queryPath, module, structName string, structArguments ...s
 			v.PoolId = poolId
 			v.BaseAsset = structArguments[1]
 			v.QuoteAsset = structArguments[2]
-			startTime, err := osmoutils.ParseTimeString(structArguments[3])
+			startTime, err := oasisutils.ParseTimeString(structArguments[3])
 			if err != nil {
 				return nil, err
 			}
-			endTime, err := osmoutils.ParseTimeString(structArguments[4])
+			endTime, err := oasisutils.ParseTimeString(structArguments[4])
 			if err != nil {
 				return nil, err
 			}
@@ -494,7 +494,7 @@ func GetStructAndFill(queryPath, module, structName string, structArguments ...s
 			v.PoolId = poolId
 			v.BaseAsset = structArguments[1]
 			v.QuoteAsset = structArguments[2]
-			startTime, err := osmoutils.ParseTimeString(structArguments[3])
+			startTime, err := oasisutils.ParseTimeString(structArguments[3])
 			if err != nil {
 				return nil, err
 			}

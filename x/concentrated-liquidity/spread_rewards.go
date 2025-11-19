@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/accum"
+	"github.com/dubious-tom/oasis/oasisutils/accum"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
@@ -297,7 +297,7 @@ func (k Keeper) prepareClaimableSpreadRewards(ctx sdk.Context, positionId uint64
 
 		// if there are no shares remaining, the dust is ignored. Otherwise, it is added back to the global accumulator.
 		// Total shares remaining can be zero if we claim in withdrawPosition for the last position in the pool.
-		// The shares are decremented in osmoutils/accum.ClaimRewards.
+		// The shares are decremented in oasisutils/accum.ClaimRewards.
 		if !totalSharesRemaining.IsZero() {
 			forfeitedDustPerShareScaled := forfeitedDust.QuoDecTruncate(totalSharesRemaining)
 			spreadRewardAccumulator.AddToAccumulator(forfeitedDustPerShareScaled)
@@ -333,7 +333,7 @@ func updatePositionToInitValuePlusGrowthOutside(accumulator *accum.AccumulatorOb
 	// - At any time in-between position updates or claiming, a position must have its AccumValuePerShare be equal to growth_inside_at_{last time of update}.
 	// - Prior to claiming (the logic below), the position's accumulator is updated to:
 	//   growth_inside_at_{last time of update} + growth_outside_at_{current block time of update}
-	// - Then, during claiming in osmoutils.ClaimRewards, we perform the following computation:
+	// - Then, during claiming in oasisutils.ClaimRewards, we perform the following computation:
 	// growth_global_at{current block time} - (growth_inside_at_{last time of update} + growth_outside_at_{current block time of update}})
 	// which ends up being equal to growth_inside_from_{last_time_of_update}_to_{current block time of update}}.
 	intervalAccumulationOutside := position.AccumValuePerShare.Add(growthOutside...)

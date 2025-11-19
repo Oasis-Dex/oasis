@@ -9,7 +9,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -263,7 +263,7 @@ func (k Keeper) getTickByTickIndex(ctx sdk.Context, poolId uint64, tickIndex int
 	store := ctx.KVStore(k.storeKey)
 	keyTick := types.KeyTick(poolId, tickIndex)
 	tickStruct := model.TickInfo{}
-	found, err := osmoutils.Get(store, keyTick, &tickStruct)
+	found, err := oasisutils.Get(store, keyTick, &tickStruct)
 	if err != nil {
 		return model.TickInfo{}, err
 	}

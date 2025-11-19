@@ -12,7 +12,7 @@ import (
 
 	"github.com/dubious-tom/oasis/v31/tests/e2e/configurer/config"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/containers"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/initialization"
 )
@@ -198,7 +198,7 @@ func (c *Config) SendIBC(dstChain *Config, recipient string, token sdk.Coin) {
 				filteredCoinDenoms = append(filteredCoinDenoms, coin.Denom)
 			}
 		}
-		feeRewardTokenBalance := osmoutils.FilterDenoms(balance, filteredCoinDenoms)
+		feeRewardTokenBalance := oasisutils.FilterDenoms(balance, filteredCoinDenoms)
 		return balance.Sub(feeRewardTokenBalance...)
 	}
 

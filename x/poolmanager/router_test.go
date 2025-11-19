@@ -11,7 +11,7 @@ import (
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/tests/mocks"

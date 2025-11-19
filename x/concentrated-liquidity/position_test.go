@@ -9,9 +9,9 @@ import (
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/accum"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/accum"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
@@ -713,7 +713,7 @@ func (s *KeeperTestSuite) TestDeletePosition() {
 			// Retrieve the position from the store via position ID and compare to expected values.
 			position := model.Position{}
 			positionIdToPositionKey := types.KeyPositionId(DefaultPositionId)
-			osmoutils.MustGet(store, positionIdToPositionKey, &position)
+			oasisutils.MustGet(store, positionIdToPositionKey, &position)
 			s.Require().Equal(DefaultPositionId, position.PositionId)
 			s.Require().Equal(defaultPoolId, position.PoolId)
 			s.Require().Equal(defaultCreator.String(), position.Address)
@@ -767,7 +767,7 @@ func (s *KeeperTestSuite) TestDeletePosition() {
 				// Retrieve the position from the store via position ID and compare to expected values.
 				position := model.Position{}
 				positionIdToPositionKey := types.KeyPositionId(DefaultPositionId)
-				_, err = osmoutils.Get(store, positionIdToPositionKey, &position)
+				_, err = oasisutils.Get(store, positionIdToPositionKey, &position)
 				s.Require().NoError(err)
 				s.Require().Equal(model.Position{}, position)
 
@@ -1570,7 +1570,7 @@ func (s *KeeperTestSuite) TestSetPosition() {
 		// Retrieve the position from the store via position ID and compare to expected values.
 		position := model.Position{}
 		key := types.KeyPositionId(tc.positionId)
-		osmoutils.MustGet(store, key, &position)
+		oasisutils.MustGet(store, key, &position)
 		s.Require().Equal(tc.positionId, position.PositionId)
 		s.Require().Equal(tc.poolId, position.PoolId)
 		s.Require().Equal(tc.owner.String(), position.Address)
@@ -2438,7 +2438,7 @@ func (s *KeeperTestSuite) TestTransferPositions() {
 				}
 
 				allPositions := append(tc.inRangePositions, tc.outOfRangePositions...)
-				positionsNotTransfered := osmoutils.DisjointArrays(allPositions, tc.positionsToTransfer)
+				positionsNotTransfered := oasisutils.DisjointArrays(allPositions, tc.positionsToTransfer)
 
 				// Check that the positions not transferred were not modified
 				for _, positionId := range positionsNotTransfered {

@@ -3,7 +3,7 @@ package keeper
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	errorsmod "cosmossdk.io/errors"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -144,7 +144,7 @@ func (k Keeper) JoinPoolNoSwap(
 		if r := recover(); r != nil {
 			tokenIn = sdk.Coins{}
 			sharesOut = oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function JoinPoolNoSwap failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function JoinPoolNoSwap failed due to internal reason: %v", r)
@@ -240,7 +240,7 @@ func (k Keeper) JoinSwapExactAmountIn(
 	defer func() {
 		if r := recover(); r != nil {
 			sharesOut = oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function JoinSwapExactAmountIn failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function JoinSwapExactAmountIn failed due to internal reason: %v", r)
@@ -288,7 +288,7 @@ func (k Keeper) JoinSwapShareAmountOut(
 	defer func() {
 		if r := recover(); r != nil {
 			tokenInAmount = oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function JoinSwapShareAmountOut failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function JoinSwapShareAmountOut failed due to internal reason: %v", r)

@@ -7,7 +7,7 @@ import (
 
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 
 	"cosmossdk.io/store/prefix"
@@ -34,7 +34,7 @@ func (k Keeper) GetSuperfluidAsset(ctx sdk.Context, denom string) (types.Superfl
 	asset := types.SuperfluidAsset{}
 	store := ctx.KVStore(k.storeKey)
 	prefixStore := prefix.NewStore(store, types.KeyPrefixSuperfluidAsset)
-	found, err := osmoutils.Get(prefixStore, []byte(denom), &asset)
+	found, err := oasisutils.Get(prefixStore, []byte(denom), &asset)
 	if err != nil {
 		return types.SuperfluidAsset{}, err
 	}

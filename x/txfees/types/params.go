@@ -3,7 +3,7 @@ package types
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	paramtypes "github.com/cosmos/cosmos-sdk/x/params/types"
@@ -37,7 +37,7 @@ func DefaultParams() Params {
 
 // validate params.
 func (p Params) Validate() error {
-	if err := osmoutils.ValidateAddressList(p.WhitelistedFeeTokenSetters); err != nil {
+	if err := oasisutils.ValidateAddressList(p.WhitelistedFeeTokenSetters); err != nil {
 		return err
 	}
 
@@ -51,7 +51,7 @@ func (p Params) Validate() error {
 // Implements params.ParamSet.
 func (p *Params) ParamSetPairs() paramtypes.ParamSetPairs {
 	return paramtypes.ParamSetPairs{
-		paramtypes.NewParamSetPair(KeyWhitelistedFeeTokenSetters, &p.WhitelistedFeeTokenSetters, osmoutils.ValidateAddressList),
+		paramtypes.NewParamSetPair(KeyWhitelistedFeeTokenSetters, &p.WhitelistedFeeTokenSetters, oasisutils.ValidateAddressList),
 		paramtypes.NewParamSetPair(KeyFeeSwapIntermediaryDenomList, &p.FeeSwapIntermediaryDenomList, validateFeeSwapIntermediaryDenomList),
 	}
 }

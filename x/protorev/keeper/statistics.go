@@ -13,7 +13,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
@@ -93,15 +93,15 @@ func (k Keeper) SetCyclicArbProfitTrackerValue(ctx sdk.Context, cyclicArbProfits
 	newCyclicArbProfits := poolmanagertypes.TrackedVolume{
 		Amount: cyclicArbProfits,
 	}
-	osmoutils.MustSet(ctx.KVStore(k.storeKey), types.KeyCyclicArbTracker, &newCyclicArbProfits)
+	oasisutils.MustSet(ctx.KVStore(k.storeKey), types.KeyCyclicArbTracker, &newCyclicArbProfits)
 }
 
 func (k Keeper) GetCyclicArbProfitTrackerValue(ctx sdk.Context) (currentCyclicArbProfits sdk.Coins) {
 	var cyclicArbProfits poolmanagertypes.TrackedVolume
-	cyclicArbProfitsFound, err := osmoutils.Get(ctx.KVStore(k.storeKey), types.KeyCyclicArbTracker, &cyclicArbProfits)
+	cyclicArbProfitsFound, err := oasisutils.Get(ctx.KVStore(k.storeKey), types.KeyCyclicArbTracker, &cyclicArbProfits)
 	if err != nil {
 		// We can only encounter an error if a database or serialization errors occurs, so we panic here.
-		// Normally this would be handled by `osmoutils.MustGet`, but since we want to specifically use `osmoutils.Get`,
+		// Normally this would be handled by `oasisutils.MustGet`, but since we want to specifically use `oasisutils.Get`,
 		// we also have to manually panic here.
 		panic(err)
 	}
@@ -120,13 +120,13 @@ func (k Keeper) GetCyclicArbProfitTrackerValue(ctx sdk.Context) (currentCyclicAr
 // GetCyclicArbProfitTrackerStartHeight gets the height from which we started accounting for cyclic arb profits.
 func (k Keeper) GetCyclicArbProfitTrackerStartHeight(ctx sdk.Context) int64 {
 	startHeight := gogotypes.Int64Value{}
-	osmoutils.MustGet(ctx.KVStore(k.storeKey), types.KeyCyclicArbTrackerStartHeight, &startHeight)
+	oasisutils.MustGet(ctx.KVStore(k.storeKey), types.KeyCyclicArbTrackerStartHeight, &startHeight)
 	return startHeight.Value
 }
 
 // SetCyclicArbProfitTrackerStartHeight sets the height from which we started accounting for cyclic arb profits.
 func (k Keeper) SetCyclicArbProfitTrackerStartHeight(ctx sdk.Context, startHeight int64) {
-	osmoutils.MustSet(ctx.KVStore(k.storeKey), types.KeyCyclicArbTrackerStartHeight, &gogotypes.Int64Value{Value: startHeight})
+	oasisutils.MustSet(ctx.KVStore(k.storeKey), types.KeyCyclicArbTrackerStartHeight, &gogotypes.Int64Value{Value: startHeight})
 }
 
 // UpdateProfitsByDenom updates the profits made by the ProtoRev module for the given denom

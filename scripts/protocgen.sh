@@ -21,7 +21,7 @@ cd ..
 #
 # Note: Proto files are suffixed with the current binary version.
 cp -r github.com/dubious-tom/oasis/v31/* ./
-cp -r github.com/osmosis-labs/osmosis/osmoutils ./
+cp -r github.com/dubious-tom/oasis/oasisutils ./
 cp -r github.com/osmosis-labs/osmosis/x/epochs ./x/
 rm -rf github.com
 

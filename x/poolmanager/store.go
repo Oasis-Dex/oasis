@@ -12,7 +12,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	v3 "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/v3"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -148,7 +148,7 @@ func (k Keeper) GetTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeSh
 	store := ctx.KVStore(k.storeKey)
 	key := types.KeyTakerFeeShareDenomAccrualForTakerFeeChargedDenom(takerFeeShareDenom, takerFeeChargedDenom)
 	accruedValue := sdk.IntProto{}
-	found, err := osmoutils.Get(store, key, &accruedValue)
+	found, err := oasisutils.Get(store, key, &accruedValue)
 	if err != nil {
 		return oasismath.Int{}, err
 	}

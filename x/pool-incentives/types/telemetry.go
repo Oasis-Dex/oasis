@@ -1,6 +1,6 @@
 package types
 
-import "github.com/osmosis-labs/osmosis/osmoutils/observability"
+import "github.com/dubious-tom/oasis/oasisutils/observability"
 
 var (
 	// pool_incentives_no_pool_id_for_gauge

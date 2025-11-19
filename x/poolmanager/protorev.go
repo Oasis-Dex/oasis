@@ -5,80 +5,80 @@ import (
 	gogotypes "github.com/cosmos/gogoproto/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
 // GetTakerFeeTrackerForStakers returns the taker fee for stakers tracker for all denoms that has been
 // collected since the accounting height.
 func (k Keeper) GetTakerFeeTrackerForStakers(ctx sdk.Context) []sdk.Coin {
-	return osmoutils.GetCoinArrayFromPrefix(ctx, k.storeKey, types.KeyTakerFeeStakersProtoRevArray)
+	return oasisutils.GetCoinArrayFromPrefix(ctx, k.storeKey, types.KeyTakerFeeStakersProtoRevArray)
 }
 
 // GetTakerFeeTrackerForStakersByDenom returns the taker fee for stakers tracker for the specified denom that has been
 // collected since the accounting height. If the denom is not found, a zero coin is returned.
 func (k Keeper) GetTakerFeeTrackerForStakersByDenom(ctx sdk.Context, denom string) (sdk.Coin, error) {
-	return osmoutils.GetCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeStakersProtoRevArray, denom)
+	return oasisutils.GetCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeStakersProtoRevArray, denom)
 }
 
 // UpdateTakerFeeTrackerForStakersByDenom increases the take fee for stakers tracker for the specified denom by the specified amount.
 func (k Keeper) UpdateTakerFeeTrackerForStakersByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error {
-	return osmoutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeStakersProtoRevArray, denom, increasedAmt)
+	return oasisutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeStakersProtoRevArray, denom, increasedAmt)
 }
 
 // GetTakerFeeTrackerForCommunityPool returns the taker fee for community pool tracker for all denoms that has been
 // collected since the accounting height.
 func (k Keeper) GetTakerFeeTrackerForCommunityPool(ctx sdk.Context) []sdk.Coin {
-	return osmoutils.GetCoinArrayFromPrefix(ctx, k.storeKey, types.KeyTakerFeeCommunityPoolProtoRevArray)
+	return oasisutils.GetCoinArrayFromPrefix(ctx, k.storeKey, types.KeyTakerFeeCommunityPoolProtoRevArray)
 }
 
 // GetTakerFeeTrackerForCommunityPoolByDenom returns the taker fee for community pool tracker for the specified denom that has been
 // collected since the accounting height. If the denom is not found, a zero coin is returned.
 func (k Keeper) GetTakerFeeTrackerForCommunityPoolByDenom(ctx sdk.Context, denom string) (sdk.Coin, error) {
-	return osmoutils.GetCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeCommunityPoolProtoRevArray, denom)
+	return oasisutils.GetCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeCommunityPoolProtoRevArray, denom)
 }
 
 // UpdateTakerFeeTrackerForCommunityPoolByDenom increases the take fee for community pool tracker for the specified denom by the specified amount.
 func (k Keeper) UpdateTakerFeeTrackerForCommunityPoolByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error {
-	return osmoutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeCommunityPoolProtoRevArray, denom, increasedAmt)
+	return oasisutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeCommunityPoolProtoRevArray, denom, increasedAmt)
 }
 
 // GetTakerFeeTrackerForBurn returns the taker fee for burn tracker for all denoms that has been
 // collected since the accounting height.
 func (k Keeper) GetTakerFeeTrackerForBurn(ctx sdk.Context) []sdk.Coin {
-	return osmoutils.GetCoinArrayFromPrefix(ctx, k.storeKey, types.KeyTakerFeeBurnProtoRevArray)
+	return oasisutils.GetCoinArrayFromPrefix(ctx, k.storeKey, types.KeyTakerFeeBurnProtoRevArray)
 }
 
 // GetTakerFeeTrackerForBurnByDenom returns the taker fee for burn tracker for the specified denom that has been
 // collected since the accounting height. If the denom is not found, a zero coin is returned.
 func (k Keeper) GetTakerFeeTrackerForBurnByDenom(ctx sdk.Context, denom string) (sdk.Coin, error) {
-	return osmoutils.GetCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeBurnProtoRevArray, denom)
+	return oasisutils.GetCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeBurnProtoRevArray, denom)
 }
 
 // UpdateTakerFeeTrackerForBurnByDenom increases the take fee for burn tracker for the specified denom by the specified amount.
 func (k Keeper) UpdateTakerFeeTrackerForBurnByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error {
-	return osmoutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeBurnProtoRevArray, denom, increasedAmt)
+	return oasisutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeBurnProtoRevArray, denom, increasedAmt)
 }
 
 // GetTakerFeeTrackerStartHeight gets the height from which we started accounting for taker fees.
 func (k Keeper) GetTakerFeeTrackerStartHeight(ctx sdk.Context) int64 {
 	startHeight := gogotypes.Int64Value{}
-	osmoutils.MustGet(ctx.KVStore(k.storeKey), types.KeyTakerFeeProtoRevAccountingHeight, &startHeight)
+	oasisutils.MustGet(ctx.KVStore(k.storeKey), types.KeyTakerFeeProtoRevAccountingHeight, &startHeight)
 	return startHeight.Value
 }
 
 // SetTakerFeeTrackerStartHeight sets the height from which we started accounting for taker fees.
 func (k Keeper) SetTakerFeeTrackerStartHeight(ctx sdk.Context, startHeight int64) {
-	osmoutils.MustSet(ctx.KVStore(k.storeKey), types.KeyTakerFeeProtoRevAccountingHeight, &gogotypes.Int64Value{Value: startHeight})
+	oasisutils.MustSet(ctx.KVStore(k.storeKey), types.KeyTakerFeeProtoRevAccountingHeight, &gogotypes.Int64Value{Value: startHeight})
 }
 
 // GetLegacyTakerFeeTrackerForStakers is the legacy getter, to be used in the v22 upgrade handler and removed in v23.
 func (k Keeper) GetLegacyTakerFeeTrackerForStakers(ctx sdk.Context) (currentTakerFeeForStakers sdk.Coins) {
 	var takerFeeForStakers types.TrackedVolume
-	takerFeeFound, err := osmoutils.Get(ctx.KVStore(k.storeKey), types.KeyTakerFeeStakersProtoRev, &takerFeeForStakers)
+	takerFeeFound, err := oasisutils.Get(ctx.KVStore(k.storeKey), types.KeyTakerFeeStakersProtoRev, &takerFeeForStakers)
 	if err != nil {
 		// We can only encounter an error if a database or serialization errors occurs, so we panic here.
-		// Normally this would be handled by `osmoutils.MustGet`, but since we want to specifically use `osmoutils.Get`,
+		// Normally this would be handled by `oasisutils.MustGet`, but since we want to specifically use `oasisutils.Get`,
 		// we also have to manually panic here.
 		panic(err)
 	}
@@ -97,10 +97,10 @@ func (k Keeper) GetLegacyTakerFeeTrackerForStakers(ctx sdk.Context) (currentTake
 // GetLegacyTakerFeeTrackerForCommunityPool is the legacy getter, to be used in the v22 upgrade handler and removed in v23.
 func (k Keeper) GetLegacyTakerFeeTrackerForCommunityPool(ctx sdk.Context) (currentTakerFeeForCommunityPool sdk.Coins) {
 	var takerFeeForCommunityPool types.TrackedVolume
-	takerFeeFound, err := osmoutils.Get(ctx.KVStore(k.storeKey), types.KeyTakerFeeCommunityPoolProtoRev, &takerFeeForCommunityPool)
+	takerFeeFound, err := oasisutils.Get(ctx.KVStore(k.storeKey), types.KeyTakerFeeCommunityPoolProtoRev, &takerFeeForCommunityPool)
 	if err != nil {
 		// We can only encounter an error if a database or serialization errors occurs, so we panic here.
-		// Normally this would be handled by `osmoutils.MustGet`, but since we want to specifically use `osmoutils.Get`,
+		// Normally this would be handled by `oasisutils.MustGet`, but since we want to specifically use `oasisutils.Get`,
 		// we also have to manually panic here.
 		panic(err)
 	}

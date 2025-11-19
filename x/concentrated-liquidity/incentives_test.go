@@ -10,7 +10,7 @@ import (
 	distributiontypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/accum"
+	"github.com/dubious-tom/oasis/oasisutils/accum"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"

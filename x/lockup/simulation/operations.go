@@ -6,7 +6,7 @@ import (
 
 	legacysimulationtype "github.com/cosmos/cosmos-sdk/types/simulation"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/simulation/simtypes"
 	"github.com/dubious-tom/oasis/v31/x/lockup/keeper"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -51,12 +51,12 @@ var notUnlockingFilter = func(l types.PeriodLock) bool { return !l.IsUnlocking()
 
 func accountHasLockConstraint(k keeper.Keeper, ctx sdk.Context) simtypes.SimAccountConstraint {
 	return func(acc legacysimulationtype.Account) bool {
-		return len(osmoutils.Filter(notUnlockingFilter, k.GetAccountPeriodLocks(ctx, acc.Address))) != 0
+		return len(oasisutils.Filter(notUnlockingFilter, k.GetAccountPeriodLocks(ctx, acc.Address))) != 0
 	}
 }
 
 func randLock(k keeper.Keeper, sim *simtypes.SimCtx, ctx sdk.Context, addr sdk.AccAddress) types.PeriodLock {
 	locks := k.GetAccountPeriodLocks(ctx, addr)
-	notUnlockingLocks := osmoutils.Filter(notUnlockingFilter, locks)
+	notUnlockingLocks := oasisutils.Filter(notUnlockingFilter, locks)
 	return simtypes.RandSelect(sim, notUnlockingLocks...)
 }

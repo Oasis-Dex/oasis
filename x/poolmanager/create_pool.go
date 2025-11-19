@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
@@ -126,7 +126,7 @@ func (k Keeper) createPoolZeroLiquidityNoCreationFee(ctx sdk.Context, msg types.
 
 	// Create and save the pool's module account to the account keeper.
 	// This utilizes the pool address already created and validated in the previous steps.
-	if err := osmoutils.CreateModuleAccount(ctx, k.accountKeeper, pool.GetAddress()); err != nil {
+	if err := oasisutils.CreateModuleAccount(ctx, k.accountKeeper, pool.GetAddress()); err != nil {
 		return nil, fmt.Errorf("creating pool module account for id %d: %w", poolId, err)
 	}
 
@@ -153,7 +153,7 @@ func (k Keeper) getNextPoolIdAndIncrement(ctx sdk.Context) uint64 {
 func (k *Keeper) getPoolRouteRaw(ctx sdk.Context, poolId uint64) (*types.ModuleRoute, error) {
 	store := ctx.KVStore(k.storeKey)
 	moduleRoute := &types.ModuleRoute{}
-	found, err := osmoutils.Get(store, types.FormatModuleRouteKey(poolId), moduleRoute)
+	found, err := oasisutils.Get(store, types.FormatModuleRouteKey(poolId), moduleRoute)
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +165,7 @@ func (k *Keeper) getPoolRouteRaw(ctx sdk.Context, poolId uint64) (*types.ModuleR
 
 func (k *Keeper) SetPoolRoute(ctx sdk.Context, poolId uint64, poolType types.PoolType) {
 	store := ctx.KVStore(k.storeKey)
-	osmoutils.MustSet(store, types.FormatModuleRouteKey(poolId), &types.ModuleRoute{PoolType: poolType})
+	oasisutils.MustSet(store, types.FormatModuleRouteKey(poolId), &types.ModuleRoute{PoolType: poolType})
 	k.cachedPoolModules.Delete(poolId)
 }
 
@@ -188,7 +188,7 @@ func (k *Keeper) GetPoolType(ctx sdk.Context, poolId uint64) (types.PoolType, er
 	}
 	v, _ := poolModuleCandidate.(poolModuleCacheValue)
 	if cacheHit {
-		osmoutils.ChargeMockReadGas(ctx, v.gasFlat, v.gasKey, v.gasValue)
+		oasisutils.ChargeMockReadGas(ctx, v.gasFlat, v.gasKey, v.gasValue)
 	}
 
 	return v.pooltype, nil
@@ -206,13 +206,13 @@ func (k *Keeper) GetPoolModule(ctx sdk.Context, poolId uint64) (types.PoolModule
 	poolModuleCandidate, ok := k.cachedPoolModules.Load(poolId)
 	if ok {
 		v, _ := poolModuleCandidate.(poolModuleCacheValue)
-		osmoutils.ChargeMockReadGas(ctx, v.gasFlat, v.gasKey, v.gasValue)
+		oasisutils.ChargeMockReadGas(ctx, v.gasFlat, v.gasKey, v.gasValue)
 		return v.module, nil
 	}
 	store := ctx.KVStore(k.storeKey)
 
 	moduleRoute := &types.ModuleRoute{}
-	found, gasFlat, gasKey, gasVal, err := osmoutils.TrackGasUsedInGet(store, types.FormatModuleRouteKey(poolId), moduleRoute)
+	found, gasFlat, gasKey, gasVal, err := oasisutils.TrackGasUsedInGet(store, types.FormatModuleRouteKey(poolId), moduleRoute)
 	if err != nil {
 		return nil, err
 	}
@@ -241,7 +241,7 @@ func (k *Keeper) GetPoolModule(ctx sdk.Context, poolId uint64) (types.PoolModule
 // getAllPoolRoutes returns all pool routes from state.
 func (k Keeper) getAllPoolRoutes(ctx sdk.Context) []types.ModuleRoute {
 	store := ctx.KVStore(k.storeKey)
-	moduleRoutes, err := osmoutils.GatherValuesFromStorePrefixWithKeyParser(store, types.SwapModuleRouterPrefix, parsePoolRouteWithKey)
+	moduleRoutes, err := oasisutils.GatherValuesFromStorePrefixWithKeyParser(store, types.SwapModuleRouterPrefix, parsePoolRouteWithKey)
 	if err != nil {
 		panic(err)
 	}

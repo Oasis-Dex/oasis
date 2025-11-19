@@ -7,8 +7,8 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -693,7 +693,7 @@ func (s *KeeperTestSuite) TestWithdrawPosition() {
 				// check underlying stores were correctly deleted
 				emptyPositionStruct := clmodel.Position{}
 				positionIdToPositionKey := types.KeyPositionId(config.positionId)
-				osmoutils.Get(store, positionIdToPositionKey, &position)
+				oasisutils.Get(store, positionIdToPositionKey, &position)
 				s.Require().Equal(model.Position{}, emptyPositionStruct)
 
 				// Retrieve the position ID from the store via owner/poolId key and compare to expected values.

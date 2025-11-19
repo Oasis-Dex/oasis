@@ -14,7 +14,7 @@ import (
 	paramtypes "github.com/cosmos/cosmos-sdk/x/params/types"
 	channeltypes "github.com/cosmos/ibc-go/v8/modules/core/04-channel/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	"github.com/osmosis-labs/osmosis/x/ibc-hooks/types"
 
@@ -241,7 +241,7 @@ func (k Keeper) EmitIBCAck(ctx sdk.Context, sender, channel string, packetSequen
 		newAck = channeltypes.NewResultAcknowledgement(jsonAck)
 	case "ack_error":
 		packet = ack.AckError.Packet
-		newAck = osmoutils.NewSuccessAckRepresentingAnError(ctx, types.ErrAckFromContract, []byte(ack.AckError.ErrorResponse), ack.AckError.ErrorDescription)
+		newAck = oasisutils.NewSuccessAckRepresentingAnError(ctx, types.ErrAckFromContract, []byte(ack.AckError.ErrorResponse), ack.AckError.ErrorDescription)
 	default:
 		return nil, errorsmod.Wrap(err, "could not unmarshal into IBCAckResponse or IBCAckError")
 	}

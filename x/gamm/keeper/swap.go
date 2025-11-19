@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	errorsmod "cosmossdk.io/errors"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -42,7 +42,7 @@ func (k Keeper) SwapExactAmountIn(
 	defer func() {
 		if r := recover(); r != nil {
 			tokenOutAmount = oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function swapExactAmountIn failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function swapExactAmountIn failed due to internal reason: %v", r)
@@ -100,7 +100,7 @@ func (k Keeper) SwapExactAmountOut(
 	defer func() {
 		if r := recover(); r != nil {
 			tokenInAmount = oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function swapExactAmountOut failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function swapExactAmountOut failed due to internal reason: %v", r)

@@ -10,8 +10,8 @@ import (
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/client/cli"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/client/queryproto"
@@ -34,7 +34,7 @@ type IntegrationTestSuite struct {
 	network *network.Network
 }
 
-var testAddresses = osmoutils.CreateRandomAccounts(3)
+var testAddresses = oasisutils.CreateRandomAccounts(3)
 
 func (s *IntegrationTestSuite) SetupSuite() {
 	s.T().Log("setting up integration test suite")
@@ -276,7 +276,7 @@ func (s *IntegrationTestSuite) TestNewCreatePoolCmd() {
 		addresscodec.NewBech32Codec("osmo"),
 		fmt.Sprintf("--%s=true", flags.FlagSkipConfirmation),
 		fmt.Sprintf("--%s=%s", flags.FlagBroadcastMode, flags.BroadcastSync),
-		osmoutils.DefaultFeeString(s.cfg),
+		oasisutils.DefaultFeeString(s.cfg),
 	)
 	s.Require().NoError(err)
 
@@ -524,7 +524,7 @@ func (s *IntegrationTestSuite) TestNewCreatePoolCmd() {
 				// common args
 				fmt.Sprintf("--%s=true", flags.FlagSkipConfirmation),
 				fmt.Sprintf("--%s=%s", flags.FlagBroadcastMode, flags.BroadcastSync),
-				osmoutils.DefaultFeeString(s.cfg),
+				oasisutils.DefaultFeeString(s.cfg),
 				fmt.Sprintf("--%s=%s", flags.FlagGas, fmt.Sprint(400000)),
 			}
 

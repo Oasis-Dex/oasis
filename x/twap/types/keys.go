@@ -11,7 +11,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 )
 
 const (
@@ -53,7 +53,7 @@ func FormatKeyPoolTwapRecords(poolId uint64) []byte {
 }
 
 func FormatMostRecentTWAPKey(poolId uint64, denom1, denom2 string) []byte {
-	poolIdS := osmoutils.FormatFixedLengthU64(poolId)
+	poolIdS := oasisutils.FormatFixedLengthU64(poolId)
 	return []byte(fmt.Sprintf("%s%s%s%s%s%s", mostRecentTWAPsPrefix, poolIdS, KeySeparator, denom1, KeySeparator, denom2))
 }
 
@@ -64,7 +64,7 @@ func FormatHistoricalPoolIndexDenomPairTWAPKey(poolId uint64, denom1, denom2 str
 }
 
 func FormatHistoricalPoolIndexTWAPKey(poolId uint64, denom1, denom2 string, accumulatorWriteTime time.Time) []byte {
-	timeS := osmoutils.FormatTimeString(accumulatorWriteTime)
+	timeS := oasisutils.FormatTimeString(accumulatorWriteTime)
 	return FormatHistoricalPoolIndexTWAPKeyFromStrTime(poolId, denom1, denom2, timeS)
 }
 
@@ -79,7 +79,7 @@ func FormatHistoricalPoolIndexTimePrefix(poolId uint64, denom1, denom2 string) [
 }
 
 func FormatHistoricalPoolIndexTimeSuffix(poolId uint64, denom1, denom2 string, accumulatorWriteTime time.Time) []byte {
-	timeS := osmoutils.FormatTimeString(accumulatorWriteTime)
+	timeS := oasisutils.FormatTimeString(accumulatorWriteTime)
 	// . acts as a suffix for lexicographical orderings
 	return []byte(fmt.Sprintf("%s%d%s%s%s%s%s%s.", HistoricalTWAPPoolIndexPrefix, poolId, KeySeparator, denom1, KeySeparator, denom2, KeySeparator, timeS))
 }
@@ -87,11 +87,11 @@ func FormatHistoricalPoolIndexTimeSuffix(poolId uint64, denom1, denom2 string, a
 // GetAllMostRecentTwapsForPool returns all of the most recent twap records for a pool id.
 // if the pool id doesn't exist, then this returns a blank list.
 func GetAllMostRecentTwapsForPool(store storetypes.KVStore, poolId uint64) ([]TwapRecord, error) {
-	poolIdS := osmoutils.FormatFixedLengthU64(poolId)
-	poolIdPlusOneS := osmoutils.FormatFixedLengthU64(poolId + 1)
+	poolIdS := oasisutils.FormatFixedLengthU64(poolId)
+	poolIdPlusOneS := oasisutils.FormatFixedLengthU64(poolId + 1)
 	startPrefix := fmt.Sprintf("%s%s%s", mostRecentTWAPsPrefix, poolIdS, KeySeparator)
 	endPrefix := fmt.Sprintf("%s%s%s", mostRecentTWAPsPrefix, poolIdPlusOneS, KeySeparator)
-	return osmoutils.GatherValuesFromStore(store, []byte(startPrefix), []byte(endPrefix), ParseTwapFromBz)
+	return oasisutils.GatherValuesFromStore(store, []byte(startPrefix), []byte(endPrefix), ParseTwapFromBz)
 }
 
 func GetMostRecentTwapForPool(store storetypes.KVStore, poolId uint64, denom1, denom2 string) (TwapRecord, error) {

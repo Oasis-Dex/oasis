@@ -17,7 +17,7 @@ import (
 
 	wasmkeeper "github.com/CosmWasm/wasmd/x/wasm/keeper"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/cosmwasm"
+	"github.com/dubious-tom/oasis/oasisutils/cosmwasm"
 )
 
 const (

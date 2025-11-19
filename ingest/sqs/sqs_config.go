@@ -5,7 +5,7 @@ import (
 
 	servertypes "github.com/cosmos/cosmos-sdk/server/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 )
 
 // Config defines the config for the sidecar query server.
@@ -40,7 +40,7 @@ var DefaultConfig = Config{
 
 // NewConfigFromOptions returns a new sidecar query server config from the given options.
 func NewConfigFromOptions(opts servertypes.AppOptions) Config {
-	isEnabled := osmoutils.ParseBool(opts, groupOptName, "is-enabled", false)
+	isEnabled := oasisutils.ParseBool(opts, groupOptName, "is-enabled", false)
 
 	if !isEnabled {
 		return Config{
@@ -48,9 +48,9 @@ func NewConfigFromOptions(opts servertypes.AppOptions) Config {
 		}
 	}
 
-	grpcIngestAddress := strings.Split(osmoutils.ParseString(opts, groupOptName, "grpc-ingest-address"), ",")
+	grpcIngestAddress := strings.Split(oasisutils.ParseString(opts, groupOptName, "grpc-ingest-address"), ",")
 
-	grpcIngestMaxCallSizeBytes := osmoutils.ParseInt(opts, groupOptName, "grpc-ingest-max-call-size-bytes")
+	grpcIngestMaxCallSizeBytes := oasisutils.ParseInt(opts, groupOptName, "grpc-ingest-max-call-size-bytes")
 
 	return Config{
 		IsEnabled:                  isEnabled,

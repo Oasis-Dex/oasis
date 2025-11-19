@@ -8,7 +8,7 @@ import (
 	"cosmossdk.io/log"
 	"github.com/hashicorp/go-metrics"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -243,7 +243,7 @@ func (k Keeper) GetPoolGaugeId(ctx sdk.Context, poolId uint64, lockableDuration 
 // have the second link.
 func (k Keeper) GetNoLockGaugeIdsFromPool(ctx sdk.Context, poolId uint64) ([]uint64, error) {
 	store := ctx.KVStore(k.storeKey)
-	gaugeIds, err := osmoutils.GatherValuesFromStorePrefix(store, types.GetPoolNoLockGaugeIdIterationStoreKey(poolId), func(b []byte) (uint64, error) {
+	gaugeIds, err := oasisutils.GatherValuesFromStorePrefix(store, types.GetPoolNoLockGaugeIdIterationStoreKey(poolId), func(b []byte) (uint64, error) {
 		return sdk.BigEndianToUint64(b), nil
 	})
 	if err != nil {
@@ -301,13 +301,13 @@ func (k Keeper) GetGaugesForCFMMPool(ctx sdk.Context, poolId uint64) ([]incentiv
 func (k Keeper) SetLockableDurations(ctx sdk.Context, lockableDurations []time.Duration) {
 	store := ctx.KVStore(k.storeKey)
 	info := types.LockableDurationsInfo{LockableDurations: lockableDurations}
-	osmoutils.MustSet(store, types.LockableDurationsKey, &info)
+	oasisutils.MustSet(store, types.LockableDurationsKey, &info)
 }
 
 func (k Keeper) GetLockableDurations(ctx sdk.Context) []time.Duration {
 	store := ctx.KVStore(k.storeKey)
 	info := types.LockableDurationsInfo{}
-	osmoutils.MustGet(store, types.LockableDurationsKey, &info)
+	oasisutils.MustGet(store, types.LockableDurationsKey, &info)
 	return info.LockableDurations
 }
 

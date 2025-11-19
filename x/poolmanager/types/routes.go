@@ -3,7 +3,7 @@ package types
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 )
 
 type SwapAmountInRoutes []SwapAmountInRoute
@@ -122,7 +122,7 @@ func ValidateSwapAmountInSplitRoute(splitRoutes []SwapAmountInSplitRoute) error 
 		multihopRoutes = append(multihopRoutes, multihopRoute)
 	}
 
-	if osmoutils.ContainsDuplicateDeepEqual(multihopRoutes) {
+	if oasisutils.ContainsDuplicateDeepEqual(multihopRoutes) {
 		return ErrDuplicateRoutesNotAllowed
 	}
 
@@ -161,7 +161,7 @@ func ValidateSwapAmountOutSplitRoute(splitRoutes []SwapAmountOutSplitRoute) erro
 		multihopRoutes = append(multihopRoutes, multihopRoute)
 	}
 
-	if osmoutils.ContainsDuplicateDeepEqual(multihopRoutes) {
+	if oasisutils.ContainsDuplicateDeepEqual(multihopRoutes) {
 		return ErrDuplicateRoutesNotAllowed
 	}
 

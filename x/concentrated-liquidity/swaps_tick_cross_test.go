@@ -6,7 +6,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/swapstrategy"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -1150,7 +1150,7 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 				// Determine if swaps within the same tick are expected.
 				// This is so that we discount the last swap by 50% to make
 				// sure to remain within the same tick and never cross.
-				isWithinTheSameTick := osmoutils.ContainsDuplicate(expectedSwapEndTicks)
+				isWithinTheSameTick := oasisutils.ContainsDuplicate(expectedSwapEndTicks)
 
 				// Perform the swaps
 				curSqrtPrice := oasismath.BigDec{}
@@ -1241,7 +1241,7 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 				// Determine if swaps within the same tick are expected.
 				// This is so that we discount the last swap by 50% to make
 				// sure to remain within the same tick and never cross.
-				isWithinTheSameTick := osmoutils.ContainsDuplicate(expectedSwapEndTicks)
+				isWithinTheSameTick := oasisutils.ContainsDuplicate(expectedSwapEndTicks)
 
 				// Perform the swaps
 				curSqrtPrice := oasismath.BigDec{}

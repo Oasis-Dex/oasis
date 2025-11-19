@@ -4,7 +4,7 @@ import (
 	errorsmod "cosmossdk.io/errors"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
+	"github.com/dubious-tom/oasis/oasisutils/coinutil"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
 

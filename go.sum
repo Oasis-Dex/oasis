@@ -1450,8 +1450,8 @@ github.com/osmosis-labs/go-mutesting v0.0.0-20221208041716-b43bcd97b3b3 h1:Ylmch
 github.com/osmosis-labs/go-mutesting v0.0.0-20221208041716-b43bcd97b3b3/go.mod h1:lV6KnqXYD/ayTe7310MHtM3I2q8Z6bBfMAi+bhwPYtI=
 github.com/osmosis-labs/osmosis/osmomath v0.0.16 h1:OPUKl8jLWqMkQvMTwnLJSXDIZvOBSGtRi7mX9A3dJwQ=
 github.com/osmosis-labs/osmosis/osmomath v0.0.16/go.mod h1:OE6UM1+/8AeL+v2id1BYLSzSBJJRZ8ZgOx0hTepbKY4=
-github.com/osmosis-labs/osmosis/osmoutils v0.0.19 h1:KlOfSEHXzIwDlsCZH/ZS0Wj9EUkw6k9dberw9Rhgbgo=
-github.com/osmosis-labs/osmosis/osmoutils v0.0.19/go.mod h1:i2ezlhQu+Pf7KY99301uXg0zG8XhNLkzb+ON2yt1VRw=
+github.com/osmosis-labs/osmosis/osmoutils v0.0.16 h1:hOhPIhwoCacWUHaiAbZJ9IG2Nk7qkpJwR9XnWa8F3BE=
+github.com/osmosis-labs/osmosis/osmoutils v0.0.16/go.mod h1:w0Td1ly9qH6jxxyK+kh4ZNGxQMzTivQOxFfqH98wkso=
 github.com/osmosis-labs/osmosis/x/epochs v0.0.15 h1:nOrtQyaEblpyBGV0gQhH70YL2ipprbuHtY90d92f/yg=
 github.com/osmosis-labs/osmosis/x/epochs v0.0.15/go.mod h1:urP0CGiY5PQq0sqjzCcF+rk58TCPv+ci0PjsIpbqa90=
 github.com/osmosis-labs/osmosis/x/ibc-hooks v0.0.21 h1:nHonh/Jm0sY0XiAV1K7dEvHGXgn4xYZV+mEnkXaBXr4=

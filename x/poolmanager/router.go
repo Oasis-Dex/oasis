@@ -12,7 +12,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -87,7 +87,7 @@ func (k Keeper) RouteExactAmountIn(
 		totalTakerFeesCharged = totalTakerFeesCharged.Add(takerFeeCharged)
 
 		// Add the token out denom to the denoms involved in the route, IFF it is not already in the slice
-		if !osmoutils.Contains(denomsInvolvedInRoute, routeStep.TokenOutDenom) {
+		if !oasisutils.Contains(denomsInvolvedInRoute, routeStep.TokenOutDenom) {
 			denomsInvolvedInRoute = append(denomsInvolvedInRoute, routeStep.TokenOutDenom)
 		}
 	}
@@ -305,7 +305,7 @@ func (k Keeper) multihopEstimateOutGivenExactAmountInInternal(
 	defer func() {
 		if r := recover(); r != nil {
 			tokenOutAmount = oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function MultihopEstimateOutGivenExactAmountIn failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function MultihopEstimateOutGivenExactAmountIn failed due to internal reason: %v", r)
@@ -375,7 +375,7 @@ func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 	defer func() {
 		if r := recover(); r != nil {
 			tokenInAmount = oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function RouteExactAmountOut failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function RouteExactAmountOut failed due to internal reason: %v", r)
@@ -451,7 +451,7 @@ func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 		totalTakerFeesCharged = totalTakerFeesCharged.Add(takerFeeCharged)
 
 		// Add the token in denom to the denoms involved in the route, IFF it is not already in the slice
-		if !osmoutils.Contains(denomsInvolvedInRoute, routeStep.TokenInDenom) {
+		if !oasisutils.Contains(denomsInvolvedInRoute, routeStep.TokenInDenom) {
 			denomsInvolvedInRoute = append(denomsInvolvedInRoute, routeStep.TokenInDenom)
 		}
 	}
@@ -581,7 +581,7 @@ func (k Keeper) MultihopEstimateInGivenExactAmountOut(
 	defer func() {
 		if r := recover(); r != nil {
 			insExpected = []oasismath.Int{}
-			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
+			if isErr, d := oasisutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function MultihopEstimateInGivenExactAmountOut failed due to lack of gas: %v", d)
 			} else {
 				err = fmt.Errorf("function MultihopEstimateInGivenExactAmountOut failed due to internal reason: %v", r)
@@ -629,7 +629,7 @@ func (k Keeper) AllPools(
 			return nil, err
 		}
 
-		sortedPools = osmoutils.MergeSlices(sortedPools, currentModulePools, lessPoolIFunc)
+		sortedPools = oasisutils.MergeSlices(sortedPools, currentModulePools, lessPoolIFunc)
 	}
 
 	return sortedPools, nil
@@ -659,11 +659,11 @@ func (k Keeper) ListPoolsByDenom(
 				ctx.Logger().Debug(fmt.Sprintf("Error getting pool denoms for pool %d: %s", pool.GetId(), err.Error()))
 				continue
 			}
-			if osmoutils.Contains(poolDenoms, denom) {
+			if oasisutils.Contains(poolDenoms, denom) {
 				poolsByDenom = append(poolsByDenom, pool)
 			}
 		}
-		sortedPools = osmoutils.MergeSlices(sortedPools, poolsByDenom, lessPoolIFunc)
+		sortedPools = oasisutils.MergeSlices(sortedPools, poolsByDenom, lessPoolIFunc)
 	}
 	return sortedPools, nil
 }
@@ -809,16 +809,16 @@ func (k Keeper) addVolume(ctx sdk.Context, poolId uint64, volumeGenerated sdk.Co
 // called directly from other modules.
 func (k Keeper) SetVolume(ctx sdk.Context, poolId uint64, totalVolume sdk.Coins) {
 	storedVolume := types.TrackedVolume{Amount: totalVolume}
-	osmoutils.MustSet(ctx.KVStore(k.storeKey), types.KeyPoolVolume(poolId), &storedVolume)
+	oasisutils.MustSet(ctx.KVStore(k.storeKey), types.KeyPoolVolume(poolId), &storedVolume)
 }
 
 // GetTotalVolumeForPool gets the total historical volume in all supported denominations for a given pool ID.
 func (k Keeper) GetTotalVolumeForPool(ctx sdk.Context, poolId uint64) sdk.Coins {
 	var currentTrackedVolume types.TrackedVolume
-	volumeFound, err := osmoutils.Get(ctx.KVStore(k.storeKey), types.KeyPoolVolume(poolId), &currentTrackedVolume)
+	volumeFound, err := oasisutils.Get(ctx.KVStore(k.storeKey), types.KeyPoolVolume(poolId), &currentTrackedVolume)
 	if err != nil {
 		// We can only encounter an error if a database or serialization errors occurs, so we panic here.
-		// Normally this would be handled by `osmoutils.MustGet`, but since we want to specifically use `osmoutils.Get`,
+		// Normally this would be handled by `oasisutils.MustGet`, but since we want to specifically use `oasisutils.Get`,
 		// we also have to manually panic here.
 		panic(err)
 	}
@@ -981,7 +981,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 ) (*queryproto.EstimateTradeBasedOnPriceImpactResponse, error) {
 	var tokenOut sdk.Coin
 	var err error
-	err = osmoutils.ApplyFuncIfNoError(ctx, func(ctx sdk.Context) error {
+	err = oasisutils.ApplyFuncIfNoError(ctx, func(ctx sdk.Context) error {
 		tokenOut, err = swapModule.CalcOutAmtGivenIn(ctx, poolI, req.FromCoin, req.ToCoinDenom, types.ZeroDec)
 		return err
 	})
@@ -1038,7 +1038,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 		midAmount := lowAmount.Add(highAmount).Quo(oasismath.NewInt(2))
 		currFromCoin = sdk.NewCoin(req.FromCoin.Denom, midAmount)
 
-		err = osmoutils.ApplyFuncIfNoError(ctx, func(ctx sdk.Context) error {
+		err = oasisutils.ApplyFuncIfNoError(ctx, func(ctx sdk.Context) error {
 			tokenOut, err = swapModule.CalcOutAmtGivenIn(ctx, poolI, currFromCoin, req.ToCoinDenom, types.ZeroDec)
 			return err
 		})

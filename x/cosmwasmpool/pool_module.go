@@ -5,14 +5,14 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/model"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/types"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/events"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/cosmwasm"
+	"github.com/dubious-tom/oasis/oasisutils/cosmwasm"
 )
 
 var (
@@ -99,7 +99,7 @@ func (k Keeper) GetPool(ctx sdk.Context, poolId uint64) (poolmanagertypes.PoolI,
 //   - An error if unmarshalling fails for any of the values fetched from the store.
 //     In this case, the slice of PoolI interfaces will be nil.
 func (k Keeper) GetPools(ctx sdk.Context) ([]poolmanagertypes.PoolI, error) {
-	return osmoutils.GatherValuesFromStorePrefix(
+	return oasisutils.GatherValuesFromStorePrefix(
 		ctx.KVStore(k.storeKey), types.PoolsKey, func(value []byte) (poolmanagertypes.PoolI, error) {
 			pool := model.Pool{}
 			err := k.cdc.Unmarshal(value, &pool)
@@ -116,7 +116,7 @@ func (k Keeper) GetPools(ctx sdk.Context) ([]poolmanagertypes.PoolI, error) {
 // utilizes the CosmWasmPool struct directly instead, which allows it to be serialized
 // in import/export genesis.
 func (k Keeper) GetPoolsSerializable(ctx sdk.Context) ([]poolmanagertypes.PoolI, error) {
-	return osmoutils.GatherValuesFromStorePrefix(
+	return oasisutils.GatherValuesFromStorePrefix(
 		ctx.KVStore(k.storeKey), types.PoolsKey, func(value []byte) (poolmanagertypes.PoolI, error) {
 			pool := model.CosmWasmPool{}
 			err := k.cdc.Unmarshal(value, &pool)
@@ -130,7 +130,7 @@ func (k Keeper) GetPoolsSerializable(ctx sdk.Context) ([]poolmanagertypes.PoolI,
 
 // GetPoolsWithWasmKeeper behaves the same as GetPools, but it also sets the WasmKeeper field of the pool.
 func (k Keeper) GetPoolsWithWasmKeeper(ctx sdk.Context) ([]poolmanagertypes.PoolI, error) {
-	return osmoutils.GatherValuesFromStorePrefix(
+	return oasisutils.GatherValuesFromStorePrefix(
 		ctx.KVStore(k.storeKey), types.PoolsKey, func(value []byte) (poolmanagertypes.PoolI, error) {
 			pool := model.CosmWasmPool{}
 			err := k.cdc.Unmarshal(value, &pool)

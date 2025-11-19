@@ -9,7 +9,7 @@ import (
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 )
 
 // constants
@@ -53,7 +53,7 @@ func (m MsgSetValidatorSetPreference) ValidateBasic() error {
 	}
 
 	// check that all the validator address are unique
-	containsDuplicate := osmoutils.ContainsDuplicate(validatorAddrs)
+	containsDuplicate := oasisutils.ContainsDuplicate(validatorAddrs)
 	if containsDuplicate {
 		return errors.New("The validator operator address are duplicated")
 	}
@@ -218,7 +218,7 @@ func (m MsgRedelegateValidatorSet) ValidateBasic() error {
 	}
 
 	// check that all the validator address are unique
-	containsDuplicate := osmoutils.ContainsDuplicate(validatorAddrs)
+	containsDuplicate := oasisutils.ContainsDuplicate(validatorAddrs)
 	if containsDuplicate {
 		return errors.New("The validator operator address are duplicated")
 	}

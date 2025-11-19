@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/accum"
+	"github.com/dubious-tom/oasis/oasisutils/accum"
 	events "github.com/dubious-tom/oasis/v31/x/poolmanager/events"
 
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"

@@ -10,7 +10,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/app/keepers"
 	"github.com/dubious-tom/oasis/v31/app/upgrades"
 	poolmanager "github.com/dubious-tom/oasis/v31/x/poolmanager"
@@ -72,13 +72,13 @@ func updateTakerFeeDistribution(ctx sdk.Context, poolManagerKeeper *poolmanager.
 	poolManagerKeeper.SetParam(ctx, poolmanagertypes.KeyDailyStakingRewardsSmoothingFactor, dailyStakingRewardsSmoothingFactor)
 
 	// Ensure new module account exists for non‑native taker fee burn bucket. Error if it already exists.
-	err := osmoutils.CreateModuleAccountByName(ctx, accountKeeper, txfeestypes.TakerFeeBurnName)
+	err := oasisutils.CreateModuleAccountByName(ctx, accountKeeper, txfeestypes.TakerFeeBurnName)
 	if err != nil {
 		return err
 	}
 
 	// Create the staking rewards smoothing buffer module account
-	err = osmoutils.CreateModuleAccountByName(ctx, accountKeeper, txfeestypes.TakerFeeStakingRewardsBuffer)
+	err = oasisutils.CreateModuleAccountByName(ctx, accountKeeper, txfeestypes.TakerFeeStakingRewardsBuffer)
 	if err != nil {
 		return err
 	}

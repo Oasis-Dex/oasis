@@ -10,7 +10,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/cosmwasm"
+	"github.com/dubious-tom/oasis/oasisutils/cosmwasm"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/transmuter"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/model"

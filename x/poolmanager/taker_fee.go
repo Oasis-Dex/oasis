@@ -11,7 +11,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
@@ -45,7 +45,7 @@ func (k Keeper) SetDenomPairTakerFee(ctx sdk.Context, denom0, denom1 string, tak
 		store.Delete(key)
 		return
 	} else {
-		osmoutils.MustSetDec(store, key, takerFee)
+		oasisutils.MustSetDec(store, key, takerFee)
 	}
 }
 
@@ -88,7 +88,7 @@ func (k Keeper) GetTradingPairTakerFee(ctx sdk.Context, tokenInDenom, tokenOutDe
 	key := types.FormatDenomTradePairKey(tokenInDenom, tokenOutDenom)
 
 	takerFee := &sdk.DecProto{}
-	found, err := osmoutils.Get(store, key, takerFee)
+	found, err := oasisutils.Get(store, key, takerFee)
 	if err != nil {
 		return oasismath.Dec{}, err
 	}
@@ -108,7 +108,7 @@ func (k Keeper) GetAllTradingPairTakerFees(ctx sdk.Context) ([]types.DenomPairTa
 	var takerFees []types.DenomPairTakerFee
 	for ; iterator.Valid(); iterator.Next() {
 		takerFee := &sdk.DecProto{}
-		osmoutils.MustGet(store, iterator.Key(), takerFee)
+		oasisutils.MustGet(store, iterator.Key(), takerFee)
 		tokenInDenom, tokenOutDenom, err := types.ParseDenomTradePairKey(iterator.Key())
 		if err != nil {
 			return nil, err
@@ -135,7 +135,7 @@ func (k Keeper) chargeTakerFee(ctx sdk.Context, tokenIn sdk.Coin, tokenOutDenom 
 	k.paramSpace.Get(ctx, types.KeyReducedTakerFeeByWhitelist, &reducedFeeWhitelist)
 
 	// Determine if eligible to bypass taker fee.
-	if osmoutils.Contains(reducedFeeWhitelist, sender.String()) {
+	if oasisutils.Contains(reducedFeeWhitelist, sender.String()) {
 		return tokenIn, sdk.Coin{Denom: tokenIn.Denom, Amount: zero}, nil
 	}
 
@@ -195,7 +195,7 @@ func CalcTakerFeeExactOut(tokenIn sdk.Coin, takerFee oasismath.Dec) (sdk.Coin, s
 // - An error if the total taker fee share percentage is greater than 1, or if there's an error in increasing the accumulator for the denomination pair.
 func (k Keeper) TakerFeeSkim(ctx sdk.Context, denomsInvolvedInRoute []string, totalTakerFees sdk.Coins) error {
 	// Sort the denoms involved in the route lexicographically.
-	osmoutils.SortSlice(denomsInvolvedInRoute)
+	oasisutils.SortSlice(denomsInvolvedInRoute)
 
 	// Retrieve the share agreements for denoms.
 	denomShareAgreements, alloyedAssetShareAgreements := k.getTakerFeeShareAgreements(denomsInvolvedInRoute)

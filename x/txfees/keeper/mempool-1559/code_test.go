@@ -10,7 +10,7 @@ import (
 	"gotest.tools/assert"
 
 	oasismath "github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/noapptest"
+	"github.com/dubious-tom/oasis/oasisutils/noapptest"
 )
 
 // TestUpdateBaseFee simulates the update of a base fee in Osmosis.

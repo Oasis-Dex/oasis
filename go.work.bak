@@ -4,7 +4,7 @@ use .
 
 use ./oasismath
 
-use ./osmoutils
+use ./oasisutils
 
 use ./x/ibc-hooks
 

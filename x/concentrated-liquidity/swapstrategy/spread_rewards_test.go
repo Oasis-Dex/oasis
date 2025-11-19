@@ -2,7 +2,7 @@ package swapstrategy_test
 
 import (
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/swapstrategy"
 )
 

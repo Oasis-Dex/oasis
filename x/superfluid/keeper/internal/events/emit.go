@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
 
@@ -57,7 +57,7 @@ func EmitSuperfluidDelegateEvent(ctx sdk.Context, lockId uint64, valAddress stri
 func newSuperfluidDelegateEvent(lockId uint64, valAddress string, lockCoins sdk.Coins) sdk.Event {
 	return sdk.NewEvent(
 		types.TypeEvtSuperfluidDelegate,
-		sdk.NewAttribute(types.AttributeLockId, osmoutils.Uint64ToString(lockId)),
+		sdk.NewAttribute(types.AttributeLockId, oasisutils.Uint64ToString(lockId)),
 		sdk.NewAttribute(types.AttributeLockAmount, lockCoins[0].Amount.String()),
 		sdk.NewAttribute(types.AttributeLockDenom, lockCoins[0].Denom),
 		sdk.NewAttribute(types.AttributeValidator, valAddress),
@@ -77,8 +77,8 @@ func EmitCreateFullRangePositionAndSuperfluidDelegateEvent(ctx sdk.Context, lock
 func newCreateFullRangePositionAndSuperfluidDelegateEvent(lockId, positionId uint64, valAddress string) sdk.Event {
 	return sdk.NewEvent(
 		types.TypeEvtCreateFullRangePositionAndSFDelegate,
-		sdk.NewAttribute(types.AttributeLockId, osmoutils.Uint64ToString(lockId)),
-		sdk.NewAttribute(types.AttributePositionId, osmoutils.Uint64ToString(positionId)),
+		sdk.NewAttribute(types.AttributeLockId, oasisutils.Uint64ToString(lockId)),
+		sdk.NewAttribute(types.AttributePositionId, oasisutils.Uint64ToString(positionId)),
 		sdk.NewAttribute(types.AttributeValidator, valAddress),
 	)
 }

@@ -10,8 +10,8 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	v1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
 )
 
@@ -26,12 +26,12 @@ func NewCmdSubmitUpdatePoolIncentivesProposal() *cobra.Command {
 				return err
 			}
 
-			gaugeIds, err := osmoutils.ParseUint64SliceFromString(args[0], ",")
+			gaugeIds, err := oasisutils.ParseUint64SliceFromString(args[0], ",")
 			if err != nil {
 				return err
 			}
 
-			weights, err := osmoutils.ParseSdkIntFromString(args[1], ",")
+			weights, err := oasisutils.ParseSdkIntFromString(args[1], ",")
 			if err != nil {
 				return err
 			}
@@ -85,12 +85,12 @@ func NewCmdSubmitReplacePoolIncentivesProposal() *cobra.Command {
 				return err
 			}
 
-			gaugeIds, err := osmoutils.ParseUint64SliceFromString(args[0], ",")
+			gaugeIds, err := oasisutils.ParseUint64SliceFromString(args[0], ",")
 			if err != nil {
 				return err
 			}
 
-			weights, err := osmoutils.ParseSdkIntFromString(args[1], ",")
+			weights, err := oasisutils.ParseSdkIntFromString(args[1], ",")
 			if err != nil {
 				return err
 			}

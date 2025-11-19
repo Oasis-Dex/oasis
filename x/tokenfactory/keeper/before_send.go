@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/x/tokenfactory/types"
 
 	errorsmod "cosmossdk.io/errors"
@@ -143,7 +143,7 @@ func (k Keeper) callBeforeSendListener(context context.Context, from, to sdk.Acc
 					BlockBeforeSend: types.BlockBeforeSendMsg{
 						From:   from.String(),
 						To:     to.String(),
-						Amount: osmoutils.CWCoinFromSDKCoin(coin),
+						Amount: oasisutils.CWCoinFromSDKCoin(coin),
 					},
 				}
 				msgBz, err = json.Marshal(msg)
@@ -152,7 +152,7 @@ func (k Keeper) callBeforeSendListener(context context.Context, from, to sdk.Acc
 					TrackBeforeSend: types.TrackBeforeSendMsg{
 						From:   from.String(),
 						To:     to.String(),
-						Amount: osmoutils.CWCoinFromSDKCoin(coin),
+						Amount: oasisutils.CWCoinFromSDKCoin(coin),
 					},
 				}
 				msgBz, err = json.Marshal(msg)

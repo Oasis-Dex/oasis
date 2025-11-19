@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/suite"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	v16 "github.com/dubious-tom/oasis/v31/app/upgrades/v16"
@@ -186,7 +186,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 
 				// Validate that cw pool module address is allowed to upload contract code
 				allowedAddresses := s.App.WasmKeeper.GetParams(s.Ctx).CodeUploadAccess.Addresses
-				isCwPoolModuleAddressAllowedUpload := osmoutils.Contains(allowedAddresses, s.App.AccountKeeper.GetModuleAddress(cosmwasmpooltypes.ModuleName).String())
+				isCwPoolModuleAddressAllowedUpload := oasisutils.Contains(allowedAddresses, s.App.AccountKeeper.GetModuleAddress(cosmwasmpooltypes.ModuleName).String())
 				s.Require().True(isCwPoolModuleAddressAllowedUpload)
 			},
 			func() {

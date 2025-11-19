@@ -9,7 +9,7 @@ import (
 
 	"cosmossdk.io/store/prefix"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	storetypes "cosmossdk.io/store/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -504,21 +504,21 @@ func (k Keeper) SetMaxPointsPerBlock(ctx sdk.Context, maxPoints uint64) error {
 func (k Keeper) GetInfoByPoolType(ctx sdk.Context) types.InfoByPoolType {
 	store := prefix.NewStore(ctx.KVStore(k.storeKey), types.KeyPrefixInfoByPoolType)
 	poolWeights := &types.InfoByPoolType{}
-	osmoutils.MustGet(store, types.KeyPrefixInfoByPoolType, poolWeights)
+	oasisutils.MustGet(store, types.KeyPrefixInfoByPoolType, poolWeights)
 	return *poolWeights
 }
 
 // SetInfoByPoolType sets the pool type information.
 func (k Keeper) SetInfoByPoolType(ctx sdk.Context, poolWeights types.InfoByPoolType) {
 	store := prefix.NewStore(ctx.KVStore(k.storeKey), types.KeyPrefixInfoByPoolType)
-	osmoutils.MustSet(store, types.KeyPrefixInfoByPoolType, &poolWeights)
+	oasisutils.MustSet(store, types.KeyPrefixInfoByPoolType, &poolWeights)
 }
 
 // GetAllProtocolRevenue returns all types of protocol revenue (txfees, taker fees, and cyclic arb profits), as well as the block height from which we started accounting
 // for each of these revenue sources.
 func (k Keeper) GetAllProtocolRevenue(ctx sdk.Context) types.AllProtocolRevenue {
 	currentCyclicArb := k.GetAllProfits(ctx)
-	currentCyclicArbCoins := osmoutils.ConvertCoinArrayToCoins(currentCyclicArb)
+	currentCyclicArbCoins := oasisutils.ConvertCoinArrayToCoins(currentCyclicArb)
 
 	cyclicArbTracker := types.CyclicArbTracker{
 		CyclicArb:                  currentCyclicArbCoins.Sub(k.GetCyclicArbProfitTrackerValue(ctx)...),

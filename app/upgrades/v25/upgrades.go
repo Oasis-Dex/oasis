@@ -7,7 +7,7 @@ import (
 
 	auctiontypes "github.com/skip-mev/block-sdk/v2/x/auction/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -74,7 +74,7 @@ func CreateUpgradeHandler(
 		}
 
 		// Ensure the auction module account is properly created to avoid sniping
-		err = osmoutils.CreateModuleAccountByName(ctx, keepers.AccountKeeper, auctiontypes.ModuleName)
+		err = oasisutils.CreateModuleAccountByName(ctx, keepers.AccountKeeper, auctiontypes.ModuleName)
 		if err != nil {
 			return nil, err
 		}

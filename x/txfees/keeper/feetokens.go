@@ -10,7 +10,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	osmoutils "github.com/osmosis-labs/osmosis/osmoutils"
+	oasisutils "github.com/dubious-tom/oasis/oasisutils"
 )
 
 // ConvertToBaseToken converts a fee amount in a whitelisted fee token to the base fee token amount.
@@ -195,7 +195,7 @@ func (k Keeper) SetFeeTokens(ctx sdk.Context, feetokens []types.FeeToken) error 
 func (k Keeper) SenderValidationSetFeeTokens(ctx sdk.Context, sender string, feetokens []types.FeeToken) error {
 	whitelistedAddresses := k.GetParams(ctx).WhitelistedFeeTokenSetters
 
-	isWhitelisted := osmoutils.Contains(whitelistedAddresses, sender)
+	isWhitelisted := oasisutils.Contains(whitelistedAddresses, sender)
 	if !isWhitelisted {
 		return errorsmod.Wrapf(types.ErrNotWhitelistedFeeTokenSetter, "%s", sender)
 	}

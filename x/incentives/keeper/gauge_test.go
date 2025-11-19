@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/suite"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	incentiveskeeper "github.com/dubious-tom/oasis/v31/x/incentives/keeper"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
@@ -906,7 +906,7 @@ func (s *KeeperTestSuite) createGaugeNoRestrictions(isPerpetual bool, coins sdk.
 
 // validates that there is not gauge with the given ID in the slice
 func (s *KeeperTestSuite) validateNoGaugeIDInSlice(slice []types.Gauge, gaugeID uint64) {
-	gaugeMatch := osmoutils.Filter(func(gauge types.Gauge) bool {
+	gaugeMatch := oasisutils.Filter(func(gauge types.Gauge) bool {
 		return gauge.Id == gaugeID
 	}, slice)
 	// No gauge matched ID.

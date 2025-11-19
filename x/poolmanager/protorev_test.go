@@ -4,7 +4,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 )
 
 func (s *KeeperTestSuite) TestGetTakerFeeTrackerForStakersAndCommunityPool() {
@@ -63,10 +63,10 @@ func (s *KeeperTestSuite) TestGetTakerFeeTrackerForStakersAndCommunityPool() {
 
 			expectedFinalTakerFeeForStakers := []sdk.Coin{}
 			expectedFinalTakerFeeForCommunityPool := []sdk.Coin{}
-			firstTakerFeeForStakersCoins := osmoutils.ConvertCoinArrayToCoins(actualFirstTakerFeeForStakers)
-			firstTakerFeeForCommunityPoolCoins := osmoutils.ConvertCoinArrayToCoins(actualFirstTakerFeeForCommunityPool)
-			secondTakerFeeForStakersCoins := osmoutils.ConvertCoinArrayToCoins(tc.secondTakerFeeForStakers)
-			secondTakerFeeForCommunityPoolCoins := osmoutils.ConvertCoinArrayToCoins(tc.secondTakerFeeForCommunityPool)
+			firstTakerFeeForStakersCoins := oasisutils.ConvertCoinArrayToCoins(actualFirstTakerFeeForStakers)
+			firstTakerFeeForCommunityPoolCoins := oasisutils.ConvertCoinArrayToCoins(actualFirstTakerFeeForCommunityPool)
+			secondTakerFeeForStakersCoins := oasisutils.ConvertCoinArrayToCoins(tc.secondTakerFeeForStakers)
+			secondTakerFeeForCommunityPoolCoins := oasisutils.ConvertCoinArrayToCoins(tc.secondTakerFeeForCommunityPool)
 
 			expectedFinalTakerFeeForStakers = firstTakerFeeForStakersCoins.Add(secondTakerFeeForStakersCoins...)
 			expectedFinalTakerFeeForCommunityPool = firstTakerFeeForCommunityPoolCoins.Add(secondTakerFeeForCommunityPoolCoins...)
@@ -169,8 +169,8 @@ func (s *KeeperTestSuite) TestUpdateTakerFeeTrackerForStakersAndCommunityPool() 
 
 			expectedFinalTakerFeeForStakers := []sdk.Coin{}
 			expectedFinalTakerFeeForCommunityPool := []sdk.Coin{}
-			initialTakerFeeForStakersCoins := osmoutils.ConvertCoinArrayToCoins(tc.initialTakerFeeForStakers)
-			initialTakerFeeForCommunityPoolCoins := osmoutils.ConvertCoinArrayToCoins(tc.initialTakerFeeForCommunityPool)
+			initialTakerFeeForStakersCoins := oasisutils.ConvertCoinArrayToCoins(tc.initialTakerFeeForStakers)
+			initialTakerFeeForCommunityPoolCoins := oasisutils.ConvertCoinArrayToCoins(tc.initialTakerFeeForCommunityPool)
 
 			expectedFinalTakerFeeForStakers = initialTakerFeeForStakersCoins.Add(sdk.NewCoins(tc.increaseTakerFeeForStakersBy)...)
 			expectedFinalTakerFeeForCommunityPool = initialTakerFeeForCommunityPoolCoins.Add(sdk.NewCoins(tc.increaseTakerFeeForCommunityPoolBy)...)

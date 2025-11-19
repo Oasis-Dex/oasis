@@ -3,7 +3,7 @@ package valsetprefcli
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"
 )

@@ -10,7 +10,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client/flags"
 	"github.com/spf13/cobra"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	poolmanager "github.com/dubious-tom/oasis/v31/x/poolmanager/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/twap/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/twap/types"

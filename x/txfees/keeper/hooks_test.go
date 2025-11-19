@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -355,7 +355,7 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 				name:               "same denom in balance as denomToSwapTo - no-op",
 				denomToSwapTo:      defaultTxFeesDenom,
 				poolCoins:          defaultPoolCoins,
-				preFundCoins:       osmoutils.FilterDenoms(defaultPoolCoins, []string{defaultTxFeesDenom}),
+				preFundCoins:       oasisutils.FilterDenoms(defaultPoolCoins, []string{defaultTxFeesDenom}),
 				protoRevLinkDenoms: defaultProtorevLinkDenoms,
 
 				// Swap did not happen but denomToSwapTo was already in balance.

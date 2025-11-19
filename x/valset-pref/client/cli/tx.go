@@ -10,8 +10,8 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"
 )
 
@@ -125,7 +125,7 @@ func ValidateValAddrAndWeight(args []string) ([]types.ValidatorPreference, error
 	var valAddrs []string
 	valAddrs = append(valAddrs, strings.Split(args[1], ",")...)
 
-	weights, err := osmoutils.ParseSdkDecFromString(args[2], ",")
+	weights, err := oasisutils.ParseSdkDecFromString(args[2], ",")
 	if err != nil {
 		return nil, err
 	}

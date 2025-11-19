@@ -1,6 +1,6 @@
 package types
 
-import "github.com/osmosis-labs/osmosis/osmoutils/observability"
+import "github.com/dubious-tom/oasis/oasisutils/observability"
 
 var (
 	// epoch_hook_failed

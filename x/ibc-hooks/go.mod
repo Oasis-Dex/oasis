@@ -18,7 +18,7 @@ require (
 	github.com/cosmos/ibc-go/v8 v8.7.0
 	github.com/grpc-ecosystem/grpc-gateway v1.16.0
 	github.com/dubious-tom/oasis/oasismath v0.0.19
-	github.com/osmosis-labs/osmosis/osmoutils v0.0.19
+	github.com/dubious-tom/oasis/oasisutils v0.0.19
 	github.com/spf13/cobra v1.8.1
 	google.golang.org/grpc v1.70.0
 	google.golang.org/protobuf v1.36.4
@@ -216,6 +216,6 @@ replace (
 	github.com/cosmos/cosmos-sdk => github.com/osmosis-labs/cosmos-sdk v0.50.14-v30-osmo
 
 // Local replaces commented for development
-// github.com/osmosis-labs/osmosis/osmoutils => ../../osmoutils
+// github.com/dubious-tom/oasis/oasisutils => ../../oasisutils
 // github.com/osmosis-labs/osmosis/v19 => ./../
 )

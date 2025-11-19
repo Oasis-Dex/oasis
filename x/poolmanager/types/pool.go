@@ -5,7 +5,7 @@ import (
 	proto "github.com/cosmos/gogoproto/proto"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 )
 
 var MaxPoolId uint64 = 99_999_999_999
@@ -41,5 +41,5 @@ type PoolI interface {
 
 // NewPoolAddress returns an address for a pool from a given id.
 func NewPoolAddress(poolId uint64) sdk.AccAddress {
-	return osmoutils.NewModuleAddressWithPrefix(ModuleName, "pool", sdk.Uint64ToBigEndian(poolId))
+	return oasisutils.NewModuleAddressWithPrefix(ModuleName, "pool", sdk.Uint64ToBigEndian(poolId))
 }

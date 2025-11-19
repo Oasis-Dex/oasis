@@ -9,7 +9,7 @@ import (
 	types "github.com/cosmos/cosmos-sdk/codec/types"
 	_ "github.com/cosmos/gogoproto/gogoproto"
 	proto "github.com/cosmos/gogoproto/proto"
-	accum "github.com/osmosis-labs/osmosis/osmoutils/accum"
+	accum "github.com/dubious-tom/oasis/oasisutils/accum"
 	model "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	types1 "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	io "io"

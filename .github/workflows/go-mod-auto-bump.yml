@@ -1,5 +1,5 @@
 # This workflow is manually triggered to update go.mod of:
-# * osmoutils
+# * oasisutils
 # * oasismath
 # * x/ibc-hooks
 # * x/epochs

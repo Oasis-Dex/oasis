@@ -11,7 +11,7 @@ import (
 	"github.com/cosmos/gogoproto/proto"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"
@@ -33,7 +33,7 @@ type ValRatio struct {
 // SetValidatorSetPreferences sets a new valset position for a delegator in modules state.
 func (k Keeper) SetValidatorSetPreferences(ctx sdk.Context, delegator string, validators types.ValidatorSetPreferences) {
 	store := ctx.KVStore(k.storeKey)
-	osmoutils.MustSet(store, []byte(delegator), &validators)
+	oasisutils.MustSet(store, []byte(delegator), &validators)
 }
 
 // GetValidatorSetPreference returns the existing valset position for a delegator.

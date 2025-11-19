@@ -9,7 +9,7 @@ import (
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
+	"github.com/dubious-tom/oasis/oasisutils/coinutil"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"

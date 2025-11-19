@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-metrics"
 
 	"github.com/dubious-tom/oasis/oasismath"
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 	epochstypes "github.com/osmosis-labs/osmosis/x/epochs/types"
@@ -46,7 +46,7 @@ func (k Keeper) AfterEpochEnd(ctx sdk.Context, epochIdentifier string, epochNumb
 
 	// Now that the rewards have been swapped, transfer any base denom existing in the non-native tx fee collector to the smoothing buffer for gradual distribution to stakers
 	baseDenomCoins := sdk.NewCoins(k.bankKeeper.GetBalance(ctx, nonNativefeeTokenCollectorAddress, defaultFeesDenom))
-	err := osmoutils.ApplyFuncIfNoError(ctx, func(cacheCtx sdk.Context) error {
+	err := oasisutils.ApplyFuncIfNoError(ctx, func(cacheCtx sdk.Context) error {
 		err := k.bankKeeper.SendCoinsFromModuleToModule(ctx, txfeestypes.NonNativeTxFeeCollectorName, txfeestypes.TakerFeeStakingRewardsBuffer, baseDenomCoins)
 		return err
 	})
@@ -335,7 +335,7 @@ func (k Keeper) swapNonNativeFeeToDenom(ctx sdk.Context, denomToSwapTo string, f
 		}
 
 		// Do the swap of this fee token denom to base denom.
-		err = osmoutils.ApplyFuncIfNoErrorLogToDebug(ctx, func(cacheCtx sdk.Context) error {
+		err = oasisutils.ApplyFuncIfNoErrorLogToDebug(ctx, func(cacheCtx sdk.Context) error {
 			// We allow full slippage. There's not really an effective way to bound slippage until TWAP's land,
 			// but even then the point is a bit moot.
 			// The only thing that could be done is a costly griefing attack to reduce the amount of osmo given as tx fees.
@@ -511,7 +511,7 @@ func isDenomWhitelisted(denom string, communityPoolDenomWhitelist []string) bool
 }
 
 func applyFuncIfNoErrorAndLog[S fmt.Stringer](ctx sdk.Context, f func(sdk.Context) error, metricName string, coins S) {
-	err := osmoutils.ApplyFuncIfNoError(ctx, f)
+	err := oasisutils.ApplyFuncIfNoError(ctx, f)
 	if err != nil {
 		incTelementryCounter(metricName, coins.String(), err.Error())
 	}

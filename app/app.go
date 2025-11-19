@@ -70,7 +70,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils"
+	"github.com/dubious-tom/oasis/oasisutils"
 
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	nodeservice "github.com/cosmos/cosmos-sdk/client/grpc/node"
@@ -239,8 +239,8 @@ func init() {
 // This is done to ensure they can be built without depending on at compilation time and thus imported by other chains
 // This should always be called before any other function to avoid inconsistent data
 func initReusablePackageInjections() {
-	// Inject ClawbackVestingAccount account type into osmoutils
-	osmoutils.OsmoUtilsExtraAccountTypes = map[reflect.Type]struct{}{
+	// Inject ClawbackVestingAccount account type into oasisutils
+	oasisutils.OsmoUtilsExtraAccountTypes = map[reflect.Type]struct{}{
 		reflect.TypeOf(&vestingtypes.ClawbackVestingAccount{}): {},
 	}
 }

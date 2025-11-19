@@ -3,7 +3,7 @@ package cli_test
 import (
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
+	"github.com/dubious-tom/oasis/oasisutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/tokenfactory/client/cli"
 	"github.com/dubious-tom/oasis/v31/x/tokenfactory/types"
 )

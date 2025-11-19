@@ -54,7 +54,7 @@ jobs:
           go list \
             ./... \
             ./oasismath/... \
-            ./osmoutils/... \
+            ./oasisutils/... \
             ./x/ibc-hooks/...\
             ./x/epochs \
             | grep -E -v 'tests/simulator|e2e' \

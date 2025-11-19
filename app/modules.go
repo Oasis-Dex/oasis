@@ -69,7 +69,7 @@ import (
 	"github.com/skip-mev/block-sdk/v2/x/auction"
 	auctiontypes "github.com/skip-mev/block-sdk/v2/x/auction/types"
 
-	"github.com/osmosis-labs/osmosis/osmoutils/partialord"
+	"github.com/dubious-tom/oasis/oasisutils/partialord"
 	smartaccount "github.com/dubious-tom/oasis/v31/x/smart-account"
 	smartaccounttypes "github.com/dubious-tom/oasis/v31/x/smart-account/types"
 
