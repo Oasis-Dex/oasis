@@ -7,9 +7,9 @@ import (
 	legacysimulationtype "github.com/cosmos/cosmos-sdk/types/simulation"
 
 	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/v31/simulation/simtypes"
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/keeper"
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	"github.com/dubious-tom/oasis/v31/simulation/simtypes"
+	"github.com/dubious-tom/oasis/v31/x/lockup/keeper"
+	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )

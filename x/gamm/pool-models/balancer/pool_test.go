@@ -12,11 +12,11 @@ import (
 
 	"github.com/osmosis-labs/osmosis/osmomath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
-	appparams "github.com/osmosis-labs/osmosis/v31/app/params"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/pool-models/balancer"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/pool-models/internal/test_helpers"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/types"
-	poolmanagertypes "github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
+	appparams "github.com/dubious-tom/oasis/v31/app/params"
+	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
+	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/internal/test_helpers"
+	"github.com/dubious-tom/oasis/v31/x/gamm/types"
+	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
 var (

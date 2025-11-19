@@ -7,8 +7,8 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/module"
 
-	"github.com/osmosis-labs/osmosis/v31/app/keepers"
-	"github.com/osmosis-labs/osmosis/v31/app/upgrades"
+	"github.com/dubious-tom/oasis/v31/app/keepers"
+	"github.com/dubious-tom/oasis/v31/app/upgrades"
 )
 
 func CreateUpgradeHandler(

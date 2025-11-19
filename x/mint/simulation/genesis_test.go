@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	"github.com/osmosis-labs/osmosis/v31/x/mint/simulation"
-	"github.com/osmosis-labs/osmosis/v31/x/mint/types"
+	"github.com/dubious-tom/oasis/v31/x/mint/simulation"
+	"github.com/dubious-tom/oasis/v31/x/mint/types"
 
 	"github.com/cosmos/cosmos-sdk/codec"
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"

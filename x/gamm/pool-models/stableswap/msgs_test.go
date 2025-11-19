@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	appParams "github.com/osmosis-labs/osmosis/v31/app/params"
-	stableswap "github.com/osmosis-labs/osmosis/v31/x/gamm/pool-models/stableswap"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/types"
+	appParams "github.com/dubious-tom/oasis/v31/app/params"
+	stableswap "github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
+	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
 
 func baseCreatePoolMsgGen(sender sdk.AccAddress) *stableswap.MsgCreateStableswapPool {

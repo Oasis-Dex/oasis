@@ -5,13 +5,13 @@ import (
 	"testing"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	"github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
+	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
-	poolmanagerqueryproto "github.com/osmosis-labs/osmosis/v31/x/poolmanager/client/queryproto"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
+	poolmanagerqueryproto "github.com/dubious-tom/oasis/v31/x/poolmanager/client/queryproto"
 )
 
 type QueryTestSuite struct {

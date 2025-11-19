@@ -12,7 +12,7 @@ import (
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
 )
 
 type UpgradeTestSuite struct {

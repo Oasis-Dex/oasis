@@ -1,4 +1,4 @@
-module github.com/osmosis-labs/osmosis/v31
+module github.com/dubious-tom/oasis/v31
 
 go 1.23.4
 

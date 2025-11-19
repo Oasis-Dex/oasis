@@ -34,10 +34,10 @@ import (
 	"github.com/stretchr/testify/suite"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	"github.com/osmosis-labs/osmosis/v31/app"
+	"github.com/dubious-tom/oasis/v31/app"
 
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/pool-models/balancer"
-	gammtypes "github.com/osmosis-labs/osmosis/v31/x/gamm/types"
+	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
+	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
 
@@ -47,10 +47,10 @@ import (
 
 	"github.com/cosmos/cosmos-sdk/types/module"
 
-	lockupkeeper "github.com/osmosis-labs/osmosis/v31/x/lockup/keeper"
-	lockuptypes "github.com/osmosis-labs/osmosis/v31/x/lockup/types"
-	minttypes "github.com/osmosis-labs/osmosis/v31/x/mint/types"
-	poolmanagertypes "github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
+	lockupkeeper "github.com/dubious-tom/oasis/v31/x/lockup/keeper"
+	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
+	minttypes "github.com/dubious-tom/oasis/v31/x/mint/types"
+	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
 type KeeperTestHelper struct {

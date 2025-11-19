@@ -1,7 +1,7 @@
 package keeper
 
 import (
-	"github.com/osmosis-labs/osmosis/v31/x/superfluid/types"
+	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )

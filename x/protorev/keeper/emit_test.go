@@ -9,9 +9,9 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	appparams "github.com/osmosis-labs/osmosis/v31/app/params"
-	"github.com/osmosis-labs/osmosis/v31/x/protorev/keeper"
-	"github.com/osmosis-labs/osmosis/v31/x/protorev/types"
+	appparams "github.com/dubious-tom/oasis/v31/app/params"
+	"github.com/dubious-tom/oasis/v31/x/protorev/keeper"
+	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
 
 func (s *KeeperTestSuite) TestBackRunEvent() {

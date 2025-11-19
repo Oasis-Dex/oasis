@@ -10,14 +10,14 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	"github.com/osmosis-labs/osmosis/v31/x/incentives"
-	"github.com/osmosis-labs/osmosis/v31/x/incentives/types"
-	incentivestypes "github.com/osmosis-labs/osmosis/v31/x/incentives/types"
+	"github.com/dubious-tom/oasis/v31/x/incentives"
+	"github.com/dubious-tom/oasis/v31/x/incentives/types"
+	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
 
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
 
-	appParams "github.com/osmosis-labs/osmosis/v31/app/params"
-	lockuptypes "github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	appParams "github.com/dubious-tom/oasis/v31/app/params"
+	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
 // TestMsgCreateGauge tests if valid/invalid create gauge messages are properly validated/invalidated

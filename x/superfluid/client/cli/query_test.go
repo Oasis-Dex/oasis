@@ -12,8 +12,8 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
-	"github.com/osmosis-labs/osmosis/v31/x/superfluid/types"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
+	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
 
 type QueryTestSuite struct {

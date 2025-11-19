@@ -6,10 +6,10 @@ import (
 	"sort"
 	"strings"
 
-	cltypes "github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/types"
-	"github.com/osmosis-labs/osmosis/v31/x/superfluid/keeper"
-	"github.com/osmosis-labs/osmosis/v31/x/superfluid/keeper/internal/events"
-	"github.com/osmosis-labs/osmosis/v31/x/superfluid/types"
+	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
+	"github.com/dubious-tom/oasis/v31/x/superfluid/keeper"
+	"github.com/dubious-tom/oasis/v31/x/superfluid/keeper/internal/events"
+	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )

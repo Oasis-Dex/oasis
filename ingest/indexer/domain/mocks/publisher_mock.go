@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	indexerdomain "github.com/osmosis-labs/osmosis/v31/ingest/indexer/domain"
+	indexerdomain "github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 )
 
 // PublisherMock is a mock for Publisher.

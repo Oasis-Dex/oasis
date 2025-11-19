@@ -27,12 +27,12 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/module"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/v31/simulation/simtypes"
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/client/cli"
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/keeper"
+	"github.com/dubious-tom/oasis/v31/simulation/simtypes"
+	"github.com/dubious-tom/oasis/v31/x/lockup/client/cli"
+	"github.com/dubious-tom/oasis/v31/x/lockup/keeper"
 
-	simulation "github.com/osmosis-labs/osmosis/v31/x/lockup/simulation"
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	simulation "github.com/dubious-tom/oasis/v31/x/lockup/simulation"
+	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
 var (

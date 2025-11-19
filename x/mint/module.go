@@ -25,10 +25,10 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/module"
 	simtypes "github.com/cosmos/cosmos-sdk/types/simulation"
 
-	"github.com/osmosis-labs/osmosis/v31/x/mint/client/cli"
-	"github.com/osmosis-labs/osmosis/v31/x/mint/keeper"
-	"github.com/osmosis-labs/osmosis/v31/x/mint/simulation"
-	"github.com/osmosis-labs/osmosis/v31/x/mint/types"
+	"github.com/dubious-tom/oasis/v31/x/mint/client/cli"
+	"github.com/dubious-tom/oasis/v31/x/mint/keeper"
+	"github.com/dubious-tom/oasis/v31/x/mint/simulation"
+	"github.com/dubious-tom/oasis/v31/x/mint/types"
 )
 
 var (

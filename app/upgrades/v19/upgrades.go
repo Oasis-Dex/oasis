@@ -8,13 +8,13 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/module"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	gammtypes "github.com/osmosis-labs/osmosis/v31/x/gamm/types"
+	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 
-	"github.com/osmosis-labs/osmosis/v31/app/keepers"
-	"github.com/osmosis-labs/osmosis/v31/app/upgrades"
-	poolmanagertypes "github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
+	"github.com/dubious-tom/oasis/v31/app/keepers"
+	"github.com/dubious-tom/oasis/v31/app/upgrades"
+	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
-	v18 "github.com/osmosis-labs/osmosis/v31/app/upgrades/v18"
+	v18 "github.com/dubious-tom/oasis/v31/app/upgrades/v18"
 )
 
 const lastPoolToCorrect = v18.FirstCLPoolId - 1

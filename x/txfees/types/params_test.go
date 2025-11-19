@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	appParams "github.com/osmosis-labs/osmosis/v31/app/params"
-	"github.com/osmosis-labs/osmosis/v31/x/txfees/types"
+	appParams "github.com/dubious-tom/oasis/v31/app/params"
+	"github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
 
 const (

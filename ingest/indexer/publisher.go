@@ -3,8 +3,8 @@ package indexer
 import (
 	"context"
 
-	"github.com/osmosis-labs/osmosis/v31/ingest/indexer/domain"
-	service "github.com/osmosis-labs/osmosis/v31/ingest/indexer/service/client"
+	"github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
+	service "github.com/dubious-tom/oasis/v31/ingest/indexer/service/client"
 )
 
 // indexerIngester is an implementation of domain.Publisher.

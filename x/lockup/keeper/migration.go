@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )

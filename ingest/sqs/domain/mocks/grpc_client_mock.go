@@ -3,8 +3,8 @@ package mocks
 import (
 	"context"
 
-	"github.com/osmosis-labs/osmosis/v31/ingest/sqs/domain"
-	ingesttypes "github.com/osmosis-labs/osmosis/v31/ingest/types"
+	"github.com/dubious-tom/oasis/v31/ingest/sqs/domain"
+	ingesttypes "github.com/dubious-tom/oasis/v31/ingest/types"
 )
 
 type GRPCClientMock struct {

@@ -12,9 +12,9 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	commondomain "github.com/osmosis-labs/osmosis/v31/ingest/common/domain"
-	"github.com/osmosis-labs/osmosis/v31/ingest/sqs/domain"
-	"github.com/osmosis-labs/osmosis/v31/ingest/sqs/service/blockprocessor"
+	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
+	"github.com/dubious-tom/oasis/v31/ingest/sqs/domain"
+	"github.com/dubious-tom/oasis/v31/ingest/sqs/service/blockprocessor"
 )
 
 var _ storetypes.ABCIListener = (*sqsStreamingService)(nil)

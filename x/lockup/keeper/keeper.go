@@ -5,7 +5,7 @@ import (
 
 	"cosmossdk.io/log"
 
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 
 	storetypes "cosmossdk.io/store/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"

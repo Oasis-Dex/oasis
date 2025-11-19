@@ -8,14 +8,14 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	appparams "github.com/osmosis-labs/osmosis/v31/app/params"
-	cl "github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity"
-	clmodel "github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/model"
-	"github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/types"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/pool-models/balancer"
-	lockuptypes "github.com/osmosis-labs/osmosis/v31/x/lockup/types"
-	poolmanagertypes "github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
-	sftypes "github.com/osmosis-labs/osmosis/v31/x/superfluid/types"
+	appparams "github.com/dubious-tom/oasis/v31/app/params"
+	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
+	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
+	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
+	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
+	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
+	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
+	sftypes "github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
 
 func (s *KeeperTestSuite) TestInitializePool() {

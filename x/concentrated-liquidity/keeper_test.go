@@ -13,16 +13,16 @@ import (
 	"github.com/osmosis-labs/osmosis/osmomath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
-	concentrated_liquidity "github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity"
-	"github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/clmocks"
-	"github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/math"
-	"github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/model"
-	"github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/types"
-	poolmanagertypes "github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
+	concentrated_liquidity "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
+	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/clmocks"
+	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
+	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
+	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
+	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
-	cl "github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity"
+	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
 )
 
 var (

@@ -1,7 +1,7 @@
 package passthroughdomain
 
 import (
-	"github.com/osmosis-labs/osmosis/v31/ingest/types/json" // TODO
+	"github.com/dubious-tom/oasis/v31/ingest/types/json" // TODO
 )
 
 // PoolFee represents the fees data of a pool.

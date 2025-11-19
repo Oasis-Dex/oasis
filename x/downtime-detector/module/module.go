@@ -15,12 +15,12 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/module"
 
-	downtimedetector "github.com/osmosis-labs/osmosis/v31/x/downtime-detector"
-	downtimeclient "github.com/osmosis-labs/osmosis/v31/x/downtime-detector/client"
-	downtimecli "github.com/osmosis-labs/osmosis/v31/x/downtime-detector/client/cli"
-	"github.com/osmosis-labs/osmosis/v31/x/downtime-detector/client/grpc"
-	"github.com/osmosis-labs/osmosis/v31/x/downtime-detector/client/queryproto"
-	"github.com/osmosis-labs/osmosis/v31/x/downtime-detector/types"
+	downtimedetector "github.com/dubious-tom/oasis/v31/x/downtime-detector"
+	downtimeclient "github.com/dubious-tom/oasis/v31/x/downtime-detector/client"
+	downtimecli "github.com/dubious-tom/oasis/v31/x/downtime-detector/client/cli"
+	"github.com/dubious-tom/oasis/v31/x/downtime-detector/client/grpc"
+	"github.com/dubious-tom/oasis/v31/x/downtime-detector/client/queryproto"
+	"github.com/dubious-tom/oasis/v31/x/downtime-detector/types"
 )
 
 var (

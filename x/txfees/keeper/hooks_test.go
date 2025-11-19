@@ -8,10 +8,10 @@ import (
 
 	"github.com/osmosis-labs/osmosis/osmomath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
-	gammtypes "github.com/osmosis-labs/osmosis/v31/x/gamm/types"
-	poolmanagertypes "github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
-	"github.com/osmosis-labs/osmosis/v31/x/txfees/types"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
+	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
+	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
+	"github.com/dubious-tom/oasis/v31/x/txfees/types"
 
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	"github.com/cosmos/cosmos-sdk/x/bank/testutil"

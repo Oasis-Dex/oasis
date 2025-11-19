@@ -8,9 +8,9 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
-	"github.com/osmosis-labs/osmosis/v31/wasmbinding"
-	"github.com/osmosis-labs/osmosis/v31/wasmbinding/bindings"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
+	"github.com/dubious-tom/oasis/v31/wasmbinding"
+	"github.com/dubious-tom/oasis/v31/wasmbinding/bindings"
 
 	"github.com/stretchr/testify/require"
 )

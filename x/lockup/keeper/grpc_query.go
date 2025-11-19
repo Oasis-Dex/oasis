@@ -10,7 +10,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
 var _ types.QueryServer = Querier{}

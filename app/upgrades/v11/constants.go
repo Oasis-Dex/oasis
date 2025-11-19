@@ -3,7 +3,7 @@ package v11
 import (
 	store "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/v31/app/upgrades"
+	"github.com/dubious-tom/oasis/v31/app/upgrades"
 )
 
 // UpgradeName defines the on-chain upgrade name for the Osmosis v11 upgrade.

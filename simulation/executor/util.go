@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/v31/simulation/simtypes"
+	"github.com/dubious-tom/oasis/v31/simulation/simtypes"
 )
 
 //nolint:unparam

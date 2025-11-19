@@ -24,14 +24,14 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/module"
 
-	"github.com/osmosis-labs/osmosis/v31/simulation/simtypes"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/client/cli"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/keeper"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/pool-models/balancer"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/pool-models/stableswap"
-	simulation "github.com/osmosis-labs/osmosis/v31/x/gamm/simulation"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/types"
-	"github.com/osmosis-labs/osmosis/v31/x/gamm/v2types"
+	"github.com/dubious-tom/oasis/v31/simulation/simtypes"
+	"github.com/dubious-tom/oasis/v31/x/gamm/client/cli"
+	"github.com/dubious-tom/oasis/v31/x/gamm/keeper"
+	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
+	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
+	simulation "github.com/dubious-tom/oasis/v31/x/gamm/simulation"
+	"github.com/dubious-tom/oasis/v31/x/gamm/types"
+	"github.com/dubious-tom/oasis/v31/x/gamm/v2types"
 )
 
 var (

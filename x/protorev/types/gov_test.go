@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/v31/app/apptesting"
-	"github.com/osmosis-labs/osmosis/v31/x/protorev/types"
+	"github.com/dubious-tom/oasis/v31/app/apptesting"
+	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
 
 type GovTestSuite struct {

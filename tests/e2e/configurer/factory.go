@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/v31/tests/e2e/configurer/chain"
-	"github.com/osmosis-labs/osmosis/v31/tests/e2e/containers"
-	"github.com/osmosis-labs/osmosis/v31/tests/e2e/initialization"
+	"github.com/dubious-tom/oasis/v31/tests/e2e/configurer/chain"
+	"github.com/dubious-tom/oasis/v31/tests/e2e/containers"
+	"github.com/dubious-tom/oasis/v31/tests/e2e/initialization"
 )
 
 type Configurer interface {

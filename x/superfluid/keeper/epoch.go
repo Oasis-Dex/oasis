@@ -10,13 +10,13 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/osmosis-labs/osmosis/osmoutils"
-	cl "github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity"
-	"github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/model"
-	cltypes "github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/types"
-	gammtypes "github.com/osmosis-labs/osmosis/v31/x/gamm/types"
-	incentivestypes "github.com/osmosis-labs/osmosis/v31/x/incentives/types"
-	lockuptypes "github.com/osmosis-labs/osmosis/v31/x/lockup/types"
-	"github.com/osmosis-labs/osmosis/v31/x/superfluid/types"
+	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
+	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
+	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
+	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
+	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
+	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
+	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
 
 func (k Keeper) AfterEpochEnd(ctx sdk.Context, epochIdentifier string, _ int64) error {

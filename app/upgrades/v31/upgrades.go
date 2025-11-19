@@ -11,12 +11,12 @@ import (
 
 	"github.com/osmosis-labs/osmosis/osmomath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
-	"github.com/osmosis-labs/osmosis/v31/app/keepers"
-	"github.com/osmosis-labs/osmosis/v31/app/upgrades"
-	poolmanager "github.com/osmosis-labs/osmosis/v31/x/poolmanager"
-	poolmanagertypes "github.com/osmosis-labs/osmosis/v31/x/poolmanager/types"
-	txfeeskeeper "github.com/osmosis-labs/osmosis/v31/x/txfees/keeper"
-	txfeestypes "github.com/osmosis-labs/osmosis/v31/x/txfees/types"
+	"github.com/dubious-tom/oasis/v31/app/keepers"
+	"github.com/dubious-tom/oasis/v31/app/upgrades"
+	poolmanager "github.com/dubious-tom/oasis/v31/x/poolmanager"
+	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
+	txfeeskeeper "github.com/dubious-tom/oasis/v31/x/txfees/keeper"
+	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
 
 func CreateUpgradeHandler(

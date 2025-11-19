@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/osmosis-labs/osmosis/osmomath"
-	simapp "github.com/osmosis-labs/osmosis/v31/app"
-	"github.com/osmosis-labs/osmosis/v31/x/mint/simulation"
-	"github.com/osmosis-labs/osmosis/v31/x/mint/types"
+	simapp "github.com/dubious-tom/oasis/v31/app"
+	"github.com/dubious-tom/oasis/v31/x/mint/simulation"
+	"github.com/dubious-tom/oasis/v31/x/mint/types"
 
 	"github.com/cosmos/cosmos-sdk/types/kv"
 )

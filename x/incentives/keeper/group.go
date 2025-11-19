@@ -9,8 +9,8 @@ import (
 
 	"github.com/osmosis-labs/osmosis/osmomath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
-	"github.com/osmosis-labs/osmosis/v31/x/incentives/types"
-	lockuptypes "github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	"github.com/dubious-tom/oasis/v31/x/incentives/types"
+	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
 var emptyCoins = sdk.NewCoins()

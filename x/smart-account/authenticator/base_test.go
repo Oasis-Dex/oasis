@@ -16,15 +16,15 @@ import (
 
 	authtx "github.com/cosmos/cosmos-sdk/x/auth/tx"
 
-	"github.com/osmosis-labs/osmosis/v31/x/smart-account/authenticator"
+	"github.com/dubious-tom/oasis/v31/x/smart-account/authenticator"
 
-	smartaccounttypes "github.com/osmosis-labs/osmosis/v31/x/smart-account/types"
+	smartaccounttypes "github.com/dubious-tom/oasis/v31/x/smart-account/types"
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/v31/app"
-	"github.com/osmosis-labs/osmosis/v31/app/params"
-	appparams "github.com/osmosis-labs/osmosis/v31/app/params"
+	"github.com/dubious-tom/oasis/v31/app"
+	"github.com/dubious-tom/oasis/v31/app/params"
+	appparams "github.com/dubious-tom/oasis/v31/app/params"
 )
 
 type BaseAuthenticatorSuite struct {

@@ -9,10 +9,10 @@ import (
 
 	"github.com/osmosis-labs/osmosis/osmomath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
-	appparams "github.com/osmosis-labs/osmosis/v31/app/params"
-	incentiveskeeper "github.com/osmosis-labs/osmosis/v31/x/incentives/keeper"
-	"github.com/osmosis-labs/osmosis/v31/x/incentives/types"
-	lockuptypes "github.com/osmosis-labs/osmosis/v31/x/lockup/types"
+	appparams "github.com/dubious-tom/oasis/v31/app/params"
+	incentiveskeeper "github.com/dubious-tom/oasis/v31/x/incentives/keeper"
+	"github.com/dubious-tom/oasis/v31/x/incentives/types"
+	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
 var _ = suite.TestingSuite(nil)

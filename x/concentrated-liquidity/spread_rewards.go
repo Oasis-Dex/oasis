@@ -8,7 +8,7 @@ import (
 
 	"github.com/osmosis-labs/osmosis/osmomath"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
-	"github.com/osmosis-labs/osmosis/v31/x/concentrated-liquidity/types"
+	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
 var emptyCoins = sdk.DecCoins(nil)
