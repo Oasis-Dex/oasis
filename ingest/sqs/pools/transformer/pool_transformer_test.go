@@ -10,7 +10,7 @@ import (
 	ingesttypes "github.com/dubious-tom/oasis/v31/ingest/types"
 	sqscosmwasmpool "github.com/dubious-tom/oasis/v31/ingest/types/cosmwasmpool"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"

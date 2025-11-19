@@ -6,7 +6,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	valPref "github.com/dubious-tom/oasis/v31/x/valset-pref"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"

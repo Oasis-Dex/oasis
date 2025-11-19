@@ -15,7 +15,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client/flags"
 	"github.com/cosmos/cosmos-sdk/version"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 )

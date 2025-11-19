@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 
 	"github.com/stretchr/testify/require"

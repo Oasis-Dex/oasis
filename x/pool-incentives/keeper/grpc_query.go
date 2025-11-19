@@ -9,7 +9,7 @@ import (
 	"cosmossdk.io/store/prefix"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	incentivetypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"

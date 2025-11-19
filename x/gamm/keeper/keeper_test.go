@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"

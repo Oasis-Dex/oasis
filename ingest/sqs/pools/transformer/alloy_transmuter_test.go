@@ -11,7 +11,7 @@ import (
 
 	sqscosmwasmpool "github.com/dubious-tom/oasis/v31/ingest/types/cosmwasmpool"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	poolstransformer "github.com/dubious-tom/oasis/v31/ingest/sqs/pools/transformer"

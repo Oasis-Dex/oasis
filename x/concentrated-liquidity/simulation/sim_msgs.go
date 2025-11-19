@@ -8,7 +8,7 @@ import (
 	legacysimulationtype "github.com/cosmos/cosmos-sdk/types/simulation"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	osmosimtypes "github.com/dubious-tom/oasis/v31/simulation/simtypes"
 	sdkrand "github.com/dubious-tom/oasis/v31/simulation/simtypes/random"

@@ -1,7 +1,7 @@
 package keeper_test
 
 import (
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )

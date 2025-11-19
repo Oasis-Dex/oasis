@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	stableswap "github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"

@@ -9,7 +9,7 @@ import (
 
 	"cosmossdk.io/math"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 

@@ -10,7 +10,7 @@ import (
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	"github.com/hashicorp/go-metrics"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"

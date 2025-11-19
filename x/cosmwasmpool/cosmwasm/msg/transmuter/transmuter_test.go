@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	incentivetypes "github.com/dubious-tom/oasis/v31/x/incentives/types"

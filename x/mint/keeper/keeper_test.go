@@ -14,7 +14,7 @@ import (
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"

@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	alloyedpooltypes "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/v3"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )

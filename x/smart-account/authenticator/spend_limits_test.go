@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	txfeeskeeper "github.com/dubious-tom/oasis/v31/x/txfees/keeper"
 

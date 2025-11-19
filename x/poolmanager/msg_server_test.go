@@ -4,7 +4,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	poolmanagerKeeper "github.com/dubious-tom/oasis/v31/x/poolmanager"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"

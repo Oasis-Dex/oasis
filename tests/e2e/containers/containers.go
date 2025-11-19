@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v2"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/initialization"
 	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 )

@@ -3,7 +3,7 @@ package twap
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	concentratedliquiditytypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	"github.com/dubious-tom/oasis/v31/x/twap/types"

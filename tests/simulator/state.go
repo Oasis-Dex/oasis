@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app"
 	osmosim "github.com/dubious-tom/oasis/v31/simulation/executor"
 	osmosimtypes "github.com/dubious-tom/oasis/v31/simulation/simtypes"

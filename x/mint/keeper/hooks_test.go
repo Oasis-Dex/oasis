@@ -9,7 +9,7 @@ import (
 	tmproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	osmoapp "github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/x/mint/keeper"

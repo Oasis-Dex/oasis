@@ -11,7 +11,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	"github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"

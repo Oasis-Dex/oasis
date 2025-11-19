@@ -4,7 +4,7 @@ import (
 	gocontext "context"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"

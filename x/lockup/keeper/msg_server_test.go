@@ -3,7 +3,7 @@ package keeper_test
 import (
 	"time"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	"github.com/dubious-tom/oasis/v31/x/lockup/keeper"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"

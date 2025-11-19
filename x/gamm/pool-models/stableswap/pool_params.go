@@ -1,7 +1,7 @@
 package stableswap
 
 import (
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
 

@@ -9,7 +9,7 @@ import (
 	addresscodec "cosmossdk.io/core/address"
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"

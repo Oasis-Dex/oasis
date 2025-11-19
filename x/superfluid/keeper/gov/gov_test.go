@@ -4,7 +4,7 @@ import (
 	"github.com/cometbft/cometbft/crypto/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"

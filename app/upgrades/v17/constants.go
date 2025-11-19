@@ -6,7 +6,7 @@ import (
 
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/upgrades"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"

@@ -8,7 +8,7 @@ import (
 
 	govtypesv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	gammmigration "github.com/dubious-tom/oasis/v31/x/gamm/types/migration"
 )
 

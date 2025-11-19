@@ -21,7 +21,7 @@ import (
 
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v25 "github.com/dubious-tom/oasis/v31/app/upgrades/v25"
 	concentratedtypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"

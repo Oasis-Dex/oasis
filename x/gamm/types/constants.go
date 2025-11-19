@@ -1,7 +1,7 @@
 package types
 
 import (
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/model"

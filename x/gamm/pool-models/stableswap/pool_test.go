@@ -10,7 +10,7 @@ import (
 
 	"github.com/cometbft/cometbft/crypto/ed25519"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/internal/cfmm_common"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"

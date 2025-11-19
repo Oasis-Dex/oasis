@@ -9,7 +9,7 @@ import (
 	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/cosmwasm"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/transmuter"

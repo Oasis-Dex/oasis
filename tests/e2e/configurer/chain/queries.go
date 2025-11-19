@@ -20,7 +20,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/util"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"

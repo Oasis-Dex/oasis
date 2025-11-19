@@ -18,7 +18,7 @@ import (
 	"github.com/cometbft/cometbft/crypto/tmhash"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	concentratedliquiditytypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"

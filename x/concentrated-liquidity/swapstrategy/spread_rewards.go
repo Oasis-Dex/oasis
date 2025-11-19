@@ -3,7 +3,7 @@ package swapstrategy
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 )
 
 type spreadFactorOverOneMinusSpreadFactorGetter func() oasismath.Dec

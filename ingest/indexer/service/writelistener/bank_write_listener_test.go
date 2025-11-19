@@ -9,7 +9,7 @@ import (
 
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	"github.com/dubious-tom/oasis/v31/ingest/indexer/domain"

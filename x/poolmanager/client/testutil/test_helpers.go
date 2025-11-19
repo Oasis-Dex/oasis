@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/keepers"
 	poolmanagercli "github.com/dubious-tom/oasis/v31/x/poolmanager/client/cli"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"

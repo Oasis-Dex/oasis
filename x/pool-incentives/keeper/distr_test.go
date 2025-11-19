@@ -3,7 +3,7 @@ package keeper_test
 import (
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"

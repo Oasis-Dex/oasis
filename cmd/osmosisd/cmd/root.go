@@ -26,7 +26,7 @@ import (
 
 	confixcmd "cosmossdk.io/tools/confix/cmd"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/params"
 	v23 "github.com/dubious-tom/oasis/v31/app/upgrades/v23" // should be automated to be updated to current version every upgrade
 	"github.com/dubious-tom/oasis/v31/ingest/indexer"

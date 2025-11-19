@@ -3,7 +3,7 @@ package coinutil
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 )
 
 // Mutative helpers that mutate the input coins

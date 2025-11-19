@@ -10,7 +10,7 @@ import (
 
 	"cosmossdk.io/log"
 
-	oasismath "github.com/osmosis-labs/osmosis/oasismath"
+	oasismath "github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
 

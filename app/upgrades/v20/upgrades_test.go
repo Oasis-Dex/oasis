@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v20 "github.com/dubious-tom/oasis/v31/app/upgrades/v20"
 	gammmigration "github.com/dubious-tom/oasis/v31/x/gamm/types/migration"

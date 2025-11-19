@@ -16,7 +16,7 @@ import (
 
 	iavlstore "cosmossdk.io/store/iavl"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/sumtree"
 	"github.com/osmosis-labs/osmosis/osmoutils/wrapper"
 )

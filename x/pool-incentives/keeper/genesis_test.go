@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	simapp "github.com/dubious-tom/oasis/v31/app"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"

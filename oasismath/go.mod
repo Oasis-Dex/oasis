@@ -1,4 +1,4 @@
-module github.com/osmosis-labs/osmosis/oasismath
+module github.com/dubious-tom/oasis/oasismath
 
 go 1.23.0
 

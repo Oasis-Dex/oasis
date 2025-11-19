@@ -221,7 +221,7 @@ message LiquidityNetInDirectionResponse {
   ];
   string current_sqrt_price = 4 [
 
-    (gogoproto.customtype) = "github.com/osmosis-labs/osmosis/oasismath.BigDec",
+    (gogoproto.customtype) = "github.com/dubious-tom/oasis/oasismath.BigDec",
     (gogoproto.moretags) = "yaml:\"current_sqrt_price\"",
     (gogoproto.nullable) = false
   ];

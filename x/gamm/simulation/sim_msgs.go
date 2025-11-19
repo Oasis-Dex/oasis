@@ -8,7 +8,7 @@ import (
 
 	legacysimulationtype "github.com/cosmos/cosmos-sdk/types/simulation"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/simulation/simtypes"
 	"github.com/dubious-tom/oasis/v31/x/gamm/keeper"
 	balancertypes "github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"

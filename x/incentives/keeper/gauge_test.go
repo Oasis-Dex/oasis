@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	incentiveskeeper "github.com/dubious-tom/oasis/v31/x/incentives/keeper"

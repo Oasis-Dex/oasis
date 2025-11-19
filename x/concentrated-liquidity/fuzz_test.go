@@ -12,7 +12,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/swapstrategy"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )

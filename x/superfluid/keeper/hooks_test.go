@@ -8,7 +8,7 @@ import (
 
 	distribution "github.com/cosmos/cosmos-sdk/x/distribution"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	lockupkeeper "github.com/dubious-tom/oasis/v31/x/lockup/keeper"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"

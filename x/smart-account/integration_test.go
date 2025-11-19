@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	txfeetypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 
 	"github.com/dubious-tom/oasis/v31/x/smart-account/authenticator"

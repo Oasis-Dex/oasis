@@ -66,7 +66,7 @@ import (
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	commonservice "github.com/dubious-tom/oasis/v31/ingest/common/service"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 
 	storetypes "cosmossdk.io/store/types"
 

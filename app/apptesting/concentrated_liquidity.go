@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	clmath "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"

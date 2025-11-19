@@ -12,7 +12,7 @@ import (
 	icacontrollertypes "github.com/cosmos/ibc-go/v8/modules/apps/27-interchain-accounts/controller/types"
 	ibctransfertypes "github.com/cosmos/ibc-go/v8/modules/apps/transfer/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	mempool1559 "github.com/dubious-tom/oasis/v31/x/txfees/keeper/mempool-1559"
 	"github.com/dubious-tom/oasis/v31/x/txfees/keeper/txfee_filters"

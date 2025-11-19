@@ -3,7 +3,7 @@ package types
 import (
 	fmt "fmt"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 

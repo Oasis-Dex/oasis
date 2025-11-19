@@ -1,7 +1,7 @@
 package cosmwasmpool
 
 import (
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	clmath "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 )
 

@@ -3,7 +3,7 @@ package v8
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	poolincentiveskeeper "github.com/dubious-tom/oasis/v31/x/pool-incentives/keeper"
 	poolincentivestypes "github.com/dubious-tom/oasis/v31/x/pool-incentives/types"

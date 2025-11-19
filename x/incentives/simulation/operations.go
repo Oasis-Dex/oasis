@@ -4,7 +4,7 @@ import (
 	"math/rand"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	osmosimtypes "github.com/dubious-tom/oasis/v31/simulation/simtypes"
 
 	"github.com/cosmos/cosmos-sdk/baseapp"

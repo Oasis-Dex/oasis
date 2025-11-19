@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	osmoapp "github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/x/lockup"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"

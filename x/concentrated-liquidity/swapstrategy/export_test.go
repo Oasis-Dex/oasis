@@ -1,6 +1,6 @@
 package swapstrategy
 
-import "github.com/osmosis-labs/osmosis/oasismath"
+import "github.com/dubious-tom/oasis/oasismath"
 
 func ComputeSpreadRewardChargePerSwapStepOutGivenIn(hasReachedTarget bool, amountIn, amountSpecifiedRemaining, spreadFactor oasismath.Dec) oasismath.Dec {
 	spreadFactorOverOneMinusSpreadFactorGetter := func() oasismath.Dec {

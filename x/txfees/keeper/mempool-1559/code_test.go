@@ -9,7 +9,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"gotest.tools/assert"
 
-	oasismath "github.com/osmosis-labs/osmosis/oasismath"
+	oasismath "github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/noapptest"
 )
 

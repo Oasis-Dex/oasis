@@ -11,7 +11,7 @@ import (
 	"github.com/cometbft/cometbft/crypto/secp256k1"
 	cosmosdb "github.com/cosmos/cosmos-db"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 
 	sdkmath "cosmossdk.io/math"
 	tmtypes "github.com/cometbft/cometbft/types"

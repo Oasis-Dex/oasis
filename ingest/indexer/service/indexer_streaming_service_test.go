@@ -14,7 +14,7 @@ import (
 
 	ingesttypes "github.com/dubious-tom/oasis/v31/ingest/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	indexerdomain "github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 	indexermocks "github.com/dubious-tom/oasis/v31/ingest/indexer/domain/mocks"

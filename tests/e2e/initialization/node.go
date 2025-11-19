@@ -32,7 +32,7 @@ import (
 	"github.com/cosmos/go-bip39"
 	"github.com/spf13/viper"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	keepers "github.com/dubious-tom/oasis/v31/app/keepers"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/util"
 )

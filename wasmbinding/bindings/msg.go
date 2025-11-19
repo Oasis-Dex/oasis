@@ -1,6 +1,6 @@
 package bindings
 
-import "github.com/osmosis-labs/osmosis/oasismath"
+import "github.com/dubious-tom/oasis/oasismath"
 
 type OsmosisMsg struct {
 	/// Contracts can create denoms, namespaced under the contract's address.

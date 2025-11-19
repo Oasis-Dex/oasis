@@ -10,7 +10,7 @@ import (
 
 	types "github.com/cosmos/cosmos-sdk/types"
 	gomock "github.com/golang/mock/gomock"
-	oasismath "github.com/osmosis-labs/osmosis/oasismath"
+	oasismath "github.com/dubious-tom/oasis/oasismath"
 	types0 "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 

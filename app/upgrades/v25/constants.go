@@ -3,7 +3,7 @@ package v25
 import (
 	"time"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/upgrades"
 
 	store "cosmossdk.io/store/types"

@@ -20,7 +20,7 @@ import (
 	ibctesting "github.com/cosmos/ibc-go/v8/testing"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	txfeetypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 
 	"github.com/dubious-tom/oasis/v31/app/apptesting"

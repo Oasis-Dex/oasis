@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	osmosim "github.com/dubious-tom/oasis/v31/simulation/executor"
 	txfeetypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 )

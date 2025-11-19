@@ -7,7 +7,7 @@ import (
 
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/client/queryprotov2"

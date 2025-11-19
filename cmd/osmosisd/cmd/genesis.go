@@ -25,7 +25,7 @@ import (
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 
 	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"

@@ -15,7 +15,7 @@ require (
 	github.com/cosmos/gogoproto v1.7.0
 	github.com/cosmos/iavl v1.2.6
 	github.com/cosmos/ibc-go/v8 v8.7.0
-	github.com/osmosis-labs/osmosis/oasismath v0.0.12-0.20240517165907-1625703bc16d
+	github.com/dubious-tom/oasis/oasismath v0.0.12-0.20240517165907-1625703bc16d
 	github.com/spf13/cast v1.7.1
 	github.com/spf13/cobra v1.8.1
 	github.com/spf13/pflag v1.0.5
@@ -195,13 +195,13 @@ replace (
 	// Direct tag link: https://github.com/osmosis-labs/cosmos-sdk/releases/tag/v0.50.14-v30-osmo
 	github.com/cosmos/cosmos-sdk => github.com/osmosis-labs/cosmos-sdk v0.50.14-v30-osmo
 
-	github.com/osmosis-labs/osmosis/oasismath => github.com/osmosis-labs/osmosis/oasismath v0.0.19
+	github.com/dubious-tom/oasis/oasismath => github.com/dubious-tom/oasis/oasismath v0.0.19
 
 	// replace as directed by sdk upgrading.md https://github.com/cosmos/cosmos-sdk/blob/393de266c8675dc16cc037c1a15011b1e990975f/UPGRADING.md?plain=1#L713
 	github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
 
 // Local replaces commented for development
-// github.com/osmosis-labs/osmosis/oasismath => ../oasismath
+// github.com/dubious-tom/oasis/oasismath => ../oasismath
 // github.com/osmosis-labs/osmosis/v25 => ../
 // github.com/osmosis-labs/osmosis/x/epochs => ../x/epochs
 // github.com/osmosis-labs/osmosis/x/ibc-hooks => ../x/ibc-hooks

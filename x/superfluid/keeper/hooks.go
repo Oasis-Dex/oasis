@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/keeper/internal/events"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 	epochstypes "github.com/osmosis-labs/osmosis/x/epochs/types"

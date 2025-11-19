@@ -8,7 +8,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	osmosisapp "github.com/dubious-tom/oasis/v31/app"
 
 	"github.com/dubious-tom/oasis/v31/app/apptesting"

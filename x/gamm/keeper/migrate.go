@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"

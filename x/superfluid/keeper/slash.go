@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"

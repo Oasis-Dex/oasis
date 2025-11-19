@@ -8,7 +8,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	indexerdomain "github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 )

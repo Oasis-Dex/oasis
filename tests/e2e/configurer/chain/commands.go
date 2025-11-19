@@ -15,7 +15,7 @@ import (
 	"github.com/cometbft/cometbft/libs/bytes"
 	transfertypes "github.com/cosmos/ibc-go/v8/modules/apps/transfer/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/configurer/config"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/initialization"

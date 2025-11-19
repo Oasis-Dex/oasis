@@ -26,7 +26,7 @@ import (
 
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/txfees/client/cli"
 	"github.com/dubious-tom/oasis/v31/x/txfees/keeper"
 	mempool1559 "github.com/dubious-tom/oasis/v31/x/txfees/keeper/mempool-1559"

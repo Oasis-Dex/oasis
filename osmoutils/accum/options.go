@@ -1,6 +1,6 @@
 package accum
 
-import "github.com/osmosis-labs/osmosis/oasismath"
+import "github.com/dubious-tom/oasis/oasismath"
 
 var one = oasismath.OneDec()
 

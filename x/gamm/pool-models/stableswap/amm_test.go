@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	sdkrand "github.com/dubious-tom/oasis/v31/simulation/simtypes/random"

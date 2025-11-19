@@ -10,7 +10,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 	stypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/oasismath"
+	"github.com/dubious-tom/oasis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/sumtree"
 )
 
