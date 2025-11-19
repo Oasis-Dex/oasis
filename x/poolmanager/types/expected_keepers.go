@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 )
@@ -50,7 +50,7 @@ type PoolModuleI interface {
 		poolId uint64,
 		quoteAssetDenom string,
 		baseAssetDenom string,
-	) (price osmomath.BigDec, err error)
+	) (price oasismath.BigDec, err error)
 
 	SwapExactAmountIn(
 		ctx sdk.Context,
@@ -58,9 +58,9 @@ type PoolModuleI interface {
 		pool PoolI,
 		tokenIn sdk.Coin,
 		tokenOutDenom string,
-		tokenOutMinAmount osmomath.Int,
-		spreadFactor osmomath.Dec,
-	) (osmomath.Int, error)
+		tokenOutMinAmount oasismath.Int,
+		spreadFactor oasismath.Dec,
+	) (oasismath.Int, error)
 	// CalcOutAmtGivenIn calculates the amount of tokenOut given tokenIn and the pool's current state.
 	// Returns error if the given pool is not a CFMM pool. Returns error on internal calculations.
 	CalcOutAmtGivenIn(
@@ -68,7 +68,7 @@ type PoolModuleI interface {
 		poolI PoolI,
 		tokenIn sdk.Coin,
 		tokenOutDenom string,
-		spreadFactor osmomath.Dec,
+		spreadFactor oasismath.Dec,
 	) (tokenOut sdk.Coin, err error)
 
 	SwapExactAmountOut(
@@ -76,10 +76,10 @@ type PoolModuleI interface {
 		sender sdk.AccAddress,
 		pool PoolI,
 		tokenInDenom string,
-		tokenInMaxAmount osmomath.Int,
+		tokenInMaxAmount oasismath.Int,
 		tokenOut sdk.Coin,
-		spreadFactor osmomath.Dec,
-	) (tokenInAmount osmomath.Int, err error)
+		spreadFactor oasismath.Dec,
+	) (tokenInAmount oasismath.Int, err error)
 	// CalcInAmtGivenOut calculates the amount of tokenIn given tokenOut and the pool's current state.
 	// Returns error if the given pool is not a CFMM pool. Returns error on internal calculations.
 	CalcInAmtGivenOut(
@@ -87,7 +87,7 @@ type PoolModuleI interface {
 		poolI PoolI,
 		tokenOut sdk.Coin,
 		tokenInDenom string,
-		spreadFactor osmomath.Dec,
+		spreadFactor oasismath.Dec,
 	) (tokenIn sdk.Coin, err error)
 
 	// GetTotalPoolLiquidity returns the coins in the pool owned by all LPs

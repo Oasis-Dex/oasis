@@ -1,7 +1,7 @@
 package keeper_test
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
@@ -225,7 +225,7 @@ func (s *KeeperTestSuite) TestBuildHighestLiquidityRoute() {
 
 			baseDenom := types.BaseDenom{
 				Denom:    tc.swapDenom,
-				StepSize: osmomath.NewInt(1_000_000),
+				StepSize: oasismath.NewInt(1_000_000),
 			}
 			routeMetaData, err := s.App.ProtoRevKeeper.BuildHighestLiquidityRoute(s.Ctx, baseDenom, tc.swapIn, tc.swapOut, tc.poolId)
 
@@ -259,7 +259,7 @@ func (s *KeeperTestSuite) TestBuildTwoPoolRoute() {
 			description: "two pool route can be created with base as token out",
 			swapDenom: types.BaseDenom{
 				Denom:    types.OsmosisDenomination,
-				StepSize: osmomath.NewInt(1_000_000),
+				StepSize: oasismath.NewInt(1_000_000),
 			},
 			tokenIn:  "stake",
 			tokenOut: types.OsmosisDenomination,
@@ -274,7 +274,7 @@ func (s *KeeperTestSuite) TestBuildTwoPoolRoute() {
 			description: "two pool route can be created with base as token in",
 			swapDenom: types.BaseDenom{
 				Denom:    types.OsmosisDenomination,
-				StepSize: osmomath.NewInt(1_000_000),
+				StepSize: oasismath.NewInt(1_000_000),
 			},
 			tokenIn:  types.OsmosisDenomination,
 			tokenOut: "stake",
@@ -289,7 +289,7 @@ func (s *KeeperTestSuite) TestBuildTwoPoolRoute() {
 			description: "two pool route where swap is on the highest liquidity pool",
 			swapDenom: types.BaseDenom{
 				Denom:    types.OsmosisDenomination,
-				StepSize: osmomath.NewInt(1_000_000),
+				StepSize: oasismath.NewInt(1_000_000),
 			},
 			tokenIn:       "stake",
 			tokenOut:      types.OsmosisDenomination,
@@ -301,7 +301,7 @@ func (s *KeeperTestSuite) TestBuildTwoPoolRoute() {
 			description: "trade executes on pool not tracked by the module",
 			swapDenom: types.BaseDenom{
 				Denom:    types.OsmosisDenomination,
-				StepSize: osmomath.NewInt(1_000_000),
+				StepSize: oasismath.NewInt(1_000_000),
 			},
 			tokenIn:       "stake",
 			tokenOut:      types.OsmosisDenomination,
@@ -346,7 +346,7 @@ func (s *KeeperTestSuite) TestBuildHotRoutes() {
 		swapOut                 string
 		poolId                  uint64
 		expectedRoutes          [][]TestRoute
-		expectedStepSize        []osmomath.Int
+		expectedStepSize        []oasismath.Int
 		expectedRoutePoolPoints []uint64
 		hasRoutes               bool
 	}{
@@ -362,7 +362,7 @@ func (s *KeeperTestSuite) TestBuildHotRoutes() {
 					{4, "bitcoin", "Atom"},
 				},
 			},
-			expectedStepSize:        []osmomath.Int{osmomath.NewInt(1_000_000)},
+			expectedStepSize:        []oasismath.Int{oasismath.NewInt(1_000_000)},
 			expectedRoutePoolPoints: []uint64{6},
 			hasRoutes:               true,
 		},
@@ -379,7 +379,7 @@ func (s *KeeperTestSuite) TestBuildHotRoutes() {
 					{10, "test/2", "Atom"},
 				},
 			},
-			expectedStepSize:        []osmomath.Int{osmomath.NewInt(1_000_000)},
+			expectedStepSize:        []oasismath.Int{oasismath.NewInt(1_000_000)},
 			expectedRoutePoolPoints: []uint64{8},
 			hasRoutes:               true,
 		},

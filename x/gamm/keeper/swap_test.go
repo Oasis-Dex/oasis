@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -19,8 +19,8 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountIn() {
 	type param struct {
 		tokenIn           sdk.Coin
 		tokenOutDenom     string
-		tokenOutMinAmount osmomath.Int
-		expectedTokenOut  osmomath.Int
+		tokenOutMinAmount oasismath.Int
+		expectedTokenOut  oasismath.Int
 	}
 
 	tests := []struct {
@@ -28,90 +28,90 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountIn() {
 		param param
 		// Note: by default spread factor is zero in all tests
 		// It is only set to non-zero when this overwrite is non-nil
-		spreadFactorOverwrite osmomath.Dec
+		spreadFactorOverwrite oasismath.Dec
 		// Note: this is the value by which the original spread factor is divided
 		// by if it is non-nil. This is done to test the case where the given
 		// parameter spread factor is reduced by more than allowed (max factor of 0.5)
-		spreadFactorOverwriteQuotient osmomath.Dec
+		spreadFactorOverwriteQuotient oasismath.Dec
 		expectPass                    bool
 	}{
 		{
 			name: "Proper swap",
 			param: param{
-				tokenIn:           sdk.NewCoin("foo", osmomath.NewInt(100000)),
+				tokenIn:           sdk.NewCoin("foo", oasismath.NewInt(100000)),
 				tokenOutDenom:     "bar",
-				tokenOutMinAmount: osmomath.NewInt(1),
-				expectedTokenOut:  osmomath.NewInt(49262),
+				tokenOutMinAmount: oasismath.NewInt(1),
+				expectedTokenOut:  oasismath.NewInt(49262),
 			},
 			expectPass: true,
 		},
 		{
 			name: "Proper swap2",
 			param: param{
-				tokenIn:           sdk.NewCoin("bar", osmomath.NewInt(2451783)),
+				tokenIn:           sdk.NewCoin("bar", oasismath.NewInt(2451783)),
 				tokenOutDenom:     "baz",
-				tokenOutMinAmount: osmomath.NewInt(1),
-				expectedTokenOut:  osmomath.NewInt(1167843),
+				tokenOutMinAmount: oasismath.NewInt(1),
+				expectedTokenOut:  oasismath.NewInt(1167843),
 			},
 			expectPass: true,
 		},
 		{
 			name: "boundary valid spread factor given (= 0.5 pool spread factor)",
 			param: param{
-				tokenIn:           sdk.NewCoin("foo", osmomath.NewInt(100000)),
+				tokenIn:           sdk.NewCoin("foo", oasismath.NewInt(100000)),
 				tokenOutDenom:     "bar",
-				tokenOutMinAmount: osmomath.NewInt(1),
-				expectedTokenOut:  osmomath.NewInt(46833),
+				tokenOutMinAmount: oasismath.NewInt(1),
+				expectedTokenOut:  oasismath.NewInt(46833),
 			},
-			spreadFactorOverwrite:         osmomath.MustNewDecFromStr("0.1"),
-			spreadFactorOverwriteQuotient: osmomath.MustNewDecFromStr("2"),
+			spreadFactorOverwrite:         oasismath.MustNewDecFromStr("0.1"),
+			spreadFactorOverwriteQuotient: oasismath.MustNewDecFromStr("2"),
 			expectPass:                    true,
 		},
 		{
 			name: "invalid spread factor given (< 0.5 pool spread factor)",
 			param: param{
-				tokenIn:           sdk.NewCoin("foo", osmomath.NewInt(100000)),
+				tokenIn:           sdk.NewCoin("foo", oasismath.NewInt(100000)),
 				tokenOutDenom:     "bar",
-				tokenOutMinAmount: osmomath.NewInt(1),
-				expectedTokenOut:  osmomath.NewInt(49262),
+				tokenOutMinAmount: oasismath.NewInt(1),
+				expectedTokenOut:  oasismath.NewInt(49262),
 			},
-			spreadFactorOverwrite:         osmomath.MustNewDecFromStr("0.1"),
-			spreadFactorOverwriteQuotient: osmomath.MustNewDecFromStr("3"),
+			spreadFactorOverwrite:         oasismath.MustNewDecFromStr("0.1"),
+			spreadFactorOverwriteQuotient: oasismath.MustNewDecFromStr("3"),
 			expectPass:                    false,
 		},
 		{
 			name: "out is lesser than min amount",
 			param: param{
-				tokenIn:           sdk.NewCoin("bar", osmomath.NewInt(2451783)),
+				tokenIn:           sdk.NewCoin("bar", oasismath.NewInt(2451783)),
 				tokenOutDenom:     "baz",
-				tokenOutMinAmount: osmomath.NewInt(9000000),
+				tokenOutMinAmount: oasismath.NewInt(9000000),
 			},
 			expectPass: false,
 		},
 		{
 			name: "in and out denom are same",
 			param: param{
-				tokenIn:           sdk.NewCoin("bar", osmomath.NewInt(2451783)),
+				tokenIn:           sdk.NewCoin("bar", oasismath.NewInt(2451783)),
 				tokenOutDenom:     "bar",
-				tokenOutMinAmount: osmomath.NewInt(1),
+				tokenOutMinAmount: oasismath.NewInt(1),
 			},
 			expectPass: false,
 		},
 		{
 			name: "unknown in denom",
 			param: param{
-				tokenIn:           sdk.NewCoin("bara", osmomath.NewInt(2451783)),
+				tokenIn:           sdk.NewCoin("bara", oasismath.NewInt(2451783)),
 				tokenOutDenom:     "bar",
-				tokenOutMinAmount: osmomath.NewInt(1),
+				tokenOutMinAmount: oasismath.NewInt(1),
 			},
 			expectPass: false,
 		},
 		{
 			name: "unknown out denom",
 			param: param{
-				tokenIn:           sdk.NewCoin("bar", osmomath.NewInt(2451783)),
+				tokenIn:           sdk.NewCoin("bar", oasismath.NewInt(2451783)),
 				tokenOutDenom:     "bara",
-				tokenOutMinAmount: osmomath.NewInt(1),
+				tokenOutMinAmount: oasismath.NewInt(1),
 			},
 			expectPass: false,
 		},
@@ -122,13 +122,13 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountIn() {
 		s.Run(test.name, func() {
 			// Init suite for each test.
 			s.SetupTest()
-			spreadFactor := osmomath.ZeroDec()
+			spreadFactor := oasismath.ZeroDec()
 			if !test.spreadFactorOverwrite.IsNil() {
 				spreadFactor = test.spreadFactorOverwrite
 			}
 			poolId := s.PrepareBalancerPoolWithPoolParams(balancer.PoolParams{
 				SwapFee: spreadFactor,
-				ExitFee: osmomath.ZeroDec(),
+				ExitFee: oasismath.ZeroDec(),
 			})
 			if !test.spreadFactorOverwriteQuotient.IsNil() {
 				spreadFactor = spreadFactor.Quo(test.spreadFactorOverwriteQuotient)
@@ -160,7 +160,7 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountIn() {
 				}
 
 				// Ratio of the token out should be between the before spot price and after spot price.
-				tradeAvgPrice := osmomath.BigDecFromDec(test.param.tokenIn.Amount.ToLegacyDec().Quo(tokenOutAmount.ToLegacyDec()))
+				tradeAvgPrice := oasismath.BigDecFromDec(test.param.tokenIn.Amount.ToLegacyDec().Quo(tokenOutAmount.ToLegacyDec()))
 				s.True(tradeAvgPrice.GT(spotPriceBefore) && tradeAvgPrice.LT(spotPriceAfter), "test: %v", test.name)
 			} else {
 				_, err := keeper.SwapExactAmountIn(ctx, s.TestAccs[0], pool, test.param.tokenIn, test.param.tokenOutDenom, test.param.tokenOutMinAmount, spreadFactor)
@@ -188,7 +188,7 @@ func (s *KeeperTestSuite) TestCalcOutAmtGivenIn() {
 			name: "balancer",
 			param: param{
 				poolType:      "balancer",
-				tokenIn:       sdk.NewCoin("foo", osmomath.NewInt(100000)),
+				tokenIn:       sdk.NewCoin("foo", oasismath.NewInt(100000)),
 				tokenOutDenom: "bar",
 			},
 			expectPass: true,
@@ -197,7 +197,7 @@ func (s *KeeperTestSuite) TestCalcOutAmtGivenIn() {
 			name: "stableswap",
 			param: param{
 				poolType:      "stableswap",
-				tokenIn:       sdk.NewCoin("foo", osmomath.NewInt(100000)),
+				tokenIn:       sdk.NewCoin("foo", oasismath.NewInt(100000)),
 				tokenOutDenom: "bar",
 			},
 			expectPass: true,
@@ -253,7 +253,7 @@ func (s *KeeperTestSuite) TestCalcInAmtGivenOut() {
 			name: "balancer",
 			param: param{
 				poolType:     "balancer",
-				tokenOut:     sdk.NewCoin("foo", osmomath.NewInt(100000)),
+				tokenOut:     sdk.NewCoin("foo", oasismath.NewInt(100000)),
 				tokenInDenom: "bar",
 			},
 			expectPass: true,
@@ -262,7 +262,7 @@ func (s *KeeperTestSuite) TestCalcInAmtGivenOut() {
 			name: "stableswap",
 			param: param{
 				poolType:     "stableswap",
-				tokenOut:     sdk.NewCoin("foo", osmomath.NewInt(100000)),
+				tokenOut:     sdk.NewCoin("foo", oasismath.NewInt(100000)),
 				tokenInDenom: "bar",
 			},
 			expectPass: true,
@@ -311,9 +311,9 @@ func (s *KeeperTestSuite) TestCalcInAmtGivenOut() {
 func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 	type param struct {
 		tokenInDenom          string
-		tokenInMaxAmount      osmomath.Int
+		tokenInMaxAmount      oasismath.Int
 		tokenOut              sdk.Coin
-		expectedTokenInAmount osmomath.Int
+		expectedTokenInAmount oasismath.Int
 	}
 
 	tests := []struct {
@@ -325,9 +325,9 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 			name: "Proper swap",
 			param: param{
 				tokenInDenom:          "foo",
-				tokenInMaxAmount:      osmomath.NewInt(900000000),
-				tokenOut:              sdk.NewCoin("bar", osmomath.NewInt(100000)),
-				expectedTokenInAmount: osmomath.NewInt(206165),
+				tokenInMaxAmount:      oasismath.NewInt(900000000),
+				tokenOut:              sdk.NewCoin("bar", oasismath.NewInt(100000)),
+				expectedTokenInAmount: oasismath.NewInt(206165),
 			},
 			expectPass: true,
 		},
@@ -335,9 +335,9 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 			name: "Proper swap2",
 			param: param{
 				tokenInDenom:          "foo",
-				tokenInMaxAmount:      osmomath.NewInt(900000000),
-				tokenOut:              sdk.NewCoin("baz", osmomath.NewInt(316721)),
-				expectedTokenInAmount: osmomath.NewInt(1084571),
+				tokenInMaxAmount:      oasismath.NewInt(900000000),
+				tokenOut:              sdk.NewCoin("baz", oasismath.NewInt(316721)),
+				expectedTokenInAmount: oasismath.NewInt(1084571),
 			},
 			expectPass: true,
 		},
@@ -345,8 +345,8 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 			name: "in is greater than max",
 			param: param{
 				tokenInDenom:     "foo",
-				tokenInMaxAmount: osmomath.NewInt(100),
-				tokenOut:         sdk.NewCoin("baz", osmomath.NewInt(316721)),
+				tokenInMaxAmount: oasismath.NewInt(100),
+				tokenOut:         sdk.NewCoin("baz", oasismath.NewInt(316721)),
 			},
 			expectPass: false,
 		},
@@ -354,8 +354,8 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 			name: "pool doesn't have enough token to out",
 			param: param{
 				tokenInDenom:     "foo",
-				tokenInMaxAmount: osmomath.NewInt(900000000),
-				tokenOut:         sdk.NewCoin("baz", osmomath.NewInt(99316721)),
+				tokenInMaxAmount: oasismath.NewInt(900000000),
+				tokenOut:         sdk.NewCoin("baz", oasismath.NewInt(99316721)),
 			},
 			expectPass: false,
 		},
@@ -363,8 +363,8 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 			name: "unknown in denom",
 			param: param{
 				tokenInDenom:     "fooz",
-				tokenInMaxAmount: osmomath.NewInt(900000000),
-				tokenOut:         sdk.NewCoin("bar", osmomath.NewInt(100000)),
+				tokenInMaxAmount: oasismath.NewInt(900000000),
+				tokenOut:         sdk.NewCoin("bar", oasismath.NewInt(100000)),
 			},
 			expectPass: false,
 		},
@@ -372,8 +372,8 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 			name: "unknown out denom",
 			param: param{
 				tokenInDenom:     "foo",
-				tokenInMaxAmount: osmomath.NewInt(900000000),
-				tokenOut:         sdk.NewCoin("barz", osmomath.NewInt(100000)),
+				tokenInMaxAmount: oasismath.NewInt(900000000),
+				tokenOut:         sdk.NewCoin("barz", oasismath.NewInt(100000)),
 			},
 			expectPass: false,
 		},
@@ -412,7 +412,7 @@ func (s *KeeperTestSuite) TestBalancerPoolSimpleSwapExactAmountOut() {
 				s.NoError(err, "test: %v", test.name)
 
 				// Ratio of the token out should be between the before spot price and after spot price.
-				tradeAvgPrice := osmomath.BigDecFromDec(tokenInAmount.ToLegacyDec().Quo(test.param.tokenOut.Amount.ToLegacyDec()))
+				tradeAvgPrice := oasismath.BigDecFromDec(tokenInAmount.ToLegacyDec().Quo(test.param.tokenOut.Amount.ToLegacyDec()))
 				s.True(tradeAvgPrice.GT(spotPriceBefore) && tradeAvgPrice.LT(spotPriceAfter), "test: %v", test.name)
 			} else {
 				_, err := keeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, test.param.tokenInDenom, test.param.tokenInMaxAmount, test.param.tokenOut, spreadFactor)
@@ -441,8 +441,8 @@ func (s *KeeperTestSuite) TestActiveBalancerPoolSwap() {
 			s.FundAcc(acc, defaultAcctFunds)
 
 			poolId := s.PrepareBalancerPoolWithPoolParams(balancer.PoolParams{
-				SwapFee: osmomath.NewDec(0),
-				ExitFee: osmomath.NewDec(0),
+				SwapFee: oasismath.NewDec(0),
+				ExitFee: oasismath.NewDec(0),
 			})
 
 			s.Ctx = s.Ctx.WithBlockTime(tc.blockTime)
@@ -450,17 +450,17 @@ func (s *KeeperTestSuite) TestActiveBalancerPoolSwap() {
 			s.Require().NoError(err)
 			spreadFactor := pool.GetSpreadFactor(s.Ctx)
 
-			foocoin := sdk.NewCoin("foo", osmomath.NewInt(10))
+			foocoin := sdk.NewCoin("foo", oasismath.NewInt(10))
 
 			if tc.expectPass {
-				_, err := s.App.GAMMKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, foocoin, "bar", osmomath.ZeroInt(), spreadFactor)
+				_, err := s.App.GAMMKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, foocoin, "bar", oasismath.ZeroInt(), spreadFactor)
 				s.Require().NoError(err)
-				_, err = s.App.GAMMKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, "bar", osmomath.NewInt(1000000000000000000), foocoin, spreadFactor)
+				_, err = s.App.GAMMKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, "bar", oasismath.NewInt(1000000000000000000), foocoin, spreadFactor)
 				s.Require().NoError(err)
 			} else {
-				_, err := s.App.GAMMKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, foocoin, "bar", osmomath.ZeroInt(), spreadFactor)
+				_, err := s.App.GAMMKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, foocoin, "bar", oasismath.ZeroInt(), spreadFactor)
 				s.Require().Error(err)
-				_, err = s.App.GAMMKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, "bar", osmomath.NewInt(1000000000000000000), foocoin, spreadFactor)
+				_, err = s.App.GAMMKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, "bar", oasismath.NewInt(1000000000000000000), foocoin, spreadFactor)
 				s.Require().Error(err)
 			}
 		}
@@ -473,10 +473,10 @@ func (s *KeeperTestSuite) TestOutOfGasError() {
 
 	pool, err := s.App.GAMMKeeper.GetPool(s.Ctx, poolId)
 	s.Require().NoError(err)
-	foocoin := sdk.NewCoin("foo", osmomath.NewInt(10))
+	foocoin := sdk.NewCoin("foo", oasismath.NewInt(10))
 	spreadFactor := pool.GetSpreadFactor(s.Ctx)
 	ctx := s.Ctx.WithGasMeter(storetypes.NewGasMeter(10))
-	_, err = s.App.GAMMKeeper.SwapExactAmountIn(ctx, s.TestAccs[0], pool, foocoin, "bar", osmomath.ZeroInt(), spreadFactor)
+	_, err = s.App.GAMMKeeper.SwapExactAmountIn(ctx, s.TestAccs[0], pool, foocoin, "bar", oasismath.ZeroInt(), spreadFactor)
 	s.Require().Error(err)
 	s.Require().Contains(err.Error(), "lack of gas")
 }
@@ -494,7 +494,7 @@ func (s *KeeperTestSuite) TestOutOfGasError() {
 // func (s *KeeperTestSuite) TestInactivePoolFreezeSwaps() {
 // 	// Setup test
 // 	s.SetupTest()
-// 	testCoin := sdk.NewCoin("foo", osmomath.NewInt(10))
+// 	testCoin := sdk.NewCoin("foo", oasismath.NewInt(10))
 // 	s.FundAcc(s.TestAccs[0], defaultAcctFunds)
 
 // 	// Setup active pool
@@ -538,7 +538,7 @@ func (s *KeeperTestSuite) TestOutOfGasError() {
 // 					},
 // 				},
 // 				testCoin,
-// 				osmomath.ZeroInt(),
+// 				oasismath.ZeroInt(),
 // 			)
 
 // 			_, swapOutErr := s.App.PoolManagerKeeper.RouteExactAmountOut(
@@ -550,7 +550,7 @@ func (s *KeeperTestSuite) TestOutOfGasError() {
 // 						TokenInDenom: "bar",
 // 					},
 // 				},
-// 				osmomath.NewInt(1000000000000000000),
+// 				oasismath.NewInt(1000000000000000000),
 // 				testCoin,
 // 			)
 

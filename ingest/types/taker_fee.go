@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // DenomPair encapsulates a pair of denoms.
@@ -16,14 +16,14 @@ type DenomPair struct {
 
 // TakerFeeMap is a map of DenomPair to taker fee.
 // Sorting is no longer performed since bi-directional taker fee is supported.
-type TakerFeeMap map[DenomPair]osmomath.Dec
+type TakerFeeMap map[DenomPair]oasismath.Dec
 
 var _ json.Marshaler = &TakerFeeMap{}
 var _ json.Unmarshaler = &TakerFeeMap{}
 
 // MarshalJSON implements json.Marshaler.
 func (tfm TakerFeeMap) MarshalJSON() ([]byte, error) {
-	serializedMap := map[string]osmomath.Dec{}
+	serializedMap := map[string]oasismath.Dec{}
 	for key, value := range tfm {
 		// Convert DenomPair to a string representation
 		keyString := fmt.Sprintf("%s|%s", key.Denom0, key.Denom1)
@@ -35,7 +35,7 @@ func (tfm TakerFeeMap) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler.
 func (tfm TakerFeeMap) UnmarshalJSON(data []byte) error {
-	var serializedMap map[string]osmomath.Dec
+	var serializedMap map[string]oasismath.Dec
 	if err := json.Unmarshal(data, &serializedMap); err != nil {
 		return err
 	}
@@ -63,7 +63,7 @@ func (tfm TakerFeeMap) Has(denom0, denom1 string) bool {
 // GetTakerFee returns the taker fee for the given denoms.
 // Sorting is no longer performed since bi-directional taker fees are stored.
 // Returns error if the taker fee is not found.
-func (tfm TakerFeeMap) GetTakerFee(denom0, denom1 string) osmomath.Dec {
+func (tfm TakerFeeMap) GetTakerFee(denom0, denom1 string) oasismath.Dec {
 	takerFee, found := tfm[DenomPair{Denom0: denom0, Denom1: denom1}]
 
 	if !found {
@@ -75,8 +75,8 @@ func (tfm TakerFeeMap) GetTakerFee(denom0, denom1 string) osmomath.Dec {
 
 // SetTakerFee sets the taker fee for the given denoms.
 // Sorting is no longer performed since bi-directional taker fee is supported.
-func (tfm TakerFeeMap) SetTakerFee(denom0, denom1 string, takerFee osmomath.Dec) {
+func (tfm TakerFeeMap) SetTakerFee(denom0, denom1 string, takerFee oasismath.Dec) {
 	tfm[DenomPair{Denom0: denom0, Denom1: denom1}] = takerFee
 }
 
-var DefaultTakerFee = osmomath.MustNewDecFromStr("0.001000000000000000")
+var DefaultTakerFee = oasismath.MustNewDecFromStr("0.001000000000000000")

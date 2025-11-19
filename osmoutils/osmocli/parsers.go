@@ -14,7 +14,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 )
 
@@ -355,18 +355,18 @@ func ParseCoins(arg string, fieldName string) (sdk.Coins, error) {
 }
 
 // TODO: This really shouldn't be getting used in the CLI, its misdesign on the CLI ux
-func ParseSdkInt(arg string, fieldName string) (osmomath.Int, error) {
-	i, ok := osmomath.NewIntFromString(arg)
+func ParseSdkInt(arg string, fieldName string) (oasismath.Int, error) {
+	i, ok := oasismath.NewIntFromString(arg)
 	if !ok {
-		return osmomath.Int{}, fmt.Errorf("could not parse %s as osmomath.Int for field %s", arg, fieldName)
+		return oasismath.Int{}, fmt.Errorf("could not parse %s as oasismath.Int for field %s", arg, fieldName)
 	}
 	return i, nil
 }
 
-func ParseSdkDec(arg, fieldName string) (osmomath.Dec, error) {
-	i, err := osmomath.NewDecFromStr(arg)
+func ParseSdkDec(arg, fieldName string) (oasismath.Dec, error) {
+	i, err := oasismath.NewDecFromStr(arg)
 	if err != nil {
-		return osmomath.Dec{}, fmt.Errorf("could not parse %s as osmomath.Dec for field %s: %w", arg, fieldName, err)
+		return oasismath.Dec{}, fmt.Errorf("could not parse %s as oasismath.Dec for field %s: %w", arg, fieldName, err)
 	}
 	return i, nil
 }

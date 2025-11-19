@@ -4,7 +4,7 @@ import (
 	dbm "github.com/cosmos/cosmos-db"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 
 	storetypes "cosmossdk.io/store/types"
@@ -18,7 +18,7 @@ type SwapStrategy interface {
 	// GetSqrtTargetPrice returns the target square root price given the next tick square root price
 	// upon comparing it to sqrt price limit.
 	// See oneForZeroStrategy or zeroForOneStrategy for implementation details.
-	GetSqrtTargetPrice(nextTickSqrtPrice osmomath.BigDec) osmomath.BigDec
+	GetSqrtTargetPrice(nextTickSqrtPrice oasismath.BigDec) oasismath.BigDec
 	// ComputeSwapWithinBucketOutGivenIn calculates the next sqrt price, the amount of token in consumed, the amount out to return to the user, and total spread reward charge on token in.
 	// This assumes swapping over a single bucket where the liqudiity stays constant until we cross the next initialized tick of the next bucket.
 	// Parameters:
@@ -36,7 +36,7 @@ type SwapStrategy interface {
 	//   * amountOutComputed is the amount of token out computed. It is the amount of token out to return to the user.
 	//   * spreadRewardChargeTotal is the total spread reward charge. The spread reward is charged on the amount of token in.
 	// See oneForZeroStrategy or zeroForOneStrategy for implementation details.
-	ComputeSwapWithinBucketOutGivenIn(sqrtPriceCurrent, sqrtPriceTarget osmomath.BigDec, liquidity, amountRemainingIn osmomath.Dec) (sqrtPriceNext osmomath.BigDec, amountInConsumed, amountOutComputed, spreadRewardChargeTotal osmomath.Dec)
+	ComputeSwapWithinBucketOutGivenIn(sqrtPriceCurrent, sqrtPriceTarget oasismath.BigDec, liquidity, amountRemainingIn oasismath.Dec) (sqrtPriceNext oasismath.BigDec, amountInConsumed, amountOutComputed, spreadRewardChargeTotal oasismath.Dec)
 	// ComputeSwapWithinBucketInGivenOut calculates the next sqrt price, the amount of token out consumed, the amount in to charge to the user for requested out, and total spread reward charge on token in.
 	// This assumes swapping over a single bucket where the liqudiity stays constant until we cross the next initialized tick of the next bucket.
 	// Parameters:
@@ -54,7 +54,7 @@ type SwapStrategy interface {
 	//   * amountInComputed is the amount of token in computed. It is the amount of token in to charge to the user for the desired amount out.
 	//   * spreadRewardChargeTotal is the total spread reward charge. The spread reward is charged on the amount of token in.
 	// See oneForZeroStrategy or zeroForOneStrategy for implementation details.
-	ComputeSwapWithinBucketInGivenOut(sqrtPriceCurrent, sqrtPriceTarget osmomath.BigDec, liquidity, amountRemainingOut osmomath.Dec) (sqrtPriceNext osmomath.BigDec, amountOutConsumed, amountInComputed, spreadRewardChargeTotal osmomath.Dec)
+	ComputeSwapWithinBucketInGivenOut(sqrtPriceCurrent, sqrtPriceTarget oasismath.BigDec, liquidity, amountRemainingOut oasismath.Dec) (sqrtPriceNext oasismath.BigDec, amountOutConsumed, amountInComputed, spreadRewardChargeTotal oasismath.Dec)
 	// InitializeNextTickIterator returns iterator that seeks to the next tick from the given tickIndex.
 	// If nex tick relative to tickINdex does not exist in the store, it will return an invalid iterator.
 	// See oneForZeroStrategy or zeroForOneStrategy for implementation details.
@@ -67,7 +67,7 @@ type SwapStrategy interface {
 	// going up, and subtracted when the price crosses the upper tick
 	// going up. As a result, the sign depends on the direction we are moving.
 	// See oneForZeroStrategy or zeroForOneStrategy for implementation details.
-	SetLiquidityDeltaSign(liquidityDelta osmomath.Dec) osmomath.Dec
+	SetLiquidityDeltaSign(liquidityDelta oasismath.Dec) oasismath.Dec
 	// UpdateTickAfterCrossing updates the next tick after crossing
 	// to satisfy our "position in-range" invariant which is:
 	// lower tick <= current tick < upper tick
@@ -84,19 +84,19 @@ type SwapStrategy interface {
 	// relative to the current square root price on one side of the bound
 	// and the min/max sqrt price on the other side.
 	// See oneForZeroStrategy or zeroForOneStrategy for implementation details.
-	ValidateSqrtPrice(sqrtPriceLimit osmomath.BigDec, currentSqrtPrice osmomath.BigDec) error
+	ValidateSqrtPrice(sqrtPriceLimit oasismath.BigDec, currentSqrtPrice oasismath.BigDec) error
 
 	ZeroForOne() bool
 }
 
 var (
-	oneDec = osmomath.OneDec()
+	oneDec = oasismath.OneDec()
 )
 
 // New returns a swap strategy based on the provided zeroForOne parameter
 // with sqrtPriceLimit for the maximum square root price until which to perform
 // the swap and the stor key of the module that stores swap data.
-func New(zeroForOne bool, sqrtPriceLimit osmomath.BigDec, storeKey storetypes.StoreKey, spreadFactor osmomath.Dec) SwapStrategy {
+func New(zeroForOne bool, sqrtPriceLimit oasismath.BigDec, storeKey storetypes.StoreKey, spreadFactor oasismath.Dec) SwapStrategy {
 	if zeroForOne {
 		return &zeroForOneStrategy{sqrtPriceLimit: sqrtPriceLimit, storeKey: storeKey, spreadFactor: spreadFactor}
 	}
@@ -106,7 +106,7 @@ func New(zeroForOne bool, sqrtPriceLimit osmomath.BigDec, storeKey storetypes.St
 // GetPriceLimit returns the price limit based on which token is being swapped in.
 // If zero in for one out, the price is decreasing. Therefore, min spot price is the limit.
 // If one in for zero out, the price is increasing. Therefore, max spot price is the limit.
-func GetPriceLimit(zeroForOne bool) osmomath.BigDec {
+func GetPriceLimit(zeroForOne bool) oasismath.BigDec {
 	if zeroForOne {
 		return types.MinSpotPriceBigDec
 	}
@@ -122,7 +122,7 @@ func GetPriceLimit(zeroForOne bool) osmomath.BigDec {
 // The sqrt function choice strategy applies to both zero for one and one for zero.
 // Such a choice is made to keep state-compatibility with the original at-launch
 // price range.
-func GetSqrtPriceLimit(priceLimit osmomath.BigDec, zeroForOne bool) (osmomath.BigDec, error) {
+func GetSqrtPriceLimit(priceLimit oasismath.BigDec, zeroForOne bool) (oasismath.BigDec, error) {
 	if priceLimit.IsZero() {
 		if zeroForOne {
 			return types.MinSqrtPriceBigDec, nil
@@ -131,7 +131,7 @@ func GetSqrtPriceLimit(priceLimit osmomath.BigDec, zeroForOne bool) (osmomath.Bi
 	}
 
 	if priceLimit.LT(types.MinSpotPriceV2) || priceLimit.GT(types.MaxSpotPriceBigDec) {
-		return osmomath.BigDec{}, types.PriceBoundError{ProvidedPrice: priceLimit, MinSpotPrice: types.MinSpotPriceV2, MaxSpotPrice: types.MaxSpotPrice}
+		return oasismath.BigDec{}, types.PriceBoundError{ProvidedPrice: priceLimit, MinSpotPrice: types.MinSpotPriceV2, MaxSpotPrice: types.MaxSpotPrice}
 	}
 
 	// To keep state-compatibility with the original at-launch price range
@@ -139,18 +139,18 @@ func GetSqrtPriceLimit(priceLimit osmomath.BigDec, zeroForOne bool) (osmomath.Bi
 	if priceLimit.GTE(types.MinSpotPriceBigDec) {
 		// Truncation is fine since previous Osmosis version only supported
 		// 18 decimal price ranges.
-		sqrtPriceLimit, err := osmomath.MonotonicSqrtMut(priceLimit.Dec())
+		sqrtPriceLimit, err := oasismath.MonotonicSqrtMut(priceLimit.Dec())
 		if err != nil {
-			return osmomath.BigDec{}, err
+			return oasismath.BigDec{}, err
 		}
-		return osmomath.BigDecFromDecMut(sqrtPriceLimit), nil
+		return oasismath.BigDecFromDecMut(sqrtPriceLimit), nil
 	}
 
 	// On the newly extended lower price range, utilize the 36 decimal
 	// sqrt.
-	sqrtPriceLimit, err := osmomath.MonotonicSqrtBigDec(priceLimit)
+	sqrtPriceLimit, err := oasismath.MonotonicSqrtBigDec(priceLimit)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 
 	return sqrtPriceLimit, nil

@@ -10,7 +10,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
@@ -151,7 +151,7 @@ func (k Keeper) DeletePool(ctx sdk.Context, poolId uint64) error {
 // on remaining locks before calling this function.
 // func (k Keeper) CleanupBalancerPool(ctx sdk.Context, poolIds []uint64, excludedModules []string) (err error) {
 // 	pools := make(map[string]types.CFMMPoolI)
-// 	totalShares := make(map[string]osmomath.Int)
+// 	totalShares := make(map[string]oasismath.Int)
 // 	for _, poolId := range poolIds {
 // 		pool, err := k.GetPool(ctx, poolId)
 // 		if err != nil {
@@ -300,10 +300,10 @@ func (k Keeper) GetTotalPoolLiquidity(ctx sdk.Context, poolId uint64) (sdk.Coins
 }
 
 // GetTotalPoolShares returns the total number of pool shares for the given pool.
-func (k Keeper) GetTotalPoolShares(ctx sdk.Context, poolId uint64) (osmomath.Int, error) {
+func (k Keeper) GetTotalPoolShares(ctx sdk.Context, poolId uint64) (oasismath.Int, error) {
 	pool, err := k.GetCFMMPool(ctx, poolId)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return pool.GetTotalShares(), nil
@@ -358,6 +358,6 @@ func asCFMMPool(pool poolmanagertypes.PoolI) (types.CFMMPoolI, error) {
 
 // GetTradingPairTakerFee is a wrapper for poolmanager's GetTradingPairTakerFee, and is solely used
 // to get access to this method for use in sim_msgs.go for the GAMM module.
-func (k Keeper) GetTradingPairTakerFee(ctx sdk.Context, denom0, denom1 string) (osmomath.Dec, error) {
+func (k Keeper) GetTradingPairTakerFee(ctx sdk.Context, denom0, denom1 string) (oasismath.Dec, error) {
 	return k.poolManager.GetTradingPairTakerFee(ctx, denom0, denom1)
 }

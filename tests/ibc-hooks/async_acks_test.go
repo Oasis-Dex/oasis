@@ -11,7 +11,7 @@ import (
 	ibctesting "github.com/cosmos/ibc-go/v8/testing"
 	"github.com/tidwall/gjson"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/app"
 	"github.com/osmosis-labs/osmosis/x/ibc-hooks/types"
@@ -38,7 +38,7 @@ func (suite *HooksTestSuite) TestWasmHooksAsyncAcks() {
 	// Calls that don't specify async acks work as expected
 	memo := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": {"async": {"use_async": false}}}}`, contractAddr)
 	suite.fundAccount(suite.chainB, sender)
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), sender.String(), contractAddr.String(), "channel-0", memo)
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), sender.String(), contractAddr.String(), "channel-0", memo)
 	sendResult, receiveResult, ack, err := suite.FullSend(transferMsg, BtoA)
 	suite.Require().NoError(err)
 	suite.Require().NotNil(sendResult)
@@ -74,7 +74,7 @@ func (suite *HooksTestSuite) TestWasmHooksAsyncAcks() {
 		// Calls that specify async Acks work and no Acks are sent
 		memo = fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": {"async": {"use_async": true}}}}`, contractAddr)
 		suite.fundAccount(suite.chainB, sender)
-		transferMsg = NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), sender.String(), contractAddr.String(), "channel-0", memo)
+		transferMsg = NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), sender.String(), contractAddr.String(), "channel-0", memo)
 
 		sendResult, err = suite.chainB.SendMsgsNoCheck(transferMsg)
 		suite.Require().NoError(err)

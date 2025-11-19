@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	sdkrand "github.com/dubious-tom/oasis/v31/simulation/simtypes/random"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
@@ -38,8 +38,8 @@ func TestCalculateAmountOutAndIn_InverseRelationship(
 	assetInDenom string,
 	assetOutDenom string,
 	initialCalcOut int64,
-	spreadFactor osmomath.Dec,
-	errTolerance osmomath.ErrTolerance,
+	spreadFactor oasismath.Dec,
+	errTolerance oasismath.ErrTolerance,
 ) {
 	initialOut := sdk.NewInt64Coin(assetOutDenom, initialCalcOut)
 	initialOutCoins := sdk.NewCoins(initialOut)
@@ -48,7 +48,7 @@ func TestCalculateAmountOutAndIn_InverseRelationship(
 	require.NoError(t, err)
 
 	// we expect that any output less than 1 will always be rounded up
-	require.True(t, actualTokenIn.Amount.GTE(osmomath.OneInt()))
+	require.True(t, actualTokenIn.Amount.GTE(oasismath.OneInt()))
 
 	inverseTokenOut, err := pool.CalcOutAmtGivenIn(ctx, sdk.NewCoins(actualTokenIn), assetOutDenom, spreadFactor)
 	require.NoError(t, err)
@@ -62,12 +62,12 @@ func TestCalculateAmountOutAndIn_InverseRelationship(
 	// we expect there to be drastically amplified error that will fall outside our usual bounds.
 	// Since these cases are effectively unusable by design, we only really care about whether
 	// they are safe i.e. round correctly.
-	preFeeTokenIn := actualTokenIn.Amount.ToLegacyDec().Mul((osmomath.OneDec().Sub(spreadFactor))).Ceil().TruncateInt()
-	if preFeeTokenIn.Equal(osmomath.OneInt()) {
+	preFeeTokenIn := actualTokenIn.Amount.ToLegacyDec().Mul((oasismath.OneDec().Sub(spreadFactor))).Ceil().TruncateInt()
+	if preFeeTokenIn.Equal(oasismath.OneInt()) {
 		require.True(t, actual.GT(expected))
 	} else {
-		if expected.Sub(actual).Abs().GT(osmomath.OneDec()) {
-			compRes := errTolerance.CompareBigDec(osmomath.BigDecFromDec(expected), osmomath.BigDecFromDec(actual))
+		if expected.Sub(actual).Abs().GT(oasismath.OneDec()) {
+			compRes := errTolerance.CompareBigDec(oasismath.BigDecFromDec(expected), oasismath.BigDecFromDec(actual))
 			require.True(t, compRes == 0, "expected %s, actual %s, not within error tolerance %v",
 				expected, actual, errTolerance)
 		}
@@ -138,7 +138,7 @@ func TestSlippageRelationInGivenOut(
 	for !isWithinBounds(ctx, curPool, swapOutAmt, swapInDenom, fee) {
 		// increase pool liquidity by 10x
 		for i, coin := range initLiquidity {
-			curLiquidity[i] = sdk.NewCoin(coin.Denom, coin.Amount.Mul(osmomath.NewInt(10)))
+			curLiquidity[i] = sdk.NewCoin(coin.Denom, coin.Amount.Mul(oasismath.NewInt(10)))
 		}
 		curPool = createPoolWithLiquidity(ctx, curLiquidity)
 	}
@@ -163,7 +163,7 @@ func TestSlippageRelationInGivenOut(
 }
 
 // returns true if the pool can accommodate an InGivenOut swap with `tokenOut` amount out, false otherwise
-func isWithinBounds(ctx sdk.Context, pool types.CFMMPoolI, tokenOut sdk.Coins, tokenInDenom string, spreadFactor osmomath.Dec) (b bool) {
+func isWithinBounds(ctx sdk.Context, pool types.CFMMPoolI, tokenOut sdk.Coins, tokenInDenom string, spreadFactor oasismath.Dec) (b bool) {
 	b = true
 	defer func() {
 		if r := recover(); r != nil {

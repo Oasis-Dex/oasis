@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
@@ -33,10 +33,10 @@ func (s *QueryTestSuite) TestQueriesNeverAlterState() {
 		uosmoDenom = apptesting.DefaultPoolAssets[3].Token.Denom
 
 		basicValidTokensIn = sdk.NewCoins(
-			sdk.NewCoin(fooDenom, osmomath.OneInt()),
-			sdk.NewCoin(barDenom, osmomath.OneInt()),
-			sdk.NewCoin(bazDenom, osmomath.OneInt()),
-			sdk.NewCoin(uosmoDenom, osmomath.OneInt()))
+			sdk.NewCoin(fooDenom, oasismath.OneInt()),
+			sdk.NewCoin(barDenom, oasismath.OneInt()),
+			sdk.NewCoin(bazDenom, oasismath.OneInt()),
+			sdk.NewCoin(uosmoDenom, oasismath.OneInt()))
 	)
 
 	testCases := []struct {
@@ -114,7 +114,7 @@ func (s *QueryTestSuite) TestQueriesNeverAlterState() {
 		{
 			"Query exit pool coins from shares",
 			"/osmosis.gamm.v1beta1.Query/CalcExitPoolCoinsFromShares",
-			&types.QueryCalcExitPoolCoinsFromSharesRequest{PoolId: 1, ShareInAmount: osmomath.OneInt()},
+			&types.QueryCalcExitPoolCoinsFromSharesRequest{PoolId: 1, ShareInAmount: oasismath.OneInt()},
 			&types.QueryCalcExitPoolCoinsFromSharesResponse{},
 		},
 	}

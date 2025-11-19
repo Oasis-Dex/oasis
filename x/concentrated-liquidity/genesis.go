@@ -7,7 +7,7 @@ import (
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	types "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -258,7 +258,7 @@ func (k Keeper) ExportGenesis(ctx sdk.Context) *genesis.GenesisState {
 
 // initOrUpdateAccumPosition creates a new position or override an existing position
 // at accumulator's current value with a specific number of shares and unclaimed rewards
-func (k Keeper) initOrUpdateAccumPosition(ctx sdk.Context, accumumulator *accum.AccumulatorObject, accumulatorValuePerShare sdk.DecCoins, index string, numShareUnits osmomath.Dec, unclaimedRewardsTotal sdk.DecCoins, options *accum.Options) {
+func (k Keeper) initOrUpdateAccumPosition(ctx sdk.Context, accumumulator *accum.AccumulatorObject, accumulatorValuePerShare sdk.DecCoins, index string, numShareUnits oasismath.Dec, unclaimedRewardsTotal sdk.DecCoins, options *accum.Options) {
 	position := accum.Record{
 		NumShares:             numShareUnits,
 		AccumValuePerShare:    accumulatorValuePerShare,

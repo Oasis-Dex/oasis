@@ -3,7 +3,7 @@ package keeper_test
 import (
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
@@ -11,7 +11,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
-var defaultCoins = sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10000)))
+var defaultCoins = sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10000)))
 
 func (s *KeeperTestSuite) TestAllocateAsset() {
 	tests := []struct {
@@ -32,24 +32,24 @@ func (s *KeeperTestSuite) TestAllocateAsset() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 2,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 				{
 					GaugeId: 3,
-					Weight:  osmomath.NewInt(300),
+					Weight:  oasismath.NewInt(300),
 				},
 			},
-			mintedCoins: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(15000)),
+			mintedCoins: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(15000)),
 			expectedGaugesBalances: []sdk.Coins{
-				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(2500))),
-				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(4999))),
-				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(7500))),
+				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(2500))),
+				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(4999))),
+				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(7500))),
 			},
-			expectedCommunityPool: sdk.NewDecCoin(sdk.DefaultBondDenom, osmomath.NewInt(0)),
+			expectedCommunityPool: sdk.NewDecCoin(sdk.DefaultBondDenom, oasismath.NewInt(0)),
 		},
 
 		// With minting 30000 stake to module, after AllocateAsset we get:
@@ -62,33 +62,33 @@ func (s *KeeperTestSuite) TestAllocateAsset() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(700),
+					Weight:  oasismath.NewInt(700),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 2,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
-			mintedCoins: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(30000)),
+			mintedCoins: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(30000)),
 			expectedGaugesBalances: []sdk.Coins{
-				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(0))),
-				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(3000))),
-				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(6000))),
+				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(0))),
+				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(3000))),
+				sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(6000))),
 			},
-			expectedCommunityPool: sdk.NewDecCoin(sdk.DefaultBondDenom, osmomath.NewInt(21000)),
+			expectedCommunityPool: sdk.NewDecCoin(sdk.DefaultBondDenom, oasismath.NewInt(21000)),
 		},
 		// With minting 30000 stake to module, after AllocateAsset we get:
 		// 	expectedCommunityPool = 30000 (Cause there are no gauges, all rewards are transferred to the community pool)
 		{
 			name:                   "community pool distribution when no distribution records are set",
 			testingDistrRecord:     []types.DistrRecord{},
-			mintedCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(30000)),
+			mintedCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(30000)),
 			expectedGaugesBalances: []sdk.Coins{},
-			expectedCommunityPool:  sdk.NewDecCoin(sdk.DefaultBondDenom, osmomath.NewInt(30000)),
+			expectedCommunityPool:  sdk.NewDecCoin(sdk.DefaultBondDenom, oasismath.NewInt(30000)),
 		},
 	}
 
@@ -141,8 +141,8 @@ func (s *KeeperTestSuite) TestAllocateAsset() {
 // checks that the group gauges have the expected amount of tokens.
 func (s *KeeperTestSuite) TestAllocateAsset_GroupGauge() {
 	var (
-		weightGroupOne = osmomath.NewInt(100)
-		weightGroupTwo = osmomath.NewInt(200)
+		weightGroupOne = oasismath.NewInt(100)
+		weightGroupTwo = oasismath.NewInt(200)
 		totalWeight    = weightGroupTwo.Add(weightGroupOne)
 
 		poolIncentiveDistribution = defaultCoins.Add(defaultCoins...)
@@ -212,13 +212,13 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords() {
 		testingDistrRecord []types.DistrRecord
 		isPoolPrepared     bool
 		expectErr          bool
-		expectTotalWeight  osmomath.Int
+		expectTotalWeight  oasismath.Int
 	}{
 		{
 			name: "Not existent gauge.",
 			testingDistrRecord: []types.DistrRecord{{
 				GaugeId: 1,
-				Weight:  osmomath.NewInt(100),
+				Weight:  oasismath.NewInt(100),
 			}},
 			isPoolPrepared: false,
 			expectErr:      true,
@@ -228,11 +228,11 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			isPoolPrepared: true,
@@ -243,11 +243,11 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 2,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(250),
+					Weight:  oasismath.NewInt(250),
 				},
 			},
 			isPoolPrepared: true,
@@ -258,32 +258,32 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 			},
 			isPoolPrepared:    true,
 			expectErr:         false,
-			expectTotalWeight: osmomath.NewInt(200),
+			expectTotalWeight: oasismath.NewInt(200),
 		},
 		{
 			name: "With different weights",
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			isPoolPrepared:    true,
 			expectErr:         false,
-			expectTotalWeight: osmomath.NewInt(300),
+			expectTotalWeight: oasismath.NewInt(300),
 		},
 	}
 
@@ -331,15 +331,15 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords_GroupGauge() {
 	initialDistrRecords := []types.DistrRecord{
 		{
 			GaugeId: 0,
-			Weight:  osmomath.NewInt(500),
+			Weight:  oasismath.NewInt(500),
 		},
 		{
 			GaugeId: 1,
-			Weight:  osmomath.NewInt(600),
+			Weight:  oasismath.NewInt(600),
 		},
 		{
 			GaugeId: 2,
-			Weight:  osmomath.NewInt(700),
+			Weight:  oasismath.NewInt(700),
 		},
 	}
 
@@ -347,46 +347,46 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords_GroupGauge() {
 		name               string
 		testingDistrRecord []types.DistrRecord
 		expectedErr        error
-		expectTotalWeight  osmomath.Int
+		expectTotalWeight  oasismath.Int
 	}{
 		{
 			name: "Perpetual group",
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: perpetualGroupGauge,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 			},
-			expectTotalWeight: osmomath.NewInt(200),
+			expectTotalWeight: oasismath.NewInt(200),
 		},
 		{
 			name: "Perpetual group, new weights",
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: perpetualGroupGauge,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
-			expectTotalWeight: osmomath.NewInt(300),
+			expectTotalWeight: oasismath.NewInt(300),
 		},
 		{
 			name: "Error: non perpetual group",
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: nonPerpetualGroupGauge,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			expectedErr: errorsmod.Wrapf(types.ErrDistrRecordRegisteredGauge,
@@ -398,15 +398,15 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords_GroupGauge() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: perpetualGroupGauge,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: nonPerpetualGroupGauge,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 			},
 			expectedErr: errorsmod.Wrapf(types.ErrDistrRecordRegisteredGauge,
@@ -419,7 +419,7 @@ func (s *KeeperTestSuite) TestReplaceDistrRecords_GroupGauge() {
 		s.Run(test.name, func() {
 			// Set up distribution records prior to replace, to ensure replace deletes them.
 			distrInfo := keeper.GetDistrInfo(s.Ctx)
-			totalWeight := osmomath.NewInt(0)
+			totalWeight := oasismath.NewInt(0)
 			for _, record := range initialDistrRecords {
 				totalWeight = totalWeight.Add(record.Weight)
 			}
@@ -451,13 +451,13 @@ func (s *KeeperTestSuite) TestUpdateDistrRecords() {
 		testingDistrRecord []types.DistrRecord
 		isPoolPrepared     bool
 		expectErr          bool
-		expectTotalWeight  osmomath.Int
+		expectTotalWeight  oasismath.Int
 	}{
 		{
 			name: "Not existent gauge.",
 			testingDistrRecord: []types.DistrRecord{{
 				GaugeId: 1,
-				Weight:  osmomath.NewInt(100),
+				Weight:  oasismath.NewInt(100),
 			}},
 			isPoolPrepared: false,
 			expectErr:      true,
@@ -467,11 +467,11 @@ func (s *KeeperTestSuite) TestUpdateDistrRecords() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 			},
 			isPoolPrepared: true,
@@ -482,11 +482,11 @@ func (s *KeeperTestSuite) TestUpdateDistrRecords() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 2,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			isPoolPrepared: true,
@@ -497,32 +497,32 @@ func (s *KeeperTestSuite) TestUpdateDistrRecords() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 			},
 			isPoolPrepared:    true,
 			expectErr:         false,
-			expectTotalWeight: osmomath.NewInt(200),
+			expectTotalWeight: oasismath.NewInt(200),
 		},
 		{
 			name: "With different weights",
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			isPoolPrepared:    true,
 			expectErr:         false,
-			expectTotalWeight: osmomath.NewInt(300),
+			expectTotalWeight: oasismath.NewInt(300),
 		},
 	}
 
@@ -572,56 +572,56 @@ func (s *KeeperTestSuite) TestUpdateDistrRecords_GroupGauge() {
 		testingDistrRecordUpdate []types.DistrRecord
 		expectedFinalDistrRecord []types.DistrRecord
 		expectedErr              error
-		expectTotalWeight        osmomath.Int
-		expectedFinalTotalWeight osmomath.Int
+		expectTotalWeight        oasismath.Int
+		expectedFinalTotalWeight oasismath.Int
 	}{
 		{
 			name: "Perpetual group",
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: perpetualGroupGauge,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 			},
-			expectTotalWeight: osmomath.NewInt(200),
+			expectTotalWeight: oasismath.NewInt(200),
 			testingDistrRecordUpdate: []types.DistrRecord{
 				{
 					GaugeId: perpetualGroupGauge,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			expectedFinalDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: perpetualGroupGauge,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
-			expectedFinalTotalWeight: osmomath.NewInt(300),
+			expectedFinalTotalWeight: oasismath.NewInt(300),
 		},
 		{
 			name: "Error: non perpetual group",
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: nonPerpetualGroupGauge,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			testingDistrRecordUpdate: []types.DistrRecord{
 				{
 					GaugeId: nonPerpetualGroupGauge,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			expectedErr: errorsmod.Wrapf(types.ErrDistrRecordRegisteredGauge,
@@ -633,21 +633,21 @@ func (s *KeeperTestSuite) TestUpdateDistrRecords_GroupGauge() {
 			testingDistrRecord: []types.DistrRecord{
 				{
 					GaugeId: 0,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: perpetualGroupGauge,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 				{
 					GaugeId: nonPerpetualGroupGauge,
-					Weight:  osmomath.NewInt(100),
+					Weight:  oasismath.NewInt(100),
 				},
 			},
 			testingDistrRecordUpdate: []types.DistrRecord{
 				{
 					GaugeId: nonPerpetualGroupGauge,
-					Weight:  osmomath.NewInt(200),
+					Weight:  oasismath.NewInt(200),
 				},
 			},
 			expectedErr: errorsmod.Wrapf(types.ErrDistrRecordRegisteredGauge,

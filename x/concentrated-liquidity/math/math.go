@@ -3,7 +3,7 @@ package math
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // liquidity0 takes an amount of asset0 in the pool as well as the sqrtpCur and the nextPrice
@@ -11,7 +11,7 @@ import (
 // sqrtPriceB is the larger of sqrtpCur and the nextPrice
 // Liquidity0 = amount0 * (sqrtPriceA * sqrtPriceB) / (sqrtPriceB - sqrtPriceA)
 // TODO: Define rounding properties we expect to hold for this function.
-func Liquidity0(amount osmomath.Int, sqrtPriceA, sqrtPriceB osmomath.BigDec) osmomath.Dec {
+func Liquidity0(amount oasismath.Int, sqrtPriceA, sqrtPriceB oasismath.BigDec) oasismath.Dec {
 	if sqrtPriceA.GT(sqrtPriceB) {
 		sqrtPriceA, sqrtPriceB = sqrtPriceB, sqrtPriceA
 	}
@@ -19,7 +19,7 @@ func Liquidity0(amount osmomath.Int, sqrtPriceA, sqrtPriceB osmomath.BigDec) osm
 	// We convert to BigDec to avoid precision loss when calculating liquidity. Without doing this,
 	// our liquidity calculations will be off from our theoretical calculations within our tests.
 	// TODO (perf): consider better conversion helpers to minimize reallocations.
-	amountBigDec := osmomath.BigDecFromSDKInt(amount)
+	amountBigDec := oasismath.BigDecFromSDKInt(amount)
 
 	product := sqrtPriceA.Mul(sqrtPriceB)
 	diff := sqrtPriceB.Sub(sqrtPriceA)
@@ -35,7 +35,7 @@ func Liquidity0(amount osmomath.Int, sqrtPriceA, sqrtPriceB osmomath.BigDec) osm
 // sqrtPriceA is the smaller of sqrtpCur and the nextPrice
 // sqrtPriceB is the larger of sqrtpCur and the nextPrice
 // Liquidity1 = amount1 / (sqrtPriceB - sqrtPriceA)
-func Liquidity1(amount osmomath.Int, sqrtPriceA, sqrtPriceB osmomath.BigDec) osmomath.Dec {
+func Liquidity1(amount oasismath.Int, sqrtPriceA, sqrtPriceB oasismath.BigDec) oasismath.Dec {
 	if sqrtPriceA.GT(sqrtPriceB) {
 		sqrtPriceA, sqrtPriceB = sqrtPriceB, sqrtPriceA
 	}
@@ -43,7 +43,7 @@ func Liquidity1(amount osmomath.Int, sqrtPriceA, sqrtPriceB osmomath.BigDec) osm
 	// We convert to BigDec to avoid precision loss when calculating liquidity. Without doing this,
 	// our liquidity calculations will be off from our theoretical calculations within our tests.
 	// TODO (perf): consider better conversion helpers to minimize reallocations.
-	amountBigDec := osmomath.BigDecFromSDKInt(amount)
+	amountBigDec := oasismath.BigDecFromSDKInt(amount)
 	diff := sqrtPriceB.Sub(sqrtPriceA)
 	if diff.IsZero() {
 		panic(fmt.Sprintf("liquidity1 diff is zero: sqrtPriceA %s sqrtPriceB %s", sqrtPriceA, sqrtPriceB))
@@ -57,7 +57,7 @@ func Liquidity1(amount osmomath.Int, sqrtPriceA, sqrtPriceB osmomath.BigDec) osm
 // sqrtPriceA is the smaller of sqrtpCur and the nextPrice
 // sqrtPriceB is the larger of sqrtpCur and the nextPrice
 // CalcAmount0Delta = (liquidity * (sqrtPriceB - sqrtPriceA)) / (sqrtPriceB * sqrtPriceA)
-func CalcAmount0Delta(liq osmomath.Dec, sqrtPriceA, sqrtPriceB osmomath.BigDec, roundUp bool) osmomath.BigDec {
+func CalcAmount0Delta(liq oasismath.Dec, sqrtPriceA, sqrtPriceB oasismath.BigDec, roundUp bool) oasismath.BigDec {
 	if sqrtPriceA.GT(sqrtPriceB) {
 		sqrtPriceA, sqrtPriceB = sqrtPriceB, sqrtPriceA
 	}
@@ -96,7 +96,7 @@ func CalcAmount0Delta(liq osmomath.Dec, sqrtPriceA, sqrtPriceB osmomath.BigDec, 
 // sqrtPriceA is the smaller of sqrtpCur and the nextPrice
 // sqrtPriceB is the larger of sqrtpCur and the nextPrice
 // CalcAmount1Delta = liq * (sqrtPriceB - sqrtPriceA)
-func CalcAmount1Delta(liq osmomath.Dec, sqrtPriceA, sqrtPriceB osmomath.BigDec, roundUp bool) osmomath.BigDec {
+func CalcAmount1Delta(liq oasismath.Dec, sqrtPriceA, sqrtPriceB oasismath.BigDec, roundUp bool) oasismath.BigDec {
 	diff := sqrtPriceB.Sub(sqrtPriceA).AbsMut()
 	// if calculating for amountIn, we round up
 	// if calculating for amountOut, we don't round at all
@@ -126,7 +126,7 @@ func CalcAmount1Delta(liq osmomath.Dec, sqrtPriceA, sqrtPriceB osmomath.BigDec, 
 // When we swap for token one out given token zero in, the price is decreasing, and we need to move the sqrt price (decrease it) less
 // to avoid overpaying the amount out of the pool. Therefore, we round up.
 // sqrt_next = liq * sqrt_cur / (liq + token_in * sqrt_cur)
-func GetNextSqrtPriceFromAmount0InRoundingUp(sqrtPriceCurrent, liquidity, amountZeroRemainingIn osmomath.BigDec) (sqrtPriceNext osmomath.BigDec) {
+func GetNextSqrtPriceFromAmount0InRoundingUp(sqrtPriceCurrent, liquidity, amountZeroRemainingIn oasismath.BigDec) (sqrtPriceNext oasismath.BigDec) {
 	if amountZeroRemainingIn.IsZero() {
 		return sqrtPriceCurrent
 	}
@@ -145,7 +145,7 @@ func GetNextSqrtPriceFromAmount0InRoundingUp(sqrtPriceCurrent, liquidity, amount
 // When we swap for token one in given token zero out, the price is increasing and we need to move the price up enough
 // so that we get the desired output amount out. Therefore, we round up.
 // sqrt_next = liq * sqrt_cur / (liq - token_out * sqrt_cur)
-func GetNextSqrtPriceFromAmount0OutRoundingUp(sqrtPriceCurrent, liquidity osmomath.BigDec, amountZeroRemainingOut osmomath.Dec) (sqrtPriceNext osmomath.BigDec) {
+func GetNextSqrtPriceFromAmount0OutRoundingUp(sqrtPriceCurrent, liquidity oasismath.BigDec, amountZeroRemainingOut oasismath.Dec) (sqrtPriceNext oasismath.BigDec) {
 	if amountZeroRemainingOut.IsZero() {
 		return sqrtPriceCurrent
 	}
@@ -163,7 +163,7 @@ func GetNextSqrtPriceFromAmount0OutRoundingUp(sqrtPriceCurrent, liquidity osmoma
 // When we swap for token zero out given token one in, the price is increasing and we need to move the sqrt price (increase it) less to
 // avoid overpaying out of the pool. Therefore, we round down.
 // sqrt_next = sqrt_cur + token_in / liq
-func GetNextSqrtPriceFromAmount1InRoundingDown(sqrtPriceCurrent osmomath.BigDec, liquidity osmomath.Dec, amountOneRemainingIn osmomath.BigDec) (sqrtPriceNext osmomath.BigDec) {
+func GetNextSqrtPriceFromAmount1InRoundingDown(sqrtPriceCurrent oasismath.BigDec, liquidity oasismath.Dec, amountOneRemainingIn oasismath.BigDec) (sqrtPriceNext oasismath.BigDec) {
 	return amountOneRemainingIn.QuoTruncateDec(liquidity).AddMut(sqrtPriceCurrent)
 }
 
@@ -172,13 +172,13 @@ func GetNextSqrtPriceFromAmount1InRoundingDown(sqrtPriceCurrent osmomath.BigDec,
 // When we swap for token zero in given token one out, the price is decrearing and we need to move the price down enough
 // so that we get the desired output amount out.
 // sqrt_next = sqrt_cur - token_out / liq
-func GetNextSqrtPriceFromAmount1OutRoundingDown(sqrtPriceCurrent osmomath.BigDec, liquidity osmomath.Dec, amountOneRemainingOut osmomath.BigDec) (sqrtPriceNext osmomath.BigDec) {
+func GetNextSqrtPriceFromAmount1OutRoundingDown(sqrtPriceCurrent oasismath.BigDec, liquidity oasismath.Dec, amountOneRemainingOut oasismath.BigDec) (sqrtPriceNext oasismath.BigDec) {
 	return sqrtPriceCurrent.Sub(amountOneRemainingOut.QuoByDecRoundUp(liquidity))
 }
 
 // GetLiquidityFromAmounts takes the current sqrtPrice and the sqrtPrice for the upper and lower ticks as well as the amounts of asset0 and asset1
 // and returns the resulting liquidity from these inputs.
-func GetLiquidityFromAmounts(sqrtPrice osmomath.BigDec, sqrtPriceA, sqrtPriceB osmomath.BigDec, amount0, amount1 osmomath.Int) (liquidity osmomath.Dec) {
+func GetLiquidityFromAmounts(sqrtPrice oasismath.BigDec, sqrtPriceA, sqrtPriceB oasismath.BigDec, amount0, amount1 oasismath.Int) (liquidity oasismath.Dec) {
 	// Reorder the prices so that sqrtPriceA is the smaller of the two.
 	// todo: Remove this.
 	if sqrtPriceA.GT(sqrtPriceB) {
@@ -193,7 +193,7 @@ func GetLiquidityFromAmounts(sqrtPrice osmomath.BigDec, sqrtPriceA, sqrtPriceB o
 		// as both would trigger a division by zero), then we use the minimum of the liquidity0 and liquidity1 formulas.
 		liquidity0 := Liquidity0(amount0, sqrtPrice, sqrtPriceB)
 		liquidity1 := Liquidity1(amount1, sqrtPrice, sqrtPriceA)
-		liquidity = osmomath.MinDec(liquidity0, liquidity1)
+		liquidity = oasismath.MinDec(liquidity0, liquidity1)
 	} else {
 		// If the current price is greater than the upper tick, then we use the liquidity1 formula.
 		liquidity = Liquidity1(amount1, sqrtPriceB, sqrtPriceA)
@@ -203,11 +203,11 @@ func GetLiquidityFromAmounts(sqrtPrice osmomath.BigDec, sqrtPriceA, sqrtPriceB o
 }
 
 // SquareRoundUp squares and rounds up at precision end.
-func SquareRoundUp(sqrtPrice osmomath.Dec) osmomath.Dec {
+func SquareRoundUp(sqrtPrice oasismath.Dec) oasismath.Dec {
 	return sqrtPrice.MulRoundUp(sqrtPrice)
 }
 
 // SquareTruncate squares and truncates at precision end.
-func SquareTruncate(sqrtPrice osmomath.Dec) osmomath.Dec {
+func SquareTruncate(sqrtPrice oasismath.Dec) oasismath.Dec {
 	return sqrtPrice.MulTruncate(sqrtPrice)
 }

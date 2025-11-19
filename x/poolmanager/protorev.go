@@ -4,7 +4,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	gogotypes "github.com/cosmos/gogoproto/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -22,7 +22,7 @@ func (k Keeper) GetTakerFeeTrackerForStakersByDenom(ctx sdk.Context, denom strin
 }
 
 // UpdateTakerFeeTrackerForStakersByDenom increases the take fee for stakers tracker for the specified denom by the specified amount.
-func (k Keeper) UpdateTakerFeeTrackerForStakersByDenom(ctx sdk.Context, denom string, increasedAmt osmomath.Int) error {
+func (k Keeper) UpdateTakerFeeTrackerForStakersByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error {
 	return osmoutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeStakersProtoRevArray, denom, increasedAmt)
 }
 
@@ -39,7 +39,7 @@ func (k Keeper) GetTakerFeeTrackerForCommunityPoolByDenom(ctx sdk.Context, denom
 }
 
 // UpdateTakerFeeTrackerForCommunityPoolByDenom increases the take fee for community pool tracker for the specified denom by the specified amount.
-func (k Keeper) UpdateTakerFeeTrackerForCommunityPoolByDenom(ctx sdk.Context, denom string, increasedAmt osmomath.Int) error {
+func (k Keeper) UpdateTakerFeeTrackerForCommunityPoolByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error {
 	return osmoutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeCommunityPoolProtoRevArray, denom, increasedAmt)
 }
 
@@ -56,7 +56,7 @@ func (k Keeper) GetTakerFeeTrackerForBurnByDenom(ctx sdk.Context, denom string) 
 }
 
 // UpdateTakerFeeTrackerForBurnByDenom increases the take fee for burn tracker for the specified denom by the specified amount.
-func (k Keeper) UpdateTakerFeeTrackerForBurnByDenom(ctx sdk.Context, denom string, increasedAmt osmomath.Int) error {
+func (k Keeper) UpdateTakerFeeTrackerForBurnByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error {
 	return osmoutils.IncreaseCoinByDenomFromPrefix(ctx, k.storeKey, types.KeyTakerFeeBurnProtoRevArray, denom, increasedAmt)
 }
 

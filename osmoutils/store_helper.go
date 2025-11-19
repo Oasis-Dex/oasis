@@ -11,7 +11,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	"cosmossdk.io/store"
 	"github.com/cosmos/gogoproto/proto"
@@ -173,14 +173,14 @@ func MustGet(store storetypes.KVStore, key []byte, result proto.Message) {
 }
 
 // MustSetDec sets dec value to store at key. Panics on any error.
-func MustSetDec(store storetypes.KVStore, key []byte, value osmomath.Dec) {
+func MustSetDec(store storetypes.KVStore, key []byte, value oasismath.Dec) {
 	MustSet(store, key, &sdk.DecProto{
 		Dec: value,
 	})
 }
 
 // MustGetDec gets dec value from store at key. Panics on any error.
-func MustGetDec(store storetypes.KVStore, key []byte) osmomath.Dec {
+func MustGetDec(store storetypes.KVStore, key []byte) oasismath.Dec {
 	result := &sdk.DecProto{}
 	MustGet(store, key, result)
 	return result.Dec
@@ -189,14 +189,14 @@ func MustGetDec(store storetypes.KVStore, key []byte) osmomath.Dec {
 // GetDec gets dec value from store at key. Returns error if:
 // - database error occurs.
 // - no value at given key is found.
-func GetDec(store storetypes.KVStore, key []byte) (osmomath.Dec, error) {
+func GetDec(store storetypes.KVStore, key []byte) (oasismath.Dec, error) {
 	result := &sdk.DecProto{}
 	isFound, err := Get(store, key, result)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 	if !isFound {
-		return osmomath.Dec{}, DecNotFoundError{Key: string(key)}
+		return oasismath.Dec{}, DecNotFoundError{Key: string(key)}
 	}
 	return result.Dec, nil
 }
@@ -236,7 +236,7 @@ func GetCoinArrayFromPrefix(ctx sdk.Context, storeKey storetypes.StoreKey, store
 	defer iterator.Close()
 	for ; iterator.Valid(); iterator.Next() {
 		bz := iterator.Value()
-		sdkInt := osmomath.Int{}
+		sdkInt := oasismath.Int{}
 		if err := sdkInt.Unmarshal(bz); err == nil {
 			denom := bytes.TrimPrefix(iterator.Key(), storePrefix)
 			coinArray = append(coinArray, sdk.NewCoin(string(denom), sdkInt))
@@ -254,19 +254,19 @@ func GetCoinByDenomFromPrefix(ctx sdk.Context, storeKey storetypes.StoreKey, sto
 
 	bz := store.Get(key)
 	if len(bz) == 0 {
-		return sdk.NewCoin(denom, osmomath.ZeroInt()), nil
+		return sdk.NewCoin(denom, oasismath.ZeroInt()), nil
 	}
 
-	sdkInt := osmomath.Int{}
+	sdkInt := oasismath.Int{}
 	if err := sdkInt.Unmarshal(bz); err != nil {
-		return sdk.NewCoin(denom, osmomath.ZeroInt()), err
+		return sdk.NewCoin(denom, oasismath.ZeroInt()), err
 	}
 
 	return sdk.NewCoin(denom, sdkInt), nil
 }
 
 // IncreaseCoinByDenomFromPrefix increases the coin from the store that has the given prefix and denom by the specified amount.
-func IncreaseCoinByDenomFromPrefix(ctx sdk.Context, storeKey storetypes.StoreKey, storePrefix []byte, denom string, increasedAmt osmomath.Int) error {
+func IncreaseCoinByDenomFromPrefix(ctx sdk.Context, storeKey storetypes.StoreKey, storePrefix []byte, denom string, increasedAmt oasismath.Int) error {
 	store := prefix.NewStore(ctx.KVStore(storeKey), storePrefix)
 	key := []byte(denom)
 

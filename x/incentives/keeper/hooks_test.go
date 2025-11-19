@@ -6,7 +6,7 @@ import (
 	"cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
@@ -23,11 +23,11 @@ var (
 	FOO   = apptesting.FOO
 	UOSMO = appparams.BaseCoinUnit
 
-	defaultAmount = osmomath.NewInt(100_000_000_000)
+	defaultAmount = oasismath.NewInt(100_000_000_000)
 
 	// Test volume values
-	oneMillionVolumeAmt = osmomath.NewInt(1_000_000_000_000)
-	sub10KVolumeAmount  = osmomath.NewInt(9_876_543_21)
+	oneMillionVolumeAmt = oasismath.NewInt(1_000_000_000_000)
+	sub10KVolumeAmount  = oasismath.NewInt(9_876_543_21)
 )
 
 // This is a general test covering distribution to group gauges.
@@ -72,13 +72,13 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_General() {
 	// Compute uneven volumes
 	unevenPoolVolumes := setupUnequalVolumeWeights(len(perpetualGroupPoolIDs), volumeA)
 	// Setup volumes to let group creation pass.
-	s.SetupVolumeForPools(perpetualGroupPoolIDs, unevenPoolVolumes, map[uint64]osmomath.Int{})
+	s.SetupVolumeForPools(perpetualGroupPoolIDs, unevenPoolVolumes, map[uint64]oasismath.Int{})
 
 	perpetualGroupGaugeID, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, defaultCoins, types.PerpetualNumEpochsPaidOver, s.TestAccs[0], perpetualGroupPoolIDs)
 	s.Require().NoError(err)
 
 	// Update volumes post-group creation
-	perpetualPoolIDToVolumeMap := map[uint64]osmomath.Int{}
+	perpetualPoolIDToVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(perpetualGroupPoolIDs, unevenPoolVolumes, perpetualPoolIDToVolumeMap)
 
 	nonPerpetualGroupPoolIDs := []uint64{
@@ -89,13 +89,13 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_General() {
 	// Compute even volumes and update volumeB if rounded
 	equalPoolVolumes, volumeB := setupEqualVolumeWeights(len(nonPerpetualGroupPoolIDs), volumeB)
 	// Setup volumes to let group creation pass.
-	s.SetupVolumeForPools(nonPerpetualGroupPoolIDs, equalPoolVolumes, map[uint64]osmomath.Int{})
+	s.SetupVolumeForPools(nonPerpetualGroupPoolIDs, equalPoolVolumes, map[uint64]oasismath.Int{})
 
 	nonPerpetualGroupGaugeID, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, defaultCoins.Add(defaultCoins...).Add(defaultCoins...), types.PerpetualNumEpochsPaidOver+3, s.TestAccs[0], nonPerpetualGroupPoolIDs)
 	s.Require().NoError(err)
 
 	// Update volumes post-group creation
-	nonPerpetualPoolIDToVolumeMap := map[uint64]osmomath.Int{}
+	nonPerpetualPoolIDToVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(nonPerpetualGroupPoolIDs, equalPoolVolumes, nonPerpetualPoolIDToVolumeMap)
 
 	// Calculate the expected distribution
@@ -121,7 +121,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_General() {
 	// Epoch 2 - Perpetual was not refunded, only non-perpetual distributes
 
 	// Note that we provide a dummy poolIdToVolumeMap since we do not expect any distribution.
-	s.SetupVolumeForPools(perpetualGroupPoolIDs, unevenPoolVolumes, map[uint64]osmomath.Int{})
+	s.SetupVolumeForPools(perpetualGroupPoolIDs, unevenPoolVolumes, map[uint64]oasismath.Int{})
 	s.SetupVolumeForPools(nonPerpetualGroupPoolIDs, equalPoolVolumes, nonPerpetualPoolIDToVolumeMap)
 
 	// Only non-perpetual distributes
@@ -147,9 +147,9 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_General() {
 	// Note that, compared to previous epochs, even and uneven are switched
 	// As a result, volumes and weights are different so we need to recalculate the expected distribution values per-epoch
 	// and then merge with the previous epoch distribution values.
-	currentEpochPerpetualPoolVolumeMap := map[uint64]osmomath.Int{}
+	currentEpochPerpetualPoolVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(perpetualGroupPoolIDs, equalPoolVolumes, currentEpochPerpetualPoolVolumeMap)
-	currentEpochNonPerpetualPoolVolumeMap := map[uint64]osmomath.Int{}
+	currentEpochNonPerpetualPoolVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(nonPerpetualGroupPoolIDs, unevenPoolVolumes, currentEpochNonPerpetualPoolVolumeMap)
 
 	// Both groups distribute
@@ -185,9 +185,9 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_General() {
 	// Epoch 4 - Perpetual was not refunded, non-perpetual finished - none distribute.
 
 	// We set up the new volumes for pools so that they do not fail silently due to lack of volume.
-	currentEpochPerpetualPoolVolumeMap = map[uint64]osmomath.Int{}
+	currentEpochPerpetualPoolVolumeMap = map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(perpetualGroupPoolIDs, equalPoolVolumes, currentEpochPerpetualPoolVolumeMap)
-	currentEpochNonPerpetualPoolVolumeMap = map[uint64]osmomath.Int{}
+	currentEpochNonPerpetualPoolVolumeMap = map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(nonPerpetualGroupPoolIDs, unevenPoolVolumes, currentEpochNonPerpetualPoolVolumeMap)
 
 	// System under test
@@ -221,7 +221,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_OverlappingPoolsInGroups() {
 	// Setup uneven volumes
 	unevenPoolVolumes := setupUnequalVolumeWeights(len(overlappingPoolIDs), oneMillionVolumeAmt)
 	// Configure the volumes
-	poolIDToVolumeMap := map[uint64]osmomath.Int{}
+	poolIDToVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(overlappingPoolIDs, unevenPoolVolumes, poolIDToVolumeMap)
 
 	// Create first group
@@ -264,7 +264,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_NoVolumeOnePool_SkipSilent() {
 	poolAndGaugeInfoOne := s.PrepareAllSupportedPools()
 	poolIDsGroupOne := []uint64{poolAndGaugeInfoOne.ConcentratedPoolID, poolAndGaugeInfoOne.StableSwapPoolID}
 	// setup initial volumes so that a Group can be created.
-	s.overwriteVolumes(poolIDsGroupOne, []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount})
+	s.overwriteVolumes(poolIDsGroupOne, []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount})
 	_, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, defaultCoins, types.PerpetualNumEpochsPaidOver, s.TestAccs[0], poolIDsGroupOne)
 	s.Require().NoError(err)
 
@@ -272,17 +272,17 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_NoVolumeOnePool_SkipSilent() {
 	poolAndGaugeInfoTwo := s.PrepareAllSupportedPools()
 	poolIDsGroupTwo := []uint64{poolAndGaugeInfoTwo.ConcentratedPoolID, poolAndGaugeInfoTwo.StableSwapPoolID}
 	// setup initial volumes so that a Group can be created.
-	s.overwriteVolumes(poolIDsGroupTwo, []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount})
+	s.overwriteVolumes(poolIDsGroupTwo, []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount})
 	_, err = s.App.IncentivesKeeper.CreateGroup(s.Ctx, defaultCoins, types.PerpetualNumEpochsPaidOver, s.TestAccs[0], poolIDsGroupTwo)
 	s.Require().NoError(err)
 
 	// Overwrite the volumes with zero amounts to trigger an error.
-	s.overwriteVolumes(poolIDsGroupTwo, []osmomath.Int{osmomath.ZeroInt(), osmomath.ZeroInt()})
+	s.overwriteVolumes(poolIDsGroupTwo, []oasismath.Int{oasismath.ZeroInt(), oasismath.ZeroInt()})
 
 	// Configure the volume only for the pools in the first group.
 	// Setup uneven volumes
 	unevenPoolVolumes := setupUnequalVolumeWeights(len(poolIDsGroupOne), oneMillionVolumeAmt)
-	poolIDToVolumeMap := map[uint64]osmomath.Int{}
+	poolIDToVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(poolIDsGroupOne, unevenPoolVolumes, poolIDToVolumeMap)
 
 	distrEpochIdentifier := s.App.IncentivesKeeper.GetParams(s.Ctx).DistrEpochIdentifier
@@ -296,9 +296,9 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_Group_NoVolumeOnePool_SkipSilent() {
 	s.validateDistributionForGroup(poolIDsGroupOne, poolIDToExpectedDistributionMap)
 
 	// Second group should not distribute because it has no volume.
-	poolIDToExpectedDistributionMap = s.computeExpectedDistributonAmountsFromVolume(map[uint64]osmomath.Int{
-		poolAndGaugeInfoTwo.ConcentratedPoolID: osmomath.ZeroInt(),
-		poolAndGaugeInfoTwo.StableSwapPoolID:   osmomath.ZeroInt(),
+	poolIDToExpectedDistributionMap = s.computeExpectedDistributonAmountsFromVolume(map[uint64]oasismath.Int{
+		poolAndGaugeInfoTwo.ConcentratedPoolID: oasismath.ZeroInt(),
+		poolAndGaugeInfoTwo.StableSwapPoolID:   oasismath.ZeroInt(),
 	}, oneMillionVolumeAmt)
 	s.validateDistributionForGroup(poolIDsGroupTwo, poolIDToExpectedDistributionMap)
 }
@@ -322,7 +322,7 @@ func (s *KeeperTestSuite) Test_AfterEpochEnd_Group_ChangeVolumeBetween() {
 
 	// Setup uneven volumes with volumeA total amount
 	unevenPoolVolumes := setupUnequalVolumeWeights(len(poolIDsGroup), volumeA)
-	poolIDToVolumeMap := map[uint64]osmomath.Int{}
+	poolIDToVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(poolIDsGroup, unevenPoolVolumes, poolIDToVolumeMap)
 
 	// Create non-perpetual group distribution over 2 epochs.
@@ -343,7 +343,7 @@ func (s *KeeperTestSuite) Test_AfterEpochEnd_Group_ChangeVolumeBetween() {
 	// Now, configure even volume amounts from a different total volume amount
 	// Update volumeB if rounded
 	equalPoolVolumes, volumeB := setupEqualVolumeWeights(len(poolIDsGroup), volumeB)
-	currentEpochPerpetualPoolVolumeMap := map[uint64]osmomath.Int{}
+	currentEpochPerpetualPoolVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(poolIDsGroup, equalPoolVolumes, currentEpochPerpetualPoolVolumeMap)
 
 	// Estimate the expected distribution
@@ -382,7 +382,7 @@ func (s *KeeperTestSuite) Test_AfterEpochEnd_Group_CreateGroupsBetween() {
 
 	// Setup even volumes with volumeA total amount
 	equalPoolVolumes, volumeA := setupEqualVolumeWeights(len(poolIDsGroup), volumeA)
-	poolIDToVolumeMap := map[uint64]osmomath.Int{}
+	poolIDToVolumeMap := map[uint64]oasismath.Int{}
 	s.SetupVolumeForPools(poolIDsGroup, equalPoolVolumes, poolIDToVolumeMap)
 
 	// Create non-perpetual group distribution over 2 epochs.
@@ -440,20 +440,20 @@ func (s *KeeperTestSuite) Test_AfterEpochEnd_Group_SwapAndDistribute() {
 
 	// Create UOSMO / USDC pool
 	s.PrepareCustomBalancerPool([]balancer.PoolAsset{
-		{Token: sdk.NewCoin(UOSMO, defaultAmount), Weight: osmomath.OneInt()},
-		{Token: sdk.NewCoin(USDC, defaultAmount), Weight: osmomath.OneInt()},
+		{Token: sdk.NewCoin(UOSMO, defaultAmount), Weight: oasismath.OneInt()},
+		{Token: sdk.NewCoin(USDC, defaultAmount), Weight: oasismath.OneInt()},
 	}, balancer.PoolParams{
-		SwapFee: osmomath.ZeroDec(),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.ZeroDec(),
+		ExitFee: oasismath.ZeroDec(),
 	})
 
 	// Create UOSMO / BAR pool
 	s.PrepareCustomBalancerPool([]balancer.PoolAsset{
-		{Token: sdk.NewCoin(UOSMO, defaultAmount), Weight: osmomath.OneInt()},
-		{Token: sdk.NewCoin(BAR, defaultAmount), Weight: osmomath.OneInt()},
+		{Token: sdk.NewCoin(UOSMO, defaultAmount), Weight: oasismath.OneInt()},
+		{Token: sdk.NewCoin(BAR, defaultAmount), Weight: oasismath.OneInt()},
 	}, balancer.PoolParams{
-		SwapFee: osmomath.ZeroDec(),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.ZeroDec(),
+		ExitFee: oasismath.ZeroDec(),
 	})
 
 	// Create two pools for group
@@ -498,16 +498,16 @@ func (s *KeeperTestSuite) Test_AfterEpochEnd_Group_SwapAndDistribute() {
 
 // increase volume in the given pool by swapping in the given amount of coins.
 // validates that the final volume is increased by the expected amount.
-func (s *KeeperTestSuite) increaseVolumeBySwap(poolID uint64, tokeInCoin sdk.Coin, expectedVolumeAmtIncrease osmomath.Int, denomOut string) {
+func (s *KeeperTestSuite) increaseVolumeBySwap(poolID uint64, tokeInCoin sdk.Coin, expectedVolumeAmtIncrease oasismath.Int, denomOut string) {
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(tokeInCoin))
 
 	originalVoume := s.App.PoolManagerKeeper.GetOsmoVolumeForPool(s.Ctx, poolID)
 
-	_, _, err := s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], poolID, tokeInCoin, denomOut, osmomath.ZeroInt())
+	_, _, err := s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], poolID, tokeInCoin, denomOut, oasismath.ZeroInt())
 	s.Require().NoError(err)
 
 	finalVolume := s.App.PoolManagerKeeper.GetOsmoVolumeForPool(s.Ctx, poolID)
-	s.Require().NotEqual(osmomath.ZeroInt().String(), finalVolume.String())
+	s.Require().NotEqual(oasismath.ZeroInt().String(), finalVolume.String())
 	s.Require().Equal(expectedVolumeAmtIncrease.String(), finalVolume.Sub(originalVoume).String())
 }
 
@@ -530,7 +530,7 @@ func (s *KeeperTestSuite) validateDistributionForGroup(groupPoolIDs []uint64, po
 		// As a result, we allow error tolerance of 1.
 		if i == len(groupPoolIDs)-1 {
 			// 10 because it accumulates for multi-epoch tests.
-			tolerance := osmomath.ErrTolerance{AdditiveTolerance: osmomath.NewDec(10), RoundingDir: osmomath.RoundUp}
+			tolerance := oasismath.ErrTolerance{AdditiveTolerance: oasismath.NewDec(10), RoundingDir: oasismath.RoundUp}
 			osmoassert.Equal(s.T(), tolerance, poolIDToExpectedDistributionMapOne[poolID], gauge.Coins)
 			break
 		}
@@ -541,7 +541,7 @@ func (s *KeeperTestSuite) validateDistributionForGroup(groupPoolIDs []uint64, po
 
 // computes the expected distribution values for each pool in the map based on the volume each one has and the total volume.
 // The expected distribution is calculated pro-rata based on the volume of each pool.
-func (*KeeperTestSuite) computeExpectedDistributonAmountsFromVolume(poolIDToVolumeMap map[uint64]math.Int, totalVolume osmomath.Int) map[uint64]sdk.Coins {
+func (*KeeperTestSuite) computeExpectedDistributonAmountsFromVolume(poolIDToVolumeMap map[uint64]math.Int, totalVolume oasismath.Int) map[uint64]sdk.Coins {
 	totalVolumeDec := totalVolume.ToLegacyDec()
 	poolIDToExpectedDistributionMapOne := map[uint64]sdk.Coins{}
 	for poolID, volume := range poolIDToVolumeMap {
@@ -567,13 +567,13 @@ func (*KeeperTestSuite) computeExpectedDistributonAmountsFromVolume(poolIDToVolu
 // The formula to determine the weight ratio is:
 // a_i = i / (n(n+1)/2)
 // It is chosen so that the sum of all weights is 1 and each weight is unique.
-func setupUnequalVolumeWeights(numVolumeWeightsToCreate int, totalVolumeAmount math.Int) []osmomath.Int {
+func setupUnequalVolumeWeights(numVolumeWeightsToCreate int, totalVolumeAmount math.Int) []oasismath.Int {
 	totalVolumeDec := totalVolumeAmount.ToLegacyDec()
-	unequalVolumeRatios := make([]osmomath.Int, 0, numVolumeWeightsToCreate)
-	n := osmomath.NewDec(int64(numVolumeWeightsToCreate))
+	unequalVolumeRatios := make([]oasismath.Int, 0, numVolumeWeightsToCreate)
+	n := oasismath.NewDec(int64(numVolumeWeightsToCreate))
 	for i := 0; i < numVolumeWeightsToCreate; i++ {
-		denominator := n.Mul(n.Add(osmomath.OneDec())).Quo(osmomath.NewDec(2))
-		unequalVolumeRatios = append(unequalVolumeRatios, osmomath.NewDec(int64(i+1)).Quo(denominator).Mul(totalVolumeDec).TruncateInt())
+		denominator := n.Mul(n.Add(oasismath.OneDec())).Quo(oasismath.NewDec(2))
+		unequalVolumeRatios = append(unequalVolumeRatios, oasismath.NewDec(int64(i+1)).Quo(denominator).Mul(totalVolumeDec).TruncateInt())
 	}
 	return unequalVolumeRatios
 }
@@ -585,13 +585,13 @@ func setupUnequalVolumeWeights(numVolumeWeightsToCreate int, totalVolumeAmount m
 // due to rounding, the total volume amount may not be exactly equal to the sum of all weights.
 // this causes rounding issues in validating final distribution amounts.
 // As a result, we return the updated total volume amount that may have been rounded.
-func setupEqualVolumeWeights(numVolumeWeightsToCreate int, totalVolumeAmount math.Int) ([]osmomath.Int, osmomath.Int) {
+func setupEqualVolumeWeights(numVolumeWeightsToCreate int, totalVolumeAmount math.Int) ([]oasismath.Int, oasismath.Int) {
 	totalVolumeDec := totalVolumeAmount.ToLegacyDec()
-	equalVolumeRatios := make([]osmomath.Int, 0, numVolumeWeightsToCreate)
+	equalVolumeRatios := make([]oasismath.Int, 0, numVolumeWeightsToCreate)
 
-	updatedTotalVolume := osmomath.ZeroInt()
+	updatedTotalVolume := oasismath.ZeroInt()
 	for i := 0; i < numVolumeWeightsToCreate; i++ {
-		currentVolume := osmomath.OneDec().Quo(osmomath.NewDec(int64(numVolumeWeightsToCreate))).Mul(totalVolumeDec)
+		currentVolume := oasismath.OneDec().Quo(oasismath.NewDec(int64(numVolumeWeightsToCreate))).Mul(totalVolumeDec)
 
 		currentVolumeInt := currentVolume.TruncateInt()
 		equalVolumeRatios = append(equalVolumeRatios, currentVolumeInt)

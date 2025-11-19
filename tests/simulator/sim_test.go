@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	osmosim "github.com/dubious-tom/oasis/v31/simulation/executor"
 	txfeetypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
@@ -44,7 +44,7 @@ func BenchmarkFullAppSimulation(b *testing.B) {
 func fullAppSimulation(tb testing.TB, is_testing bool) {
 	tb.Helper()
 	// TODO: Get SDK simulator fixed to have min fees possible
-	txfeetypes.ConsensusMinFee = osmomath.ZeroDec()
+	txfeetypes.ConsensusMinFee = oasismath.ZeroDec()
 	config, db, logger, cleanup, err := osmosim.SetupSimulation(tb, "goleveldb-app-sim", "Simulation")
 	if err != nil {
 		tb.Fatalf("simulation setup failed: %s", err.Error())
@@ -83,7 +83,7 @@ func fullAppSimulation(tb testing.TB, is_testing bool) {
 // 	// 	t.Skip("skipping application simulation")
 // 	// }
 // 	// TODO: Get SDK simulator fixed to have min fees possible
-// 	txfeetypes.ConsensusMinFee = osmomath.ZeroDec()
+// 	txfeetypes.ConsensusMinFee = oasismath.ZeroDec()
 
 // 	config := osmosim.NewConfigFromFlags()
 // 	config.ExportConfig.ExportParamsPath = ""

@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/twap/types"
 )
 
@@ -42,7 +42,7 @@ func (k Keeper) GetArithmeticTwap(
 	quoteAssetDenom string,
 	startTime time.Time,
 	endTime time.Time,
-) (osmomath.Dec, error) {
+) (oasismath.Dec, error) {
 	return k.getTwap(ctx, poolId, baseAssetDenom, quoteAssetDenom, startTime, endTime, k.GetArithmeticStrategy())
 }
 
@@ -53,7 +53,7 @@ func (k Keeper) GetGeometricTwap(
 	quoteAssetDenom string,
 	startTime time.Time,
 	endTime time.Time,
-) (osmomath.Dec, error) {
+) (oasismath.Dec, error) {
 	return k.getTwap(ctx, poolId, baseAssetDenom, quoteAssetDenom, startTime, endTime, k.GetGeometricStrategy())
 }
 
@@ -65,7 +65,7 @@ func (k Keeper) GetArithmeticTwapToNow(
 	baseAssetDenom string,
 	quoteAssetDenom string,
 	startTime time.Time,
-) (osmomath.Dec, error) {
+) (oasismath.Dec, error) {
 	return k.getTwapToNow(ctx, poolId, baseAssetDenom, quoteAssetDenom, startTime, k.GetArithmeticStrategy())
 }
 
@@ -75,7 +75,7 @@ func (k Keeper) GetGeometricTwapToNow(
 	baseAssetDenom string,
 	quoteAssetDenom string,
 	startTime time.Time,
-) (osmomath.Dec, error) {
+) (oasismath.Dec, error) {
 	return k.getTwapToNow(ctx, poolId, baseAssetDenom, quoteAssetDenom, startTime, k.GetGeometricStrategy())
 }
 
@@ -89,22 +89,22 @@ func (k Keeper) getTwap(
 	startTime time.Time,
 	endTime time.Time,
 	strategy twapStrategy,
-) (osmomath.Dec, error) {
+) (oasismath.Dec, error) {
 	if startTime.After(endTime) {
-		return osmomath.Dec{}, types.StartTimeAfterEndTimeError{StartTime: startTime, EndTime: endTime}
+		return oasismath.Dec{}, types.StartTimeAfterEndTimeError{StartTime: startTime, EndTime: endTime}
 	}
 	if endTime.Equal(ctx.BlockTime()) {
 		return k.getTwapToNow(ctx, poolId, baseAssetDenom, quoteAssetDenom, startTime, strategy)
 	} else if endTime.After(ctx.BlockTime()) {
-		return osmomath.Dec{}, types.EndTimeInFutureError{EndTime: endTime, BlockTime: ctx.BlockTime()}
+		return oasismath.Dec{}, types.EndTimeInFutureError{EndTime: endTime, BlockTime: ctx.BlockTime()}
 	}
 	startRecord, err := k.getInterpolatedRecord(ctx, poolId, startTime, baseAssetDenom, quoteAssetDenom)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 	endRecord, err := k.getInterpolatedRecord(ctx, poolId, endTime, baseAssetDenom, quoteAssetDenom)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	return computeTwap(startRecord, endRecord, quoteAssetDenom, strategy)
@@ -119,18 +119,18 @@ func (k Keeper) getTwapToNow(
 	quoteAssetDenom string,
 	startTime time.Time,
 	strategy twapStrategy,
-) (osmomath.Dec, error) {
+) (oasismath.Dec, error) {
 	if startTime.After(ctx.BlockTime()) {
-		return osmomath.Dec{}, types.StartTimeAfterEndTimeError{StartTime: startTime, EndTime: ctx.BlockTime()}
+		return oasismath.Dec{}, types.StartTimeAfterEndTimeError{StartTime: startTime, EndTime: ctx.BlockTime()}
 	}
 
 	startRecord, err := k.getInterpolatedRecord(ctx, poolId, startTime, baseAssetDenom, quoteAssetDenom)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 	endRecord, err := k.GetBeginBlockAccumulatorRecord(ctx, poolId, baseAssetDenom, quoteAssetDenom)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	return computeTwap(startRecord, endRecord, quoteAssetDenom, strategy)

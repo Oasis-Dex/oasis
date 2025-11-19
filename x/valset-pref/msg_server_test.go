@@ -6,7 +6,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	valPref "github.com/dubious-tom/oasis/v31/x/valset-pref"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"
@@ -32,15 +32,15 @@ func (s *KeeperTestSuite) TestSetValidatorSetPreference() {
 			preferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(5, 1),
+					Weight:         oasismath.NewDecWithPrec(5, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(3, 1),
+					Weight:         oasismath.NewDecWithPrec(3, 1),
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.NewDecWithPrec(2, 1),
+					Weight:         oasismath.NewDecWithPrec(2, 1),
 				},
 			},
 			expectPass: true,
@@ -51,15 +51,15 @@ func (s *KeeperTestSuite) TestSetValidatorSetPreference() {
 			preferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(5, 1),
+					Weight:         oasismath.NewDecWithPrec(5, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(4, 1),
+					Weight:         oasismath.NewDecWithPrec(4, 1),
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.NewDecWithPrec(1, 1),
+					Weight:         oasismath.NewDecWithPrec(1, 1),
 				},
 			},
 			expectPass: true,
@@ -70,15 +70,15 @@ func (s *KeeperTestSuite) TestSetValidatorSetPreference() {
 			preferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(5, 1),
+					Weight:         oasismath.NewDecWithPrec(5, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(4, 1),
+					Weight:         oasismath.NewDecWithPrec(4, 1),
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.NewDecWithPrec(1, 1),
+					Weight:         oasismath.NewDecWithPrec(1, 1),
 				},
 			},
 			expectPass: false,
@@ -89,15 +89,15 @@ func (s *KeeperTestSuite) TestSetValidatorSetPreference() {
 			preferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(1, 1),
+					Weight:         oasismath.NewDecWithPrec(1, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(2, 1),
+					Weight:         oasismath.NewDecWithPrec(2, 1),
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.NewDecWithPrec(7, 1),
+					Weight:         oasismath.NewDecWithPrec(7, 1),
 				},
 			},
 			expectPass: true,
@@ -108,7 +108,7 @@ func (s *KeeperTestSuite) TestSetValidatorSetPreference() {
 			preferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: "addr1---------------",
-					Weight:         osmomath.NewDec(1),
+					Weight:         oasismath.NewDec(1),
 				},
 			},
 			expectPass: false,
@@ -119,11 +119,11 @@ func (s *KeeperTestSuite) TestSetValidatorSetPreference() {
 			preferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[3],
-					Weight:         osmomath.NewDecWithPrec(3, 1),
+					Weight:         oasismath.NewDecWithPrec(3, 1),
 				},
 				{
 					ValOperAddress: valAddrs[4],
-					Weight:         osmomath.NewDecWithPrec(7, 1),
+					Weight:         oasismath.NewDecWithPrec(7, 1),
 				},
 			},
 			expectPass: true, // SetValidatorSetPreference modifies the existing delegations
@@ -134,18 +134,18 @@ func (s *KeeperTestSuite) TestSetValidatorSetPreference() {
 			preferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[3],
-					Weight:         osmomath.NewDecWithPrec(3, 1),
+					Weight:         oasismath.NewDecWithPrec(3, 1),
 				},
 				{
 					ValOperAddress: valAddrs[4],
-					Weight:         osmomath.NewDecWithPrec(3, 1),
+					Weight:         oasismath.NewDecWithPrec(3, 1),
 				},
 				{
 					ValOperAddress: valAddrs[5],
-					Weight:         osmomath.NewDecWithPrec(4, 1),
+					Weight:         oasismath.NewDecWithPrec(4, 1),
 				},
 			},
-			amountToDelegate:       sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
+			amountToDelegate:       sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
 			setExistingDelegations: true,
 			expectPass:             true,
 		}, // SetValidatorSetPreference ignores the existing delegation and modifies the existing valset
@@ -186,7 +186,7 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 		name                   string
 		delegator              sdk.AccAddress
 		amountToDelegate       sdk.Coin       // amount to delegate
-		expectedShares         []osmomath.Dec // expected shares after delegation
+		expectedShares         []oasismath.Dec // expected shares after delegation
 		setExistingDelegations bool           // if true, create new delegation (non-valset) with {delegator, valAddrs}
 		setValSet              bool           // if true, create a new valset {delegator, preferences}
 		expectPass             bool
@@ -194,46 +194,46 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 		{
 			name:             "Delegate to valid validators",
 			delegator:        sdk.AccAddress([]byte("addr1---------------")),
-			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
+			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
 			setValSet:        true,
-			expectedShares:   []osmomath.Dec{osmomath.NewDec(2_000_000), osmomath.NewDec(3_300_000), osmomath.NewDec(1_200_000), osmomath.NewDec(3_500_000)},
+			expectedShares:   []oasismath.Dec{oasismath.NewDec(2_000_000), oasismath.NewDec(3_300_000), oasismath.NewDec(1_200_000), oasismath.NewDec(3_500_000)},
 			expectPass:       true,
 		},
 		{
 			name:             "Delegate more tokens to existing validator-set",
 			delegator:        sdk.AccAddress([]byte("addr1---------------")),
-			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			expectedShares:   []osmomath.Dec{osmomath.NewDec(4_000_000), osmomath.NewDec(6_600_000), osmomath.NewDec(2_400_000), osmomath.NewDec(7_000_000)},
+			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			expectedShares:   []oasismath.Dec{oasismath.NewDec(4_000_000), oasismath.NewDec(6_600_000), oasismath.NewDec(2_400_000), oasismath.NewDec(7_000_000)},
 			expectPass:       true,
 		},
 		{
 			name:             "User does not have enough tokens to stake",
 			delegator:        sdk.AccAddress([]byte("addr2---------------")),
-			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(200_000_000)),
+			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(200_000_000)),
 			setValSet:        true,
 			expectPass:       false,
 		},
 		{
 			name:                   "Delegate to existing staking position (non valSet)",
 			delegator:              sdk.AccAddress([]byte("addr3---------------")),
-			amountToDelegate:       sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			expectedShares:         []osmomath.Dec{osmomath.NewDec(13_333_333), osmomath.NewDec(13_333_333), osmomath.NewDec(13_333_334)},
+			amountToDelegate:       sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			expectedShares:         []oasismath.Dec{oasismath.NewDec(13_333_333), oasismath.NewDec(13_333_333), oasismath.NewDec(13_333_334)},
 			setExistingDelegations: true,
 			expectPass:             true,
 		},
 		{
 			name:             "Delegate very small amount to existing valSet",
 			delegator:        sdk.AccAddress([]byte("addr4---------------")),
-			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(0o10_013)), // small case
-			expectedShares:   []osmomath.Dec{osmomath.NewDec(821), osmomath.NewDec(1355), osmomath.NewDec(492), osmomath.NewDec(1439)},
+			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(0o10_013)), // small case
+			expectedShares:   []oasismath.Dec{oasismath.NewDec(821), oasismath.NewDec(1355), oasismath.NewDec(492), oasismath.NewDec(1439)},
 			setValSet:        true,
 			expectPass:       true,
 		},
 		{
 			name:             "Delegate large amount to existing valSet",
 			delegator:        sdk.AccAddress([]byte("addr5---------------")),
-			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(96_386_414)),
-			expectedShares:   []osmomath.Dec{osmomath.NewDec(19_277_282), osmomath.NewDec(31_807_516), osmomath.NewDec(11_566_369), osmomath.NewDec(33_735_247)},
+			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(96_386_414)),
+			expectedShares:   []oasismath.Dec{oasismath.NewDec(19_277_282), oasismath.NewDec(31_807_516), oasismath.NewDec(11_566_369), oasismath.NewDec(33_735_247)},
 			setValSet:        true,
 			expectPass:       true,
 		},
@@ -285,8 +285,8 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 				}
 
 				if test.setExistingDelegations {
-					delSharesAmt := osmomath.NewDec(0)
-					expectedAmt := osmomath.NewDec(0)
+					delSharesAmt := oasismath.NewDec(0)
+					expectedAmt := oasismath.NewDec(0)
 
 					for i, val := range valAddrs {
 						valAddr, err := sdk.ValAddressFromBech32(val)
@@ -325,7 +325,7 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		coinToStake                sdk.Coin // stake with default weights of 0.2, 0.33, 0.12, 0.35
 // 		addToStakeCoins            sdk.Coin
 // 		coinToUnStake              sdk.Coin
-// 		expectedSharesToUndelegate []osmomath.Dec // expected shares to undelegate
+// 		expectedSharesToUndelegate []oasismath.Dec // expected shares to undelegate
 
 // 		addToNormalStake       bool
 // 		addToValSetStake       bool
@@ -336,9 +336,9 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Unstake half from the ValSet",
 // 			delegator:                  sdk.AccAddress([]byte("addr1---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)), // delegate 20osmo
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), // undelegate 10osmo
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(3_500_000), osmomath.NewDec(3_300_000), osmomath.NewDec(2_000_000), osmomath.NewDec(1_200_000)},
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)), // delegate 20osmo
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), // undelegate 10osmo
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(3_500_000), oasismath.NewDec(3_300_000), oasismath.NewDec(2_000_000), oasismath.NewDec(1_200_000)},
 
 // 			setValSet:  true,
 // 			expectPass: true,
@@ -346,9 +346,9 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Unstake x amount from ValSet",
 // 			delegator:                  sdk.AccAddress([]byte("addr2---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),                                             // delegate 20osmo
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(15_000_000)),                                             // undelegate 15osmo
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(5_250_000), osmomath.NewDec(4_950_000), osmomath.NewDec(3_000_000), osmomath.NewDec(1_800_000)}, // (weight * coinToUnstake)
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),                                             // delegate 20osmo
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(15_000_000)),                                             // undelegate 15osmo
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(5_250_000), oasismath.NewDec(4_950_000), oasismath.NewDec(3_000_000), oasismath.NewDec(1_800_000)}, // (weight * coinToUnstake)
 
 // 			setValSet:  true,
 // 			expectPass: true,
@@ -356,9 +356,9 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Unstake everything",
 // 			delegator:                  sdk.AccAddress([]byte("addr3---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(7_000_000), osmomath.NewDec(6_600_000), osmomath.NewDec(4_000_000), osmomath.NewDec(2_400_000)}, // (weight * coinToUnstake)
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(7_000_000), oasismath.NewDec(6_600_000), oasismath.NewDec(4_000_000), oasismath.NewDec(2_400_000)}, // (weight * coinToUnstake)
 
 // 			setValSet:  true,
 // 			expectPass: true,
@@ -366,9 +366,9 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "UnDelegate x amount from existing staking position (non valSet) ",
 // 			delegator:                  sdk.AccAddress([]byte("addr4---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(6_666_668), osmomath.NewDec(6_666_666), osmomath.NewDec(6_666_666)}, //  (weight * coinToUnstake)
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(6_666_668), oasismath.NewDec(6_666_666), oasismath.NewDec(6_666_666)}, //  (weight * coinToUnstake)
 
 // 			setExistingDelegations: true,
 // 			expectPass:             true,
@@ -376,9 +376,9 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Undelegate extreme amounts to check truncation, large amount",
 // 			delegator:                  sdk.AccAddress([]byte("addr5---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(100_000_000)),
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(87_461_351)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(30_611_472), osmomath.NewDec(28_862_247), osmomath.NewDec(17_492_270), osmomath.NewDec(10_495_362)}, //  (weight * coinToUnstake), for ex: (0.2 * 87_461_351)
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(100_000_000)),
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(87_461_351)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(30_611_472), oasismath.NewDec(28_862_247), oasismath.NewDec(17_492_270), oasismath.NewDec(10_495_362)}, //  (weight * coinToUnstake), for ex: (0.2 * 87_461_351)
 
 // 			setValSet:  true,
 // 			expectPass: true,
@@ -386,9 +386,9 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Undelegate extreme amounts to check truncation, small amount",
 // 			delegator:                  sdk.AccAddress([]byte("addr6---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1234)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(431), osmomath.NewDec(407), osmomath.NewDec(248), osmomath.NewDec(148)}, //  (weight * coinToUnstake),
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1234)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(431), oasismath.NewDec(407), oasismath.NewDec(248), oasismath.NewDec(148)}, //  (weight * coinToUnstake),
 
 // 			setValSet:  true,
 // 			expectPass: true,
@@ -396,10 +396,10 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Delegate using Valset + normal delegate -> Undelegate ALL",
 // 			delegator:                  sdk.AccAddress([]byte("addr7---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(10_000_000), osmomath.NewDec(3_500_000), osmomath.NewDec(3_300_000), osmomath.NewDec(2_000_000), osmomath.NewDec(1_200_000)},
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(10_000_000), oasismath.NewDec(3_500_000), oasismath.NewDec(3_300_000), oasismath.NewDec(2_000_000), oasismath.NewDec(1_200_000)},
 
 // 			addToNormalStake: true,
 // 			setValSet:        true,
@@ -408,10 +408,10 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Delegate using Valset + normal delegate -> Undelegate Partial",
 // 			delegator:                  sdk.AccAddress([]byte("addr8---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
-// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(7_500_000), osmomath.NewDec(2_625_000), osmomath.NewDec(2_475_000), osmomath.NewDec(1_500_000), osmomath.NewDec(900_000)},
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(15_000_000)),
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
+// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(7_500_000), oasismath.NewDec(2_625_000), oasismath.NewDec(2_475_000), oasismath.NewDec(1_500_000), oasismath.NewDec(900_000)},
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(15_000_000)),
 
 // 			addToNormalStake: true,
 // 			setValSet:        true,
@@ -421,10 +421,10 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Delegate using Valset + normal delegate to same validator in valset -> Undelegate Partial",
 // 			delegator:                  sdk.AccAddress([]byte("addr9---------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
-// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(15_000_000)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(9_000_000), osmomath.NewDec(2_625_000), osmomath.NewDec(2_475_000), osmomath.NewDec(900_000)},
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
+// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(15_000_000)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(9_000_000), oasismath.NewDec(2_625_000), oasismath.NewDec(2_475_000), oasismath.NewDec(900_000)},
 
 // 			addToValSetStake: true,
 // 			setValSet:        true,
@@ -434,10 +434,10 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:                       "Delegate using Valset + normal delegate to same validator in valset -> Undelegate ALL",
 // 			delegator:                  sdk.AccAddress([]byte("addr10--------------")),
-// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
-// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-// 			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(12_000_000), osmomath.NewDec(3_500_000), osmomath.NewDec(3_300_000), osmomath.NewDec(1_200_000)},
+// 			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
+// 			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+// 			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+// 			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(12_000_000), oasismath.NewDec(3_500_000), oasismath.NewDec(3_300_000), oasismath.NewDec(1_200_000)},
 
 // 			addToValSetStake: true,
 // 			setValSet:        true,
@@ -449,8 +449,8 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:          "Error Case: Unstake more amount than the staked amount",
 // 			delegator:     sdk.AccAddress([]byte("addr11--------------")),
-// 			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-// 			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(40_000_000)),
+// 			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+// 			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(40_000_000)),
 
 // 			setValSet:  true,
 // 			expectPass: false,
@@ -459,8 +459,8 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 		{
 // 			name:          "Error Case: No ValSet and No delegation",
 // 			delegator:     sdk.AccAddress([]byte("addr12--------------")),
-// 			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-// 			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(40_000_000)),
+// 			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+// 			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(40_000_000)),
 
 // 			expectPass: false,
 // 		},
@@ -523,10 +523,10 @@ func (s *KeeperTestSuite) TestDelegateToValidatorSet() {
 // 					vals = append(vals, sdk.ValAddress(val.ValOperAddress))
 // 				}
 
-// 				var unbondingDelsAmt []osmomath.Dec
+// 				var unbondingDelsAmt []oasismath.Dec
 // 				unbondingDels := s.App.StakingKeeper.GetAllUnbondingDelegations(s.Ctx, test.delegator)
 // 				for i := range unbondingDels {
-// 					unbondingDelsAmt = append(unbondingDelsAmt, osmomath.NewDec(unbondingDels[i].Entries[0].Balance.Int64()))
+// 					unbondingDelsAmt = append(unbondingDelsAmt, oasismath.NewDec(unbondingDels[i].Entries[0].Balance.Int64()))
 // 				}
 
 // 				sort.Slice(unbondingDelsAmt, func(i, j int) bool {
@@ -556,7 +556,7 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		coinToStake                sdk.Coin // stake with default weights of 0.2, 0.33, 0.12, 0.35
 		addToStakeCoins            sdk.Coin
 		coinToUnStake              sdk.Coin
-		expectedSharesToUndelegate []osmomath.Dec // expected shares to undelegate
+		expectedSharesToUndelegate []oasismath.Dec // expected shares to undelegate
 
 		addToNormalStake       bool
 		addToValSetStake       bool
@@ -567,9 +567,9 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Unstake half from the ValSet",
 			delegator:                  sdk.AccAddress([]byte("addr1---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)), // delegate 20osmo
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), // undelegate 10osmo
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(3_500_000), osmomath.NewDec(3_300_000), osmomath.NewDec(2_000_000), osmomath.NewDec(1_200_000)},
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)), // delegate 20osmo
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), // undelegate 10osmo
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(3_500_000), oasismath.NewDec(3_300_000), oasismath.NewDec(2_000_000), oasismath.NewDec(1_200_000)},
 
 			setValSet:  true,
 			expectPass: true,
@@ -577,9 +577,9 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Unstake x amount from ValSet",
 			delegator:                  sdk.AccAddress([]byte("addr2---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),                                                                 // delegate 20osmo
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(15_000_000)),                                                                 // undelegate 15osmo
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(5_250_000), osmomath.NewDec(4_950_000), osmomath.NewDec(3_000_000), osmomath.NewDec(1_800_000)}, // (weight * coinToUnstake)
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),                                                                 // delegate 20osmo
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(15_000_000)),                                                                 // undelegate 15osmo
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(5_250_000), oasismath.NewDec(4_950_000), oasismath.NewDec(3_000_000), oasismath.NewDec(1_800_000)}, // (weight * coinToUnstake)
 
 			setValSet:  true,
 			expectPass: true,
@@ -587,9 +587,9 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Unstake everything",
 			delegator:                  sdk.AccAddress([]byte("addr3---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(7_000_000), osmomath.NewDec(6_600_000), osmomath.NewDec(4_000_000), osmomath.NewDec(2_400_000)}, // (weight * coinToUnstake)
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(7_000_000), oasismath.NewDec(6_600_000), oasismath.NewDec(4_000_000), oasismath.NewDec(2_400_000)}, // (weight * coinToUnstake)
 
 			setValSet:  true,
 			expectPass: true,
@@ -597,9 +597,9 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "UnDelegate x amount from existing staking position (non valSet) ",
 			delegator:                  sdk.AccAddress([]byte("addr4---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(6_666_668), osmomath.NewDec(6_666_666), osmomath.NewDec(6_666_666)}, //  (weight * coinToUnstake)
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(6_666_668), oasismath.NewDec(6_666_666), oasismath.NewDec(6_666_666)}, //  (weight * coinToUnstake)
 
 			setExistingDelegations: true,
 			expectPass:             true,
@@ -607,9 +607,9 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Undelegate extreme amounts to check truncation, large amount",
 			delegator:                  sdk.AccAddress([]byte("addr5---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(100_000_000)),
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(87_461_351)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(30_611_472), osmomath.NewDec(28_862_247), osmomath.NewDec(17_492_270), osmomath.NewDec(10_495_362)}, //  (weight * coinToUnstake), for ex: (0.2 * 87_461_351)
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(100_000_000)),
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(87_461_351)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(30_611_472), oasismath.NewDec(28_862_247), oasismath.NewDec(17_492_270), oasismath.NewDec(10_495_362)}, //  (weight * coinToUnstake), for ex: (0.2 * 87_461_351)
 
 			setValSet:  true,
 			expectPass: true,
@@ -617,9 +617,9 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Undelegate extreme amounts to check truncation, small amount",
 			delegator:                  sdk.AccAddress([]byte("addr6---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1234)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(431), osmomath.NewDec(407), osmomath.NewDec(248), osmomath.NewDec(148)}, //  (weight * coinToUnstake),
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1234)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(431), oasismath.NewDec(407), oasismath.NewDec(248), oasismath.NewDec(148)}, //  (weight * coinToUnstake),
 
 			setValSet:  true,
 			expectPass: true,
@@ -627,10 +627,10 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Delegate using Valset + normal delegate -> Undelegate ALL",
 			delegator:                  sdk.AccAddress([]byte("addr7---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(10_000_000), osmomath.NewDec(3_500_000), osmomath.NewDec(3_300_000), osmomath.NewDec(2_000_000), osmomath.NewDec(1_200_000)},
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(10_000_000), oasismath.NewDec(3_500_000), oasismath.NewDec(3_300_000), oasismath.NewDec(2_000_000), oasismath.NewDec(1_200_000)},
 
 			addToNormalStake: true,
 			setValSet:        true,
@@ -639,10 +639,10 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Delegate using Valset + normal delegate -> Undelegate Partial",
 			delegator:                  sdk.AccAddress([]byte("addr8---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
-			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(7_500_000), osmomath.NewDec(2_625_000), osmomath.NewDec(2_475_000), osmomath.NewDec(1_500_000), osmomath.NewDec(900_000)},
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(15_000_000)),
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
+			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(7_500_000), oasismath.NewDec(2_625_000), oasismath.NewDec(2_475_000), oasismath.NewDec(1_500_000), oasismath.NewDec(900_000)},
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(15_000_000)),
 
 			addToNormalStake: true,
 			setValSet:        true,
@@ -652,10 +652,10 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Delegate using Valset + normal delegate to same validator in valset -> Undelegate Partial",
 			delegator:                  sdk.AccAddress([]byte("addr9---------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
-			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(15_000_000)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(9_000_000), osmomath.NewDec(2_625_000), osmomath.NewDec(2_475_000), osmomath.NewDec(900_000)},
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
+			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(15_000_000)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(9_000_000), oasismath.NewDec(2_625_000), oasismath.NewDec(2_475_000), oasismath.NewDec(900_000)},
 
 			addToValSetStake: true,
 			setValSet:        true,
@@ -665,10 +665,10 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:                       "Delegate using Valset + normal delegate to same validator in valset -> Undelegate ALL",
 			delegator:                  sdk.AccAddress([]byte("addr10--------------")),
-			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
-			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			expectedSharesToUndelegate: []osmomath.Dec{osmomath.NewDec(12_000_000), osmomath.NewDec(3_500_000), osmomath.NewDec(3_300_000), osmomath.NewDec(1_200_000)},
+			coinToStake:                sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)), //   0.2, 0.33, 0.12, 0.35
+			addToStakeCoins:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			coinToUnStake:              sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			expectedSharesToUndelegate: []oasismath.Dec{oasismath.NewDec(12_000_000), oasismath.NewDec(3_500_000), oasismath.NewDec(3_300_000), oasismath.NewDec(1_200_000)},
 
 			addToValSetStake: true,
 			setValSet:        true,
@@ -680,8 +680,8 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:          "Error Case: Unstake more amount than the staked amount",
 			delegator:     sdk.AccAddress([]byte("addr11--------------")),
-			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(40_000_000)),
+			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(40_000_000)),
 
 			setValSet:  true,
 			expectPass: false,
@@ -690,8 +690,8 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 		{
 			name:          "Error Case: No ValSet and No delegation",
 			delegator:     sdk.AccAddress([]byte("addr12--------------")),
-			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(40_000_000)),
+			coinToStake:   sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			coinToUnStake: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(40_000_000)),
 
 			expectPass: false,
 		},
@@ -757,11 +757,11 @@ func (s *KeeperTestSuite) TestUnDelegateFromRebalancedValidatorSet() {
 					vals = append(vals, valAddr)
 				}
 
-				var unbondingDelsAmt []osmomath.Dec
+				var unbondingDelsAmt []oasismath.Dec
 				unbondingDels, err := s.App.StakingKeeper.GetAllUnbondingDelegations(s.Ctx, test.delegator)
 				s.Require().NoError(err)
 				for i := range unbondingDels {
-					unbondingDelsAmt = append(unbondingDelsAmt, osmomath.NewDec(unbondingDels[i].Entries[0].Balance.Int64()))
+					unbondingDelsAmt = append(unbondingDelsAmt, oasismath.NewDec(unbondingDels[i].Entries[0].Balance.Int64()))
 				}
 
 				sort.Slice(unbondingDelsAmt, func(i, j int) bool {
@@ -789,7 +789,7 @@ func (s *KeeperTestSuite) TestRedelegateToValidatorSet() {
 		delegator                   sdk.AccAddress
 		newPreferences              []types.ValidatorPreference
 		amountToDelegate            sdk.Coin       // amount to delegate
-		expectedShares              []osmomath.Dec // expected shares after delegation
+		expectedShares              []oasismath.Dec // expected shares after delegation
 		setExistingDelegation       bool           // ensures that there is existing delegations (non valset)
 		setExistingValSetDelegation bool           // ensures that there is existing valset delegation
 		expectPass                  bool
@@ -800,19 +800,19 @@ func (s *KeeperTestSuite) TestRedelegateToValidatorSet() {
 			newPreferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(2, 1),
+					Weight:         oasismath.NewDecWithPrec(2, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(2, 1),
+					Weight:         oasismath.NewDecWithPrec(2, 1),
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.NewDecWithPrec(6, 1),
+					Weight:         oasismath.NewDecWithPrec(6, 1),
 				},
 			},
-			amountToDelegate:            sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			expectedShares:              []osmomath.Dec{osmomath.NewDec(4_000_000), osmomath.NewDec(4_000_000), osmomath.NewDec(12_000_000)},
+			amountToDelegate:            sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			expectedShares:              []oasismath.Dec{oasismath.NewDec(4_000_000), oasismath.NewDec(4_000_000), oasismath.NewDec(12_000_000)},
 			setExistingValSetDelegation: true,
 			expectPass:                  true, // addr1 successfully redelegates to (valAddr0, valAddr1, valAddr2)
 		},
@@ -822,18 +822,18 @@ func (s *KeeperTestSuite) TestRedelegateToValidatorSet() {
 			newPreferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(3, 1),
+					Weight:         oasismath.NewDecWithPrec(3, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(2, 1),
+					Weight:         oasismath.NewDecWithPrec(2, 1),
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.NewDecWithPrec(5, 1),
+					Weight:         oasismath.NewDecWithPrec(5, 1),
 				},
 			},
-			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
+			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
 			expectPass:       false, // first redelegation already in progress so must end that first
 		},
 		{
@@ -842,19 +842,19 @@ func (s *KeeperTestSuite) TestRedelegateToValidatorSet() {
 			newPreferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[4],
-					Weight:         osmomath.NewDecWithPrec(5, 1),
+					Weight:         oasismath.NewDecWithPrec(5, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(3, 1),
+					Weight:         oasismath.NewDecWithPrec(3, 1),
 				},
 				{
 					ValOperAddress: valAddrs[3],
-					Weight:         osmomath.NewDecWithPrec(2, 1),
+					Weight:         oasismath.NewDecWithPrec(2, 1),
 				},
 			},
-			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
-			expectedShares:   []osmomath.Dec{osmomath.NewDec(10_000_000), osmomath.NewDec(6_000_000), osmomath.NewDec(4_000_000)},
+			amountToDelegate: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
+			expectedShares:   []oasismath.Dec{oasismath.NewDec(10_000_000), oasismath.NewDec(6_000_000), oasismath.NewDec(4_000_000)},
 			expectPass:       false, // this fails because valAddrs[1] is being redelegated to in first test
 		},
 		{
@@ -863,19 +863,19 @@ func (s *KeeperTestSuite) TestRedelegateToValidatorSet() {
 			newPreferences: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0], // validator that has existing delegation
-					Weight:         osmomath.NewDecWithPrec(5, 1),
+					Weight:         oasismath.NewDecWithPrec(5, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(3, 1),
+					Weight:         oasismath.NewDecWithPrec(3, 1),
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.NewDecWithPrec(2, 1),
+					Weight:         oasismath.NewDecWithPrec(2, 1),
 				},
 			},
-			amountToDelegate:      sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000)),
-			expectedShares:        []osmomath.Dec{osmomath.NewDec(5_000_000), osmomath.NewDec(3_000_000), osmomath.NewDec(2_000_000)},
+			amountToDelegate:      sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000)),
+			expectedShares:        []oasismath.Dec{oasismath.NewDec(5_000_000), oasismath.NewDec(3_000_000), oasismath.NewDec(2_000_000)},
 			setExistingDelegation: true,
 			expectPass:            true,
 		},
@@ -943,14 +943,14 @@ func (s *KeeperTestSuite) TestWithdrawDelegationRewards() {
 		{
 			name:                "Withdraw all rewards from existing valset delegations",
 			delegator:           sdk.AccAddress([]byte("addr1---------------")),
-			coinsToDelegate:     sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)), // delegate 20osmo
+			coinsToDelegate:     sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)), // delegate 20osmo
 			setValSetDelegation: true,
 			expectPass:          true,
 		},
 		{
 			name:                  "Withdraw all rewards from existing staking delegations (no val-set)",
 			delegator:             sdk.AccAddress([]byte("addr2---------------")),
-			coinsToDelegate:       sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)),
+			coinsToDelegate:       sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)),
 			setExistingDelegation: true,
 			expectPass:            true,
 		},
@@ -1019,7 +1019,7 @@ func (s *KeeperTestSuite) TestDelegateBondedTokens() {
 		delegator            sdk.AccAddress
 		lockId               uint64
 		expectedUnlockedOsmo sdk.Coin
-		expectedDelegations  []osmomath.Dec
+		expectedDelegations  []oasismath.Dec
 		setValSet            bool
 		expectPass           bool
 	}{
@@ -1027,8 +1027,8 @@ func (s *KeeperTestSuite) TestDelegateBondedTokens() {
 			name:                 "DelegateBondedTokens with existing osmo denom lockId, bonded and <= 2 weeks bond duration",
 			delegator:            sdk.AccAddress([]byte("addr1---------------")),
 			lockId:               testLock[0].ID,
-			expectedUnlockedOsmo: sdk.NewCoin(appParams.BaseCoinUnit, osmomath.NewInt(60_000_000)), // delegator has 100osmo and creates 5 locks 10osmo each, forceUnlock only 1 lock
-			expectedDelegations:  []osmomath.Dec{osmomath.NewDec(2_000_000), osmomath.NewDec(3_300_000), osmomath.NewDec(1_200_000), osmomath.NewDec(3_500_000)},
+			expectedUnlockedOsmo: sdk.NewCoin(appParams.BaseCoinUnit, oasismath.NewInt(60_000_000)), // delegator has 100osmo and creates 5 locks 10osmo each, forceUnlock only 1 lock
+			expectedDelegations:  []oasismath.Dec{oasismath.NewDec(2_000_000), oasismath.NewDec(3_300_000), oasismath.NewDec(1_200_000), oasismath.NewDec(3_500_000)},
 			setValSet:            true,
 			expectPass:           true,
 		},

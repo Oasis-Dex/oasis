@@ -3,7 +3,7 @@ package keeper_test
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/keeper"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -27,15 +27,15 @@ func (s *KeeperTestSuite) TestSwapExactAmountIn_Events() {
 	testcases := map[string]struct {
 		routes                []poolmanagertypes.SwapAmountInRoute
 		tokenIn               sdk.Coin
-		tokenOutMinAmount     osmomath.Int
+		tokenOutMinAmount     oasismath.Int
 		expectError           bool
 		expectedSwapEvents    int
 		expectedMessageEvents int
 	}{
 		"zero hops": {
 			routes:            []poolmanagertypes.SwapAmountInRoute{},
-			tokenIn:           sdk.NewCoin("foo", osmomath.NewInt(tokenIn)),
-			tokenOutMinAmount: osmomath.NewInt(tokenInMinAmount),
+			tokenIn:           sdk.NewCoin("foo", oasismath.NewInt(tokenIn)),
+			tokenOutMinAmount: oasismath.NewInt(tokenInMinAmount),
 			expectError:       true,
 		},
 		"one hop": {
@@ -45,8 +45,8 @@ func (s *KeeperTestSuite) TestSwapExactAmountIn_Events() {
 					TokenOutDenom: "bar",
 				},
 			},
-			tokenIn:               sdk.NewCoin("foo", osmomath.NewInt(tokenIn)),
-			tokenOutMinAmount:     osmomath.NewInt(tokenInMinAmount),
+			tokenIn:               sdk.NewCoin("foo", oasismath.NewInt(tokenIn)),
+			tokenOutMinAmount:     oasismath.NewInt(tokenInMinAmount),
 			expectedSwapEvents:    1,
 			expectedMessageEvents: 3, // 1 gamm + 2 events emitted by other keeper methods.
 		},
@@ -61,8 +61,8 @@ func (s *KeeperTestSuite) TestSwapExactAmountIn_Events() {
 					TokenOutDenom: "baz",
 				},
 			},
-			tokenIn:               sdk.NewCoin("foo", osmomath.NewInt(tokenIn)),
-			tokenOutMinAmount:     osmomath.NewInt(tokenInMinAmount),
+			tokenIn:               sdk.NewCoin("foo", oasismath.NewInt(tokenIn)),
+			tokenOutMinAmount:     oasismath.NewInt(tokenInMinAmount),
 			expectedSwapEvents:    2,
 			expectedMessageEvents: 6, // 1 gamm + 5 events emitted by other keeper methods.
 		},
@@ -77,8 +77,8 @@ func (s *KeeperTestSuite) TestSwapExactAmountIn_Events() {
 					TokenOutDenom: "baz",
 				},
 			},
-			tokenIn:           sdk.NewCoin(doesNotExistDenom, osmomath.NewInt(tokenIn)),
-			tokenOutMinAmount: osmomath.NewInt(tokenInMinAmount),
+			tokenIn:           sdk.NewCoin(doesNotExistDenom, oasismath.NewInt(tokenIn)),
+			tokenOutMinAmount: oasismath.NewInt(tokenInMinAmount),
 			expectError:       true,
 		},
 	}
@@ -89,7 +89,7 @@ func (s *KeeperTestSuite) TestSwapExactAmountIn_Events() {
 			ctx := s.Ctx
 
 			poolManagerParams := s.App.PoolManagerKeeper.GetParams(ctx)
-			poolManagerParams.TakerFeeParams.DefaultTakerFee = osmomath.MustNewDecFromStr("0.01")
+			poolManagerParams.TakerFeeParams.DefaultTakerFee = oasismath.MustNewDecFromStr("0.01")
 			s.App.PoolManagerKeeper.SetParams(ctx, poolManagerParams)
 
 			s.PrepareBalancerPool()
@@ -130,15 +130,15 @@ func (s *KeeperTestSuite) TestSwapExactAmountOut_Events() {
 	testcases := map[string]struct {
 		routes                []poolmanagertypes.SwapAmountOutRoute
 		tokenOut              sdk.Coin
-		tokenInMaxAmount      osmomath.Int
+		tokenInMaxAmount      oasismath.Int
 		expectError           bool
 		expectedSwapEvents    int
 		expectedMessageEvents int
 	}{
 		"zero hops": {
 			routes:           []poolmanagertypes.SwapAmountOutRoute{},
-			tokenOut:         sdk.NewCoin("foo", osmomath.NewInt(tokenOut)),
-			tokenInMaxAmount: osmomath.NewInt(tokenInMaxAmount),
+			tokenOut:         sdk.NewCoin("foo", oasismath.NewInt(tokenOut)),
+			tokenInMaxAmount: oasismath.NewInt(tokenInMaxAmount),
 			expectError:      true,
 		},
 		"one hop": {
@@ -148,8 +148,8 @@ func (s *KeeperTestSuite) TestSwapExactAmountOut_Events() {
 					TokenInDenom: "bar",
 				},
 			},
-			tokenOut:              sdk.NewCoin("foo", osmomath.NewInt(tokenOut)),
-			tokenInMaxAmount:      osmomath.NewInt(tokenInMaxAmount),
+			tokenOut:              sdk.NewCoin("foo", oasismath.NewInt(tokenOut)),
+			tokenInMaxAmount:      oasismath.NewInt(tokenInMaxAmount),
 			expectedSwapEvents:    1,
 			expectedMessageEvents: 3, // 1 gamm + 2 events emitted by other keeper methods.
 		},
@@ -164,8 +164,8 @@ func (s *KeeperTestSuite) TestSwapExactAmountOut_Events() {
 					TokenInDenom: "baz",
 				},
 			},
-			tokenOut:              sdk.NewCoin("foo", osmomath.NewInt(tokenOut)),
-			tokenInMaxAmount:      osmomath.NewInt(tokenInMaxAmount),
+			tokenOut:              sdk.NewCoin("foo", oasismath.NewInt(tokenOut)),
+			tokenInMaxAmount:      oasismath.NewInt(tokenInMaxAmount),
 			expectedSwapEvents:    2,
 			expectedMessageEvents: 6, // 1 gamm + 5 events emitted by other keeper methods.
 		},
@@ -180,8 +180,8 @@ func (s *KeeperTestSuite) TestSwapExactAmountOut_Events() {
 					TokenInDenom: "baz",
 				},
 			},
-			tokenOut:         sdk.NewCoin(doesNotExistDenom, osmomath.NewInt(tokenOut)),
-			tokenInMaxAmount: osmomath.NewInt(tokenInMaxAmount),
+			tokenOut:         sdk.NewCoin(doesNotExistDenom, oasismath.NewInt(tokenOut)),
+			tokenInMaxAmount: oasismath.NewInt(tokenInMaxAmount),
 			expectError:      true,
 		},
 	}
@@ -192,7 +192,7 @@ func (s *KeeperTestSuite) TestSwapExactAmountOut_Events() {
 			ctx := s.Ctx
 
 			poolManagerParams := s.App.PoolManagerKeeper.GetParams(ctx)
-			poolManagerParams.TakerFeeParams.DefaultTakerFee = osmomath.MustNewDecFromStr("0.01")
+			poolManagerParams.TakerFeeParams.DefaultTakerFee = oasismath.MustNewDecFromStr("0.01")
 			s.App.PoolManagerKeeper.SetParams(ctx, poolManagerParams)
 
 			s.PrepareBalancerPool()
@@ -232,7 +232,7 @@ func (s *KeeperTestSuite) TestJoinPool_Events() {
 
 	testcases := map[string]struct {
 		poolId                     uint64
-		shareOutAmount             osmomath.Int
+		shareOutAmount             oasismath.Int
 		tokenInMaxs                sdk.Coins
 		expectError                bool
 		expectedAddLiquidityEvents int
@@ -240,20 +240,20 @@ func (s *KeeperTestSuite) TestJoinPool_Events() {
 	}{
 		"successful join": {
 			poolId:         1,
-			shareOutAmount: osmomath.NewInt(shareOut),
+			shareOutAmount: oasismath.NewInt(shareOut),
 			tokenInMaxs: sdk.NewCoins(
-				sdk.NewCoin("foo", osmomath.NewInt(tokenInMaxAmount)),
-				sdk.NewCoin("bar", osmomath.NewInt(tokenInMaxAmount)),
-				sdk.NewCoin("baz", osmomath.NewInt(tokenInMaxAmount)),
-				sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(tokenInMaxAmount)),
+				sdk.NewCoin("foo", oasismath.NewInt(tokenInMaxAmount)),
+				sdk.NewCoin("bar", oasismath.NewInt(tokenInMaxAmount)),
+				sdk.NewCoin("baz", oasismath.NewInt(tokenInMaxAmount)),
+				sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(tokenInMaxAmount)),
 			),
 			expectedAddLiquidityEvents: 1,
 			expectedMessageEvents:      2, // 1 gamm + 1 event emitted by other keeper methods.
 		},
 		"tokenInMaxs do not match all tokens in pool - invalid join": {
 			poolId:         1,
-			shareOutAmount: osmomath.NewInt(shareOut),
-			tokenInMaxs:    sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tokenInMaxAmount))),
+			shareOutAmount: oasismath.NewInt(shareOut),
+			tokenInMaxs:    sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tokenInMaxAmount))),
 			expectError:    true,
 		},
 	}
@@ -299,7 +299,7 @@ func (s *KeeperTestSuite) TestExitPool_Events() {
 
 	testcases := map[string]struct {
 		poolId                        uint64
-		shareInAmount                 osmomath.Int
+		shareInAmount                 oasismath.Int
 		tokenOutMins                  sdk.Coins
 		expectError                   bool
 		expectedRemoveLiquidityEvents int
@@ -307,15 +307,15 @@ func (s *KeeperTestSuite) TestExitPool_Events() {
 	}{
 		"successful exit": {
 			poolId:                        1,
-			shareInAmount:                 osmomath.NewInt(shareIn),
+			shareInAmount:                 oasismath.NewInt(shareIn),
 			tokenOutMins:                  sdk.NewCoins(),
 			expectedRemoveLiquidityEvents: 1,
 			expectedMessageEvents:         2, // 1 gamm + 1 event emitted by other keeper methods.
 		},
 		"invalid tokenOutMins": {
 			poolId:        1,
-			shareInAmount: osmomath.NewInt(shareIn),
-			tokenOutMins:  sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tokenOutMinAmount))),
+			shareInAmount: oasismath.NewInt(shareIn),
+			tokenOutMins:  sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tokenOutMinAmount))),
 			expectError:   true,
 		},
 	}
@@ -334,12 +334,12 @@ func (s *KeeperTestSuite) TestExitPool_Events() {
 			joinPoolResponse, err := msgServer.JoinPool(ctx, &types.MsgJoinPool{
 				Sender:         sender,
 				PoolId:         tc.poolId,
-				ShareOutAmount: osmomath.NewInt(shareIn),
+				ShareOutAmount: oasismath.NewInt(shareIn),
 				TokenInMaxs: sdk.NewCoins(
-					sdk.NewCoin("foo", osmomath.NewInt(int64Max)),
-					sdk.NewCoin("bar", osmomath.NewInt(int64Max)),
-					sdk.NewCoin("baz", osmomath.NewInt(int64Max)),
-					sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(int64Max)),
+					sdk.NewCoin("foo", oasismath.NewInt(int64Max)),
+					sdk.NewCoin("bar", oasismath.NewInt(int64Max)),
+					sdk.NewCoin("baz", oasismath.NewInt(int64Max)),
+					sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(int64Max)),
 				),
 			})
 			s.Require().NoError(err)

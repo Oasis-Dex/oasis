@@ -6,7 +6,7 @@ import (
 	ingesttypes "github.com/dubious-tom/oasis/v31/ingest/types"
 	sqscosmwasmpool "github.com/dubious-tom/oasis/v31/ingest/types/cosmwasmpool"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -26,7 +26,7 @@ type (
 	PoolTransformer = poolTransformer
 )
 
-func (pi *poolTransformer) ConvertPool(ctx sdk.Context, pool poolmanagertypes.PoolI, priceInfoMap map[string]osmomath.BigDec, denomPairToTakerFeeMap ingesttypes.TakerFeeMap) (ingesttypes.PoolI, error) {
+func (pi *poolTransformer) ConvertPool(ctx sdk.Context, pool poolmanagertypes.PoolI, priceInfoMap map[string]oasismath.BigDec, denomPairToTakerFeeMap ingesttypes.TakerFeeMap) (ingesttypes.PoolI, error) {
 	return pi.convertPool(ctx, pool, priceInfoMap, denomPairToTakerFeeMap)
 }
 
@@ -34,7 +34,7 @@ func RetrieveTakerFeeToMapIfNotExists(ctx sdk.Context, denoms []string, denomPai
 	return retrieveTakerFeeToMapIfNotExists(ctx, denoms, denomPairToTakerFeeMap, poolManagerKeeper)
 }
 
-func (pi *poolTransformer) ComputeUOSMOPoolLiquidityCap(ctx sdk.Context, balances sdk.Coins, priceInfoMap map[string]osmomath.BigDec) (osmomath.Int, string) {
+func (pi *poolTransformer) ComputeUOSMOPoolLiquidityCap(ctx sdk.Context, balances sdk.Coins, priceInfoMap map[string]oasismath.BigDec) (oasismath.Int, string) {
 	return pi.computeUOSMOPoolLiquidityCap(ctx, balances, priceInfoMap)
 }
 
@@ -46,7 +46,7 @@ func GetPoolDenomsMap(poolDenoms []string) map[string]struct{} {
 	return getPoolDenomsMap(poolDenoms)
 }
 
-func (pi *poolTransformer) ComputeUSDCPoolLiquidityCapFromUOSMO(ctx sdk.Context, poolLiquidityCapUOSMO osmomath.Int) (osmomath.Int, string) {
+func (pi *poolTransformer) ComputeUSDCPoolLiquidityCapFromUOSMO(ctx sdk.Context, poolLiquidityCapUOSMO oasismath.Int) (oasismath.Int, string) {
 	return pi.computeUSDCPoolLiquidityCapFromUOSMO(ctx, poolLiquidityCapUOSMO)
 }
 

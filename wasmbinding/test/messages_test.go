@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/wasmbinding"
 	"github.com/dubious-tom/oasis/v31/wasmbinding/bindings"
@@ -194,7 +194,7 @@ func TestMint(t *testing.T) {
 	balances := osmosis.BankKeeper.GetAllBalances(ctx, lucky)
 	require.Empty(t, balances)
 
-	amount, ok := osmomath.NewIntFromString("8080")
+	amount, ok := oasismath.NewIntFromString("8080")
 	require.True(t, ok)
 
 	specs := map[string]struct {
@@ -236,7 +236,7 @@ func TestMint(t *testing.T) {
 		"zero amount": {
 			mint: &bindings.MintTokens{
 				Denom:         validDenomStr,
-				Amount:        osmomath.ZeroInt(),
+				Amount:        oasismath.ZeroInt(),
 				MintToAddress: lucky.String(),
 			},
 			expErr: true,
@@ -314,7 +314,7 @@ func TestBurn(t *testing.T) {
 	// UNFORKINGNOTE: store now panics when attempting to search for nil key on bank keeper
 	//emptyDenomStr := fmt.Sprintf("factory/%s/%s", creator.String(), emptyDenom.Subdenom)
 
-	mintAmount, ok := osmomath.NewIntFromString("8080")
+	mintAmount, ok := oasismath.NewIntFromString("8080")
 	require.True(t, ok)
 
 	specs := map[string]struct {
@@ -365,7 +365,7 @@ func TestBurn(t *testing.T) {
 		"zero amount": {
 			burn: &bindings.BurnTokens{
 				Denom:           validDenomStr,
-				Amount:          osmomath.ZeroInt(),
+				Amount:          oasismath.ZeroInt(),
 				BurnFromAddress: creator.String(),
 			},
 			expErr: true,

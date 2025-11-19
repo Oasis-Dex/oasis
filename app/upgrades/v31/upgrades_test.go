@@ -12,7 +12,7 @@ import (
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v31 "github.com/dubious-tom/oasis/v31/app/upgrades/v31"
 	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
@@ -66,9 +66,9 @@ func (s *UpgradeTestSuite) PrepareTakerFeeDistributionTest() {
 	poolManagerParams := s.App.PoolManagerKeeper.GetParams(s.Ctx)
 
 	osmoTakerFeeDistribution := poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution
-	osmoTakerFeeDistribution.StakingRewards = osmomath.MustNewDecFromStr("0.3")
-	osmoTakerFeeDistribution.CommunityPool = osmomath.MustNewDecFromStr("0.7")
-	osmoTakerFeeDistribution.Burn = osmomath.MustNewDecFromStr("0.0")
+	osmoTakerFeeDistribution.StakingRewards = oasismath.MustNewDecFromStr("0.3")
+	osmoTakerFeeDistribution.CommunityPool = oasismath.MustNewDecFromStr("0.7")
+	osmoTakerFeeDistribution.Burn = oasismath.MustNewDecFromStr("0.0")
 
 	poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution = osmoTakerFeeDistribution
 	s.App.PoolManagerKeeper.SetParams(s.Ctx, poolManagerParams)
@@ -80,26 +80,26 @@ func (s *UpgradeTestSuite) ExecuteTakerFeeDistributionTest() {
 	poolManagerParams := s.App.PoolManagerKeeper.GetParams(s.Ctx)
 
 	// Verify OSMO taker fee distribution
-	s.Require().Equal(osmomath.MustNewDecFromStr("0.3"), poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.StakingRewards)
-	s.Require().Equal(osmomath.MustNewDecFromStr("0.0"), poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.CommunityPool)
-	s.Require().Equal(osmomath.MustNewDecFromStr("0.7"), poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.Burn)
+	s.Require().Equal(oasismath.MustNewDecFromStr("0.3"), poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.StakingRewards)
+	s.Require().Equal(oasismath.MustNewDecFromStr("0.0"), poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.CommunityPool)
+	s.Require().Equal(oasismath.MustNewDecFromStr("0.7"), poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.Burn)
 
 	// Verify that the OSMO total still sums to 1.0
 	osmoTotal := poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.CommunityPool.
 		Add(poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.Burn).
 		Add(poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.StakingRewards)
-	s.Require().Equal(osmomath.OneDec(), osmoTotal)
+	s.Require().Equal(oasismath.OneDec(), osmoTotal)
 
 	// Verify non-OSMO taker fee distribution
-	s.Require().Equal(osmomath.MustNewDecFromStr("0.225"), poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.StakingRewards)
-	s.Require().Equal(osmomath.MustNewDecFromStr("0.525"), poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.Burn)
-	s.Require().Equal(osmomath.MustNewDecFromStr("0.25"), poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.CommunityPool)
+	s.Require().Equal(oasismath.MustNewDecFromStr("0.225"), poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.StakingRewards)
+	s.Require().Equal(oasismath.MustNewDecFromStr("0.525"), poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.Burn)
+	s.Require().Equal(oasismath.MustNewDecFromStr("0.25"), poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.CommunityPool)
 
 	// Verify that the non-OSMO total sums to 1.0
 	nonOsmoTotal := poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.CommunityPool.
 		Add(poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.Burn).
 		Add(poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.StakingRewards)
-	s.Require().Equal(osmomath.OneDec(), nonOsmoTotal)
+	s.Require().Equal(oasismath.OneDec(), nonOsmoTotal)
 
 	// Verify the module account is set correctly
 	takerFeeBurnModuleAccount := s.App.AccountKeeper.GetModuleAccount(s.Ctx, txfeestypes.TakerFeeBurnName)

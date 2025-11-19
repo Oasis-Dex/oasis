@@ -3,7 +3,7 @@ package keeper
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 	epochstypes "github.com/osmosis-labs/osmosis/x/epochs/types"
 )
@@ -14,7 +14,7 @@ type EpochHooks struct {
 
 // Struct used to track the pool with the highest liquidity
 type LiquidityPoolStruct struct {
-	Liquidity osmomath.Int
+	Liquidity oasismath.Int
 	PoolId    uint64
 }
 

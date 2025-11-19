@@ -15,7 +15,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 
 	"cosmossdk.io/store/prefix"
@@ -236,7 +236,7 @@ func (q Querier) SuperfluidDelegationsByDelegator(goCtx context.Context, req *ty
 	res := types.SuperfluidDelegationsByDelegatorResponse{
 		SuperfluidDelegationRecords: []types.SuperfluidDelegationRecord{},
 		TotalDelegatedCoins:         sdk.NewCoins(),
-		TotalEquivalentStakedAmount: sdk.NewCoin(appparams.BaseCoinUnit, osmomath.ZeroInt()),
+		TotalEquivalentStakedAmount: sdk.NewCoin(appparams.BaseCoinUnit, oasismath.ZeroInt()),
 	}
 
 	syntheticLocks := q.Keeper.lk.GetAllSyntheticLockupsByAddr(ctx, delAddr)
@@ -520,7 +520,7 @@ func (q Querier) TotalDelegationByValidatorForDenom(goCtx context.Context, req *
 
 		delegation, _ := q.SuperfluidDelegationsByValidatorDenom(goCtx, &types.SuperfluidDelegationsByValidatorDenomRequest{ValidatorAddress: valAddr.String(), Denom: req.Denom})
 
-		amount := osmomath.ZeroInt()
+		amount := oasismath.ZeroInt()
 		for _, record := range delegation.SuperfluidDelegationRecords {
 			amount = amount.Add(record.DelegationAmount.Amount)
 		}
@@ -548,7 +548,7 @@ func (q Querier) TotalDelegationByValidatorForDenom(goCtx context.Context, req *
 func (q Querier) TotalSuperfluidDelegations(goCtx context.Context, _ *types.TotalSuperfluidDelegationsRequest) (*types.TotalSuperfluidDelegationsResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
 
-	totalSuperfluidDelegated := osmomath.NewInt(0)
+	totalSuperfluidDelegated := oasismath.NewInt(0)
 
 	intermediaryAccounts := q.Keeper.GetAllIntermediaryAccounts(ctx)
 	for _, intermediaryAccount := range intermediaryAccounts {

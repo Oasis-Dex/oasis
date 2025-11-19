@@ -7,13 +7,13 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
 
 func TestMsgSetHotRoutes(t *testing.T) {
-	validStepSize := osmomath.NewInt(1_000_000)
-	invalidStepSize := osmomath.NewInt(0)
+	validStepSize := oasismath.NewInt(1_000_000)
+	invalidStepSize := oasismath.NewInt(0)
 	cases := []struct {
 		description string
 		admin       string
@@ -629,7 +629,7 @@ func TestMsgSetBaseDenoms(t *testing.T) {
 			[]types.BaseDenom{
 				{
 					Denom:    "Atom",
-					StepSize: osmomath.NewInt(10),
+					StepSize: oasismath.NewInt(10),
 				},
 			},
 			false,
@@ -640,7 +640,7 @@ func TestMsgSetBaseDenoms(t *testing.T) {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(0),
+					StepSize: oasismath.NewInt(0),
 				},
 			},
 			false,
@@ -651,11 +651,11 @@ func TestMsgSetBaseDenoms(t *testing.T) {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 			},
 			false,
@@ -666,7 +666,7 @@ func TestMsgSetBaseDenoms(t *testing.T) {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 			},
 			true,
@@ -677,15 +677,15 @@ func TestMsgSetBaseDenoms(t *testing.T) {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 				{
 					Denom:    "Atom",
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 				{
 					Denom:    "testDenom",
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 			},
 			true,
@@ -696,11 +696,11 @@ func TestMsgSetBaseDenoms(t *testing.T) {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 				{
 					Denom:    "Atom",
-					StepSize: osmomath.NewInt(1),
+					StepSize: oasismath.NewInt(1),
 				},
 				{
 					Denom: "testDenom",

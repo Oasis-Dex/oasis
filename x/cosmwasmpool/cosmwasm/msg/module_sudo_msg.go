@@ -5,11 +5,11 @@ package msg
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // SwapExactAmountIn
-func NewSwapExactAmountInSudoMsg(sender string, tokenIn sdk.Coin, tokenOutDenom string, tokenOutMin osmomath.Int, swapFee osmomath.Dec) SwapExactAmountInSudoMsg {
+func NewSwapExactAmountInSudoMsg(sender string, tokenIn sdk.Coin, tokenOutDenom string, tokenOutMin oasismath.Int, swapFee oasismath.Dec) SwapExactAmountInSudoMsg {
 	return SwapExactAmountInSudoMsg{
 		SwapExactAmountIn: SwapExactAmountIn{
 			Sender:            sender,
@@ -22,7 +22,7 @@ func NewSwapExactAmountInSudoMsg(sender string, tokenIn sdk.Coin, tokenOutDenom 
 }
 
 // SwapExactAmountOut
-func NewSwapExactAmountOutSudoMsg(sender string, tokenInDenom string, tokenOut sdk.Coin, tokenInMaxAmount osmomath.Int, swapFee osmomath.Dec) SwapExactAmountOutSudoMsg {
+func NewSwapExactAmountOutSudoMsg(sender string, tokenInDenom string, tokenOut sdk.Coin, tokenInMaxAmount oasismath.Int, swapFee oasismath.Dec) SwapExactAmountOutSudoMsg {
 	return SwapExactAmountOutSudoMsg{
 		SwapExactAmountOut: SwapExactAmountOut{
 			Sender:           sender,

@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/ingest/types/cosmwasmpool"
 	"github.com/dubious-tom/oasis/v31/ingest/types/passthroughdomain"
 
@@ -21,7 +21,7 @@ type PoolI interface {
 	// GetType returns the type of the pool (Balancer, Stableswap, Concentrated, etc.)
 	GetType() poolmanagertypes.PoolType
 
-	GetPoolLiquidityCap() osmomath.Int
+	GetPoolLiquidityCap() oasismath.Int
 
 	GetPoolDenoms() []string
 
@@ -45,12 +45,12 @@ type TickModel struct {
 }
 
 type SQSPool struct {
-	PoolLiquidityCap      osmomath.Int `json:"pool_liquidity_cap"`
+	PoolLiquidityCap      oasismath.Int `json:"pool_liquidity_cap"`
 	PoolLiquidityCapError string       `json:"pool_liquidity_error,omitempty"`
 	// Only CL and Cosmwasm pools need balances appended
 	Balances     sdk.Coins    `json:"balances"`
 	PoolDenoms   []string     `json:"pool_denoms"`
-	SpreadFactor osmomath.Dec `json:"spread_factor"`
+	SpreadFactor oasismath.Dec `json:"spread_factor"`
 
 	// Only CosmWasm pools need CosmWasmPoolModel appended
 	CosmWasmPoolModel *cosmwasmpool.CosmWasmPoolModel `json:"cosmwasm_pool_model,omitempty"`
@@ -66,7 +66,7 @@ type PoolWrapper struct {
 
 var _ PoolI = &PoolWrapper{}
 
-func NewPool(model poolmanagertypes.PoolI, spreadFactor osmomath.Dec, balances sdk.Coins) *PoolWrapper {
+func NewPool(model poolmanagertypes.PoolI, spreadFactor oasismath.Dec, balances sdk.Coins) *PoolWrapper {
 	return &PoolWrapper{
 		ChainModel: model,
 		SQSModel: SQSPool{
@@ -87,7 +87,7 @@ func (p *PoolWrapper) GetType() poolmanagertypes.PoolType {
 }
 
 // GetPoolLiquidityCap implements PoolI.
-func (p *PoolWrapper) GetPoolLiquidityCap() osmomath.Int {
+func (p *PoolWrapper) GetPoolLiquidityCap() oasismath.Int {
 	return p.SQSModel.PoolLiquidityCap
 }
 

@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	valPref "github.com/dubious-tom/oasis/v31/x/valset-pref"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/client/queryproto"
@@ -29,15 +29,15 @@ func (s *QueryTestSuite) SetupSuite() {
 	preferences := []types.ValidatorPreference{
 		{
 			ValOperAddress: valAddrs[0],
-			Weight:         osmomath.NewDecWithPrec(5, 1),
+			Weight:         oasismath.NewDecWithPrec(5, 1),
 		},
 		{
 			ValOperAddress: valAddrs[1],
-			Weight:         osmomath.NewDecWithPrec(3, 1),
+			Weight:         oasismath.NewDecWithPrec(3, 1),
 		},
 		{
 			ValOperAddress: valAddrs[2],
-			Weight:         osmomath.NewDecWithPrec(2, 1),
+			Weight:         oasismath.NewDecWithPrec(2, 1),
 		},
 	}
 

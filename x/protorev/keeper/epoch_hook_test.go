@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/protorev/keeper"
@@ -149,7 +149,7 @@ func (s *KeeperTestSuite) TestUpdateHighestLiquidityPools() {
 			},
 			expectedBaseDenomPools: map[string]map[string]keeper.LiquidityPoolStruct{
 				"epochOne": {
-					"uosmo": {Liquidity: osmomath.NewInt(2000000), PoolId: 47},
+					"uosmo": {Liquidity: oasismath.NewInt(2000000), PoolId: 47},
 				},
 			},
 		},
@@ -167,7 +167,7 @@ func (s *KeeperTestSuite) TestUpdateHighestLiquidityPools() {
 			},
 			expectedBaseDenomPools: map[string]map[string]keeper.LiquidityPoolStruct{
 				"epochTwo": {
-					"uosmo": {Liquidity: osmomath.Int(osmomath.NewUintFromString("999999000000000001000000000000000000")), PoolId: 50},
+					"uosmo": {Liquidity: oasismath.Int(oasismath.NewUintFromString("999999000000000001000000000000000000")), PoolId: 50},
 				},
 			},
 		},
@@ -203,18 +203,18 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 	}{
 		{
 			name:       "osmo denom only",
-			arbProfits: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000000))),
+			arbProfits: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000000))),
 		},
 		{
 			name: "osmo denom and another base denom",
-			arbProfits: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000000)),
-				sdk.NewCoin("juno", osmomath.NewInt(100000000))),
+			arbProfits: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000000)),
+				sdk.NewCoin("juno", oasismath.NewInt(100000000))),
 		},
 		{
 			name: "osmo denom, another base denom, and a non base denom",
-			arbProfits: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000000)),
-				sdk.NewCoin("juno", osmomath.NewInt(100000000)),
-				sdk.NewCoin("eth", osmomath.NewInt(100000000))),
+			arbProfits: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000000)),
+				sdk.NewCoin("juno", oasismath.NewInt(100000000)),
+				sdk.NewCoin("eth", oasismath.NewInt(100000000))),
 		},
 		{
 			name:       "no profits",
@@ -230,11 +230,11 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			baseDenoms := []types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1_000_000),
+					StepSize: oasismath.NewInt(1_000_000),
 				},
 				{
 					Denom:    "juno",
-					StepSize: osmomath.NewInt(1_000_000),
+					StepSize: oasismath.NewInt(1_000_000),
 				},
 			}
 			s.App.ProtoRevKeeper.SetBaseDenoms(s.Ctx, baseDenoms)

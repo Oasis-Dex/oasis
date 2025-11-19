@@ -10,7 +10,7 @@ import (
 
 	"cosmossdk.io/log"
 
-	osmomath "github.com/osmosis-labs/osmosis/osmomath"
+	oasismath "github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
 
@@ -48,14 +48,14 @@ var (
 	// conservatively assume a wallet multiplier of at least 7%.
 	DefaultBaseFee = types.ConsensusMinFee
 	MinBaseFee     = types.ConsensusMinFee
-	MaxBaseFee     = osmomath.MustNewDecFromStr("10")
+	MaxBaseFee     = oasismath.MustNewDecFromStr("10")
 	ResetInterval  = int64(30000)
 
 	// Max increase per block is a factor of 1.06, max decrease is 9/10
 	// If recovering at ~30M gas per block, decrease is .916
-	MaxBlockChangeRate      = osmomath.NewDec(1).Quo(osmomath.NewDec(10))
+	MaxBlockChangeRate      = oasismath.NewDec(1).Quo(oasismath.NewDec(10))
 	TargetGas               = int64(187_500_000)
-	TargetBlockSpacePercent = osmomath.MustNewDecFromStr("0.625")
+	TargetBlockSpacePercent = oasismath.MustNewDecFromStr("0.625")
 
 	// N.B. on the reason for having two base fee constants for high and low fees:
 	//
@@ -79,12 +79,12 @@ var (
 	// Note, the choice of 0.1 was made by observing base fee metrics on mainnet and selecting
 	// this value from Grafana dashboards. The observation is that below this threshold, we do not
 	// observe user UX degradation. Therefore, we keep the original recheck factor.
-	RecheckFeeBaseFeeThreshold = osmomath.MustNewDecFromStr("0.1")
+	RecheckFeeBaseFeeThreshold = oasismath.MustNewDecFromStr("0.1")
 )
 
 var (
-	RecheckFeeLowBaseFeeDec  = osmomath.MustNewDecFromStr(RecheckFeeConstantLowBaseFee)
-	RecheckFeeHighBaseFeeDec = osmomath.MustNewDecFromStr(RecheckFeeConstantHighBaseFee)
+	RecheckFeeLowBaseFeeDec  = oasismath.MustNewDecFromStr(RecheckFeeConstantLowBaseFee)
+	RecheckFeeHighBaseFeeDec = oasismath.MustNewDecFromStr(RecheckFeeConstantHighBaseFee)
 )
 
 const (
@@ -97,7 +97,7 @@ type EipState struct {
 	currentBlockHeight      int64
 	totalGasWantedThisBlock int64
 	BackupFilePath          string
-	CurBaseFee              osmomath.Dec `json:"cur_base_fee"`
+	CurBaseFee              oasismath.Dec `json:"cur_base_fee"`
 }
 
 // CurEipState is a global variable used in the BeginBlock, EndBlock and
@@ -107,7 +107,7 @@ var CurEipState = EipState{
 	currentBlockHeight:      0,
 	totalGasWantedThisBlock: 0,
 	BackupFilePath:          "",
-	CurBaseFee:              osmomath.NewDec(0),
+	CurBaseFee:              oasismath.NewDec(0),
 }
 
 // startBlock is executed at the start of each block and is responsible for resetting the state
@@ -116,7 +116,7 @@ func (e *EipState) startBlock(height int64, logger log.Logger) {
 	e.currentBlockHeight = height
 	e.totalGasWantedThisBlock = 0
 
-	if e.CurBaseFee.Equal(osmomath.NewDec(0)) {
+	if e.CurBaseFee.Equal(oasismath.NewDec(0)) {
 		// CurBaseFee has not been initialized yet. This only happens when the node has just started.
 		// Try to read the previous value from the backup file and if not available, set it to the default.
 		e.CurBaseFee = e.tryLoad(logger)
@@ -160,8 +160,8 @@ func (e *EipState) updateBaseFee(height int64) {
 	gasUsed := e.totalGasWantedThisBlock
 	gasDiff := gasUsed - TargetGas
 	//  (gasUsed - targetGas) / targetGas * maxChangeRate
-	baseFeeIncrement := osmomath.NewDec(gasDiff).Quo(osmomath.NewDec(TargetGas)).Mul(MaxBlockChangeRate)
-	baseFeeMultiplier := osmomath.NewDec(1).Add(baseFeeIncrement)
+	baseFeeIncrement := oasismath.NewDec(gasDiff).Quo(oasismath.NewDec(TargetGas)).Mul(MaxBlockChangeRate)
+	baseFeeMultiplier := oasismath.NewDec(1).Add(baseFeeIncrement)
 	e.CurBaseFee.MulMut(baseFeeMultiplier)
 
 	// Enforce the minimum base fee by resetting the CurBaseFee is it drops below the MinBaseFee
@@ -179,13 +179,13 @@ func (e *EipState) updateBaseFee(height int64) {
 
 // GetCurBaseFee returns a clone of the CurBaseFee to avoid overwriting the initial value in
 // the EipState, we use this in the AnteHandler to Check transactions
-func (e *EipState) GetCurBaseFee() osmomath.Dec {
+func (e *EipState) GetCurBaseFee() oasismath.Dec {
 	return e.CurBaseFee.Clone()
 }
 
 // GetCurRecheckBaseFee returns a clone of the CurBaseFee / RecheckFeeConstant to account for
 // rechecked transactions in the feedecorator ante handler
-func (e *EipState) GetCurRecheckBaseFee() osmomath.Dec {
+func (e *EipState) GetCurRecheckBaseFee() oasismath.Dec {
 	baseFee := e.CurBaseFee.Clone()
 
 	// At higher base fees, we apply a smaller re-check factor.
@@ -223,7 +223,7 @@ func (e EipState) tryPersist() {
 
 // tryLoad reads eip1559 state from disk and initializes the CurEipState to
 // the previous state when a node is restarted
-func (e *EipState) tryLoad(logger log.Logger) osmomath.Dec {
+func (e *EipState) tryLoad(logger log.Logger) oasismath.Dec {
 	rwMtx.Lock()
 	defer rwMtx.Unlock()
 	bz, err := os.ReadFile(e.BackupFilePath)

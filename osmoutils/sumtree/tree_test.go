@@ -16,7 +16,7 @@ import (
 
 	iavlstore "cosmossdk.io/store/iavl"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/sumtree"
 	"github.com/osmosis-labs/osmosis/osmoutils/wrapper"
 )
@@ -74,7 +74,7 @@ func (suite *TreeTestSuite) TestTreeInvariants() {
 	suite.SetupTest()
 
 	pairs := pairs{pair{[]byte("hello"), 100}}
-	suite.tree.Set([]byte("hello"), osmomath.NewIntFromUint64(100))
+	suite.tree.Set([]byte("hello"), oasismath.NewIntFromUint64(100))
 
 	seed := rand.Int63()
 	fmt.Printf("running seed %d: \n", seed)
@@ -98,7 +98,7 @@ func (suite *TreeTestSuite) TestTreeInvariants() {
 			pairs = append(pairs, pair{key, value})
 		}
 
-		suite.tree.Set(key, osmomath.NewIntFromUint64(value))
+		suite.tree.Set(key, oasismath.NewIntFromUint64(value))
 
 		// check all is right
 		for _, pair := range pairs {

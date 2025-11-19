@@ -15,7 +15,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/x/bank/testutil"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 )
@@ -30,7 +30,7 @@ func CreateTestInput() (*app.OsmosisApp, sdk.Context, string) {
 func FundAccount(t *testing.T, ctx sdk.Context, osmosis *app.OsmosisApp, acct sdk.AccAddress) {
 	t.Helper()
 	err := testutil.FundAccount(ctx, osmosis.BankKeeper, acct, sdk.NewCoins(
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)),
 	))
 	require.NoError(t, err)
 }

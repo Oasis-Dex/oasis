@@ -4,7 +4,7 @@ import (
 	gocontext "context"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -65,10 +65,10 @@ func (s *QueryTestSuite) TestQueriesNeverAlterState() {
 			"/osmosis.poolmanager.v1beta1.Query/EstimateTradeBasedOnPriceImpact",
 			&poolmanagerqueryproto.EstimateTradeBasedOnPriceImpactRequest{
 				PoolId:         1,
-				FromCoin:       sdk.NewCoin("bar", osmomath.NewInt(10)),
+				FromCoin:       sdk.NewCoin("bar", oasismath.NewInt(10)),
 				ToCoinDenom:    "baz",
-				MaxPriceImpact: osmomath.MustNewDecFromStr("0.001"),
-				ExternalPrice:  osmomath.MustNewDecFromStr("1.02"),
+				MaxPriceImpact: oasismath.MustNewDecFromStr("0.001"),
+				ExternalPrice:  oasismath.MustNewDecFromStr("1.02"),
 			},
 			&poolmanagerqueryproto.EstimateTradeBasedOnPriceImpactResponse{},
 		},
@@ -130,12 +130,12 @@ func (s *QueryTestSuite) TestSimplifiedQueries() {
 	tradeImpact := &poolmanagerqueryproto.EstimateTradeBasedOnPriceImpactRequest{
 		FromCoin: sdk.Coin{
 			Denom:  "bar",
-			Amount: osmomath.NewInt(100),
+			Amount: oasismath.NewInt(100),
 		},
 		ToCoinDenom:    "baz",
 		PoolId:         1,
-		MaxPriceImpact: osmomath.MustNewDecFromStr("0.01"),
-		ExternalPrice:  osmomath.MustNewDecFromStr("0.02"),
+		MaxPriceImpact: oasismath.MustNewDecFromStr("0.01"),
+		ExternalPrice:  oasismath.MustNewDecFromStr("0.02"),
 	}
 	output5 := &poolmanagerqueryproto.EstimateTradeBasedOnPriceImpactResponse{}
 	err = s.QueryHelper.Invoke(gocontext.Background(),

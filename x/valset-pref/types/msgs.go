@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 )
 
@@ -35,7 +35,7 @@ func (m MsgSetValidatorSetPreference) ValidateBasic() error {
 		return errorsmod.Wrapf(sdkerrors.ErrInvalidAddress, "Invalid delegator address (%s)", err)
 	}
 
-	totalWeight := osmomath.ZeroDec()
+	totalWeight := oasismath.ZeroDec()
 	validatorAddrs := []string{}
 	for _, validator := range m.Preferences {
 		_, err := sdk.ValAddressFromBech32(validator.ValOperAddress)
@@ -59,10 +59,10 @@ func (m MsgSetValidatorSetPreference) ValidateBasic() error {
 	}
 
 	// Round to 2 digit after the decimal. For ex: 0.999 = 1.0, 0.874 = 0.87, 0.5123 = 0.51
-	roundedValue := osmomath.SigFigRound(totalWeight, osmomath.NewDec(10).Power(2).TruncateInt())
+	roundedValue := oasismath.SigFigRound(totalWeight, oasismath.NewDec(10).Power(2).TruncateInt())
 
 	// check if the total validator distribution weights equal 1
-	if !roundedValue.Equal(osmomath.OneDec()) {
+	if !roundedValue.Equal(oasismath.OneDec()) {
 		return fmt.Errorf("The weights allocated to the validators do not add up to 1, Got: %f", roundedValue)
 	}
 
@@ -205,7 +205,7 @@ func (m MsgRedelegateValidatorSet) ValidateBasic() error {
 		return errorsmod.Wrapf(sdkerrors.ErrInvalidAddress, "Invalid delegator address (%s)", err)
 	}
 
-	totalWeight := osmomath.NewDec(0)
+	totalWeight := oasismath.NewDec(0)
 	validatorAddrs := []string{}
 	for _, validator := range m.Preferences {
 		_, err := sdk.ValAddressFromBech32(validator.ValOperAddress)
@@ -224,10 +224,10 @@ func (m MsgRedelegateValidatorSet) ValidateBasic() error {
 	}
 
 	// Round to 2 digit after the decimal. For ex: 0.999 = 1.0, 0.874 = 0.87, 0.5123 = 0.51
-	roundedValue := osmomath.SigFigRound(totalWeight, osmomath.NewDec(10).Power(2).TruncateInt())
+	roundedValue := oasismath.SigFigRound(totalWeight, oasismath.NewDec(10).Power(2).TruncateInt())
 
 	// check if the total validator distribution weights equal 1
-	if !roundedValue.Equal(osmomath.OneDec()) {
+	if !roundedValue.Equal(oasismath.OneDec()) {
 		return fmt.Errorf("The weights allocated to the validators do not add up to 1, Got: %f", roundedValue)
 	}
 

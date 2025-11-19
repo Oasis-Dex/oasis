@@ -4,7 +4,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/mint/keeper"
@@ -12,27 +12,27 @@ import (
 )
 
 var customGenesis = types.NewGenesisState(
-	types.NewMinter(osmomath.ZeroDec()),
+	types.NewMinter(oasismath.ZeroDec()),
 	types.NewParams(
 		appparams.BaseCoinUnit,        // denom
-		osmomath.NewDec(200),          // epoch provisions
+		oasismath.NewDec(200),          // epoch provisions
 		"year",                        // epoch identifier
-		osmomath.NewDecWithPrec(5, 1), // reduction factor
+		oasismath.NewDecWithPrec(5, 1), // reduction factor
 		5,                             // reduction perion in epochs
 		types.DistributionProportions{
-			Staking:          osmomath.NewDecWithPrec(25, 2),
-			PoolIncentives:   osmomath.NewDecWithPrec(25, 2),
-			DeveloperRewards: osmomath.NewDecWithPrec(25, 2),
-			CommunityPool:    osmomath.NewDecWithPrec(25, 2),
+			Staking:          oasismath.NewDecWithPrec(25, 2),
+			PoolIncentives:   oasismath.NewDecWithPrec(25, 2),
+			DeveloperRewards: oasismath.NewDecWithPrec(25, 2),
+			CommunityPool:    oasismath.NewDecWithPrec(25, 2),
 		},
 		[]types.WeightedAddress{
 			{
 				Address: "osmo14kjcwdwcqsujkdt8n5qwpd8x8ty2rys5rjrdjj",
-				Weight:  osmomath.NewDecWithPrec(6, 1),
+				Weight:  oasismath.NewDecWithPrec(6, 1),
 			},
 			{
 				Address: "osmo1gw445ta0aqn26suz2rg3tkqfpxnq2hs224d7gq",
-				Weight:  osmomath.NewDecWithPrec(4, 1),
+				Weight:  oasismath.NewDecWithPrec(4, 1),
 			},
 		},
 		2), // minting reward distribution start epoch
@@ -48,12 +48,12 @@ func (s *KeeperTestSuite) TestMintInitGenesis() {
 		isDeveloperModuleAccountCreated bool
 
 		expectPanic             bool
-		expectedEpochProvisions osmomath.Dec
+		expectedEpochProvisions oasismath.Dec
 		// Deltas represent by how much a certain paramets
 		// has changed after calling InitGenesis()
-		expectedSupplyOffsetDelta           osmomath.Int
-		expectedSupplyWithOffsetDelta       osmomath.Int
-		expectedDeveloperVestingAmountDelta osmomath.Int
+		expectedSupplyOffsetDelta           oasismath.Int
+		expectedSupplyWithOffsetDelta       oasismath.Int
+		expectedDeveloperVestingAmountDelta oasismath.Int
 		expectedHalvenStartedEpoch          int64
 	}{
 		"default genesis - developer module account is not created prior to InitGenesis() - created during the call": {
@@ -61,9 +61,9 @@ func (s *KeeperTestSuite) TestMintInitGenesis() {
 			mintDenom:   sdk.DefaultBondDenom,
 
 			expectedEpochProvisions:             types.DefaultGenesisState().Params.GenesisEpochProvisions,
-			expectedSupplyOffsetDelta:           osmomath.NewInt(keeper.DeveloperVestingAmount).Neg(),
-			expectedSupplyWithOffsetDelta:       osmomath.ZeroInt(),
-			expectedDeveloperVestingAmountDelta: osmomath.NewInt(keeper.DeveloperVestingAmount),
+			expectedSupplyOffsetDelta:           oasismath.NewInt(keeper.DeveloperVestingAmount).Neg(),
+			expectedSupplyWithOffsetDelta:       oasismath.ZeroInt(),
+			expectedDeveloperVestingAmountDelta: oasismath.NewInt(keeper.DeveloperVestingAmount),
 		},
 		"default genesis - developer module account is created prior to InitGenesis() - not created during the call": {
 			mintGenesis:                     types.DefaultGenesisState(),
@@ -71,18 +71,18 @@ func (s *KeeperTestSuite) TestMintInitGenesis() {
 			isDeveloperModuleAccountCreated: true,
 
 			expectedEpochProvisions:             types.DefaultGenesisState().Params.GenesisEpochProvisions,
-			expectedSupplyOffsetDelta:           osmomath.ZeroInt(),
-			expectedSupplyWithOffsetDelta:       osmomath.ZeroInt(),
-			expectedDeveloperVestingAmountDelta: osmomath.ZeroInt(),
+			expectedSupplyOffsetDelta:           oasismath.ZeroInt(),
+			expectedSupplyWithOffsetDelta:       oasismath.ZeroInt(),
+			expectedDeveloperVestingAmountDelta: oasismath.ZeroInt(),
 		},
 		"custom genesis": {
 			mintGenesis: customGenesis,
 			mintDenom:   appparams.BaseCoinUnit,
 
-			expectedEpochProvisions:             osmomath.NewDec(200),
-			expectedSupplyOffsetDelta:           osmomath.NewInt(keeper.DeveloperVestingAmount).Neg(),
-			expectedSupplyWithOffsetDelta:       osmomath.ZeroInt(),
-			expectedDeveloperVestingAmountDelta: osmomath.NewInt(keeper.DeveloperVestingAmount),
+			expectedEpochProvisions:             oasismath.NewDec(200),
+			expectedSupplyOffsetDelta:           oasismath.NewInt(keeper.DeveloperVestingAmount).Neg(),
+			expectedSupplyWithOffsetDelta:       oasismath.ZeroInt(),
+			expectedDeveloperVestingAmountDelta: oasismath.NewInt(keeper.DeveloperVestingAmount),
 			expectedHalvenStartedEpoch:          3,
 		},
 		"nil genesis state - panic": {

@@ -13,7 +13,7 @@ import (
 	"github.com/cosmos/iavl"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	accumPackage "github.com/osmosis-labs/osmosis/osmoutils/accum"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
@@ -40,7 +40,7 @@ func (suite *AccumTestSuite) MakeAndGetAccumulator(name string) *accumPackage.Ac
 	return accum
 }
 
-func (suite *AccumTestSuite) TotalSharesCheck(accum *accumPackage.AccumulatorObject, expected osmomath.Dec) {
+func (suite *AccumTestSuite) TotalSharesCheck(accum *accumPackage.AccumulatorObject, expected oasismath.Dec) {
 	shareCount := accum.GetTotalShares()
 	suite.Require().Equal(expected.String(), shareCount.String())
 }
@@ -59,41 +59,41 @@ var (
 	denomThree           = "denomthree"
 
 	emptyCoins = sdk.DecCoins(nil)
-	emptyDec   = osmomath.NewDec(0)
+	emptyDec   = oasismath.NewDec(0)
 
-	initialValueOne       = osmomath.MustNewDecFromStr("100.1")
+	initialValueOne       = oasismath.MustNewDecFromStr("100.1")
 	initialCoinDenomOne   = sdk.NewDecCoinFromDec(denomOne, initialValueOne)
 	initialCoinDenomTwo   = sdk.NewDecCoinFromDec(denomTwo, initialValueOne)
 	initialCoinDenomThree = sdk.NewDecCoinFromDec(denomThree, initialValueOne)
 	initialCoinsDenomOne  = sdk.NewDecCoins(initialCoinDenomOne)
 
 	positionOne = accumPackage.Record{
-		NumShares:             osmomath.NewDec(100),
+		NumShares:             oasismath.NewDec(100),
 		AccumValuePerShare:    emptyCoins,
 		UnclaimedRewardsTotal: emptyCoins,
 	}
 
 	positionOneV2 = accumPackage.Record{
-		NumShares:             osmomath.NewDec(150),
+		NumShares:             oasismath.NewDec(150),
 		AccumValuePerShare:    emptyCoins,
 		UnclaimedRewardsTotal: emptyCoins,
 	}
 
 	positionTwo = accumPackage.Record{
-		NumShares:             osmomath.NewDec(200),
+		NumShares:             oasismath.NewDec(200),
 		AccumValuePerShare:    emptyCoins,
 		UnclaimedRewardsTotal: emptyCoins,
 	}
 
 	positionThree = accumPackage.Record{
-		NumShares:             osmomath.NewDec(300),
+		NumShares:             oasismath.NewDec(300),
 		AccumValuePerShare:    emptyCoins,
 		UnclaimedRewardsTotal: emptyCoins,
 	}
 
 	validPositionName   = testAddressThree
 	invalidPositionName = testAddressTwo
-	negativeCoins       = sdk.DecCoins{sdk.DecCoin{Denom: initialCoinsDenomOne[0].Denom, Amount: osmomath.OneDec().Neg()}}
+	negativeCoins       = sdk.DecCoins{sdk.DecCoin{Denom: initialCoinsDenomOne[0].Denom, Amount: oasismath.OneDec().Neg()}}
 )
 
 func withInitialAccumValue(record accumPackage.Record, initialAccum sdk.DecCoins) accumPackage.Record {
@@ -179,7 +179,7 @@ func (suite *AccumTestSuite) TestMakeAccumulatorWithValueAndShares() {
 		testName    string
 		accumName   string
 		accumValue  sdk.DecCoins
-		totalShares osmomath.Dec
+		totalShares oasismath.Dec
 		expAccum    accumPackage.AccumulatorObject
 		expSetPass  bool
 		expGetPass  bool
@@ -189,16 +189,16 @@ func (suite *AccumTestSuite) TestMakeAccumulatorWithValueAndShares() {
 		{
 			testName:    "create valid accumulator",
 			accumName:   "spread-reward-accumulator",
-			accumValue:  sdk.NewDecCoins(sdk.NewDecCoin("foo", osmomath.NewInt(10)), sdk.NewDecCoin("bar", osmomath.NewInt(20))),
-			totalShares: osmomath.NewDec(30),
+			accumValue:  sdk.NewDecCoins(sdk.NewDecCoin("foo", oasismath.NewInt(10)), sdk.NewDecCoin("bar", oasismath.NewInt(20))),
+			totalShares: oasismath.NewDec(30),
 			expSetPass:  true,
 			expGetPass:  true,
 		},
 		{
 			testName:    "create duplicate accumulator",
 			accumName:   "spread-reward-accumulator",
-			accumValue:  sdk.NewDecCoins(sdk.NewDecCoin("foo", osmomath.NewInt(10)), sdk.NewDecCoin("bar", osmomath.NewInt(20))),
-			totalShares: osmomath.NewDec(30),
+			accumValue:  sdk.NewDecCoins(sdk.NewDecCoin("foo", oasismath.NewInt(10)), sdk.NewDecCoin("bar", oasismath.NewInt(20))),
+			totalShares: oasismath.NewDec(30),
 			expSetPass:  false,
 			expGetPass:  true,
 		},
@@ -236,7 +236,7 @@ func (suite *AccumTestSuite) TestNewPosition() {
 	tests := map[string]struct {
 		initialCoins     sdk.DecCoins
 		name             string
-		numShareUnits    osmomath.Dec
+		numShareUnits    oasismath.Dec
 		options          *accumPackage.Options
 		expectedPosition accumPackage.Record
 	}{
@@ -317,7 +317,7 @@ func (suite *AccumTestSuite) TestNewPositionIntervalAccumulation() {
 	tests := map[string]struct {
 		accObject                    *accumPackage.AccumulatorObject
 		name                         string
-		numShareUnits                osmomath.Dec
+		numShareUnits                oasismath.Dec
 		intervalAccumulationPerShare sdk.DecCoins
 		options                      *accumPackage.Options
 		expectedPosition             accumPackage.Record
@@ -338,10 +338,10 @@ func (suite *AccumTestSuite) TestNewPositionIntervalAccumulation() {
 			accObject:                    defaultAccObject,
 			name:                         testAddressTwo,
 			numShareUnits:                positionTwo.NumShares,
-			intervalAccumulationPerShare: defaultAccObject.GetValue().MulDec(osmomath.NewDec(2)),
+			intervalAccumulationPerShare: defaultAccObject.GetValue().MulDec(oasismath.NewDec(2)),
 			expectedPosition: accumPackage.Record{
 				NumShares:             positionTwo.NumShares,
-				AccumValuePerShare:    defaultAccObject.GetValue().MulDec(osmomath.NewDec(2)),
+				AccumValuePerShare:    defaultAccObject.GetValue().MulDec(oasismath.NewDec(2)),
 				UnclaimedRewardsTotal: emptyCoins,
 			},
 			options: &emptyPositionOptions,
@@ -350,10 +350,10 @@ func (suite *AccumTestSuite) TestNewPositionIntervalAccumulation() {
 			accObject:                    defaultAccObject,
 			name:                         testAddressOne,
 			numShareUnits:                positionOne.NumShares,
-			intervalAccumulationPerShare: defaultAccObject.GetValue().MulDec(osmomath.NewDec(-1)),
+			intervalAccumulationPerShare: defaultAccObject.GetValue().MulDec(oasismath.NewDec(-1)),
 			expectedPosition: accumPackage.Record{
 				NumShares:             positionOne.NumShares,
-				AccumValuePerShare:    defaultAccObject.GetValue().MulDec(osmomath.NewDec(-1)),
+				AccumValuePerShare:    defaultAccObject.GetValue().MulDec(oasismath.NewDec(-1)),
 				UnclaimedRewardsTotal: emptyCoins,
 			},
 		},
@@ -402,7 +402,7 @@ func (suite *AccumTestSuite) TestClaimRewards() {
 
 		tripleDenomOneAndTwo = sdk.NewDecCoins(
 			sdk.NewDecCoinFromDec(denomOne, initialValueOne),
-			sdk.NewDecCoinFromDec(denomTwo, osmomath.NewDec(3)))
+			sdk.NewDecCoinFromDec(denomTwo, oasismath.NewDec(3)))
 	)
 
 	// single output convenience wrapper.
@@ -548,9 +548,9 @@ func (suite *AccumTestSuite) TestClaimRewards() {
 
 func (suite *AccumTestSuite) TestAddToPosition() {
 	type testcase struct {
-		startingNumShares        osmomath.Dec
+		startingNumShares        oasismath.Dec
 		startingUnclaimedRewards sdk.DecCoins
-		newShares                osmomath.Dec
+		newShares                oasismath.Dec
 
 		// accumInit and expAccumDelta specify the initial accum value
 		// and how much it has changed since the position being added
@@ -564,9 +564,9 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 
 	tests := map[string]testcase{
 		"zero shares with no new rewards": {
-			startingNumShares:        osmomath.ZeroDec(),
+			startingNumShares:        oasismath.ZeroDec(),
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			// unchanged accum value, so no unclaimed rewards
 			expAccumDelta: sdk.NewDecCoins(),
@@ -575,7 +575,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"non-zero shares with no new rewards": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			newShares:                osmomath.NewDec(10),
+			newShares:                oasismath.NewDec(10),
 			accumInit:                sdk.NewDecCoins(),
 			// unchanged accum value, so no unclaimed rewards
 			expAccumDelta: sdk.NewDecCoins(),
@@ -584,7 +584,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"non-zero shares with new rewards in one denom": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			// unclaimed rewards since last update
 			expAccumDelta: sdk.NewDecCoins(initialCoinDenomOne),
@@ -593,15 +593,15 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"non-zero shares with new rewards in two denoms": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
 		},
 		"non-zero shares with both existing and new rewards": {
 			startingNumShares:        initialValueOne,
-			startingUnclaimedRewards: sdk.NewDecCoins(sdk.NewDecCoin(denomOne, osmomath.NewInt(11)), sdk.NewDecCoin(denomTwo, osmomath.NewInt(11))),
-			newShares:                osmomath.OneDec(),
+			startingUnclaimedRewards: sdk.NewDecCoins(sdk.NewDecCoin(denomOne, oasismath.NewInt(11)), sdk.NewDecCoin(denomTwo, oasismath.NewInt(11))),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
@@ -609,7 +609,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"non-zero shares with both existing (one denom) and new rewards (two denoms)": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
@@ -617,7 +617,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"non-zero shares with both existing (one denom) and new rewards (two new denoms)": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomTwo, initialCoinDenomThree),
 			expPass:                  true,
@@ -625,7 +625,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"nonzero accumulator starting value, delta with same denoms": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
@@ -633,7 +633,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"nonzero accumulator starting value, delta with new denoms": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomTwo, initialCoinDenomThree),
 			expPass:                  true,
@@ -641,7 +641,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"decimal shares with new rewards in two denoms": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			newShares:                osmomath.NewDecWithPrec(983429874321, 5),
+			newShares:                oasismath.NewDecWithPrec(983429874321, 5),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
@@ -652,16 +652,16 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 			addrDoesNotExist: true,
 			expPass:          false,
 
-			startingNumShares:        osmomath.OneDec(),
+			startingNumShares:        oasismath.OneDec(),
 			startingUnclaimedRewards: emptyCoins,
-			newShares:                osmomath.OneDec(),
+			newShares:                oasismath.OneDec(),
 			accumInit:                emptyCoins,
 			expAccumDelta:            sdk.NewDecCoins(),
 		},
 		"attempt to add zero shares": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: emptyCoins,
-			newShares:                osmomath.ZeroDec(),
+			newShares:                oasismath.ZeroDec(),
 			accumInit:                emptyCoins,
 			expAccumDelta:            sdk.NewDecCoins(),
 			expPass:                  false,
@@ -669,7 +669,7 @@ func (suite *AccumTestSuite) TestAddToPosition() {
 		"attempt to add negative shares": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: emptyCoins,
-			newShares:                osmomath.OneDec().Neg(),
+			newShares:                oasismath.OneDec().Neg(),
 			accumInit:                emptyCoins,
 			expAccumDelta:            sdk.NewDecCoins(),
 			expPass:                  false,
@@ -755,7 +755,7 @@ func (suite *AccumTestSuite) TestAddToPositionIntervalAccumulation() {
 	tests := map[string]struct {
 		accObject                    *accumPackage.AccumulatorObject
 		name                         string
-		numShareUnits                osmomath.Dec
+		numShareUnits                oasismath.Dec
 		intervalAccumulationPerShare sdk.DecCoins
 		expectedPosition             accumPackage.Record
 		expectedError                error
@@ -775,10 +775,10 @@ func (suite *AccumTestSuite) TestAddToPositionIntervalAccumulation() {
 			accObject:                    accObject,
 			name:                         testAddressTwo,
 			numShareUnits:                positionTwo.NumShares,
-			intervalAccumulationPerShare: accObject.GetValue().MulDec(osmomath.NewDec(2)),
+			intervalAccumulationPerShare: accObject.GetValue().MulDec(oasismath.NewDec(2)),
 			expectedPosition: accumPackage.Record{
 				NumShares:             positionTwo.NumShares,
-				AccumValuePerShare:    accObject.GetValue().MulDec(osmomath.NewDec(2)),
+				AccumValuePerShare:    accObject.GetValue().MulDec(oasismath.NewDec(2)),
 				UnclaimedRewardsTotal: emptyCoins,
 			},
 		},
@@ -791,7 +791,7 @@ func (suite *AccumTestSuite) TestAddToPositionIntervalAccumulation() {
 			expectedAccValue = expectedAccValue.Add(tc.numShareUnits)
 
 			// Setup
-			err := tc.accObject.NewPositionIntervalAccumulation(tc.name, osmomath.ZeroDec(), tc.accObject.GetValue(), nil)
+			err := tc.accObject.NewPositionIntervalAccumulation(tc.name, oasismath.ZeroDec(), tc.accObject.GetValue(), nil)
 			suite.Require().NoError(err)
 
 			// System under test.
@@ -822,9 +822,9 @@ func (suite *AccumTestSuite) TestAddToPositionIntervalAccumulation() {
 
 func (suite *AccumTestSuite) TestRemoveFromPosition() {
 	type testcase struct {
-		startingNumShares        osmomath.Dec
+		startingNumShares        oasismath.Dec
 		startingUnclaimedRewards sdk.DecCoins
-		removedShares            osmomath.Dec
+		removedShares            oasismath.Dec
 
 		// accumInit and expAccumDelta specify the initial accum value
 		// and how much it has changed since the position being added
@@ -840,7 +840,7 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 		"no new rewards": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			// unchanged accum value, so no unclaimed rewards
 			expAccumDelta: sdk.NewDecCoins(),
@@ -849,7 +849,7 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 		"new rewards in one denom": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			// unclaimed rewards since last update
 			expAccumDelta: sdk.NewDecCoins(initialCoinDenomOne),
@@ -858,15 +858,15 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 		"new rewards in two denoms": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
 		},
 		"both existing and new rewards": {
 			startingNumShares:        initialValueOne,
-			startingUnclaimedRewards: sdk.NewDecCoins(sdk.NewDecCoin(denomOne, osmomath.NewInt(11)), sdk.NewDecCoin(denomTwo, osmomath.NewInt(11))),
-			removedShares:            osmomath.OneDec(),
+			startingUnclaimedRewards: sdk.NewDecCoins(sdk.NewDecCoin(denomOne, oasismath.NewInt(11)), sdk.NewDecCoin(denomTwo, oasismath.NewInt(11))),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
@@ -874,7 +874,7 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 		"both existing (one denom) and new rewards (two denoms, one overlapping)": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
@@ -882,7 +882,7 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 		"both existing (one denom) and new rewards (two new denoms)": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomTwo, initialCoinDenomThree),
 			expPass:                  true,
@@ -890,7 +890,7 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 		"nonzero accumulator starting value, delta with same denoms": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
@@ -898,23 +898,23 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 		"nonzero accumulator starting value, delta with new denoms": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: sdk.NewDecCoins(initialCoinDenomOne),
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomTwo, initialCoinDenomThree),
 			expPass:                  true,
 		},
 		"remove decimal shares with new rewards in two denoms": {
-			startingNumShares:        osmomath.NewDec(1000000),
+			startingNumShares:        oasismath.NewDec(1000000),
 			startingUnclaimedRewards: sdk.NewDecCoins(),
-			removedShares:            osmomath.NewDecWithPrec(7489274134, 5),
+			removedShares:            oasismath.NewDecWithPrec(7489274134, 5),
 			accumInit:                sdk.NewDecCoins(),
 			expAccumDelta:            sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
 			expPass:                  true,
 		},
 		"attempt to remove exactly numShares": {
-			startingNumShares:        osmomath.OneDec(),
+			startingNumShares:        oasismath.OneDec(),
 			startingUnclaimedRewards: emptyCoins,
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                emptyCoins,
 			expAccumDelta:            sdk.NewDecCoins(),
 			expPass:                  true,
@@ -927,22 +927,22 @@ func (suite *AccumTestSuite) TestRemoveFromPosition() {
 
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: emptyCoins,
-			removedShares:            osmomath.OneDec(),
+			removedShares:            oasismath.OneDec(),
 			accumInit:                emptyCoins,
 			expAccumDelta:            sdk.NewDecCoins(),
 		},
 		"attempt to remove zero shares": {
 			startingNumShares:        initialValueOne,
 			startingUnclaimedRewards: emptyCoins,
-			removedShares:            osmomath.ZeroDec(),
+			removedShares:            oasismath.ZeroDec(),
 			accumInit:                emptyCoins,
 			expAccumDelta:            sdk.NewDecCoins(),
 			expPass:                  false,
 		},
 		"attempt to remove negative shares": {
-			startingNumShares:        osmomath.OneDec(),
+			startingNumShares:        oasismath.OneDec(),
 			startingUnclaimedRewards: emptyCoins,
-			removedShares:            osmomath.OneDec().Neg(),
+			removedShares:            oasismath.OneDec().Neg(),
 			accumInit:                emptyCoins,
 			expAccumDelta:            sdk.NewDecCoins(),
 			expPass:                  false,
@@ -1033,7 +1033,7 @@ func (suite *AccumTestSuite) TestRemoveFromPositionIntervalAccumulation() {
 	tests := map[string]struct {
 		accObject                    *accumPackage.AccumulatorObject
 		name                         string
-		numShareUnits                osmomath.Dec
+		numShareUnits                oasismath.Dec
 		intervalAccumulationPerShare sdk.DecCoins
 		expectedPosition             accumPackage.Record
 		expectedError                error
@@ -1044,22 +1044,22 @@ func (suite *AccumTestSuite) TestRemoveFromPositionIntervalAccumulation() {
 			numShareUnits:                positionOne.NumShares,
 			intervalAccumulationPerShare: baseAccumValue,
 			expectedPosition: accumPackage.Record{
-				NumShares:          osmomath.ZeroDec(),
+				NumShares:          oasismath.ZeroDec(),
 				AccumValuePerShare: baseAccumValue,
 				// base value - 0.5 * base = base value
-				UnclaimedRewardsTotal: baseAccumValue.MulDec(osmomath.NewDecWithPrec(5, 1)).MulDec(positionOne.NumShares),
+				UnclaimedRewardsTotal: baseAccumValue.MulDec(oasismath.NewDecWithPrec(5, 1)).MulDec(positionOne.NumShares),
 			},
 		},
 		"interval acc value does not equal to acc": {
 			accObject:                    accObject,
 			name:                         testAddressTwo,
 			numShareUnits:                positionTwo.NumShares,
-			intervalAccumulationPerShare: baseAccumValue.MulDec(osmomath.NewDecWithPrec(75, 2)),
+			intervalAccumulationPerShare: baseAccumValue.MulDec(oasismath.NewDecWithPrec(75, 2)),
 			expectedPosition: accumPackage.Record{
-				NumShares:          osmomath.ZeroDec(),
-				AccumValuePerShare: baseAccumValue.MulDec(osmomath.NewDecWithPrec(75, 2)),
+				NumShares:          oasismath.ZeroDec(),
+				AccumValuePerShare: baseAccumValue.MulDec(oasismath.NewDecWithPrec(75, 2)),
 				// base value - 0.75 * base = 0.25 * base
-				UnclaimedRewardsTotal: baseAccumValue.MulDec(osmomath.NewDecWithPrec(25, 2)).MulDec(positionTwo.NumShares),
+				UnclaimedRewardsTotal: baseAccumValue.MulDec(oasismath.NewDecWithPrec(25, 2)).MulDec(positionTwo.NumShares),
 			},
 		},
 	}
@@ -1072,7 +1072,7 @@ func (suite *AccumTestSuite) TestRemoveFromPositionIntervalAccumulation() {
 			expectedGlobalAccValue := tc.accObject.GetTotalShareField()
 
 			// Original position's accum is always set to 0.5 * base value.
-			err := tc.accObject.NewPositionIntervalAccumulation(tc.name, tc.numShareUnits, initialCoinsDenomOne.MulDec(osmomath.NewDecWithPrec(5, 1)), nil)
+			err := tc.accObject.NewPositionIntervalAccumulation(tc.name, tc.numShareUnits, initialCoinsDenomOne.MulDec(oasismath.NewDecWithPrec(5, 1)), nil)
 			suite.Require().NoError(err)
 
 			tc.accObject.SetValue(tc.intervalAccumulationPerShare)
@@ -1105,8 +1105,8 @@ func (suite *AccumTestSuite) TestRemoveFromPositionIntervalAccumulation() {
 
 func (suite *AccumTestSuite) TestGetPositionSize() {
 	type testcase struct {
-		numShares     osmomath.Dec
-		changedShares osmomath.Dec
+		numShares     oasismath.Dec
+		changedShares oasismath.Dec
 
 		// accumInit and expAccumDelta specify the initial accum value
 		// and how much it has changed since the position being added
@@ -1120,34 +1120,34 @@ func (suite *AccumTestSuite) TestGetPositionSize() {
 
 	tests := map[string]testcase{
 		"unchanged accumulator": {
-			numShares:     osmomath.OneDec(),
+			numShares:     oasismath.OneDec(),
 			accumInit:     sdk.NewDecCoins(),
 			expAccumDelta: sdk.NewDecCoins(),
-			changedShares: osmomath.ZeroDec(),
+			changedShares: oasismath.ZeroDec(),
 			expPass:       true,
 		},
 		"changed accumulator": {
-			numShares:     osmomath.OneDec(),
+			numShares:     oasismath.OneDec(),
 			accumInit:     sdk.NewDecCoins(),
 			expAccumDelta: sdk.NewDecCoins(initialCoinDenomOne, initialCoinDenomTwo),
-			changedShares: osmomath.ZeroDec(),
+			changedShares: oasismath.ZeroDec(),
 			expPass:       true,
 		},
 		"changed number of shares": {
-			numShares:     osmomath.OneDec(),
+			numShares:     oasismath.OneDec(),
 			accumInit:     sdk.NewDecCoins(),
 			expAccumDelta: sdk.NewDecCoins(),
-			changedShares: osmomath.OneDec(),
+			changedShares: oasismath.OneDec(),
 			expPass:       true,
 		},
 		"account does not exist": {
 			addrDoesNotExist: true,
 			expPass:          false,
 
-			numShares:     osmomath.OneDec(),
+			numShares:     oasismath.OneDec(),
 			accumInit:     sdk.NewDecCoins(),
 			expAccumDelta: sdk.NewDecCoins(),
-			changedShares: osmomath.ZeroDec(),
+			changedShares: oasismath.ZeroDec(),
 		},
 	}
 
@@ -1199,12 +1199,12 @@ func (suite *AccumTestSuite) TestMarhsalUnmarshalRecord() {
 	suite.SetupTest()
 
 	recordNoOptions := accumPackage.Record{
-		NumShares: osmomath.OneDec(),
+		NumShares: oasismath.OneDec(),
 		AccumValuePerShare: sdk.NewDecCoins(
-			sdk.NewDecCoinFromDec(denomOne, osmomath.OneDec()),
+			sdk.NewDecCoinFromDec(denomOne, oasismath.OneDec()),
 		),
 		UnclaimedRewardsTotal: sdk.NewDecCoins(
-			sdk.NewDecCoinFromDec(denomOne, osmomath.OneDec()),
+			sdk.NewDecCoinFromDec(denomOne, oasismath.OneDec()),
 		),
 	}
 
@@ -1229,9 +1229,9 @@ func (suite *AccumTestSuite) TestAddToAccumulator() {
 			expectedValue: initialCoinsDenomOne,
 		},
 		"negative": {
-			updateAmount: initialCoinsDenomOne.MulDec(osmomath.NewDec(-1)),
+			updateAmount: initialCoinsDenomOne.MulDec(oasismath.NewDec(-1)),
 
-			expectedValue: initialCoinsDenomOne.MulDec(osmomath.NewDec(-1)),
+			expectedValue: initialCoinsDenomOne.MulDec(oasismath.NewDec(-1)),
 		},
 		"multiple coins": {
 			updateAmount: initialCoinsDenomOne.Add(initialCoinDenomTwo),
@@ -1272,33 +1272,33 @@ func (suite *AccumTestSuite) TestUpdatePosition() {
 
 	tests := map[string]struct {
 		name             string
-		numShares        osmomath.Dec
+		numShares        oasismath.Dec
 		expectedPosition accumPackage.Record
 		expectError      error
 	}{
 		"positive - acts as AddToPosition": {
 			name:      testAddressOne,
-			numShares: osmomath.OneDec(),
+			numShares: oasismath.OneDec(),
 
 			expectedPosition: accumPackage.Record{
-				NumShares:             osmomath.OneDec().MulInt64(2),
+				NumShares:             oasismath.OneDec().MulInt64(2),
 				AccumValuePerShare:    initialCoinsDenomOne,
 				UnclaimedRewardsTotal: emptyCoins,
 			},
 		},
 		"negative - acts as RemoveFromPosition": {
 			name:      testAddressOne,
-			numShares: osmomath.OneDec().Neg(),
+			numShares: oasismath.OneDec().Neg(),
 
 			expectedPosition: accumPackage.Record{
-				NumShares:             osmomath.ZeroDec(),
+				NumShares:             oasismath.ZeroDec(),
 				AccumValuePerShare:    initialCoinsDenomOne,
 				UnclaimedRewardsTotal: emptyCoins,
 			},
 		},
 		"zero - error": {
 			name:      testAddressOne,
-			numShares: osmomath.ZeroDec(),
+			numShares: oasismath.ZeroDec(),
 
 			expectError: accumPackage.ZeroSharesError,
 		},
@@ -1308,9 +1308,9 @@ func (suite *AccumTestSuite) TestUpdatePosition() {
 		suite.Run(name, func() {
 			suite.SetupTest()
 
-			expectedGlobalAccValue := accObject.GetTotalShareField().Add(tc.numShares).Add(osmomath.OneDec())
+			expectedGlobalAccValue := accObject.GetTotalShareField().Add(tc.numShares).Add(oasismath.OneDec())
 
-			err := accObject.NewPosition(tc.name, osmomath.OneDec(), nil)
+			err := accObject.NewPosition(tc.name, oasismath.OneDec(), nil)
 			suite.Require().NoError(err)
 
 			err = accObject.UpdatePosition(tc.name, tc.numShares)
@@ -1345,17 +1345,17 @@ func (suite *AccumTestSuite) TestUpdatePosition() {
 func (suite *AccumTestSuite) TestUpdatePositionIntervalAccumulation() {
 	tests := []struct {
 		testName                     string
-		initialShares                osmomath.Dec
+		initialShares                oasismath.Dec
 		initialAccum                 sdk.DecCoins
 		accName                      string
-		numShareUnits                osmomath.Dec
+		numShareUnits                oasismath.Dec
 		intervalAccumulationPerShare sdk.DecCoins
 		expectedPosition             accumPackage.Record
 		expectedError                error
 	}{
 		{
 			testName:                     "interval acc value equals to acc; positive shares -> acts as AddToPosition",
-			initialShares:                osmomath.ZeroDec(),
+			initialShares:                oasismath.ZeroDec(),
 			initialAccum:                 initialCoinsDenomOne,
 			accName:                      testAddressOne,
 			numShareUnits:                positionOne.NumShares,
@@ -1372,10 +1372,10 @@ func (suite *AccumTestSuite) TestUpdatePositionIntervalAccumulation() {
 			initialAccum:                 initialCoinsDenomOne,
 			accName:                      testAddressTwo,
 			numShareUnits:                positionTwo.NumShares.Neg(), // note: negative shares
-			intervalAccumulationPerShare: initialCoinsDenomOne.MulDec(osmomath.NewDec(2)),
+			intervalAccumulationPerShare: initialCoinsDenomOne.MulDec(oasismath.NewDec(2)),
 			expectedPosition: accumPackage.Record{
-				NumShares:             osmomath.ZeroDec(), // results in 0 shares (200 - 200)
-				AccumValuePerShare:    initialCoinsDenomOne.MulDec(osmomath.NewDec(2)),
+				NumShares:             oasismath.ZeroDec(), // results in 0 shares (200 - 200)
+				AccumValuePerShare:    initialCoinsDenomOne.MulDec(oasismath.NewDec(2)),
 				UnclaimedRewardsTotal: emptyCoins,
 			},
 		},
@@ -1385,10 +1385,10 @@ func (suite *AccumTestSuite) TestUpdatePositionIntervalAccumulation() {
 			initialAccum:                 initialCoinsDenomOne,
 			accName:                      testAddressTwo,
 			numShareUnits:                positionOne.NumShares.Neg(), // note: negative shares
-			intervalAccumulationPerShare: initialCoinsDenomOne.MulDec(osmomath.NewDec(2)),
+			intervalAccumulationPerShare: initialCoinsDenomOne.MulDec(oasismath.NewDec(2)),
 			expectedPosition: accumPackage.Record{
 				NumShares:             positionOne.NumShares, // results in 100 shares (200 - 100)
-				AccumValuePerShare:    initialCoinsDenomOne.MulDec(osmomath.NewDec(2)),
+				AccumValuePerShare:    initialCoinsDenomOne.MulDec(oasismath.NewDec(2)),
 				UnclaimedRewardsTotal: emptyCoins,
 			},
 		},
@@ -1469,7 +1469,7 @@ func (suite *AccumTestSuite) TestHasPosition() {
 		suite.Run(tc.name, func() {
 			// Setup
 			if tc.preCreatePosition {
-				err := accObject.NewPosition(defaultPositionName, osmomath.ZeroDec(), nil)
+				err := accObject.NewPosition(defaultPositionName, oasismath.ZeroDec(), nil)
 				suite.Require().NoError(err)
 			}
 
@@ -1512,7 +1512,7 @@ func (suite *AccumTestSuite) TestSetPositionIntervalAccumulation() {
 		suite.Run(name, func() {
 
 			// Setup
-			err := accObject.NewPositionIntervalAccumulation(validPositionName, osmomath.OneDec(), initialCoinsDenomOne, nil)
+			err := accObject.NewPositionIntervalAccumulation(validPositionName, oasismath.OneDec(), initialCoinsDenomOne, nil)
 			suite.Require().NoError(err)
 
 			// System under test.
@@ -1529,7 +1529,7 @@ func (suite *AccumTestSuite) TestSetPositionIntervalAccumulation() {
 			position := accObject.MustGetPosition(tc.positionName)
 			suite.Require().Equal(tc.intervalAccumulationPerShare, position.GetAccumValuePerShare())
 			// unchanged
-			suite.Require().Equal(osmomath.OneDec(), position.NumShares)
+			suite.Require().Equal(oasismath.OneDec(), position.NumShares)
 			suite.Require().Equal(emptyCoins, position.GetUnclaimedRewardsTotal())
 		})
 	}
@@ -1546,22 +1546,22 @@ func (suite *AccumTestSuite) TestGetTotalShares() {
 	accumOne, accumTwo := suite.MakeAndGetAccumulator(testNameOne), suite.MakeAndGetAccumulator(testNameTwo)
 
 	// Sanity check initial accumulators (start at zero shares)
-	suite.TotalSharesCheck(accumOne, osmomath.ZeroDec())
-	suite.TotalSharesCheck(accumTwo, osmomath.ZeroDec())
+	suite.TotalSharesCheck(accumOne, oasismath.ZeroDec())
+	suite.TotalSharesCheck(accumTwo, oasismath.ZeroDec())
 
 	// Create position on first accum and pull new accum objects from state
-	err := accumOne.NewPosition(testAddressOne, osmomath.OneDec(), nil)
+	err := accumOne.NewPosition(testAddressOne, oasismath.OneDec(), nil)
 	suite.Require().NoError(err)
 	accumOne, accumTwo = suite.GetAccumulator(testNameOne), suite.GetAccumulator(testNameTwo)
 
 	// Check that total shares for accum one has updated properly and accum two shares are unchanged
-	suite.TotalSharesCheck(accumOne, osmomath.OneDec())
-	suite.TotalSharesCheck(accumTwo, osmomath.ZeroDec())
+	suite.TotalSharesCheck(accumOne, oasismath.OneDec())
+	suite.TotalSharesCheck(accumTwo, oasismath.ZeroDec())
 
 	// Run a number of NewPosition, AddToPosition, and RemoveFromPosition operations on each accum
 	testAddresses := []string{testAddressOne, testAddressTwo, testAddressThree}
 	accums := []*accumPackage.AccumulatorObject{accumOne, accumTwo}
-	expectedShares := []osmomath.Dec{osmomath.OneDec(), osmomath.ZeroDec()}
+	expectedShares := []oasismath.Dec{oasismath.OneDec(), oasismath.ZeroDec()}
 
 	for i := 1; i <= 10; i++ {
 		// Cycle through accounts and accumulators
@@ -1569,7 +1569,7 @@ func (suite *AccumTestSuite) TestGetTotalShares() {
 		curAccum := accums[i%2]
 
 		// We set a baseAmt that varies with the iteration to increase coverage
-		baseAmt := osmomath.NewDec(int64(i)).Mul(osmomath.NewDec(10))
+		baseAmt := oasismath.NewDec(int64(i)).Mul(oasismath.NewDec(10))
 
 		// If addr doesn't have a position yet, we make one
 		positionExists := curAccum.HasPosition(curAddr)
@@ -1580,8 +1580,8 @@ func (suite *AccumTestSuite) TestGetTotalShares() {
 
 		// We generate a random binary value (0 or 1) to determine
 		// whether we will add and/or remove liquidity this loop
-		addShares := osmomath.NewDec(int64(rand.Int()) % 2)
-		removeShares := osmomath.NewDec(int64(rand.Int()) % 2)
+		addShares := oasismath.NewDec(int64(rand.Int()) % 2)
+		removeShares := oasismath.NewDec(int64(rand.Int()) % 2)
 
 		// Half the time, we add to the new position
 		addAmt := baseAmt.Mul(addShares)
@@ -1591,7 +1591,7 @@ func (suite *AccumTestSuite) TestGetTotalShares() {
 		}
 
 		// Half the time, we remove one share from the position
-		amtToRemove := osmomath.OneDec().Mul(removeShares)
+		amtToRemove := oasismath.OneDec().Mul(removeShares)
 		if amtToRemove.IsPositive() {
 			err = curAccum.RemoveFromPosition(curAddr, amtToRemove)
 			suite.Require().NoError(err)
@@ -1650,7 +1650,7 @@ func (suite *AccumTestSuite) TestAddToUnclaimedRewards() {
 
 	for name, tc := range tests {
 		suite.Run(name, func() {
-			err := accObject.NewPositionIntervalAccumulation(validPositionName, osmomath.OneDec(), initialCoinsDenomOne, nil)
+			err := accObject.NewPositionIntervalAccumulation(validPositionName, oasismath.OneDec(), initialCoinsDenomOne, nil)
 			suite.Require().NoError(err)
 
 			// Update global accumulator.
@@ -1715,7 +1715,7 @@ func (suite *AccumTestSuite) TestDeletePosition() {
 			// Setup.
 			accObject := accumPackage.MakeTestAccumulator(suite.store, testNameOne, initialCoinsDenomOne, emptyDec)
 
-			err := accObject.NewPosition(validPositionName, osmomath.NewDec(tc.numShares), nil)
+			err := accObject.NewPosition(validPositionName, oasismath.NewDec(tc.numShares), nil)
 			suite.Require().NoError(err)
 
 			// Update global accumulator.
@@ -1739,9 +1739,9 @@ func (suite *AccumTestSuite) TestDeletePosition() {
 			suite.Require().Equal(tc.expectedUnclaimedRewards, unclaimedRewards)
 
 			// Check that global accumulator value is updated
-			suite.TotalSharesCheck(accObject, osmomath.ZeroDec())
+			suite.TotalSharesCheck(accObject, oasismath.ZeroDec())
 			// Check that accumulator receiver is mutated.
-			suite.Require().Equal(osmomath.ZeroDec().String(), accObject.GetTotalShareField().String())
+			suite.Require().Equal(oasismath.ZeroDec().String(), accObject.GetTotalShareField().String())
 		})
 	}
 }

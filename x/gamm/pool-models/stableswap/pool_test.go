@@ -10,7 +10,7 @@ import (
 
 	"github.com/cometbft/cometbft/crypto/ed25519"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/internal/cfmm_common"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -18,8 +18,8 @@ import (
 )
 
 var (
-	defaultSpreadFactor         = osmomath.MustNewDecFromStr("0.025")
-	defaultExitFee              = osmomath.ZeroDec()
+	defaultSpreadFactor         = oasismath.MustNewDecFromStr("0.025")
+	defaultExitFee              = oasismath.ZeroDec()
 	defaultPoolId               = uint64(1)
 	defaultStableswapPoolParams = PoolParams{
 		SwapFee: defaultSpreadFactor,
@@ -144,14 +144,14 @@ func TestReorderReservesAndScalingFactors(t *testing.T) {
 }
 
 func TestScaledSortedPoolReserves(t *testing.T) {
-	baseEvenAmt := osmomath.NewBigDec(1000000000)
-	bigDecScalingMultiplier := osmomath.NewBigDec(types.ScalingFactorMultiplier)
+	baseEvenAmt := oasismath.NewBigDec(1000000000)
+	bigDecScalingMultiplier := oasismath.NewBigDec(types.ScalingFactorMultiplier)
 	tests := map[string]struct {
 		denoms         [2]string
-		roundMode      osmomath.RoundingDirection
+		roundMode      oasismath.RoundingDirection
 		poolAssets     sdk.Coins
 		scalingFactors []uint64
-		expReserves    []osmomath.BigDec
+		expReserves    []oasismath.BigDec
 		expError       bool
 	}{
 		// sanity checks, default scaling factors
@@ -159,39 +159,39 @@ func TestScaledSortedPoolReserves(t *testing.T) {
 			denoms:         [2]string{"foo", "bar"},
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expReserves:    []osmomath.BigDec{baseEvenAmt.Quo(bigDecScalingMultiplier), baseEvenAmt.Quo(bigDecScalingMultiplier)},
+			expReserves:    []oasismath.BigDec{baseEvenAmt.Quo(bigDecScalingMultiplier), baseEvenAmt.Quo(bigDecScalingMultiplier)},
 		},
 		"uneven two-asset pool with default scaling factors": {
 			denoms:         [2]string{"foo", "bar"},
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expReserves:    []osmomath.BigDec{baseEvenAmt.MulInt64(2).Quo(bigDecScalingMultiplier), baseEvenAmt.Quo(bigDecScalingMultiplier)},
+			expReserves:    []oasismath.BigDec{baseEvenAmt.MulInt64(2).Quo(bigDecScalingMultiplier), baseEvenAmt.Quo(bigDecScalingMultiplier)},
 		},
 		"even two-asset pool with even scaling factors greater than 1": {
 			denoms:         [2]string{"foo", "bar"},
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: []uint64{10, 10},
-			expReserves:    []osmomath.BigDec{(baseEvenAmt.Quo(bigDecScalingMultiplier)).QuoInt64(10), (baseEvenAmt.Quo(bigDecScalingMultiplier)).QuoInt64(10)},
+			expReserves:    []oasismath.BigDec{(baseEvenAmt.Quo(bigDecScalingMultiplier)).QuoInt64(10), (baseEvenAmt.Quo(bigDecScalingMultiplier)).QuoInt64(10)},
 		},
 		"even two-asset pool with uneven scaling factors greater than 1": {
 			denoms:         [2]string{"foo", "bar"},
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expReserves: []osmomath.BigDec{
-				osmomath.NewBigDec(2000000000 / 5).Quo(bigDecScalingMultiplier), osmomath.NewBigDec(1000000000 / 10).Quo(bigDecScalingMultiplier),
+			expReserves: []oasismath.BigDec{
+				oasismath.NewBigDec(2000000000 / 5).Quo(bigDecScalingMultiplier), oasismath.NewBigDec(1000000000 / 10).Quo(bigDecScalingMultiplier),
 			},
 		},
 		"even two-asset pool with even, massive scaling factors greater than 1": {
 			denoms:         [2]string{"foo", "bar"},
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: []uint64{10000000000, 10000000000},
-			expReserves:    []osmomath.BigDec{osmomath.NewBigDecWithPrec(1, 1).Quo(bigDecScalingMultiplier), osmomath.NewBigDecWithPrec(1, 1).Quo(bigDecScalingMultiplier)},
+			expReserves:    []oasismath.BigDec{oasismath.NewBigDecWithPrec(1, 1).Quo(bigDecScalingMultiplier), oasismath.NewBigDecWithPrec(1, 1).Quo(bigDecScalingMultiplier)},
 		},
 		"five asset pool, scaling factors = 1": {
 			denoms:         [2]string{"asset/c", "asset/d"},
 			poolAssets:     fiveUnevenStablePoolAssets,
 			scalingFactors: []uint64{1, 1, 1, 1, 1},
-			expReserves: []osmomath.BigDec{
+			expReserves: []oasismath.BigDec{
 				baseEvenAmt.MulInt64(3).Quo(bigDecScalingMultiplier),
 				baseEvenAmt.MulInt64(4).Quo(bigDecScalingMultiplier),
 				baseEvenAmt.Quo(bigDecScalingMultiplier),
@@ -203,7 +203,7 @@ func TestScaledSortedPoolReserves(t *testing.T) {
 			denoms:         [2]string{"asset/a", "asset/e"},
 			poolAssets:     fiveUnevenStablePoolAssets,
 			scalingFactors: []uint64{1, 2, 3, 4, 5},
-			expReserves: []osmomath.BigDec{
+			expReserves: []oasismath.BigDec{
 				baseEvenAmt.Quo(bigDecScalingMultiplier),
 				baseEvenAmt.Quo(bigDecScalingMultiplier),
 				baseEvenAmt.Quo(bigDecScalingMultiplier),
@@ -215,9 +215,9 @@ func TestScaledSortedPoolReserves(t *testing.T) {
 			denoms:         [2]string{"foo", "bar"},
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: []uint64{(1 << 62) / types.ScalingFactorMultiplier, (1 << 62) / types.ScalingFactorMultiplier},
-			expReserves: []osmomath.BigDec{
-				(osmomath.NewBigDec(1000000000).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier))).Quo(osmomath.NewBigDec(int64(1<<62) / types.ScalingFactorMultiplier)),
-				(osmomath.NewBigDec(1000000000).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier))).Quo(osmomath.NewBigDec(int64(1<<62) / types.ScalingFactorMultiplier)),
+			expReserves: []oasismath.BigDec{
+				(oasismath.NewBigDec(1000000000).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier))).Quo(oasismath.NewBigDec(int64(1<<62) / types.ScalingFactorMultiplier)),
+				(oasismath.NewBigDec(1000000000).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier))).Quo(oasismath.NewBigDec(int64(1<<62) / types.ScalingFactorMultiplier)),
 			},
 		},
 		"zero scaling factor": {
@@ -232,7 +232,7 @@ func TestScaledSortedPoolReserves(t *testing.T) {
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			if tc.roundMode == 0 {
-				tc.roundMode = osmomath.RoundBankers
+				tc.roundMode = oasismath.RoundBankers
 			}
 			p := poolStructFromAssets(tc.poolAssets, tc.scalingFactors)
 
@@ -291,128 +291,128 @@ func TestGetScalingFactorByDenom(t *testing.T) {
 func TestGetDescaledPoolAmts(t *testing.T) {
 	tests := map[string]struct {
 		denom          string
-		amount         osmomath.BigDec
+		amount         oasismath.BigDec
 		poolAssets     sdk.Coins
 		scalingFactors []uint64
-		expResult      osmomath.Dec
+		expResult      oasismath.Dec
 		expPanic       bool
 	}{
 		"pass in no denoms": {
 			denom:          "",
-			amount:         osmomath.ZeroBigDec(),
+			amount:         oasismath.ZeroBigDec(),
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.ZeroDec(),
+			expResult:      oasismath.ZeroDec(),
 		},
 		// sanity checks, default scaling factors
 		"get exact supply of one asset, even two-asset pool with default scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(100000000),
+			amount:         oasismath.NewBigDec(100000000),
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(100000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(100000000 * types.ScalingFactorMultiplier),
 		},
 		"get less than supply of one asset, even two-asset pool with default scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(500000000),
+			amount:         oasismath.NewBigDec(500000000),
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(500000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(500000000 * types.ScalingFactorMultiplier),
 		},
 		"get more than supply of one asset, even two-asset pool with default scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(100000000),
+			amount:         oasismath.NewBigDec(100000000),
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(100000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(100000000 * types.ScalingFactorMultiplier),
 		},
 
 		// uneven pools
 		"get exact supply of first asset, uneven two-asset pool with default scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(200000000),
+			amount:         oasismath.NewBigDec(200000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(200000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(200000000 * types.ScalingFactorMultiplier),
 		},
 		"get less than supply of first asset, uneven two-asset pool with default scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(500000000),
+			amount:         oasismath.NewBigDec(500000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(500000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(500000000 * types.ScalingFactorMultiplier),
 		},
 		"get more than supply of first asset, uneven two-asset pool with default scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(100000000),
+			amount:         oasismath.NewBigDec(100000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(100000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(100000000 * types.ScalingFactorMultiplier),
 		},
 		"get exact supply of second asset, uneven two-asset pool with default scaling factors": {
 			denom:          "bar",
-			amount:         osmomath.NewBigDec(100000000),
+			amount:         oasismath.NewBigDec(100000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(100000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(100000000 * types.ScalingFactorMultiplier),
 		},
 		"get less than supply of second asset, uneven two-asset pool with default scaling factors": {
 			denom:          "bar",
-			amount:         osmomath.NewBigDec(500000000),
+			amount:         oasismath.NewBigDec(500000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(500000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(500000000 * types.ScalingFactorMultiplier),
 		},
 		"get more than supply of second asset, uneven two-asset pool with default scaling factors": {
 			denom:          "bar",
-			amount:         osmomath.NewBigDec(100000000),
+			amount:         oasismath.NewBigDec(100000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expResult:      osmomath.NewDec(100000000 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(100000000 * types.ScalingFactorMultiplier),
 		},
 
 		// uneven scaling factors (note: denoms are ordered lexicographically, not by pool asset input)
 		"get exact supply of first asset, uneven two-asset pool with uneven scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(20000000),
+			amount:         oasismath.NewBigDec(20000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expResult:      osmomath.NewDec(20000000 * 5 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(20000000 * 5 * types.ScalingFactorMultiplier),
 		},
 		"get less than supply of first asset, uneven two-asset pool with uneven scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(50000000),
+			amount:         oasismath.NewBigDec(50000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expResult:      osmomath.NewDec(50000000 * 5 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(50000000 * 5 * types.ScalingFactorMultiplier),
 		},
 		"get more than supply of first asset, uneven two-asset pool with uneven scaling factors": {
 			denom:          "foo",
-			amount:         osmomath.NewBigDec(100000000),
+			amount:         oasismath.NewBigDec(100000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expResult:      osmomath.NewDec(100000000 * 5 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(100000000 * 5 * types.ScalingFactorMultiplier),
 		},
 		"get exact supply of second asset, uneven two-asset pool with uneven scaling factors": {
 			denom:          "bar",
-			amount:         osmomath.NewBigDec(20000000),
+			amount:         oasismath.NewBigDec(20000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expResult:      osmomath.NewDec(20000000 * 10 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(20000000 * 10 * types.ScalingFactorMultiplier),
 		},
 		"get less than supply of second asset, uneven two-asset pool with uneven scaling factors": {
 			denom:          "bar",
-			amount:         osmomath.NewBigDec(50000000),
+			amount:         oasismath.NewBigDec(50000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expResult:      osmomath.NewDec(50000000 * 10 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(50000000 * 10 * types.ScalingFactorMultiplier),
 		},
 		"get more than supply of second asset, uneven two-asset pool with uneven scaling factors": {
 			denom:          "bar",
-			amount:         osmomath.NewBigDec(10000000),
+			amount:         oasismath.NewBigDec(10000000),
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expResult:      osmomath.NewDec(10000000 * 10 * types.ScalingFactorMultiplier),
+			expResult:      oasismath.NewDec(10000000 * 10 * types.ScalingFactorMultiplier),
 		},
 	}
 
@@ -434,71 +434,71 @@ func TestGetDescaledPoolAmts(t *testing.T) {
 func TestScaleCoin(t *testing.T) {
 	tests := map[string]struct {
 		input          sdk.Coin
-		rounding       osmomath.RoundingDirection
+		rounding       oasismath.RoundingDirection
 		poolAssets     sdk.Coins
 		scalingFactors []uint64
-		expOutput      osmomath.BigDec
+		expOutput      oasismath.BigDec
 		expError       bool
 	}{
 		"even two-asset pool with default scaling factors": {
-			input:          sdk.NewCoin("bar", osmomath.NewInt(100)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("bar", oasismath.NewInt(100)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expOutput:      osmomath.NewBigDec(100).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier)),
+			expOutput:      oasismath.NewBigDec(100).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier)),
 			expError:       false,
 		},
 		"uneven two-asset pool with default scaling factors": {
-			input:          sdk.NewCoin("foo", osmomath.NewInt(200)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("foo", oasismath.NewInt(200)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			expOutput:      osmomath.NewBigDec(200).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier)),
+			expOutput:      oasismath.NewBigDec(200).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier)),
 			expError:       false,
 		},
 		"even two-asset pool with uneven scaling factors greater than 1": {
-			input:          sdk.NewCoin("bar", osmomath.NewInt(100)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("bar", oasismath.NewInt(100)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10, 5},
-			expOutput:      osmomath.NewBigDec(10).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier)),
+			expOutput:      oasismath.NewBigDec(10).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier)),
 			expError:       false,
 		},
 		"even two-asset pool with even, massive scaling factors greater than 1": {
-			input:          sdk.NewCoin("foo", osmomath.NewInt(100)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("foo", oasismath.NewInt(100)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: []uint64{10000000000, 10_000_000_000},
-			expOutput:      osmomath.NewBigDecWithPrec(100, 10).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier)),
+			expOutput:      oasismath.NewBigDecWithPrec(100, 10).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier)),
 			expError:       false,
 		},
 		"five asset pool scaling factors = 1": {
-			input:          sdk.NewCoin("asset/c", osmomath.NewInt(100)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("asset/c", oasismath.NewInt(100)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     fiveUnevenStablePoolAssets,
 			scalingFactors: []uint64{1, 1, 1, 1, 1},
-			expOutput:      osmomath.NewBigDec(100).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier)),
+			expOutput:      oasismath.NewBigDec(100).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier)),
 			expError:       false,
 		},
 		"five asset pool scaling factors = 1,2,3,4,5": {
-			input:          sdk.NewCoin("asset/d", osmomath.NewInt(100)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("asset/d", oasismath.NewInt(100)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     fiveUnevenStablePoolAssets,
 			scalingFactors: []uint64{1, 2, 3, 4, 5},
-			expOutput:      osmomath.NewBigDec(25).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier)),
+			expOutput:      oasismath.NewBigDec(25).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier)),
 			expError:       false,
 		},
 		"max scaling factors on small token inputs": {
-			input:          sdk.NewCoin("foo", osmomath.NewInt(10)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("foo", oasismath.NewInt(10)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: []uint64{(1 << 62) / types.ScalingFactorMultiplier, (1 << 62) / types.ScalingFactorMultiplier},
-			expOutput:      (osmomath.NewBigDec(10).Quo(osmomath.NewBigDec(types.ScalingFactorMultiplier))).Quo(osmomath.NewBigDec((1 << 62) / types.ScalingFactorMultiplier)),
+			expOutput:      (oasismath.NewBigDec(10).Quo(oasismath.NewBigDec(types.ScalingFactorMultiplier))).Quo(oasismath.NewBigDec((1 << 62) / types.ScalingFactorMultiplier)),
 			expError:       false,
 		},
 		"zero scaling factor": {
-			input:          sdk.NewCoin("bar", osmomath.NewInt(100)),
-			rounding:       osmomath.RoundDown,
+			input:          sdk.NewCoin("bar", oasismath.NewInt(100)),
+			rounding:       oasismath.RoundDown,
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: []uint64{0, 1},
 			expError:       true,
@@ -528,144 +528,144 @@ func TestCalcJoinPoolNoSwapShares(t *testing.T) {
 		tokensIn        sdk.Coins
 		poolAssets      sdk.Coins
 		scalingFactors  []uint64
-		expNumShare     osmomath.Int
+		expNumShare     oasismath.Int
 		expTokensJoined sdk.Coins
 		expPoolAssets   sdk.Coins
 		expectPass      bool
 	}{
 		"even two asset pool, same tokenIn ratio": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool))),
 			poolAssets:      twoEvenStablePoolAssets,
 			scalingFactors:  defaultTwoAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool))),
 			expPoolAssets:   twoEvenStablePoolAssets,
 			expectPass:      true,
 		},
 		"even two asset pool, different tokenIn ratio with pool": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool+1))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool+1))),
 			poolAssets:      twoEvenStablePoolAssets,
 			scalingFactors:  defaultTwoAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool))),
 			expPoolAssets:   twoEvenStablePoolAssets,
 			expectPass:      true,
 		},
 		"uneven two asset pool, same tokenIn ratio": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool))),
 			poolAssets:      twoUnevenStablePoolAssets,
 			scalingFactors:  defaultTwoAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool))),
 			expPoolAssets:   twoUnevenStablePoolAssets,
 			expectPass:      true,
 		},
 		"uneven two asset pool, different tokenIn ratio with pool": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool+1))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool+1))),
 			poolAssets:      twoUnevenStablePoolAssets,
 			scalingFactors:  defaultTwoAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", osmomath.NewInt(tenPercentOfTwoPool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(2*tenPercentOfTwoPool)), sdk.NewCoin("bar", oasismath.NewInt(tenPercentOfTwoPool))),
 			expPoolAssets:   twoUnevenStablePoolAssets,
 			expectPass:      true,
 		},
 		"even three asset pool, same tokenIn ratio": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(tenPercentOfThreePool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(tenPercentOfThreePool))),
 			poolAssets:      threeEvenStablePoolAssets,
 			scalingFactors:  defaultThreeAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(tenPercentOfThreePool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(tenPercentOfThreePool))),
 			expPoolAssets:   threeEvenStablePoolAssets,
 			expectPass:      true,
 		},
 		"even three asset pool, different tokenIn ratio with pool": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(tenPercentOfThreePool+1))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(tenPercentOfThreePool+1))),
 			poolAssets:      threeEvenStablePoolAssets,
 			scalingFactors:  defaultThreeAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(tenPercentOfThreePool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(tenPercentOfThreePool))),
 			expPoolAssets:   threeEvenStablePoolAssets,
 			expectPass:      true,
 		},
 		"uneven three asset pool, same tokenIn ratio": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(3*tenPercentOfThreePool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(3*tenPercentOfThreePool))),
 			poolAssets:      threeUnevenStablePoolAssets,
 			scalingFactors:  defaultThreeAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(3*tenPercentOfThreePool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(3*tenPercentOfThreePool))),
 			expPoolAssets:   threeUnevenStablePoolAssets,
 			expectPass:      true,
 		},
 		"uneven three asset pool, different tokenIn ratio with pool": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(3*tenPercentOfThreePool+1))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(3*tenPercentOfThreePool+1))),
 			poolAssets:      threeUnevenStablePoolAssets,
 			scalingFactors:  defaultThreeAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(3*tenPercentOfThreePool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(3*tenPercentOfThreePool))),
 			expPoolAssets:   threeUnevenStablePoolAssets,
 			expectPass:      true,
 		},
 		"uneven three asset pool, uneven scaling factors": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(3*tenPercentOfThreePool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(3*tenPercentOfThreePool))),
 			poolAssets:      threeUnevenStablePoolAssets,
 			scalingFactors:  []uint64{5, 9, 175},
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", osmomath.NewInt(3*tenPercentOfThreePool))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(2*tenPercentOfThreePool)), sdk.NewCoin("asset/c", oasismath.NewInt(3*tenPercentOfThreePool))),
 			expPoolAssets:   threeUnevenStablePoolAssets,
 			expectPass:      true,
 		},
 
 		// error catching
 		"even two asset pool, no-swap join attempt with one asset": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPool))),
 			poolAssets:      twoEvenStablePoolAssets,
 			scalingFactors:  defaultTwoAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   twoEvenStablePoolAssets,
 			expectPass:      false,
 		},
 		"even two asset pool, no-swap join attempt with one valid and one invalid asset": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("baz", osmomath.NewInt(tenPercentOfTwoPool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("baz", oasismath.NewInt(tenPercentOfTwoPool))),
 			poolAssets:      twoEvenStablePoolAssets,
 			scalingFactors:  defaultTwoAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   twoEvenStablePoolAssets,
 			expectPass:      false,
 		},
 		"even two asset pool, no-swap join attempt with two invalid assets": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("baz", osmomath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("qux", osmomath.NewInt(tenPercentOfTwoPool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("baz", oasismath.NewInt(tenPercentOfTwoPool)), sdk.NewCoin("qux", oasismath.NewInt(tenPercentOfTwoPool))),
 			poolAssets:      twoEvenStablePoolAssets,
 			scalingFactors:  defaultTwoAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   twoEvenStablePoolAssets,
 			expectPass:      false,
 		},
 		"even three asset pool, no-swap join attempt with an invalid asset": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", osmomath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("qux", osmomath.NewInt(tenPercentOfThreePool))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("asset/b", oasismath.NewInt(tenPercentOfThreePool)), sdk.NewCoin("qux", oasismath.NewInt(tenPercentOfThreePool))),
 			poolAssets:      threeEvenStablePoolAssets,
 			scalingFactors:  defaultThreeAssetScalingFactors,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   threeEvenStablePoolAssets,
 			expectPass:      false,
 		},
 		"single asset pool, no-swap join attempt with one asset": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(math.LegacyMaxSortableDec.TruncateInt64()))),
-			poolAssets:      sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(1))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(math.LegacyMaxSortableDec.TruncateInt64()))),
+			poolAssets:      sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(1))),
 			scalingFactors:  []uint64{1},
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
-			expPoolAssets:   sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(1))),
+			expPoolAssets:   sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(1))),
 			expectPass:      false,
 		},
 		"attempt joining pool with no assets in it": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(1))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(1))),
 			poolAssets:      sdk.Coins{},
 			scalingFactors:  []uint64{},
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   sdk.Coins{},
 			expectPass:      false,
@@ -700,7 +700,7 @@ func TestSwapOutAmtGivenIn(t *testing.T) {
 		tokenIn               sdk.Coins
 		expectedTokenOut      sdk.Coin
 		expectedPoolLiquidity sdk.Coins
-		spreadFactor          osmomath.Dec
+		spreadFactor          oasismath.Dec
 		expError              bool
 	}{
 		"even pool basic trade": {
@@ -709,7 +709,7 @@ func TestSwapOutAmtGivenIn(t *testing.T) {
 			tokenIn:               sdk.NewCoins(sdk.NewInt64Coin("foo", 100)),
 			expectedTokenOut:      sdk.NewInt64Coin("bar", 99),
 			expectedPoolLiquidity: twoEvenStablePoolAssets.Add(sdk.NewInt64Coin("foo", 100)).Sub(sdk.NewCoins(sdk.NewInt64Coin("bar", 99))...),
-			spreadFactor:          osmomath.ZeroDec(),
+			spreadFactor:          oasismath.ZeroDec(),
 			expError:              false,
 		},
 		"100:1 scaling factor ratio, even swap": {
@@ -721,10 +721,10 @@ func TestSwapOutAmtGivenIn(t *testing.T) {
 			tokenIn:          sdk.NewCoins(sdk.NewInt64Coin("foo", 100)),
 			expectedTokenOut: sdk.NewInt64Coin("bar", 9999),
 			expectedPoolLiquidity: sdk.NewCoins(
-				sdk.NewInt64Coin("bar", 1000000000).SubAmount(osmomath.NewIntFromUint64(9999)),
-				sdk.NewInt64Coin("foo", 10000000).AddAmount(osmomath.NewIntFromUint64(100)),
+				sdk.NewInt64Coin("bar", 1000000000).SubAmount(oasismath.NewIntFromUint64(9999)),
+				sdk.NewInt64Coin("foo", 10000000).AddAmount(oasismath.NewIntFromUint64(100)),
 			),
-			spreadFactor: osmomath.ZeroDec(),
+			spreadFactor: oasismath.ZeroDec(),
 			expError:     false,
 		},
 		// TODO: Add test cases here, where they're off 1-1 ratio
@@ -743,7 +743,7 @@ func TestSwapOutAmtGivenIn(t *testing.T) {
 				sdk.NewInt64Coin("foo", 9_999_999_999),
 				sdk.NewInt64Coin("bar", 9_999_999_997),
 			),
-			spreadFactor: osmomath.ZeroDec(),
+			spreadFactor: oasismath.ZeroDec(),
 			expError:     true,
 		},
 		"trade exceeds max pool capacity for asset": {
@@ -758,7 +758,7 @@ func TestSwapOutAmtGivenIn(t *testing.T) {
 				sdk.NewInt64Coin("foo", 10_000_000_000),
 				sdk.NewInt64Coin("bar", 10_000_000_000),
 			),
-			spreadFactor: osmomath.ZeroDec(),
+			spreadFactor: oasismath.ZeroDec(),
 			expError:     true,
 		},
 	}
@@ -787,7 +787,7 @@ func TestSwapInAmtGivenOut(t *testing.T) {
 		tokenOut              sdk.Coins
 		expectedTokenIn       sdk.Coin
 		expectedPoolLiquidity sdk.Coins
-		spreadFactor          osmomath.Dec
+		spreadFactor          oasismath.Dec
 		expError              bool
 	}{
 		"even pool basic trade": {
@@ -796,7 +796,7 @@ func TestSwapInAmtGivenOut(t *testing.T) {
 			tokenOut:              sdk.NewCoins(sdk.NewInt64Coin("bar", 100)),
 			expectedTokenIn:       sdk.NewInt64Coin("foo", 100),
 			expectedPoolLiquidity: twoEvenStablePoolAssets.Add(sdk.NewInt64Coin("foo", 100)).Sub(sdk.NewCoins(sdk.NewInt64Coin("bar", 100))...),
-			spreadFactor:          osmomath.ZeroDec(),
+			spreadFactor:          oasismath.ZeroDec(),
 			expError:              false,
 		},
 		"trade hits max pool capacity for asset": {
@@ -811,7 +811,7 @@ func TestSwapInAmtGivenOut(t *testing.T) {
 				sdk.NewInt64Coin("foo", 9_999_999_998*types.ScalingFactorMultiplier),
 				sdk.NewInt64Coin("bar", 9_999_999_996*types.ScalingFactorMultiplier),
 			),
-			spreadFactor: osmomath.ZeroDec(),
+			spreadFactor: oasismath.ZeroDec(),
 			expError:     false,
 		},
 		"trade exceeds max pool capacity for asset": {
@@ -826,7 +826,7 @@ func TestSwapInAmtGivenOut(t *testing.T) {
 				sdk.NewInt64Coin("foo", 10_000_000_000*types.ScalingFactorMultiplier),
 				sdk.NewInt64Coin("bar", 10_000_000_000*types.ScalingFactorMultiplier),
 			),
-			spreadFactor: osmomath.ZeroDec(),
+			spreadFactor: oasismath.ZeroDec(),
 			expError:     true,
 		},
 	}
@@ -847,16 +847,16 @@ func TestSwapInAmtGivenOut(t *testing.T) {
 }
 
 func TestInverseJoinPoolExitPool(t *testing.T) {
-	hundredFoo := sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(100)))
-	thousandAssetA := sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(1000)))
+	hundredFoo := sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(100)))
+	thousandAssetA := sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(1000)))
 	tenPercentOfTwoPoolRaw := int64(1000000000 / 10)
-	tenPercentOfTwoPoolCoins := sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(int64(1000000000/10))), sdk.NewCoin("bar", osmomath.NewInt(int64(1000000000/10))))
+	tenPercentOfTwoPoolCoins := sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(int64(1000000000/10))), sdk.NewCoin("bar", oasismath.NewInt(int64(1000000000/10))))
 	type testcase struct {
 		tokensIn           sdk.Coins
 		poolAssets         sdk.Coins
 		unevenJoinedTokens sdk.Coins
 		scalingFactors     []uint64
-		spreadFactor       osmomath.Dec
+		spreadFactor       oasismath.Dec
 	}
 
 	tests := map[string]testcase{
@@ -864,25 +864,25 @@ func TestInverseJoinPoolExitPool(t *testing.T) {
 			tokensIn:       hundredFoo,
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			spreadFactor:   osmomath.ZeroDec(),
+			spreadFactor:   oasismath.ZeroDec(),
 		},
 		"[single asset join] uneven two asset pool, no spread factor": {
 			tokensIn:       hundredFoo,
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			spreadFactor:   osmomath.ZeroDec(),
+			spreadFactor:   oasismath.ZeroDec(),
 		},
 		"[single asset join] even 3-asset pool, no spread factor": {
 			tokensIn:       thousandAssetA,
 			poolAssets:     threeEvenStablePoolAssets,
 			scalingFactors: defaultThreeAssetScalingFactors,
-			spreadFactor:   osmomath.ZeroDec(),
+			spreadFactor:   oasismath.ZeroDec(),
 		},
 		"[single asset join] uneven 3-asset pool, no spread factor": {
 			tokensIn:       thousandAssetA,
 			poolAssets:     threeUnevenStablePoolAssets,
 			scalingFactors: defaultThreeAssetScalingFactors,
-			spreadFactor:   osmomath.ZeroDec(),
+			spreadFactor:   oasismath.ZeroDec(),
 		},
 		"[single asset join] even two asset pool, default spread factor": {
 			tokensIn:       hundredFoo,
@@ -912,29 +912,29 @@ func TestInverseJoinPoolExitPool(t *testing.T) {
 			tokensIn:       thousandAssetA,
 			poolAssets:     threeEvenStablePoolAssets,
 			scalingFactors: defaultThreeAssetScalingFactors,
-			spreadFactor:   osmomath.MustNewDecFromStr("0.03"),
+			spreadFactor:   oasismath.MustNewDecFromStr("0.03"),
 		},
 		"[single asset join] uneven 3-asset pool, 0.03 spread factor": {
 			tokensIn:       thousandAssetA,
 			poolAssets:     threeUnevenStablePoolAssets,
 			scalingFactors: defaultThreeAssetScalingFactors,
-			spreadFactor:   osmomath.MustNewDecFromStr("0.03"),
+			spreadFactor:   oasismath.MustNewDecFromStr("0.03"),
 		},
 
 		"[all asset join] even two asset pool, same tokenIn ratio": {
 			tokensIn:       tenPercentOfTwoPoolCoins,
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			spreadFactor:   osmomath.ZeroDec(),
+			spreadFactor:   oasismath.ZeroDec(),
 		},
 		"[all asset join] even two asset pool, different tokenIn ratio with pool": {
-			tokensIn:       sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPoolRaw)), sdk.NewCoin("bar", osmomath.NewInt(10+tenPercentOfTwoPoolRaw))),
+			tokensIn:       sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPoolRaw)), sdk.NewCoin("bar", oasismath.NewInt(10+tenPercentOfTwoPoolRaw))),
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			spreadFactor:   osmomath.ZeroDec(),
+			spreadFactor:   oasismath.ZeroDec(),
 		},
 		"[all asset join] even two asset pool, different tokenIn ratio with pool, nonzero spread factor": {
-			tokensIn:       sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(tenPercentOfTwoPoolRaw)), sdk.NewCoin("bar", osmomath.NewInt(10+tenPercentOfTwoPoolRaw))),
+			tokensIn:       sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(tenPercentOfTwoPoolRaw)), sdk.NewCoin("bar", oasismath.NewInt(10+tenPercentOfTwoPoolRaw))),
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
 			spreadFactor:   defaultSpreadFactor,
@@ -943,7 +943,7 @@ func TestInverseJoinPoolExitPool(t *testing.T) {
 			tokensIn:       sdk.NewCoins(),
 			poolAssets:     twoEvenStablePoolAssets,
 			scalingFactors: defaultTwoAssetScalingFactors,
-			spreadFactor:   osmomath.ZeroDec(),
+			spreadFactor:   oasismath.ZeroDec(),
 		},
 	}
 
@@ -953,7 +953,7 @@ func TestInverseJoinPoolExitPool(t *testing.T) {
 			p := poolStructFromAssets(tc.poolAssets, tc.scalingFactors)
 
 			// only for single asset join case
-			var swapRatio osmomath.Dec
+			var swapRatio oasismath.Dec
 			var err error
 			if len(tc.tokensIn) == 1 {
 				swapRatio, err = p.singleAssetJoinSpreadFactorRatio(tc.tokensIn[0].Denom)
@@ -967,7 +967,7 @@ func TestInverseJoinPoolExitPool(t *testing.T) {
 
 			// if single asset join, we swap output tokens to input denom to test the full inverse relationship
 			if len(tc.tokensIn) == 1 {
-				tokenOutAmt, err := cfmm_common.SwapAllCoinsToSingleAsset(&p, ctx, tokenOut, tc.tokensIn[0].Denom, osmomath.ZeroDec())
+				tokenOutAmt, err := cfmm_common.SwapAllCoinsToSingleAsset(&p, ctx, tokenOut, tc.tokensIn[0].Denom, oasismath.ZeroDec())
 				require.NoError(t, err)
 				tokenOut = sdk.NewCoins(sdk.NewCoin(tc.tokensIn[0].Denom, tokenOutAmt))
 			}
@@ -976,7 +976,7 @@ func TestInverseJoinPoolExitPool(t *testing.T) {
 			// to be smaller by swap ratio * 2
 			var expectedTokenOut sdk.Coins
 			if len(tc.tokensIn) == 1 {
-				oneMinusSingleSpreadFactor := osmomath.OneDec().Sub((swapRatio.Mul(tc.spreadFactor)))
+				oneMinusSingleSpreadFactor := oasismath.OneDec().Sub((swapRatio.Mul(tc.spreadFactor)))
 				expectedAmt := (tc.tokensIn[0].Amount.ToLegacyDec().Mul(oneMinusSingleSpreadFactor)).TruncateInt()
 				expectedTokenOut = sdk.NewCoins(sdk.NewCoin(tc.tokensIn[0].Denom, expectedAmt))
 			} else {
@@ -992,11 +992,11 @@ func TestInverseJoinPoolExitPool(t *testing.T) {
 }
 
 func TestExitPool(t *testing.T) {
-	tenPercentOfTwoPoolCoins := sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(int64(1000000000/10))), sdk.NewCoin("bar", osmomath.NewInt(int64(1000000000/10))))
-	tenPercentOfThreePoolCoins := sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(1000000/10)), sdk.NewCoin("asset/b", osmomath.NewInt(1000000/10)), sdk.NewCoin("asset/c", osmomath.NewInt(1000000/10)))
-	tenPercentOfUnevenThreePoolCoins := sdk.NewCoins(sdk.NewCoin("asset/a", osmomath.NewInt(1000000/10)), sdk.NewCoin("asset/b", osmomath.NewInt(2000000/10)), sdk.NewCoin("asset/c", osmomath.NewInt(3000000/10)))
+	tenPercentOfTwoPoolCoins := sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(int64(1000000000/10))), sdk.NewCoin("bar", oasismath.NewInt(int64(1000000000/10))))
+	tenPercentOfThreePoolCoins := sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(1000000/10)), sdk.NewCoin("asset/b", oasismath.NewInt(1000000/10)), sdk.NewCoin("asset/c", oasismath.NewInt(1000000/10)))
+	tenPercentOfUnevenThreePoolCoins := sdk.NewCoins(sdk.NewCoin("asset/a", oasismath.NewInt(1000000/10)), sdk.NewCoin("asset/b", oasismath.NewInt(2000000/10)), sdk.NewCoin("asset/c", oasismath.NewInt(3000000/10)))
 	type testcase struct {
-		sharesIn              osmomath.Int
+		sharesIn              oasismath.Int
 		initialPoolLiquidity  sdk.Coins
 		scalingFactors        []uint64
 		expectedPoolLiquidity sdk.Coins
@@ -1005,7 +1005,7 @@ func TestExitPool(t *testing.T) {
 	}
 	tests := map[string]testcase{
 		"basic two-asset pool exit on even pool": {
-			sharesIn:              types.InitPoolSharesSupply.Quo(osmomath.NewInt(10)),
+			sharesIn:              types.InitPoolSharesSupply.Quo(oasismath.NewInt(10)),
 			initialPoolLiquidity:  twoEvenStablePoolAssets,
 			scalingFactors:        defaultTwoAssetScalingFactors,
 			expectedPoolLiquidity: twoEvenStablePoolAssets.Sub(tenPercentOfTwoPoolCoins...),
@@ -1013,7 +1013,7 @@ func TestExitPool(t *testing.T) {
 			expectPass:            true,
 		},
 		"basic three-asset pool exit on even pool": {
-			sharesIn:              types.InitPoolSharesSupply.Quo(osmomath.NewInt(10)),
+			sharesIn:              types.InitPoolSharesSupply.Quo(oasismath.NewInt(10)),
 			initialPoolLiquidity:  threeEvenStablePoolAssets,
 			scalingFactors:        defaultThreeAssetScalingFactors,
 			expectedPoolLiquidity: threeEvenStablePoolAssets.Sub(tenPercentOfThreePoolCoins...),
@@ -1021,7 +1021,7 @@ func TestExitPool(t *testing.T) {
 			expectPass:            true,
 		},
 		"basic three-asset pool exit on uneven pool": {
-			sharesIn:              types.InitPoolSharesSupply.Quo(osmomath.NewInt(10)),
+			sharesIn:              types.InitPoolSharesSupply.Quo(oasismath.NewInt(10)),
 			initialPoolLiquidity:  threeUnevenStablePoolAssets,
 			scalingFactors:        defaultThreeAssetScalingFactors,
 			expectedPoolLiquidity: threeUnevenStablePoolAssets.Sub(tenPercentOfUnevenThreePoolCoins...),
@@ -1030,7 +1030,7 @@ func TestExitPool(t *testing.T) {
 		},
 		"pool exit pushes post-scaled asset below 1": {
 			// attempt to exit one token when post-scaled amount is already 1 for each asset
-			sharesIn:              types.InitPoolSharesSupply.Quo(osmomath.NewInt(1000000)),
+			sharesIn:              types.InitPoolSharesSupply.Quo(oasismath.NewInt(1000000)),
 			initialPoolLiquidity:  threeEvenStablePoolAssets,
 			scalingFactors:        []uint64{1000000 / types.ScalingFactorMultiplier, 100000 / types.ScalingFactorMultiplier, 100000 / types.ScalingFactorMultiplier},
 			expectedPoolLiquidity: threeEvenStablePoolAssets,
@@ -1064,7 +1064,7 @@ func TestValidatePoolLiquidity(t *testing.T) {
 	)
 
 	var (
-		ten = osmomath.NewInt(10)
+		ten = oasismath.NewInt(10)
 
 		coinA = sdk.NewCoin(a, ten)
 		coinB = sdk.NewCoin(b, ten)
@@ -1207,7 +1207,7 @@ func TestStableswapSpotPrice(t *testing.T) {
 		poolAssets     sdk.Coins
 		scalingFactors []uint64
 		expectPass     bool
-		expectedPrice  osmomath.Dec
+		expectedPrice  oasismath.Dec
 	}
 	tests := map[string]testcase{
 		"even two-asset pool": {
@@ -1229,7 +1229,7 @@ func TestStableswapSpotPrice(t *testing.T) {
 			quoteDenom:     "bar",
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10000, 20000},
-			expectedPrice:  osmomath.NewDecWithPrec(5, 1),
+			expectedPrice:  oasismath.NewDecWithPrec(5, 1),
 			expectPass:     true,
 		},
 		"even two-asset pool with different scaling factors (bar -> foo)": {
@@ -1237,7 +1237,7 @@ func TestStableswapSpotPrice(t *testing.T) {
 			quoteDenom:     "foo",
 			poolAssets:     twoUnevenStablePoolAssets,
 			scalingFactors: []uint64{10000, 20000},
-			expectedPrice:  osmomath.NewDec(2),
+			expectedPrice:  oasismath.NewDec(2),
 			expectPass:     true,
 		},
 		"uneven two-asset pool": {
@@ -1352,18 +1352,18 @@ func TestStableswapSpotPrice(t *testing.T) {
 			if tc.expectPass {
 				require.NoError(t, err)
 
-				var expectedSpotPrice osmomath.Dec
-				if (tc.expectedPrice != osmomath.Dec{}) {
+				var expectedSpotPrice oasismath.Dec
+				if (tc.expectedPrice != oasismath.Dec{}) {
 					expectedSpotPrice = tc.expectedPrice
 				} else {
-					expectedSpotPrice, err = p.calcOutAmtGivenIn(sdk.NewInt64Coin(tc.baseDenom, 1), tc.quoteDenom, osmomath.ZeroDec())
+					expectedSpotPrice, err = p.calcOutAmtGivenIn(sdk.NewInt64Coin(tc.baseDenom, 1), tc.quoteDenom, oasismath.ZeroDec())
 					require.NoError(t, err)
 				}
 
 				// We allow for a small geometric error due to our spot price being an approximation
 				diff := (expectedSpotPrice.Sub(spotPrice)).Abs()
-				errTerm := diff.Quo(osmomath.MinDec(expectedSpotPrice, spotPrice))
-				require.True(t, errTerm.LT(osmomath.NewDecWithPrec(1, 8)), "Expected: %d, Actual: %d", expectedSpotPrice, spotPrice)
+				errTerm := diff.Quo(oasismath.MinDec(expectedSpotPrice, spotPrice))
+				require.True(t, errTerm.LT(oasismath.NewDecWithPrec(1, 8)), "Expected: %d, Actual: %d", expectedSpotPrice, spotPrice)
 
 				// Pool liquidity should remain unchanged
 				require.Equal(t, tc.poolAssets, p.GetTotalPoolLiquidity(ctx))

@@ -21,7 +21,7 @@ import (
 
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v25 "github.com/dubious-tom/oasis/v31/app/upgrades/v25"
 	concentratedtypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -143,11 +143,11 @@ func (s *UpgradeTestSuite) PrepareSpreadRewardsMigrationTestEnv() (map[uint64]st
 	// Manually add some spread rewards to the migrated and non-migrated pools
 	feeAccumulatorMigratedPool, err := s.App.ConcentratedLiquidityKeeper.GetSpreadRewardAccumulator(s.Ctx, migratedPoolID)
 	s.Require().NoError(err)
-	feeAccumulatorMigratedPool.AddToAccumulator(sdk.NewDecCoins(sdk.NewDecCoinFromDec("uosmo", osmomath.MustNewDecFromStr("276701288297"))))
+	feeAccumulatorMigratedPool.AddToAccumulator(sdk.NewDecCoins(sdk.NewDecCoinFromDec("uosmo", oasismath.MustNewDecFromStr("276701288297"))))
 
 	feeAccumulatorNonMigratedPool, err := s.App.ConcentratedLiquidityKeeper.GetSpreadRewardAccumulator(s.Ctx, nonMigratedPoolID)
 	s.Require().NoError(err)
-	feeAccumulatorNonMigratedPool.AddToAccumulator(sdk.NewDecCoins(sdk.NewDecCoinFromDec("uosmo", osmomath.MustNewDecFromStr("276701288297"))))
+	feeAccumulatorNonMigratedPool.AddToAccumulator(sdk.NewDecCoins(sdk.NewDecCoinFromDec("uosmo", oasismath.MustNewDecFromStr("276701288297"))))
 
 	// Migrated pool claim
 	migratedPoolBeforeUpgradeSpreadRewards, err := s.App.ConcentratedLiquidityKeeper.GetClaimableSpreadRewards(s.Ctx, migratedPoolPositionID)

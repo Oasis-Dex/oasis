@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 
 	"github.com/stretchr/testify/require"
@@ -72,7 +72,7 @@ func TestMintMsg(t *testing.T) {
 	require.NoError(t, err)
 	sunDenom := fmt.Sprintf("factory/%s/%s", reflect.String(), msg.CreateDenom.Subdenom)
 
-	amount, ok := osmomath.NewIntFromString("808010808")
+	amount, ok := oasismath.NewIntFromString("808010808")
 	require.True(t, ok)
 	msg = bindings.OsmosisMsg{MintTokens: &bindings.MintTokens{
 		Denom:         sunDenom,
@@ -198,7 +198,7 @@ func TestBurnMsg(t *testing.T) {
 	require.NoError(t, err)
 	sunDenom := fmt.Sprintf("factory/%s/%s", reflect.String(), msg.CreateDenom.Subdenom)
 
-	amount, ok := osmomath.NewIntFromString("808010808")
+	amount, ok := oasismath.NewIntFromString("808010808")
 	require.True(t, ok)
 
 	msg = bindings.OsmosisMsg{MintTokens: &bindings.MintTokens{

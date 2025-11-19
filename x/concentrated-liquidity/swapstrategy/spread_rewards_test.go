@@ -1,60 +1,60 @@
 package swapstrategy_test
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/swapstrategy"
 )
 
-var onePercentSpreadFactor = osmomath.NewDecWithPrec(1, 2)
+var onePercentSpreadFactor = oasismath.NewDecWithPrec(1, 2)
 
 func (suite *StrategyTestSuite) TestComputespreadRewardChargePerSwapStepOutGivenIn() {
 	tests := map[string]struct {
-		currentSqrtPrice         osmomath.Dec
+		currentSqrtPrice         oasismath.Dec
 		hasReachedTarget         bool
-		amountIn                 osmomath.Dec
-		amountSpecifiedRemaining osmomath.Dec
-		spreadFactor             osmomath.Dec
+		amountIn                 oasismath.Dec
+		amountSpecifiedRemaining oasismath.Dec
+		spreadFactor             oasismath.Dec
 
-		expectedspreadRewardCharge osmomath.Dec
+		expectedspreadRewardCharge oasismath.Dec
 		expectPanic                bool
 	}{
 		"reached target -> charge spread factor on amount in": {
 			hasReachedTarget:         true,
-			amountIn:                 osmomath.NewDec(100),
+			amountIn:                 oasismath.NewDec(100),
 			amountSpecifiedRemaining: five,
 			spreadFactor:             onePercentSpreadFactor,
 
 			// amount in * spread factor / (1 - spread factor)
-			expectedspreadRewardCharge: swapstrategy.ComputeSpreadRewardChargeFromAmountIn(osmomath.NewDec(100), onePercentSpreadFactor),
+			expectedspreadRewardCharge: swapstrategy.ComputeSpreadRewardChargeFromAmountIn(oasismath.NewDec(100), onePercentSpreadFactor),
 		},
 		"did not reach target -> charge spread factor on the difference between amount remaining and amount in": {
 			hasReachedTarget:         false,
 			amountIn:                 five,
-			amountSpecifiedRemaining: osmomath.NewDec(100),
+			amountSpecifiedRemaining: oasismath.NewDec(100),
 			spreadFactor:             onePercentSpreadFactor,
 
-			expectedspreadRewardCharge: osmomath.MustNewDecFromStr("95"),
+			expectedspreadRewardCharge: oasismath.MustNewDecFromStr("95"),
 		},
 		"zero spread factor": {
 			hasReachedTarget:           true,
 			amountIn:                   five,
-			amountSpecifiedRemaining:   osmomath.NewDec(100),
-			spreadFactor:               osmomath.ZeroDec(),
-			expectedspreadRewardCharge: osmomath.ZeroDec(),
+			amountSpecifiedRemaining:   oasismath.NewDec(100),
+			spreadFactor:               oasismath.ZeroDec(),
+			expectedspreadRewardCharge: oasismath.ZeroDec(),
 		},
 		"negative spread factor - panic": {
 			hasReachedTarget:         false,
-			amountIn:                 osmomath.NewDec(100),
+			amountIn:                 oasismath.NewDec(100),
 			amountSpecifiedRemaining: five,
-			spreadFactor:             osmomath.OneDec().Neg(),
+			spreadFactor:             oasismath.OneDec().Neg(),
 
 			expectPanic: true,
 		},
 		"amount specified remaining < amount in leads to negative spread factor - panic": {
 			hasReachedTarget:         false,
-			amountIn:                 osmomath.NewDec(102),
-			amountSpecifiedRemaining: osmomath.NewDec(101),
+			amountIn:                 oasismath.NewDec(102),
+			amountSpecifiedRemaining: oasismath.NewDec(101),
 			spreadFactor:             onePercentSpreadFactor,
 
 			// 101 - 102 = -1 -> panic

@@ -3,7 +3,7 @@ package keeper_test
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/txfees/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -29,25 +29,25 @@ func (s *KeeperTestSuite) TestCalcFeeSpotPrice() {
 		name       string
 		inputDenom string
 		expectPass bool
-		expectedSp osmomath.BigDec
+		expectedSp oasismath.BigDec
 	}{
 		{
 			"calc spot price from balancer pool",
 			"foo",
 			true,
-			osmomath.NewBigDec(1),
+			oasismath.NewBigDec(1),
 		},
 		{
 			"calc spot price from cl pool",
 			"eth",
 			true,
-			osmomath.NewBigDec(1),
+			oasismath.NewBigDec(1),
 		},
 		{
 			"invalid denom",
 			"invalid-denom",
 			false,
-			osmomath.BigDec{},
+			oasismath.BigDec{},
 		},
 	}
 
@@ -55,8 +55,8 @@ func (s *KeeperTestSuite) TestCalcFeeSpotPrice() {
 		// we set up two pools here, one Balancer pool, one CL Pool
 		// then use different denoms for each pool to test
 		balancerPoolId := s.PrepareBalancerPoolWithCoins(
-			sdk.NewCoin("foo", osmomath.NewInt(10000000)),
-			sdk.NewCoin("stake", osmomath.NewInt(10000000)),
+			sdk.NewCoin("foo", oasismath.NewInt(10000000)),
+			sdk.NewCoin("stake", oasismath.NewInt(10000000)),
 		)
 		clPool := s.PrepareConcentratedPoolWithCoinsAndFullRangePosition("eth", "stake")
 		clPoolId := clPool.GetId()

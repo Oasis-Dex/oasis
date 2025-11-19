@@ -9,7 +9,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"gotest.tools/assert"
 
-	osmomath "github.com/osmosis-labs/osmosis/osmomath"
+	oasismath "github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/noapptest"
 )
 
@@ -64,7 +64,7 @@ func TestPersistAndLoad(t *testing.T) {
 
 	// CurBaseFee lower than MinBaseFee should be set to MinBaseFee
 	eip := baseEipState.Clone()
-	eip.CurBaseFee = MinBaseFee.Clone().Sub(osmomath.NewDec(1))
+	eip.CurBaseFee = MinBaseFee.Clone().Sub(oasismath.NewDec(1))
 
 	// Persist the state to the backup file
 	eip.tryPersist()
@@ -76,7 +76,7 @@ func TestPersistAndLoad(t *testing.T) {
 
 	// CurBaseFee greater than MaxBaseFee should be set to MaxBaseFee
 	eip = baseEipState.Clone()
-	eip.CurBaseFee = MaxBaseFee.Clone().Add(osmomath.NewDec(1))
+	eip.CurBaseFee = MaxBaseFee.Clone().Add(oasismath.NewDec(1))
 
 	eip.tryPersist()
 
@@ -87,12 +87,12 @@ func TestPersistAndLoad(t *testing.T) {
 }
 
 // calculateBaseFee is the same as in is defined on the eip1559 code
-func calculateBaseFee(totalGasWantedThisBlock int64, eipStateCurBaseFee osmomath.Dec) (expectedBaseFee osmomath.Dec) {
+func calculateBaseFee(totalGasWantedThisBlock int64, eipStateCurBaseFee oasismath.Dec) (expectedBaseFee oasismath.Dec) {
 	gasUsed := totalGasWantedThisBlock
 	gasDiff := gasUsed - TargetGas
 
-	baseFeeIncrement := osmomath.NewDec(gasDiff).Quo(osmomath.NewDec(TargetGas)).Mul(MaxBlockChangeRate)
-	expectedBaseFeeMultiplier := osmomath.NewDec(1).Add(baseFeeIncrement)
+	baseFeeIncrement := oasismath.NewDec(gasDiff).Quo(oasismath.NewDec(TargetGas)).Mul(MaxBlockChangeRate)
+	expectedBaseFeeMultiplier := oasismath.NewDec(1).Add(baseFeeIncrement)
 	expectedBaseFee = eipStateCurBaseFee.MulMut(expectedBaseFeeMultiplier)
 
 	if expectedBaseFee.LT(MinBaseFee) {

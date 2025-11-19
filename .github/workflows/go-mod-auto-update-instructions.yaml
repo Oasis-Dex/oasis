@@ -18,7 +18,7 @@ on:
       - synchronize
       - reopened
     paths:
-      - "osmomath/**"
+      - "oasismath/**"
       - "osmoutils/**"
       - "x/ibc-hooks/**"
       - "x/epochs/**"
@@ -39,7 +39,7 @@ jobs:
             **Important Notice**
 
             This PR modifies an in-repo Go module. It is one of:
-            - osmomath
+            - oasismath
             - osmoutils
             - x/ibc-hooks
             - x/epochs

@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -47,11 +47,11 @@ func (p CosmWasmPool) GetId() uint64 {
 	return p.PoolId
 }
 
-func (p CosmWasmPool) GetSpreadFactor(ctx sdk.Context) osmomath.Dec {
+func (p CosmWasmPool) GetSpreadFactor(ctx sdk.Context) oasismath.Dec {
 	panic("CosmWasmPool.GetSpreadFactor not implemented")
 }
 
-func (p CosmWasmPool) GetExitFee(ctx sdk.Context) osmomath.Dec {
+func (p CosmWasmPool) GetExitFee(ctx sdk.Context) oasismath.Dec {
 	panic("CosmWasmPool.GetExitFee not implemented")
 }
 
@@ -59,7 +59,7 @@ func (p CosmWasmPool) IsActive(ctx sdk.Context) bool {
 	panic("CosmWasmPool.IsActive not implemented")
 }
 
-func (p CosmWasmPool) SpotPrice(ctx sdk.Context, baseAssetDenom string, quoteAssetDenom string) (osmomath.BigDec, error) {
+func (p CosmWasmPool) SpotPrice(ctx sdk.Context, baseAssetDenom string, quoteAssetDenom string) (oasismath.BigDec, error) {
 	panic("CosmWasmPool.SpotPrice not implemented")
 }
 

@@ -18,7 +18,7 @@ import (
 	tmtime "github.com/cometbft/cometbft/types/time"
 	"github.com/spf13/cobra"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/client/flags"
@@ -205,8 +205,8 @@ func InitTestnet(
 			return err
 		}
 
-		accTokens := sdk.TokensFromConsensusPower(1000, osmomath.NewInt(1))
-		accStakingTokens := sdk.TokensFromConsensusPower(500, osmomath.NewInt(1))
+		accTokens := sdk.TokensFromConsensusPower(1000, oasismath.NewInt(1))
+		accStakingTokens := sdk.TokensFromConsensusPower(500, oasismath.NewInt(1))
 		coins := sdk.Coins{
 			sdk.NewCoin(fmt.Sprintf("%stoken", nodeDirName), accTokens),
 			sdk.NewCoin(genesisParams.NativeCoinMetadatas[0].Base, accStakingTokens),
@@ -215,14 +215,14 @@ func InitTestnet(
 		genBalances = append(genBalances, banktypes.Balance{Address: addr.String(), Coins: coins.Sort()})
 		genAccounts = append(genAccounts, authtypes.NewBaseAccount(addr, nil, 0, 0))
 
-		valTokens := sdk.TokensFromConsensusPower(100, osmomath.NewInt(1))
+		valTokens := sdk.TokensFromConsensusPower(100, oasismath.NewInt(1))
 		createValMsg, err := stakingtypes.NewMsgCreateValidator(
 			sdk.ValAddress(addr).String(),
 			valPubKeys[i],
 			sdk.NewCoin(genesisParams.NativeCoinMetadatas[0].Base, valTokens),
 			stakingtypes.NewDescription(nodeDirName, "", "", "", ""),
-			stakingtypes.NewCommissionRates(osmomath.OneDec(), osmomath.OneDec(), osmomath.OneDec()),
-			osmomath.OneInt(),
+			stakingtypes.NewCommissionRates(oasismath.OneDec(), oasismath.OneDec(), oasismath.OneDec()),
+			oasismath.OneInt(),
 		)
 		if err != nil {
 			return err

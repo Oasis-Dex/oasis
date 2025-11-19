@@ -11,7 +11,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	"github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -47,7 +47,7 @@ func (p PairPublisher) PublishPoolPairs(ctx sdk.Context, pools []poolmanagertype
 	// Use map to cache the taker fee for each denom pair
 	// and avoid querying the chain for the same pair multiple times.
 	mu := sync.RWMutex{}
-	denomPairToTakerFeeMap := map[string]osmomath.Dec{}
+	denomPairToTakerFeeMap := map[string]oasismath.Dec{}
 
 	// Publish all the pools
 	for _, pool := range pools {

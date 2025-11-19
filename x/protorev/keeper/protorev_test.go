@@ -3,7 +3,7 @@ package keeper_test
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
@@ -145,23 +145,23 @@ func (s *KeeperTestSuite) TestGetDeveloperFees() {
 	s.Require().Equal(sdk.Coin{}, atomFees)
 
 	// Should be able to set the fees
-	err = s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(100)))
+	err = s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(100)))
 	s.Require().NoError(err)
-	err = s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin("Atom", osmomath.NewInt(100)))
+	err = s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin("Atom", oasismath.NewInt(100)))
 	s.Require().NoError(err)
-	err = s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin("weth", osmomath.NewInt(100)))
+	err = s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin("weth", oasismath.NewInt(100)))
 	s.Require().NoError(err)
 
 	// Should be able to get the fees
 	osmoFees, err = s.App.ProtoRevKeeper.GetDeveloperFees(s.Ctx, types.OsmosisDenomination)
 	s.Require().NoError(err)
-	s.Require().Equal(sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(100)), osmoFees)
+	s.Require().Equal(sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(100)), osmoFees)
 	atomFees, err = s.App.ProtoRevKeeper.GetDeveloperFees(s.Ctx, "Atom")
 	s.Require().NoError(err)
-	s.Require().Equal(sdk.NewCoin("Atom", osmomath.NewInt(100)), atomFees)
+	s.Require().Equal(sdk.NewCoin("Atom", oasismath.NewInt(100)), atomFees)
 	wethFees, err := s.App.ProtoRevKeeper.GetDeveloperFees(s.Ctx, "weth")
 	s.Require().NoError(err)
-	s.Require().Equal(sdk.NewCoin("weth", osmomath.NewInt(100)), wethFees)
+	s.Require().Equal(sdk.NewCoin("weth", oasismath.NewInt(100)), wethFees)
 
 	fees, err = s.App.ProtoRevKeeper.GetAllDeveloperFees(s.Ctx)
 	s.Require().NoError(err)
@@ -172,13 +172,13 @@ func (s *KeeperTestSuite) TestGetDeveloperFees() {
 
 // TestDeleteDeveloperFees tests the DeleteDeveloperFees function.
 func (s *KeeperTestSuite) TestDeleteDeveloperFees() {
-	err := s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(100)))
+	err := s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(100)))
 	s.Require().NoError(err)
 
 	// Should be able to get the fees
 	osmoFees, err := s.App.ProtoRevKeeper.GetDeveloperFees(s.Ctx, types.OsmosisDenomination)
 	s.Require().NoError(err)
-	s.Require().Equal(sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(100)), osmoFees)
+	s.Require().Equal(sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(100)), osmoFees)
 
 	// Should be able to delete the fees
 	s.App.ProtoRevKeeper.DeleteDeveloperFees(s.Ctx, types.OsmosisDenomination)
@@ -331,7 +331,7 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenue() {
 	ion := "uion"
 
 	poolManagerParams := s.App.PoolManagerKeeper.GetParams(s.Ctx)
-	poolManagerParams.TakerFeeParams.DefaultTakerFee = osmomath.MustNewDecFromStr("0.02")
+	poolManagerParams.TakerFeeParams.DefaultTakerFee = oasismath.MustNewDecFromStr("0.02")
 	poolManagerParams.TakerFeeParams.CommunityPoolDenomToSwapNonWhitelistedAssetsTo = communityPoolDenom
 	s.App.PoolManagerKeeper.SetParams(s.Ctx, poolManagerParams)
 
@@ -350,15 +350,15 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenue() {
 	}, allProtoRev)
 
 	// Swap on a pool to charge taker fee
-	swapInCoin := sdk.NewCoin(atom, osmomath.NewInt(1000))
-	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, osmomath.NewInt(10000))))
-	atomCommPoolID := s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(atom, osmomath.NewInt(10000)), sdk.NewCoin(communityPoolDenom, osmomath.NewInt(10000)))...)
+	swapInCoin := sdk.NewCoin(atom, oasismath.NewInt(1000))
+	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, oasismath.NewInt(10000))))
+	atomCommPoolID := s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(atom, oasismath.NewInt(10000)), sdk.NewCoin(communityPoolDenom, oasismath.NewInt(10000)))...)
 	atomBaseDenomPool := s.PrepareConcentratedPoolWithCoinsAndFullRangePosition(atom, baseDenom)
 
 	// Store cache context prior to swap so we can use it to calculate how much outToken we should expect after the epoch hook is called and taker fees are swapped.
 	cacheCtx, _ := s.Ctx.CacheContext()
 
-	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, osmomath.ZeroInt())
+	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 	expectedTakerFeeFromInput := swapInCoin.Amount.ToLegacyDec().Mul(poolManagerParams.TakerFeeParams.DefaultTakerFee)
 	expectedTakerFeeToCommunityPoolAmt := expectedTakerFeeFromInput.Mul(poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.CommunityPool).TruncateInt()
@@ -367,21 +367,21 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenue() {
 	expectedTakerFeeToCommunityPool := sdk.NewCoins(sdk.NewCoin(atom, expectedTakerFeeToCommunityPoolAmt))
 
 	// We swap taker fees to stakers to the base denom
-	baseDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomBaseDenomPool.GetId(), expectedTakerFeeToStakers[0], baseDenom, osmomath.ZeroInt())
+	baseDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomBaseDenomPool.GetId(), expectedTakerFeeToStakers[0], baseDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 	expectedTakerFeeToStakers = sdk.NewCoins(sdk.NewCoin(baseDenom, baseDenomAmt))
 
 	// We swap taker fees to community pool that are not whitelisted to the CommunityPoolDenomToSwapNonWhitelistedAssetsTo
-	communityPoolDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomCommPoolID, expectedTakerFeeToCommunityPool[0], communityPoolDenom, osmomath.ZeroInt())
+	communityPoolDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomCommPoolID, expectedTakerFeeToCommunityPool[0], communityPoolDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 	expectedTakerFeeToCommunityPool = sdk.NewCoins(sdk.NewCoin(communityPoolDenom, communityPoolDenomAmt))
 
 	// Charge txfee of 1000 uion
-	txFeeCharged := sdk.NewCoins(sdk.NewCoin(ion, osmomath.NewInt(1000)))
+	txFeeCharged := sdk.NewCoins(sdk.NewCoin(ion, oasismath.NewInt(1000)))
 	s.SetupTxFeeAnteHandlerAndChargeFee(s.clientCtx, sdk.NewDecCoins(sdk.NewInt64DecCoin(ion, 1000000)), 0, true, false, txFeeCharged)
 
 	// Pseudo collect cyclic arb profits
-	cyclicArbProfits := sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(9000)), sdk.NewCoin(atom, osmomath.NewInt(3000)))
+	cyclicArbProfits := sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(9000)), sdk.NewCoin(atom, oasismath.NewInt(3000)))
 	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, cyclicArbProfits[0].Denom, cyclicArbProfits[0].Amount)
 	s.Require().NoError(err)
 	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, cyclicArbProfits[1].Denom, cyclicArbProfits[1].Amount)
@@ -400,8 +400,8 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenue() {
 
 	// A second round of the same thing
 	// Swap on a pool to charge taker fee
-	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, osmomath.NewInt(10000))))
-	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, osmomath.ZeroInt())
+	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, oasismath.NewInt(10000))))
+	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 
 	// Charge txfee of 1000 uion

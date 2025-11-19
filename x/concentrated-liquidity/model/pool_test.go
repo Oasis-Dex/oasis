@@ -9,7 +9,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	clmath "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
@@ -26,21 +26,21 @@ const (
 )
 
 var (
-	DefaultSpotPrice        = osmomath.MustNewDecFromStr("0.2")
-	DefaultReverseSpotPrice = osmomath.NewDec(1).Quo(DefaultSpotPrice)
-	DefaultSqrtSpotPrice    = func() osmomath.BigDec {
-		sqrtPrice, _ := osmomath.MonotonicSqrt(DefaultSpotPrice)
-		return osmomath.BigDecFromDecMut(sqrtPrice)
+	DefaultSpotPrice        = oasismath.MustNewDecFromStr("0.2")
+	DefaultReverseSpotPrice = oasismath.NewDec(1).Quo(DefaultSpotPrice)
+	DefaultSqrtSpotPrice    = func() oasismath.BigDec {
+		sqrtPrice, _ := oasismath.MonotonicSqrt(DefaultSpotPrice)
+		return oasismath.BigDecFromDecMut(sqrtPrice)
 	}()
-	DefaultLiquidityAmt        = osmomath.MustNewDecFromStr("1517882343.751510418088349649")
+	DefaultLiquidityAmt        = oasismath.MustNewDecFromStr("1517882343.751510418088349649")
 	DefaultCurrTick      int64 = 310000
-	DefaultCurrPrice           = osmomath.NewDec(5000)
-	DefaultCurrSqrtPrice       = func() osmomath.BigDec {
-		sqrtPrice, _ := osmomath.MonotonicSqrt(DefaultCurrPrice)
-		return osmomath.BigDecFromDecMut(sqrtPrice)
+	DefaultCurrPrice           = oasismath.NewDec(5000)
+	DefaultCurrSqrtPrice       = func() oasismath.BigDec {
+		sqrtPrice, _ := oasismath.MonotonicSqrt(DefaultCurrPrice)
+		return oasismath.BigDecFromDecMut(sqrtPrice)
 	}() // 70.710678118654752440
 
-	DefaultSpreadFactor = osmomath.MustNewDecFromStr("0.01")
+	DefaultSpreadFactor = oasismath.MustNewDecFromStr("0.01")
 )
 
 type ConcentratedPoolTestSuite struct {
@@ -154,7 +154,7 @@ func (s *ConcentratedPoolTestSuite) TestSpotPrice() {
 	tests := []struct {
 		name              string
 		param             param
-		expectedSpotPrice osmomath.Dec
+		expectedSpotPrice oasismath.Dec
 		expectedErr       error
 	}{
 		{
@@ -179,7 +179,7 @@ func (s *ConcentratedPoolTestSuite) TestSpotPrice() {
 				baseDenom:  ETH,
 				quoteDenom: DAI,
 			},
-			expectedSpotPrice: osmomath.ZeroDec(),
+			expectedSpotPrice: oasismath.ZeroDec(),
 			expectedErr:       fmt.Errorf("quote asset denom (%s) is not in the pool", DAI),
 		},
 		{
@@ -188,7 +188,7 @@ func (s *ConcentratedPoolTestSuite) TestSpotPrice() {
 				baseDenom:  DAI,
 				quoteDenom: ETH,
 			},
-			expectedSpotPrice: osmomath.ZeroDec(),
+			expectedSpotPrice: oasismath.ZeroDec(),
 			expectedErr:       fmt.Errorf("base asset denom (%s) is not in the pool", DAI),
 		},
 	}
@@ -215,7 +215,7 @@ func (s *ConcentratedPoolTestSuite) TestSpotPrice() {
 				s.Require().NoError(err)
 
 				// We use elipson due to sqrt approximation
-				elipson := osmomath.MustNewDecFromStr("0.0000000000000001")
+				elipson := oasismath.MustNewDecFromStr("0.0000000000000001")
 				// TODO: truncation is acceptable temporary
 				// remove before https://github.com/osmosis-labs/osmosis/issues/5726 is complete
 				s.Require().True(spotPriceFromMethod.Dec().Sub(tc.expectedSpotPrice).Abs().LT(elipson))
@@ -230,17 +230,17 @@ func (s *ConcentratedPoolTestSuite) TestUpdateLiquidity() {
 		CurrentTickLiquidity: DefaultLiquidityAmt,
 	}
 
-	// Try updating the liquidity with a zero osmomath.Dec value.
-	mock_pool.UpdateLiquidity(osmomath.ZeroDec())
+	// Try updating the liquidity with a zero oasismath.Dec value.
+	mock_pool.UpdateLiquidity(oasismath.ZeroDec())
 
 	// Assert that the liquidity has not changed.
 	s.Require().Equal(DefaultLiquidityAmt, mock_pool.CurrentTickLiquidity)
 
 	// Try adding 10 to the pool liquidity.
-	mock_pool.UpdateLiquidity(osmomath.NewDec(10))
+	mock_pool.UpdateLiquidity(oasismath.NewDec(10))
 
 	// Assert that the liquidity has increased by 10.
-	s.Require().Equal(DefaultLiquidityAmt.Add(osmomath.NewDec(10)), mock_pool.CurrentTickLiquidity)
+	s.Require().Equal(DefaultLiquidityAmt.Add(oasismath.NewDec(10)), mock_pool.CurrentTickLiquidity)
 }
 
 func (s *ConcentratedPoolTestSuite) TestIsCurrentTickInRange() {
@@ -326,18 +326,18 @@ func (s *ConcentratedPoolTestSuite) TestApplySwap() {
 	s.Setup()
 
 	var (
-		negativeOne    = osmomath.NewBigDec(-1)
-		negativeOneDec = osmomath.OneDec().Neg()
+		negativeOne    = oasismath.NewBigDec(-1)
+		negativeOneDec = oasismath.OneDec().Neg()
 	)
 
 	tests := []struct {
 		name             string
-		currentLiquidity osmomath.Dec
+		currentLiquidity oasismath.Dec
 		currentTick      int64
-		currentSqrtPrice osmomath.BigDec
-		newLiquidity     osmomath.Dec
+		currentSqrtPrice oasismath.BigDec
+		newLiquidity     oasismath.Dec
 		newTick          int64
-		newSqrtPrice     osmomath.BigDec
+		newSqrtPrice     oasismath.BigDec
 		expectErr        error
 	}{
 		{
@@ -463,7 +463,7 @@ func (s *ConcentratedPoolTestSuite) TestNewConcentratedLiquidityPool() {
 		denom0       string
 		denom1       string
 		tickSpacing  uint64
-		spreadFactor osmomath.Dec
+		spreadFactor oasismath.Dec
 	}
 
 	tests := []struct {
@@ -496,7 +496,7 @@ func (s *ConcentratedPoolTestSuite) TestNewConcentratedLiquidityPool() {
 				denom0:       USDC,
 				denom1:       ETH,
 				tickSpacing:  DefaultTickSpacing,
-				spreadFactor: osmomath.ZeroDec(),
+				spreadFactor: oasismath.ZeroDec(),
 			},
 			expectedPoolId:      DefaultValidPoolID,
 			expectedDenom0:      USDC,
@@ -522,9 +522,9 @@ func (s *ConcentratedPoolTestSuite) TestNewConcentratedLiquidityPool() {
 				denom0:       ETH,
 				denom1:       USDC,
 				tickSpacing:  DefaultTickSpacing,
-				spreadFactor: osmomath.ZeroDec().Sub(osmomath.SmallestDec()),
+				spreadFactor: oasismath.ZeroDec().Sub(oasismath.SmallestDec()),
 			},
-			expectedErr: types.InvalidSpreadFactorError{ActualSpreadFactor: osmomath.ZeroDec().Sub(osmomath.SmallestDec())},
+			expectedErr: types.InvalidSpreadFactorError{ActualSpreadFactor: oasismath.ZeroDec().Sub(oasismath.SmallestDec())},
 		},
 		{
 			name: "Error: spread factor == 1",
@@ -533,9 +533,9 @@ func (s *ConcentratedPoolTestSuite) TestNewConcentratedLiquidityPool() {
 				denom0:       ETH,
 				denom1:       USDC,
 				tickSpacing:  DefaultTickSpacing,
-				spreadFactor: osmomath.OneDec(),
+				spreadFactor: oasismath.OneDec(),
 			},
-			expectedErr: types.InvalidSpreadFactorError{ActualSpreadFactor: osmomath.OneDec()},
+			expectedErr: types.InvalidSpreadFactorError{ActualSpreadFactor: oasismath.OneDec()},
 		},
 	}
 
@@ -568,13 +568,13 @@ func (s *ConcentratedPoolTestSuite) TestNewConcentratedLiquidityPool() {
 
 func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 	var (
-		tickToSqrtPrice = func(tick int64) osmomath.BigDec {
+		tickToSqrtPrice = func(tick int64) oasismath.BigDec {
 			sqrtPrice, err := clmath.TickToSqrtPrice(tick)
 			suite.Require().NoError(err)
 			return sqrtPrice
 		}
 
-		defaultLiquidityDelta = osmomath.NewDec(1000)
+		defaultLiquidityDelta = oasismath.NewDec(1000)
 
 		lowerTick            = int64(-99)
 		lowerSqrtPriceBigDec = tickToSqrtPrice(lowerTick)
@@ -590,12 +590,12 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 		currentTick                 int64
 		lowerTick                   int64
 		upperTick                   int64
-		liquidityDelta              osmomath.Dec
+		liquidityDelta              oasismath.Dec
 		shouldTestRoundingInvariant bool
 		expectError                 error
 
-		expectedAmount0 osmomath.Dec
-		expectedAmount1 osmomath.Dec
+		expectedAmount0 oasismath.Dec
+		expectedAmount1 oasismath.Dec
 	}{
 		"current in range, positive liquidity": {
 			currentTick:                 midtick,
@@ -623,7 +623,7 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 			liquidityDelta: defaultLiquidityDelta,
 
 			expectedAmount0: clmath.CalcAmount0Delta(defaultLiquidityDelta, midSqrtPriceBigDec, upperSqrtPriceBigDec, true).Dec(),
-			expectedAmount1: osmomath.ZeroDec(),
+			expectedAmount1: oasismath.ZeroDec(),
 		},
 		"current below range, negative liquidity": {
 			currentTick:    lowerTick,
@@ -632,7 +632,7 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 			liquidityDelta: defaultLiquidityDelta.Neg(),
 
 			expectedAmount0: clmath.CalcAmount0Delta(defaultLiquidityDelta.Neg(), midSqrtPriceBigDec, upperSqrtPriceBigDec, false).Dec(),
-			expectedAmount1: osmomath.ZeroDec(),
+			expectedAmount1: oasismath.ZeroDec(),
 		},
 		"current above range, positive liquidity": {
 			currentTick:    uppertick,
@@ -640,7 +640,7 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 			upperTick:      midtick,
 			liquidityDelta: defaultLiquidityDelta,
 
-			expectedAmount0: osmomath.ZeroDec(),
+			expectedAmount0: oasismath.ZeroDec(),
 			expectedAmount1: clmath.CalcAmount1Delta(defaultLiquidityDelta, lowerSqrtPriceBigDec, midSqrtPriceBigDec, true).Dec(),
 		},
 		"current above range, negative liquidity": {
@@ -649,7 +649,7 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 			upperTick:      midtick,
 			liquidityDelta: defaultLiquidityDelta.Neg(),
 
-			expectedAmount0: osmomath.ZeroDec(),
+			expectedAmount0: oasismath.ZeroDec(),
 			expectedAmount1: clmath.CalcAmount1Delta(defaultLiquidityDelta.Neg(), lowerSqrtPriceBigDec, midSqrtPriceBigDec, false).Dec(),
 		},
 
@@ -658,7 +658,7 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 			currentTick:    midtick,
 			lowerTick:      lowerTick,
 			upperTick:      uppertick,
-			liquidityDelta: osmomath.ZeroDec(),
+			liquidityDelta: oasismath.ZeroDec(),
 
 			expectError: types.ErrZeroLiquidity,
 		},
@@ -720,8 +720,8 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 				amt1Diff := actualAmount1.Sub(actualAmount1Neg.Neg())
 
 				// Difference is between 0 and 1 due to positive liquidity rounding up and negative liquidity performing math normally.
-				suite.Require().True(amt0Diff.IsPositive() && amt0Diff.LT(osmomath.OneDec()))
-				suite.Require().True(amt1Diff.IsPositive() && amt1Diff.LT(osmomath.OneDec()))
+				suite.Require().True(amt0Diff.IsPositive() && amt0Diff.LT(oasismath.OneDec()))
+				suite.Require().True(amt1Diff.IsPositive() && amt1Diff.LT(oasismath.OneDec()))
 			}
 		})
 	}
@@ -729,8 +729,8 @@ func (suite *ConcentratedPoolTestSuite) TestCalcActualAmounts() {
 
 func (suite *ConcentratedPoolTestSuite) TestUpdateLiquidityIfActivePosition() {
 	var (
-		defaultLiquidityDelta = osmomath.NewDec(1000)
-		defaultLiquidityAmt   = osmomath.NewDec(1000)
+		defaultLiquidityDelta = oasismath.NewDec(1000)
+		defaultLiquidityAmt   = oasismath.NewDec(1000)
 
 		lowerTick = int64(-99)
 		midtick   = int64(2)
@@ -741,7 +741,7 @@ func (suite *ConcentratedPoolTestSuite) TestUpdateLiquidityIfActivePosition() {
 		currentTick    int64
 		lowerTick      int64
 		upperTick      int64
-		liquidityDelta osmomath.Dec
+		liquidityDelta oasismath.Dec
 		expectError    error
 	}{
 		"current in range, positive liquidity": {
@@ -816,7 +816,7 @@ func (suite *ConcentratedPoolTestSuite) TestPoolSetMethods() {
 
 	tests := map[string]struct {
 		currentTick              int64
-		currentSqrtPrice         osmomath.BigDec
+		currentSqrtPrice         oasismath.BigDec
 		tickSpacing              uint64
 		lastLiquidityUpdateDelta time.Duration
 	}{

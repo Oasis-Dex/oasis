@@ -17,7 +17,7 @@ import (
 
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/app/keepers"
@@ -64,7 +64,7 @@ func dummyUpgrade(s *UpgradeTestSuite) {
 	s.Ctx = s.Ctx.WithHeaderInfo(header.Info{Height: dummyUpgradeHeight, Time: s.Ctx.BlockTime().Add(time.Second)}).WithBlockHeight(dummyUpgradeHeight)
 }
 
-func dummyTwapRecord(poolId uint64, t time.Time, asset0 string, asset1 string, sp0, accum0, accum1, geomAccum osmomath.Dec) types.TwapRecord { //nolint:unparam // asset1 always receives "usomo"
+func dummyTwapRecord(poolId uint64, t time.Time, asset0 string, asset1 string, sp0, accum0, accum1, geomAccum oasismath.Dec) types.TwapRecord { //nolint:unparam // asset1 always receives "usomo"
 	return types.TwapRecord{
 		PoolId:      poolId,
 		Time:        t,
@@ -72,7 +72,7 @@ func dummyTwapRecord(poolId uint64, t time.Time, asset0 string, asset1 string, s
 		Asset1Denom: asset1,
 
 		P0LastSpotPrice:             sp0,
-		P1LastSpotPrice:             osmomath.OneDec().Quo(sp0),
+		P1LastSpotPrice:             oasismath.OneDec().Quo(sp0),
 		P0ArithmeticTwapAccumulator: accum0,
 		P1ArithmeticTwapAccumulator: accum1,
 		GeometricTwapAccumulator:    geomAccum,
@@ -92,8 +92,8 @@ func assertEqual(s *UpgradeTestSuite, pre, post interface{}) {
 
 func (s *UpgradeTestSuite) TestUpgrade() {
 	// Allow 0.1% margin of error.
-	multiplicativeTolerance := osmomath.ErrTolerance{
-		MultiplicativeTolerance: osmomath.MustNewDecFromStr("0.001"),
+	multiplicativeTolerance := oasismath.ErrTolerance{
+		MultiplicativeTolerance: oasismath.MustNewDecFromStr("0.001"),
 	}
 
 	testCases := []struct {
@@ -121,17 +121,17 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 					// If LinkedClassicPool is specified, but it's smaller than the current pool ID,
 					// create dummy pools to fill the gap.
 					for lastPoolID+1 < poolID {
-						poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, osmomath.NewInt(10000000000)), sdk.NewCoin(assetPair.QuoteAsset, osmomath.NewInt(10000000000)))
+						poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, oasismath.NewInt(10000000000)), sdk.NewCoin(assetPair.QuoteAsset, oasismath.NewInt(10000000000)))
 						s.PrepareBalancerPoolWithCoins(poolCoins...)
 						lastPoolID++
 					}
 
 					// Now create the pool with the correct pool ID.
-					poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, osmomath.NewInt(10000000000)), sdk.NewCoin(assetPair.QuoteAsset, osmomath.NewInt(10000000000)))
+					poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, oasismath.NewInt(10000000000)), sdk.NewCoin(assetPair.QuoteAsset, oasismath.NewInt(10000000000)))
 					s.PrepareBalancerPoolWithCoins(poolCoins...)
 
 					// 0.1 OSMO used to get the respective base asset amount, 0.1 OSMO used to create the position
-					osmoIn := sdk.NewCoin(v17.OSMO, osmomath.NewInt(100000).MulRaw(2))
+					osmoIn := sdk.NewCoin(v17.OSMO, oasismath.NewInt(100000).MulRaw(2))
 
 					// Add the amount of osmo that will be used to the expectedCoinsUsedInUpgradeHandler.
 					expectedCoinsUsedInUpgradeHandler = expectedCoinsUsedInUpgradeHandler.Add(osmoIn)
@@ -152,43 +152,43 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 
 				existingPool := s.PrepareConcentratedPoolWithCoins("ibc/1480B8FD20AD5FCAE81EA87584D269547DD4D436843C1D20F15E00EB64743EF4", appparams.BaseCoinUnit)
 				existingPool2 := s.PrepareConcentratedPoolWithCoins("akash", appparams.BaseCoinUnit)
-				existingBalancerPoolId := s.PrepareBalancerPoolWithCoins(sdk.NewCoin("atom", osmomath.NewInt(10000000000)), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)))
+				existingBalancerPoolId := s.PrepareBalancerPoolWithCoins(sdk.NewCoin("atom", oasismath.NewInt(10000000000)), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)))
 
 				// create few TWAP records for the pools
-				t1 := dummyTwapRecord(existingPool.GetId(), time.Now().Add(-time.Hour*24), "ibc/1480B8FD20AD5FCAE81EA87584D269547DD4D436843C1D20F15E00EB64743EF4", appparams.BaseCoinUnit, osmomath.NewDec(10),
-					osmomath.OneDec().MulInt64(10*10),
-					osmomath.OneDec().MulInt64(3),
-					osmomath.ZeroDec())
+				t1 := dummyTwapRecord(existingPool.GetId(), time.Now().Add(-time.Hour*24), "ibc/1480B8FD20AD5FCAE81EA87584D269547DD4D436843C1D20F15E00EB64743EF4", appparams.BaseCoinUnit, oasismath.NewDec(10),
+					oasismath.OneDec().MulInt64(10*10),
+					oasismath.OneDec().MulInt64(3),
+					oasismath.ZeroDec())
 
-				t2 := dummyTwapRecord(existingPool.GetId(), time.Now().Add(-time.Hour*10), "ibc/1480B8FD20AD5FCAE81EA87584D269547DD4D436843C1D20F15E00EB64743EF4", appparams.BaseCoinUnit, osmomath.NewDec(30),
-					osmomath.OneDec().MulInt64(10*10+10),
-					osmomath.OneDec().MulInt64(5),
-					osmomath.ZeroDec())
+				t2 := dummyTwapRecord(existingPool.GetId(), time.Now().Add(-time.Hour*10), "ibc/1480B8FD20AD5FCAE81EA87584D269547DD4D436843C1D20F15E00EB64743EF4", appparams.BaseCoinUnit, oasismath.NewDec(30),
+					oasismath.OneDec().MulInt64(10*10+10),
+					oasismath.OneDec().MulInt64(5),
+					oasismath.ZeroDec())
 
-				t3 := dummyTwapRecord(existingPool.GetId(), time.Now().Add(-time.Hour), "ibc/1480B8FD20AD5FCAE81EA87584D269547DD4D436843C1D20F15E00EB64743EF4", appparams.BaseCoinUnit, osmomath.NewDec(20),
-					osmomath.OneDec().MulInt64(10*10+10*5),
-					osmomath.OneDec().MulInt64(10),
-					osmomath.ZeroDec())
+				t3 := dummyTwapRecord(existingPool.GetId(), time.Now().Add(-time.Hour), "ibc/1480B8FD20AD5FCAE81EA87584D269547DD4D436843C1D20F15E00EB64743EF4", appparams.BaseCoinUnit, oasismath.NewDec(20),
+					oasismath.OneDec().MulInt64(10*10+10*5),
+					oasismath.OneDec().MulInt64(10),
+					oasismath.ZeroDec())
 
-				t4 := dummyTwapRecord(existingPool2.GetId(), time.Now().Add(-time.Hour*24), "akash", appparams.BaseCoinUnit, osmomath.NewDec(10),
-					osmomath.OneDec().MulInt64(10*10*10),
-					osmomath.OneDec().MulInt64(5),
-					osmomath.ZeroDec())
+				t4 := dummyTwapRecord(existingPool2.GetId(), time.Now().Add(-time.Hour*24), "akash", appparams.BaseCoinUnit, oasismath.NewDec(10),
+					oasismath.OneDec().MulInt64(10*10*10),
+					oasismath.OneDec().MulInt64(5),
+					oasismath.ZeroDec())
 
-				t5 := dummyTwapRecord(existingPool2.GetId(), time.Now().Add(-time.Hour), "akash", appparams.BaseCoinUnit, osmomath.NewDec(20),
-					osmomath.OneDec().MulInt64(10),
-					osmomath.OneDec().MulInt64(2),
-					osmomath.ZeroDec())
+				t5 := dummyTwapRecord(existingPool2.GetId(), time.Now().Add(-time.Hour), "akash", appparams.BaseCoinUnit, oasismath.NewDec(20),
+					oasismath.OneDec().MulInt64(10),
+					oasismath.OneDec().MulInt64(2),
+					oasismath.ZeroDec())
 
-				t6 := dummyTwapRecord(existingBalancerPoolId, time.Now().Add(-time.Hour), "atom", appparams.BaseCoinUnit, osmomath.NewDec(10),
-					osmomath.OneDec().MulInt64(10),
-					osmomath.OneDec().MulInt64(10),
-					osmomath.ZeroDec())
+				t6 := dummyTwapRecord(existingBalancerPoolId, time.Now().Add(-time.Hour), "atom", appparams.BaseCoinUnit, oasismath.NewDec(10),
+					oasismath.OneDec().MulInt64(10),
+					oasismath.OneDec().MulInt64(10),
+					oasismath.ZeroDec())
 
-				t7 := dummyTwapRecord(existingBalancerPoolId, time.Now().Add(-time.Minute*20), "atom", appparams.BaseCoinUnit, osmomath.NewDec(50),
-					osmomath.OneDec().MulInt64(10*5),
-					osmomath.OneDec().MulInt64(5),
-					osmomath.ZeroDec())
+				t7 := dummyTwapRecord(existingBalancerPoolId, time.Now().Add(-time.Minute*20), "atom", appparams.BaseCoinUnit, oasismath.NewDec(50),
+					oasismath.OneDec().MulInt64(10*5),
+					oasismath.OneDec().MulInt64(5),
+					oasismath.ZeroDec())
 
 				// store TWAP records
 				s.App.TwapKeeper.StoreNewRecord(s.Ctx, t1)
@@ -346,11 +346,11 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 					// For testnet, we create a CL pool for ANY balancer pool.
 					// The only thing we use the assetPair list here for to select some pools to enable superfluid for.
 					for lastPoolID+1 < poolID {
-						poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, osmomath.NewInt(10000000000)), sdk.NewCoin(assetPair.QuoteAsset, osmomath.NewInt(10000000000)))
+						poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, oasismath.NewInt(10000000000)), sdk.NewCoin(assetPair.QuoteAsset, oasismath.NewInt(10000000000)))
 						s.PrepareBalancerPoolWithCoins(poolCoins...)
 
 						// 0.1 OSMO used to get the respective base asset amount, 0.1 OSMO used to create the position
-						osmoIn := sdk.NewCoin(v17.OSMO, osmomath.NewInt(100000).MulRaw(2))
+						osmoIn := sdk.NewCoin(v17.OSMO, oasismath.NewInt(100000).MulRaw(2))
 
 						// Add the amount of osmo that will be used to the expectedCoinsUsedInUpgradeHandler.
 						expectedCoinsUsedInUpgradeHandler = expectedCoinsUsedInUpgradeHandler.Add(osmoIn)

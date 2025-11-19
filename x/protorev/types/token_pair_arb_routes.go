@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // Creates a new TokenPairArbRoutes object
@@ -54,7 +54,7 @@ func (tp *TokenPairArbRoutes) Validate() error {
 
 	// Iterate through all of the possible routes for this pool
 	for _, route := range tp.ArbRoutes {
-		if route.StepSize.IsNil() || route.StepSize.LT(osmomath.OneInt()) {
+		if route.StepSize.IsNil() || route.StepSize.LT(oasismath.OneInt()) {
 			return errors.New("step size must be greater than 0")
 		}
 

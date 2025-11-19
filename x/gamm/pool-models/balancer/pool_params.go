@@ -3,11 +3,11 @@ package balancer
 import (
 	"errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
 
-func NewPoolParams(spreadFactor, exitFee osmomath.Dec, params *SmoothWeightChangeParams) PoolParams {
+func NewPoolParams(spreadFactor, exitFee oasismath.Dec, params *SmoothWeightChangeParams) PoolParams {
 	return PoolParams{
 		SwapFee:                  spreadFactor,
 		ExitFee:                  exitFee,
@@ -20,7 +20,7 @@ func (params PoolParams) Validate(poolWeights []PoolAsset) error {
 		return types.ErrNegativeExitFee
 	}
 
-	if params.ExitFee.GTE(osmomath.OneDec()) {
+	if params.ExitFee.GTE(oasismath.OneDec()) {
 		return types.ErrTooMuchExitFee
 	}
 
@@ -28,7 +28,7 @@ func (params PoolParams) Validate(poolWeights []PoolAsset) error {
 		return types.ErrNegativeSpreadFactor
 	}
 
-	if params.SwapFee.GTE(osmomath.OneDec()) {
+	if params.SwapFee.GTE(oasismath.OneDec()) {
 		return types.ErrTooMuchSpreadFactor
 	}
 
@@ -68,10 +68,10 @@ func (params PoolParams) Validate(poolWeights []PoolAsset) error {
 	return nil
 }
 
-func (params PoolParams) GetPoolSpreadFactor() osmomath.Dec {
+func (params PoolParams) GetPoolSpreadFactor() oasismath.Dec {
 	return params.SwapFee
 }
 
-func (params PoolParams) GetPoolExitFee() osmomath.Dec {
+func (params PoolParams) GetPoolExitFee() oasismath.Dec {
 	return params.ExitFee
 }

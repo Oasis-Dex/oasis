@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
@@ -28,11 +28,11 @@ type positionFields struct {
 	lowerTick  int64
 	upperTick  int64
 	positionId uint64
-	liquidity  osmomath.Dec
+	liquidity  oasismath.Dec
 }
 
 var (
-	oneEth      = sdk.NewDecCoin(ETH, osmomath.OneInt())
+	oneEth      = sdk.NewDecCoin(ETH, oasismath.OneInt())
 	oneEthCoins = sdk.NewDecCoins(oneEth)
 	onlyUSDC    = [][]string{{USDC}, {USDC}, {USDC}, {USDC}}
 	onlyETH     = [][]string{{ETH}, {ETH}, {ETH}, {ETH}}
@@ -126,7 +126,7 @@ func (s *KeeperTestSuite) TestInitOrUpdatePositionSpreadRewardAccumulator() {
 		return posFields
 	}
 
-	withLiquidity := func(posFields positionFields, liquidity osmomath.Dec) positionFields {
+	withLiquidity := func(posFields positionFields, liquidity oasismath.Dec) positionFields {
 		posFields.liquidity = liquidity
 		return posFields
 	}
@@ -138,7 +138,7 @@ func (s *KeeperTestSuite) TestInitOrUpdatePositionSpreadRewardAccumulator() {
 		name           string
 		positionFields positionFields
 
-		expectedLiquidity osmomath.Dec
+		expectedLiquidity oasismath.Dec
 		expectedError     error
 	}
 	tests := []initSpreadRewardAccumTest{
@@ -258,9 +258,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 		expectedError                     bool
 	}
 
-	defaultAccumCoins := sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))).MulDecTruncate(cl.PerUnitLiqScalingFactor)
+	defaultAccumCoins := sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))).MulDecTruncate(cl.PerUnitLiqScalingFactor)
 	defaultPoolId := uint64(1)
-	defaultInitialLiquidity := osmomath.OneDec()
+	defaultInitialLiquidity := oasismath.OneDec()
 
 	defaultUpperTickIndex := int64(5)
 	defaultLowerTickIndex := int64(3)
@@ -279,9 +279,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          0,
 			upperTick:                          1,
 			currentTick:                        2,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -290,9 +290,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          0,
 			upperTick:                          2,
 			currentTick:                        3,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -301,9 +301,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          0,
 			upperTick:                          1,
 			currentTick:                        0,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -312,9 +312,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          1,
 			upperTick:                          2,
 			currentTick:                        0,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -323,9 +323,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          0,
 			upperTick:                          1,
 			currentTick:                        1,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -339,9 +339,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          0,
 			upperTick:                          1,
 			currentTick:                        0,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -350,9 +350,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          0,
 			upperTick:                          1,
 			currentTick:                        1,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -361,9 +361,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          0,
 			upperTick:                          1,
 			currentTick:                        -1,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -372,9 +372,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          -1,
 			upperTick:                          1,
 			currentTick:                        0,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -383,9 +383,9 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 			lowerTick:                          -1,
 			upperTick:                          1,
 			currentTick:                        2,
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, osmomath.NewInt(10)),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			globalSpreadRewardGrowth:           sdk.NewDecCoin(ETH, oasismath.NewInt(10)),
 			expectedSpreadRewardGrowthOutside:  defaultAccumCoins,
 			expectedError:                      false,
 		},
@@ -431,8 +431,8 @@ func (s *KeeperTestSuite) TestGetSpreadRewardGrowthOutside() {
 }
 
 func (s *KeeperTestSuite) TestCalculateSpreadRewardGrowth() {
-	defaultGeeFrowthGlobal := sdk.NewDecCoins(sdk.NewDecCoin(appparams.BaseCoinUnit, osmomath.NewInt(10)))
-	defaultGeeFrowthOutside := sdk.NewDecCoins(sdk.NewDecCoin(appparams.BaseCoinUnit, osmomath.NewInt(3)))
+	defaultGeeFrowthGlobal := sdk.NewDecCoins(sdk.NewDecCoin(appparams.BaseCoinUnit, oasismath.NewInt(10)))
+	defaultGeeFrowthOutside := sdk.NewDecCoins(sdk.NewDecCoin(appparams.BaseCoinUnit, oasismath.NewInt(3)))
 
 	defaultSmallerTargetTick := int64(1)
 	defaultCurrentTick := int64(2)
@@ -508,8 +508,8 @@ func (s *KeeperTestSuite) TestGetInitialSpreadRewardGrowthOppositeDirectionOfLas
 }
 
 func (s *KeeperTestSuite) TestGetInitialSpreadRewardGrowthOppositeDirectionOfLastTraversalForTick() {
-	sqrtPrice := osmomath.MustMonotonicSqrt(DefaultAmt1.ToLegacyDec().Quo(DefaultAmt0.ToLegacyDec()))
-	initialPoolTick, err := clmath.SqrtPriceToTickRoundDownSpacing(osmomath.BigDecFromDec(sqrtPrice), DefaultTickSpacing)
+	sqrtPrice := oasismath.MustMonotonicSqrt(DefaultAmt1.ToLegacyDec().Quo(DefaultAmt0.ToLegacyDec()))
+	initialPoolTick, err := clmath.SqrtPriceToTickRoundDownSpacing(oasismath.BigDecFromDec(sqrtPrice), DefaultTickSpacing)
 	s.Require().NoError(err)
 	initialGlobalSpreadRewardGrowth := oneEth
 
@@ -558,7 +558,7 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 	tests := map[string]struct {
 		// setup parameters.
-		initialLiquidity                   osmomath.Dec
+		initialLiquidity                   oasismath.Dec
 		lowerTickSpreadRewardGrowthOutside sdk.DecCoins
 		upperTickSpreadRewardGrowthOutside sdk.DecCoins
 		globalSpreadRewardGrowth           sdk.DecCoins
@@ -582,12 +582,12 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 		// Since we track spread rewards accrued below a tick, upper tick is updated
 		// while lower tick is zero.
 		"single swap left -> right: 2 ticks, one share, current tick > upper tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -596,15 +596,15 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 			currentTick: 2,
 
-			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(10))),
+			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap left -> right: 3 ticks, two shares, current tick > upper tick": {
-			initialLiquidity: osmomath.NewDec(2),
+			initialLiquidity: oasismath.NewDec(2),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -613,15 +613,15 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 			currentTick: 3,
 
-			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(20))),
+			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(20))),
 		},
 		"single swap left -> right: 3 ticks, two shares, current tick is in between lower and upper tick": {
-			initialLiquidity: osmomath.NewDec(2),
+			initialLiquidity: oasismath.NewDec(2),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -630,15 +630,15 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 			currentTick: 1,
 
-			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(20))),
+			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(20))),
 		},
 		"single swap left -> right: 2 ticks, one share, current tick == upper tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -647,7 +647,7 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 			currentTick: 1,
 
-			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(10))),
+			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(10))),
 		},
 
 		// imagine single swap over entire position
@@ -656,13 +656,13 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 		// Since we track spread rewards accrued below a tick, both upper and lower position
 		// ticks are zero
 		"single swap right -> left: 2 ticks, one share, current tick == lower tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
 			// lower tick accumulator is not updated yet.
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -671,16 +671,16 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 			currentTick: 0,
 
-			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(10))),
+			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap right -> left: 2 ticks, one share, current tick < lower tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
 			// lower tick accumulator updated when crossed.
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -689,15 +689,15 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 			currentTick: -1,
 
-			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(10))),
+			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap right -> left: 2 ticks, two shares, current tick is in between lower and upper tick": {
-			initialLiquidity: osmomath.NewDec(2),
+			initialLiquidity: oasismath.NewDec(2),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -706,19 +706,19 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 
 			currentTick: 1,
 
-			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(20))),
+			expectedSpreadRewardsClaimed: sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(20))),
 		},
 
 		// imagine swap occurring outside of the position
 		// As a result, lower and upper ticks are not updated.
 		"swap occurs above the position, current tick > upper tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
 			// none are updated.
 			lowerTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 			upperTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -730,13 +730,13 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 			expectedSpreadRewardsClaimed: sdk.NewCoins(),
 		},
 		"swap occurs below the position, current tick < lower tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
 			// none are updated.
 			lowerTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 			upperTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   -10,
@@ -751,12 +751,12 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 		// error cases.
 
 		"position does not exist": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       ownerWithValidPosition,
 			lowerTick:                   0,
@@ -768,12 +768,12 @@ func (s *KeeperTestSuite) TestQueryAndCollectSpreadRewards() {
 			expectedError: types.PositionIdNotFoundError{PositionId: 2},
 		},
 		"non owner attempts to collect": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			owner:                       s.TestAccs[1], // different owner from the one who initialized the position.
 			lowerTick:                   0,
@@ -876,11 +876,11 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 	tests := map[string]struct {
 		// setup parameters.
-		initialLiquidity                   osmomath.Dec
+		initialLiquidity                   oasismath.Dec
 		lowerTickSpreadRewardGrowthOutside sdk.DecCoins
 		upperTickSpreadRewardGrowthOutside sdk.DecCoins
 		globalSpreadRewardGrowth           sdk.DecCoins
-		expectedReinvestedDustAmount       osmomath.Dec
+		expectedReinvestedDustAmount       oasismath.Dec
 		currentTick                        int64
 		isInvalidPoolIdGiven               bool
 
@@ -894,12 +894,12 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 		expectedError          error
 	}{
 		"single swap left -> right: 2 ticks, one share, current tick > upper tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           1,
@@ -907,15 +907,15 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 			currentTick: 2,
 
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap left -> right: 3 ticks, two shares, current tick > upper tick": {
-			initialLiquidity: osmomath.NewDec(2),
+			initialLiquidity: oasismath.NewDec(2),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           2,
@@ -923,15 +923,15 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 			currentTick: 3,
 
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap left -> right: 3 ticks, two shares, current tick in between lower and upper tick": {
-			initialLiquidity: osmomath.NewDec(2),
+			initialLiquidity: oasismath.NewDec(2),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           2,
@@ -939,15 +939,15 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 			currentTick: 1,
 
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap left -> right: 2 ticks, one share, current tick == upper tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           1,
@@ -955,16 +955,16 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 			currentTick: 1,
 
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap right -> left: 2 ticks, one share, current tick == lower tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
 			// lower tick accumulator is not updated yet.
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           1,
@@ -972,15 +972,15 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 			currentTick: 0,
 
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap right -> left: 2 ticks, one share, current tick < lower tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           1,
@@ -988,15 +988,15 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 			currentTick: -1,
 
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 		},
 		"single swap right -> left: 2 ticks, two shares, current tick in between lower and upper tick": {
-			initialLiquidity: osmomath.NewDec(2),
+			initialLiquidity: oasismath.NewDec(2),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           2,
@@ -1004,15 +1004,15 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 			currentTick: 1,
 
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 		},
 		"dust: single swap right -> left: 2 ticks, two shares, current tick in between lower and upper tick": {
-			initialLiquidity: osmomath.NewDec(2),
+			initialLiquidity: oasismath.NewDec(2),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoinFromDec(ETH, osmomath.MustNewDecFromStr("3.3"))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoinFromDec(ETH, oasismath.MustNewDecFromStr("3.3"))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           2,
@@ -1021,17 +1021,17 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 			currentTick: 1,
 
 			// expected = global - below lower - above upper = 10 - 3.3 = 6.7
-			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoinFromDec(ETH, osmomath.MustNewDecFromStr("6.7"))),
+			expectedInitAccumValue: sdk.NewDecCoins(sdk.NewDecCoinFromDec(ETH, oasismath.MustNewDecFromStr("6.7"))),
 			// we no longer reinvest dust, so we expect this to be thrown out
-			expectedReinvestedDustAmount: osmomath.ZeroDec(),
+			expectedReinvestedDustAmount: oasismath.ZeroDec(),
 		},
 		"swap occurs above the position, current tick > upper tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
 			lowerTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 			upperTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           1,
@@ -1042,12 +1042,12 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 			expectedInitAccumValue: sdk.DecCoins(nil),
 		},
 		"swap occurs below the position, current tick < lower tick": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
 			lowerTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 			upperTickSpreadRewardGrowthOutside: cl.EmptyCoins,
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           -10,
 			upperTick:           -4,
@@ -1060,12 +1060,12 @@ func (s *KeeperTestSuite) TestPrepareClaimableSpreadRewards() {
 
 		// error cases.
 		"position does not exist": {
-			initialLiquidity: osmomath.OneDec(),
+			initialLiquidity: oasismath.OneDec(),
 
-			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(0))),
-			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			lowerTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(0))),
+			upperTickSpreadRewardGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
-			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, osmomath.NewInt(10))),
+			globalSpreadRewardGrowth: sdk.NewDecCoins(sdk.NewDecCoin(ETH, oasismath.NewInt(10))),
 
 			lowerTick:           0,
 			upperTick:           1,
@@ -1298,7 +1298,7 @@ func (s *KeeperTestSuite) TestUpdatePosValueToInitValuePlusGrowthOutside() {
 			positionKey := validPositionKey
 
 			// Initialize position accumulator.
-			err = poolSpreadRewardAccumulator.NewPosition(positionKey, osmomath.OneDec(), nil)
+			err = poolSpreadRewardAccumulator.NewPosition(positionKey, oasismath.OneDec(), nil)
 			s.Require().NoError(err)
 
 			// Record the initial position accumulator value.
@@ -1356,7 +1356,7 @@ func (s *KeeperTestSuite) TestFunctional_SpreadRewards_Swaps() {
 	s.TestAccs = apptesting.CreateRandomAccounts(positions.numAccounts)
 
 	// Create a default CL pool, but with a 0.3 percent spread factor.
-	clPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, osmomath.MustNewDecFromStr("0.002"))
+	clPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, oasismath.MustNewDecFromStr("0.002"))
 
 	positionIds := make([][]uint64, 4)
 	// Setup full range position across all four accounts
@@ -1422,23 +1422,23 @@ func (s *KeeperTestSuite) TestFunctional_SpreadRewards_LP() {
 	)
 
 	// Create pool with 0.2% spread factor.
-	pool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, osmomath.MustNewDecFromStr("0.002"))
+	pool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, oasismath.MustNewDecFromStr("0.002"))
 	fundCoins := sdk.NewCoins(sdk.NewCoin(ETH, DefaultAmt0.MulRaw(2)), sdk.NewCoin(USDC, DefaultAmt1.MulRaw(2)))
 	s.FundAcc(owner, fundCoins)
 
 	// Errors since no position.
-	_, _, _, err := s.App.ConcentratedLiquidityKeeper.SwapOutAmtGivenIn(s.Ctx, owner, pool, sdk.NewCoin(ETH, osmomath.OneInt()), USDC, pool.GetSpreadFactor(s.Ctx), types.MaxSpotPriceBigDec)
+	_, _, _, err := s.App.ConcentratedLiquidityKeeper.SwapOutAmtGivenIn(s.Ctx, owner, pool, sdk.NewCoin(ETH, oasismath.OneInt()), USDC, pool.GetSpreadFactor(s.Ctx), types.MaxSpotPriceBigDec)
 	s.Require().Error(err)
 
 	// Create position in the default range 1.
-	positionDataOne, err := concentratedLiquidityKeeper.CreatePosition(ctx, pool.GetId(), owner, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
+	positionDataOne, err := concentratedLiquidityKeeper.CreatePosition(ctx, pool.GetId(), owner, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
 	s.Require().NoError(err)
 
 	// Swap once.
 	ticksActivatedAfterEachSwap, totalSpreadRewardsExpected, _, _ := s.swapAndTrackXTimesInARow(pool.GetId(), DefaultCoin1, ETH, types.MaxSpotPriceBigDec, 1)
 
 	// Withdraw half.
-	halfLiquidity := positionDataOne.Liquidity.Mul(osmomath.NewDecWithPrec(5, 1))
+	halfLiquidity := positionDataOne.Liquidity.Mul(oasismath.NewDecWithPrec(5, 1))
 	_, _, err = concentratedLiquidityKeeper.WithdrawPosition(ctx, owner, positionDataOne.ID, halfLiquidity)
 	s.Require().NoError(err)
 
@@ -1455,7 +1455,7 @@ func (s *KeeperTestSuite) TestFunctional_SpreadRewards_LP() {
 	s.validatePositionSpreadRewardGrowth(pool.GetId(), positionDataOne.ID, cl.EmptyCoins)
 
 	// Create position in the default range 2.
-	positionDataTwo, err := concentratedLiquidityKeeper.CreatePosition(ctx, pool.GetId(), owner, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
+	positionDataTwo, err := concentratedLiquidityKeeper.CreatePosition(ctx, pool.GetId(), owner, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
 	s.Require().NoError(err)
 	fullLiquidity := positionDataTwo.Liquidity
 
@@ -1484,7 +1484,7 @@ func (s *KeeperTestSuite) TestFunctional_SpreadRewards_LP() {
 	s.Require().Equal(expectesSpreadRewardsCollected.String(), spreadRewardsCollected.AmountOf(ETH).String())
 
 	// Create position in the default range 3.
-	positionDataThree, err := concentratedLiquidityKeeper.CreatePosition(ctx, pool.GetId(), owner, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
+	positionDataThree, err := concentratedLiquidityKeeper.CreatePosition(ctx, pool.GetId(), owner, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
 	s.Require().NoError(err)
 
 	collectedThree, err := s.App.ConcentratedLiquidityKeeper.CollectSpreadRewards(ctx, owner, positionDataThree.ID)
@@ -1518,9 +1518,9 @@ func (s *KeeperTestSuite) CollectAndAssertSpreadRewards(ctx sdk.Context, poolId 
 	}
 
 	// Define error tolerance
-	var errTolerance osmomath.ErrTolerance
-	errTolerance.AdditiveTolerance = osmomath.NewDec(10)
-	errTolerance.RoundingDir = osmomath.RoundDown
+	var errTolerance oasismath.ErrTolerance
+	errTolerance.AdditiveTolerance = oasismath.NewDec(10)
+	errTolerance.RoundingDir = oasismath.RoundDown
 
 	// Check that the total spread rewards collected is equal to the total spread rewards (within a tolerance)
 	for _, coin := range totalSpreadRewardsCollected {
@@ -1545,7 +1545,7 @@ func (s *KeeperTestSuite) tickStatusInvariance(ticksActivatedAfterEachSwap [][]i
 		if positionWasActive {
 			// If the position was active, check that the spread rewards collected are non-zero
 			if expectedSpreadRewardDenoms[i] != NoUSDCExpected && expectedSpreadRewardDenoms[i] != NoETHExpected {
-				s.Require().True(coins.AmountOf(expectedSpreadRewardDenoms[i]).GT(osmomath.ZeroInt()), "denom: %s", expectedSpreadRewardDenoms[i])
+				s.Require().True(coins.AmountOf(expectedSpreadRewardDenoms[i]).GT(oasismath.ZeroInt()), "denom: %s", expectedSpreadRewardDenoms[i])
 			}
 		} else {
 			// If the position was not active, check that the spread rewards collected are zero
@@ -1556,21 +1556,21 @@ func (s *KeeperTestSuite) tickStatusInvariance(ticksActivatedAfterEachSwap [][]i
 
 // swapAndTrackXTimesInARow performs `numSwaps` swaps and tracks the tick activated after each swap.
 // It also returns the total spread rewards collected, the total token in, and the total token out.
-func (s *KeeperTestSuite) swapAndTrackXTimesInARow(poolId uint64, coinIn sdk.Coin, coinOutDenom string, priceLimit osmomath.BigDec, numSwaps int) (ticksActivatedAfterEachSwap []int64, totalSpreadRewards sdk.Coins, totalTokenIn sdk.Coin, totalTokenOut sdk.Coin) {
+func (s *KeeperTestSuite) swapAndTrackXTimesInARow(poolId uint64, coinIn sdk.Coin, coinOutDenom string, priceLimit oasismath.BigDec, numSwaps int) (ticksActivatedAfterEachSwap []int64, totalSpreadRewards sdk.Coins, totalTokenIn sdk.Coin, totalTokenOut sdk.Coin) {
 	// Retrieve pool
 	clPool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
 	// Determine amount needed to fulfill swap numSwaps times and fund account that much
-	amountNeededForSwap := coinIn.Amount.Mul(osmomath.NewInt(int64(numSwaps)))
+	amountNeededForSwap := coinIn.Amount.Mul(oasismath.NewInt(int64(numSwaps)))
 	swapCoin := sdk.NewCoin(coinIn.Denom, amountNeededForSwap)
 	s.FundAcc(s.TestAccs[4], sdk.NewCoins(swapCoin))
 
 	ticksActivatedAfterEachSwap = append(ticksActivatedAfterEachSwap, clPool.GetCurrentTick())
-	totalSpreadRewards = sdk.NewCoins(sdk.NewCoin(USDC, osmomath.ZeroInt()), sdk.NewCoin(ETH, osmomath.ZeroInt()))
+	totalSpreadRewards = sdk.NewCoins(sdk.NewCoin(USDC, oasismath.ZeroInt()), sdk.NewCoin(ETH, oasismath.ZeroInt()))
 	// Swap numSwaps times, recording the tick activated after and swap and spread rewards we expect to collect based on the amount in
-	totalTokenIn = sdk.NewCoin(coinIn.Denom, osmomath.ZeroInt())
-	totalTokenOut = sdk.NewCoin(coinOutDenom, osmomath.ZeroInt())
+	totalTokenIn = sdk.NewCoin(coinIn.Denom, oasismath.ZeroInt())
+	totalTokenOut = sdk.NewCoin(coinOutDenom, oasismath.ZeroInt())
 	for i := 0; i < numSwaps; i++ {
 		coinIn, coinOut, _, err := s.App.ConcentratedLiquidityKeeper.SwapOutAmtGivenIn(s.Ctx, s.TestAccs[4], clPool, coinIn, coinOutDenom, clPool.GetSpreadFactor(s.Ctx), priceLimit)
 		s.Require().NoError(err)
@@ -1597,21 +1597,21 @@ func (s *KeeperTestSuite) collectSpreadRewardsAndCheckInvariance(ctx sdk.Context
 func (s *KeeperTestSuite) TestScaleDownSpreadRewardAmount() {
 	tests := []struct {
 		name            string
-		incentiveAmount osmomath.Int
-		scalingFactor   osmomath.Dec
-		expectedAmount  osmomath.Int
+		incentiveAmount oasismath.Int
+		scalingFactor   oasismath.Dec
+		expectedAmount  oasismath.Int
 	}{
 		{
 			name:            "PerUnitLiqScalingFactor with no remainder",
-			incentiveAmount: osmomath.MustNewDecFromStr("123456789").Mul(apptesting.PerUnitLiqScalingFactor).TruncateInt(),
+			incentiveAmount: oasismath.MustNewDecFromStr("123456789").Mul(apptesting.PerUnitLiqScalingFactor).TruncateInt(),
 			scalingFactor:   apptesting.PerUnitLiqScalingFactor,
-			expectedAmount:  osmomath.NewInt(123456789),
+			expectedAmount:  oasismath.NewInt(123456789),
 		},
 		{
 			name:            "PerUnitLiqScalingFactor with remainder",
-			incentiveAmount: osmomath.MustNewDecFromStr("123456789.123456789123456789").Mul(apptesting.PerUnitLiqScalingFactor).TruncateInt(),
+			incentiveAmount: oasismath.MustNewDecFromStr("123456789.123456789123456789").Mul(apptesting.PerUnitLiqScalingFactor).TruncateInt(),
 			scalingFactor:   apptesting.PerUnitLiqScalingFactor,
-			expectedAmount:  osmomath.NewInt(123456789),
+			expectedAmount:  oasismath.NewInt(123456789),
 		},
 	}
 

@@ -12,7 +12,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/telemetry"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -22,15 +22,15 @@ import (
 )
 
 var (
-	millisecondsInSecDec = osmomath.NewDec(1000)
-	zeroInt              = osmomath.ZeroInt()
+	millisecondsInSecDec = oasismath.NewDec(1000)
+	zeroInt              = oasismath.ZeroInt()
 )
 
 // DistributionValueCache is a cache for when we calculate the minimum value
 // an underlying token must be to be distributed.
 type DistributionValueCache struct {
 	minDistrValue      sdk.Coin
-	denomToMinValueMap map[string]osmomath.Int
+	denomToMinValueMap map[string]oasismath.Int
 }
 
 // AllocateAcrossGauges for every gauge in the input, it updates the weights according to the splitting
@@ -670,13 +670,13 @@ func (k Keeper) distributeInternal(
 		// is supposed to distribute over that epoch.
 		for _, remainCoin := range remainCoins {
 			// remaining coin amount per epoch.
-			remainAmountPerEpoch := remainCoin.Amount.Quo(osmomath.NewIntFromUint64(remainEpochs))
+			remainAmountPerEpoch := remainCoin.Amount.Quo(oasismath.NewIntFromUint64(remainEpochs))
 			remainCoinPerEpoch := sdk.NewCoin(remainCoin.Denom, remainAmountPerEpoch)
 
 			// emissionRate calculates amount of tokens to emit per second
 			// for ex: 10000uosmo to be distributed over 1day epoch will be 1000 tokens ÷ 86,400 seconds ≈ 0.01157 tokens per second (truncated)
 			// Note: reason why we do millisecond conversion is because floats are non-deterministic.
-			emissionRate := osmomath.NewDecFromInt(remainAmountPerEpoch).QuoTruncateMut(osmomath.NewDec(currentEpoch.Duration.Milliseconds()).QuoMut(millisecondsInSecDec))
+			emissionRate := oasismath.NewDecFromInt(remainAmountPerEpoch).QuoTruncateMut(oasismath.NewDec(currentEpoch.Duration.Milliseconds()).QuoMut(millisecondsInSecDec))
 
 			ctx.Logger().Info("distributeInternal, CreateIncentiveRecord NoLock gauge", "module", types.ModuleName, "gaugeId", gauge.Id, "poolId", pool.GetId(), "remainCoinPerEpoch", remainCoinPerEpoch, "height", ctx.BlockHeight())
 			_, err := k.clk.CreateIncentive(ctx,
@@ -759,7 +759,7 @@ func (k Keeper) distributeInternal(
 							return nil, err
 						}
 
-						minTokenRequiredForDistr, err := swapModule.CalcOutAmtGivenIn(ctx, pool, minValueForDistr, coin.Denom, osmomath.ZeroDec())
+						minTokenRequiredForDistr, err := swapModule.CalcOutAmtGivenIn(ctx, pool, minValueForDistr, coin.Denom, oasismath.ZeroDec())
 						if err != nil {
 							return nil, err
 						}
@@ -832,7 +832,7 @@ func (k Keeper) skipSpamGaugeDistribute(ctx sdk.Context, locks []*lockuptypes.Pe
 	}
 
 	// Remove some spam gauges that are not worth distributing. (We ignore the denom stake because of tests.)
-	if remainCoins.Len() == 1 && remainCoins[0].Amount.LTE(osmomath.NewInt(100)) && remainCoins[0].Denom != "stake" {
+	if remainCoins.Len() == 1 && remainCoins[0].Amount.LTE(oasismath.NewInt(100)) && remainCoins[0].Denom != "stake" {
 		ctx.Logger().Debug(fmt.Sprintf("gauge debug, this gauge is perceived spam, skipping %d", gauge.Id))
 		err := k.updateGaugePostDistribute(ctx, gauge, totalDistrCoins)
 		return true, totalDistrCoins, err
@@ -842,7 +842,7 @@ func (k Keeper) skipSpamGaugeDistribute(ctx sdk.Context, locks []*lockuptypes.Pe
 
 // faster coins.AmountOf if we know that coins must contain the denom.
 // returns a new big int that can be mutated.
-func guaranteedNonzeroCoinAmountOf(coins sdk.Coins, denom string) osmomath.Int {
+func guaranteedNonzeroCoinAmountOf(coins sdk.Coins, denom string) oasismath.Int {
 	if coins.Len() == 1 {
 		return coins[0].Amount
 	}
@@ -928,7 +928,7 @@ func (k Keeper) Distribute(ctx sdk.Context, gauges []types.Gauge) (sdk.Coins, er
 	// purpose of determining if we should distribute the token or not.
 	minDistrValueCache := &DistributionValueCache{
 		minDistrValue:      k.GetParams(ctx).MinValueForDistribution,
-		denomToMinValueMap: make(map[string]osmomath.Int),
+		denomToMinValueMap: make(map[string]oasismath.Int),
 	}
 
 	for _, gauge := range gauges {

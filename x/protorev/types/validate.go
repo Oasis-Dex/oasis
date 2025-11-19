@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // ---------------------- BaseDenom Validation ---------------------- //
@@ -16,7 +16,7 @@ func (base *BaseDenom) Validate() error {
 		return errors.New("base denom cannot be empty")
 	}
 
-	if base.StepSize.IsNil() || base.StepSize.LT(osmomath.OneInt()) {
+	if base.StepSize.IsNil() || base.StepSize.LT(oasismath.OneInt()) {
 		return errors.New("step size must be greater than 0")
 	}
 

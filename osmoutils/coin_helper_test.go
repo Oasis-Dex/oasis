@@ -7,21 +7,21 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 )
 
 var (
 	emptyCoins      = sdk.DecCoins(nil)
-	fiftyFoo        = sdk.NewDecCoin("foo", osmomath.NewInt(50))
-	fiftyBar        = sdk.NewDecCoin("bar", osmomath.NewInt(50))
-	hundredFoo      = sdk.NewDecCoin("foo", osmomath.NewInt(100))
-	hundredBar      = sdk.NewDecCoin("bar", osmomath.NewInt(100))
-	hundredFiftyFoo = sdk.NewDecCoin("foo", osmomath.NewInt(150))
-	hundredFiftyBar = sdk.NewDecCoin("bar", osmomath.NewInt(150))
-	twoHundredFoo   = sdk.NewDecCoin("foo", osmomath.NewInt(200))
-	twoHundredBar   = sdk.NewDecCoin("bar", osmomath.NewInt(200))
+	fiftyFoo        = sdk.NewDecCoin("foo", oasismath.NewInt(50))
+	fiftyBar        = sdk.NewDecCoin("bar", oasismath.NewInt(50))
+	hundredFoo      = sdk.NewDecCoin("foo", oasismath.NewInt(100))
+	hundredBar      = sdk.NewDecCoin("bar", oasismath.NewInt(100))
+	hundredFiftyFoo = sdk.NewDecCoin("foo", oasismath.NewInt(150))
+	hundredFiftyBar = sdk.NewDecCoin("bar", oasismath.NewInt(150))
+	twoHundredFoo   = sdk.NewDecCoin("foo", oasismath.NewInt(200))
+	twoHundredBar   = sdk.NewDecCoin("bar", oasismath.NewInt(200))
 
 	fiftyEach        = sdk.NewDecCoins(fiftyFoo, fiftyBar)
 	hundredEach      = sdk.NewDecCoins(hundredFoo, hundredBar)
@@ -79,7 +79,7 @@ func TestSubDecCoins(t *testing.T) {
 			firstInput:  []sdk.DecCoins{fiftyEach},
 			secondInput: []sdk.DecCoins{hundredEach},
 
-			expectedOutput:    []sdk.DecCoins{{sdk.DecCoin{Denom: "bar", Amount: osmomath.NewDec(-50)}, sdk.DecCoin{Denom: "foo", Amount: osmomath.NewDec(-50)}}},
+			expectedOutput:    []sdk.DecCoins{{sdk.DecCoin{Denom: "bar", Amount: oasismath.NewDec(-50)}, sdk.DecCoin{Denom: "foo", Amount: oasismath.NewDec(-50)}}},
 			expectPanicUnsafe: true,
 		},
 	}
@@ -235,13 +235,13 @@ func TestConvertCoinsToDecCoins(t *testing.T) {
 		},
 		{
 			name:             "Single coin",
-			inputCoins:       sdk.NewCoins(sdk.NewCoin("atom", osmomath.NewInt(100000000))),
-			expectedDecCoins: sdk.NewDecCoins(sdk.NewDecCoin("atom", osmomath.NewInt(100000000))),
+			inputCoins:       sdk.NewCoins(sdk.NewCoin("atom", oasismath.NewInt(100000000))),
+			expectedDecCoins: sdk.NewDecCoins(sdk.NewDecCoin("atom", oasismath.NewInt(100000000))),
 		},
 		{
 			name:             "Multiple coins",
-			inputCoins:       sdk.NewCoins(sdk.NewCoin("atom", osmomath.NewInt(100000000)), sdk.NewCoin("usdc", osmomath.NewInt(500000000))),
-			expectedDecCoins: sdk.NewDecCoins(sdk.NewDecCoin("atom", osmomath.NewInt(100000000)), sdk.NewDecCoin("usdc", osmomath.NewInt(500000000))),
+			inputCoins:       sdk.NewCoins(sdk.NewCoin("atom", oasismath.NewInt(100000000)), sdk.NewCoin("usdc", oasismath.NewInt(500000000))),
+			expectedDecCoins: sdk.NewDecCoins(sdk.NewDecCoin("atom", oasismath.NewInt(100000000)), sdk.NewDecCoin("usdc", oasismath.NewInt(500000000))),
 		},
 	}
 
@@ -269,19 +269,19 @@ func TestMergeCoinMaps(t *testing.T) {
 	// Test case 2: Merging maps with overlapping keys.
 	t.Run("Merge Maps with Overlapping Keys", func(t *testing.T) {
 		currentMap := map[string]sdk.Coins{
-			"pool1": sdk.NewCoins(sdk.NewCoin("token1", osmomath.NewInt(100))),
-			"pool2": sdk.NewCoins(sdk.NewCoin("token2", osmomath.NewInt(200))),
+			"pool1": sdk.NewCoins(sdk.NewCoin("token1", oasismath.NewInt(100))),
+			"pool2": sdk.NewCoins(sdk.NewCoin("token2", oasismath.NewInt(200))),
 		}
 
 		poolMap := map[string]sdk.Coins{
-			"pool2": sdk.NewCoins(sdk.NewCoin("token2", osmomath.NewInt(300))),
-			"pool3": sdk.NewCoins(sdk.NewCoin("token3", osmomath.NewInt(400))),
+			"pool2": sdk.NewCoins(sdk.NewCoin("token2", oasismath.NewInt(300))),
+			"pool3": sdk.NewCoins(sdk.NewCoin("token3", oasismath.NewInt(400))),
 		}
 
 		expectedMergedMap := map[string]sdk.Coins{
-			"pool1": sdk.NewCoins(sdk.NewCoin("token1", osmomath.NewInt(100))),
-			"pool2": sdk.NewCoins(sdk.NewCoin("token2", osmomath.NewInt(500))), // 200 + 300
-			"pool3": sdk.NewCoins(sdk.NewCoin("token3", osmomath.NewInt(400))),
+			"pool1": sdk.NewCoins(sdk.NewCoin("token1", oasismath.NewInt(100))),
+			"pool2": sdk.NewCoins(sdk.NewCoin("token2", oasismath.NewInt(500))), // 200 + 300
+			"pool3": sdk.NewCoins(sdk.NewCoin("token3", oasismath.NewInt(400))),
 		}
 
 		mergedMap := osmoutils.MergeCoinMaps(currentMap, poolMap)
@@ -305,13 +305,13 @@ func TestConvertCoinArrayToCoins(t *testing.T) {
 		},
 		{
 			name:          "Single coin",
-			coinArray:     []sdk.Coin{sdk.NewCoin("atom", osmomath.NewInt(100000000))},
-			expectedCoins: sdk.NewCoins(sdk.NewCoin("atom", osmomath.NewInt(100000000))),
+			coinArray:     []sdk.Coin{sdk.NewCoin("atom", oasismath.NewInt(100000000))},
+			expectedCoins: sdk.NewCoins(sdk.NewCoin("atom", oasismath.NewInt(100000000))),
 		},
 		{
 			name:          "Multiple coins",
-			coinArray:     []sdk.Coin{sdk.NewCoin("atom", osmomath.NewInt(100000000)), sdk.NewCoin("usdc", osmomath.NewInt(500000000))},
-			expectedCoins: sdk.NewCoins(sdk.NewCoin("atom", osmomath.NewInt(100000000)), sdk.NewCoin("usdc", osmomath.NewInt(500000000))),
+			coinArray:     []sdk.Coin{sdk.NewCoin("atom", oasismath.NewInt(100000000)), sdk.NewCoin("usdc", oasismath.NewInt(500000000))},
+			expectedCoins: sdk.NewCoins(sdk.NewCoin("atom", oasismath.NewInt(100000000)), sdk.NewCoin("usdc", oasismath.NewInt(500000000))),
 		},
 	}
 

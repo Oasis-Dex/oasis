@@ -15,7 +15,7 @@ import (
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 
@@ -30,7 +30,7 @@ const (
 )
 
 var (
-	stakeAmt = osmomath.NewInt(100000000)
+	stakeAmt = oasismath.NewInt(100000000)
 )
 
 type UpgradeTestSuite struct {
@@ -80,7 +80,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	// synth lock accumulator is set to 0
 	totalSynthLocked, err := s.App.SuperfluidKeeper.GetTotalSyntheticAssetsLocked(s.Ctx, stakingSyntheticDenom(lockDenom, superfluidVal.String()))
 	s.Require().NoError(err)
-	s.Require().True(totalSynthLocked.Equal(osmomath.ZeroInt()))
+	s.Require().True(totalSynthLocked.Equal(oasismath.ZeroInt()))
 
 	// superfluid delegated tokens have been undelegated from validator,
 	// only have the initial bonded amount present
@@ -114,7 +114,7 @@ func (s *UpgradeTestSuite) setupSuperfluidDelegation() (val sdk.ValAddress, lock
 	superfluidVal := s.SetupValidator(stakingtypes.Bonded)
 
 	// create single pool with bond denom
-	pools := s.SetupGammPoolsWithBondDenomMultiplier([]osmomath.Dec{osmomath.NewDec(20)})
+	pools := s.SetupGammPoolsWithBondDenomMultiplier([]oasismath.Dec{oasismath.NewDec(20)})
 
 	// we only created one pool, we will use this pool for all the continued tests
 	pool := pools[0]

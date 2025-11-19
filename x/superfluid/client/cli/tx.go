@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	flag "github.com/spf13/pflag"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
@@ -422,13 +422,13 @@ func NewUnbondConvertAndStake() *cobra.Command {
 
 			valAddr := args[1]
 
-			var minAmtToStake osmomath.Int
+			var minAmtToStake oasismath.Int
 			// if user provided args for min amount to stake, use it. If not, use empty coin struct
 			var sharesToConvert sdk.Coin
 			if len(args) >= 3 {
-				convertedInt, ok := osmomath.NewIntFromString(args[2])
+				convertedInt, ok := oasismath.NewIntFromString(args[2])
 				if !ok {
-					return errors.New("Conversion for osmomath.Int failed")
+					return errors.New("Conversion for oasismath.Int failed")
 				}
 				minAmtToStake = convertedInt
 				if len(args) == 4 {
@@ -439,7 +439,7 @@ func NewUnbondConvertAndStake() *cobra.Command {
 					sharesToConvert = coins
 				}
 			} else {
-				minAmtToStake = osmomath.ZeroInt()
+				minAmtToStake = oasismath.ZeroInt()
 				sharesToConvert = sdk.Coin{}
 			}
 

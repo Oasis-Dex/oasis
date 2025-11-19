@@ -7,14 +7,14 @@ import (
 
 	consensustypes "github.com/cosmos/cosmos-sdk/x/consensus/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
 // SpotPriceCalculator defines the contract that must be fulfilled by a spot price calculator
 // The x/gamm keeper is expected to satisfy this interface.
 type SpotPriceCalculator interface {
-	CalculateSpotPrice(ctx sdk.Context, poolId uint64, quoteDenom, baseDenom string) (osmomath.BigDec, error)
+	CalculateSpotPrice(ctx sdk.Context, poolId uint64, quoteDenom, baseDenom string) (oasismath.BigDec, error)
 }
 
 // PoolManager defines the contract needed for swap related APIs.
@@ -24,14 +24,14 @@ type PoolManager interface {
 		sender sdk.AccAddress,
 		routes []poolmanagertypes.SwapAmountInRoute,
 		tokenIn sdk.Coin,
-		tokenOutMinAmount osmomath.Int) (tokenOutAmount osmomath.Int, err error)
+		tokenOutMinAmount oasismath.Int) (tokenOutAmount oasismath.Int, err error)
 
 	RouteExactAmountInNoTakerFee(
 		ctx sdk.Context,
 		sender sdk.AccAddress,
 		routes []poolmanagertypes.SwapAmountInRoute,
 		tokenIn sdk.Coin,
-		tokenOutMinAmount osmomath.Int) (tokenOutAmount osmomath.Int, err error)
+		tokenOutMinAmount oasismath.Int) (tokenOutAmount oasismath.Int, err error)
 
 	SwapExactAmountIn(
 		ctx sdk.Context,
@@ -39,8 +39,8 @@ type PoolManager interface {
 		poolId uint64,
 		tokenIn sdk.Coin,
 		tokenOutDenom string,
-		tokenOutMinAmount osmomath.Int,
-	) (osmomath.Int, sdk.Coin, error)
+		tokenOutMinAmount oasismath.Int,
+	) (oasismath.Int, sdk.Coin, error)
 
 	SwapExactAmountInNoTakerFee(
 		ctx sdk.Context,
@@ -48,8 +48,8 @@ type PoolManager interface {
 		poolId uint64,
 		tokenIn sdk.Coin,
 		tokenOutDenom string,
-		tokenOutMinAmount osmomath.Int,
-	) (osmomath.Int, error)
+		tokenOutMinAmount oasismath.Int,
+	) (oasismath.Int, error)
 
 	GetParams(ctx sdk.Context) (params poolmanagertypes.Params)
 
@@ -58,10 +58,10 @@ type PoolManager interface {
 		poolId uint64,
 		quoteAssetDenom string,
 		baseAssetDenom string,
-	) (price osmomath.BigDec, err error)
-	UpdateTakerFeeTrackerForCommunityPoolByDenom(ctx sdk.Context, denom string, increasedAmt osmomath.Int) error
-	UpdateTakerFeeTrackerForStakersByDenom(ctx sdk.Context, denom string, increasedAmt osmomath.Int) error
-	UpdateTakerFeeTrackerForBurnByDenom(ctx sdk.Context, denom string, increasedAmt osmomath.Int) error
+	) (price oasismath.BigDec, err error)
+	UpdateTakerFeeTrackerForCommunityPoolByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error
+	UpdateTakerFeeTrackerForStakersByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error
+	UpdateTakerFeeTrackerForBurnByDenom(ctx sdk.Context, denom string, increasedAmt oasismath.Int) error
 	GetAllTakerFeeShareAccumulators(ctx sdk.Context) ([]poolmanagertypes.TakerFeeSkimAccumulator, error)
 	GetTakerFeeShareAgreementFromDenomNoCache(ctx sdk.Context, takerFeeShareDenom string) (poolmanagertypes.TakerFeeShareAgreement, bool)
 	DeleteAllTakerFeeShareAccumulatorsForTakerFeeShareDenom(ctx sdk.Context, takerFeeShareDenom string)

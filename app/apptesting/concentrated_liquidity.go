@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	clmath "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -32,26 +32,26 @@ type ConcentratedSwapTest struct {
 	TokenInDenom string
 
 	// Shared.
-	PriceLimit               osmomath.BigDec
-	SpreadFactor             osmomath.Dec
-	SecondPositionLowerPrice osmomath.Dec
-	SecondPositionUpperPrice osmomath.Dec
+	PriceLimit               oasismath.BigDec
+	SpreadFactor             oasismath.Dec
+	SecondPositionLowerPrice oasismath.Dec
+	SecondPositionUpperPrice oasismath.Dec
 
 	ExpectedTokenIn                            sdk.Coin
 	ExpectedTokenOut                           sdk.Coin
 	ExpectedTick                               int64
-	ExpectedSqrtPrice                          osmomath.BigDec
+	ExpectedSqrtPrice                          oasismath.BigDec
 	ExpectedLowerTickSpreadRewardGrowth        sdk.DecCoins
 	ExpectedUpperTickSpreadRewardGrowth        sdk.DecCoins
-	ExpectedSpreadRewardGrowthAccumulatorValue osmomath.Dec
+	ExpectedSpreadRewardGrowthAccumulatorValue oasismath.Dec
 	// since we use different values for the seondary position's tick, save (tick, expectedSpreadRewardGrowth) tuple
 	ExpectedSecondLowerTickSpreadRewardGrowth SecondConcentratedPosition
 	ExpectedSecondUpperTickSpreadRewardGrowth SecondConcentratedPosition
 
-	NewLowerPrice  osmomath.Dec
-	NewUpperPrice  osmomath.Dec
-	PoolLiqAmount0 osmomath.Int
-	PoolLiqAmount1 osmomath.Int
+	NewLowerPrice  oasismath.Dec
+	NewUpperPrice  oasismath.Dec
+	PoolLiqAmount0 oasismath.Int
+	PoolLiqAmount1 oasismath.Int
 	ExpectErr      bool
 }
 
@@ -63,44 +63,44 @@ type SecondConcentratedPosition struct {
 var (
 	WBTC                       = "ibc/D1542AA8762DB13087D8364F3EA6509FD6F009A34F00426AF9E4F9FA85CBBF1F"
 	DefaultTickSpacing         = uint64(100)
-	DefaultLowerPrice          = osmomath.NewDec(4545)
+	DefaultLowerPrice          = oasismath.NewDec(4545)
 	DefaultLowerTick           = int64(30545000)
-	DefaultUpperPrice          = osmomath.NewDec(5500)
+	DefaultUpperPrice          = oasismath.NewDec(5500)
 	DefaultUpperTick           = int64(31500000)
-	DefaultCurrPrice           = osmomath.NewDec(5000)
+	DefaultCurrPrice           = oasismath.NewDec(5000)
 	DefaultCurrTick      int64 = 31000000
-	DefaultCurrSqrtPrice       = func() osmomath.BigDec {
-		curSqrtPrice, _ := osmomath.MonotonicSqrt(DefaultCurrPrice) // 70.710678118654752440
-		return osmomath.BigDecFromDec(curSqrtPrice)
+	DefaultCurrSqrtPrice       = func() oasismath.BigDec {
+		curSqrtPrice, _ := oasismath.MonotonicSqrt(DefaultCurrPrice) // 70.710678118654752440
+		return oasismath.BigDecFromDec(curSqrtPrice)
 	}()
-	PerUnitLiqScalingFactor = osmomath.NewDec(1e15).MulMut(osmomath.NewDec(1e12))
+	PerUnitLiqScalingFactor = oasismath.NewDec(1e15).MulMut(oasismath.NewDec(1e12))
 
-	DefaultSpreadRewardAccumCoins = sdk.NewDecCoins(sdk.NewDecCoinFromDec("foo", osmomath.NewDec(50).MulTruncate(PerUnitLiqScalingFactor)))
+	DefaultSpreadRewardAccumCoins = sdk.NewDecCoins(sdk.NewDecCoinFromDec("foo", oasismath.NewDec(50).MulTruncate(PerUnitLiqScalingFactor)))
 
-	DefaultCoinAmount = osmomath.NewInt(1000000000000000000)
+	DefaultCoinAmount = oasismath.NewInt(1000000000000000000)
 
 	// Default tokens and amounts
 	ETH                 = "eth"
-	DefaultAmt0         = osmomath.NewInt(1000000)
-	DefaultAmt0Expected = osmomath.NewInt(998976)
+	DefaultAmt0         = oasismath.NewInt(1000000)
+	DefaultAmt0Expected = oasismath.NewInt(998976)
 	DefaultCoin0        = sdk.NewCoin(ETH, DefaultAmt0)
 	USDC                = "usdc"
-	DefaultAmt1         = osmomath.NewInt(5000000000)
-	DefaultAmt1Expected = osmomath.NewInt(5000000000)
+	DefaultAmt1         = oasismath.NewInt(5000000000)
+	DefaultAmt1Expected = oasismath.NewInt(5000000000)
 	DefaultCoin1        = sdk.NewCoin(USDC, DefaultAmt1)
 	DefaultCoins        = sdk.NewCoins(DefaultCoin0, DefaultCoin1)
 
 	// Both of the following liquidity values are calculated in x/concentrated-liquidity/python/swap_test.py
-	DefaultLiquidityAmt   = osmomath.MustNewDecFromStr("1517882343.751510417627556287")
-	FullRangeLiquidityAmt = osmomath.MustNewDecFromStr("70710678.118654752941000000")
+	DefaultLiquidityAmt   = oasismath.MustNewDecFromStr("1517882343.751510417627556287")
+	FullRangeLiquidityAmt = oasismath.MustNewDecFromStr("70710678.118654752941000000")
 
-	swapFundCoins = sdk.NewCoins(sdk.NewCoin("eth", osmomath.NewInt(10000000000000)), sdk.NewCoin("usdc", osmomath.NewInt(1000000000000)))
+	swapFundCoins = sdk.NewCoins(sdk.NewCoin("eth", oasismath.NewInt(10000000000000)), sdk.NewCoin("usdc", oasismath.NewInt(1000000000000)))
 
-	roundingError = osmomath.OneInt()
+	roundingError = oasismath.OneInt()
 	EmptyCoins    = sdk.DecCoins(nil)
 
 	// Various sqrt estimates
-	Sqrt4994 = osmomath.MustNewDecFromStr("70.668238976219012614")
+	Sqrt4994 = oasismath.MustNewDecFromStr("70.668238976219012614")
 
 	usdcChainDenom = "ibc/498A0751C798A0D9A389AA3691123DADA57DAA4FE165D5C75894505B876BA6E4"
 
@@ -111,10 +111,10 @@ var (
 		//          5000
 		//  4545 -----|----- 5500
 		"single position within one tick: usdc -> eth": {
-			TokenIn:       sdk.NewCoin("usdc", osmomath.NewInt(42000000)),
+			TokenIn:       sdk.NewCoin("usdc", oasismath.NewInt(42000000)),
 			TokenOutDenom: "eth",
-			PriceLimit:    osmomath.NewBigDec(5004),
-			SpreadFactor:  osmomath.ZeroDec(),
+			PriceLimit:    oasismath.NewBigDec(5004),
+			SpreadFactor:  oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 
@@ -144,18 +144,18 @@ var (
 			// print(sqrt_next)
 			// print(token_in)
 			// print(token_out)
-			ExpectedTokenIn:  sdk.NewCoin("usdc", osmomath.NewInt(42000000)),
-			ExpectedTokenOut: sdk.NewCoin("eth", osmomath.NewInt(8396)),
+			ExpectedTokenIn:  sdk.NewCoin("usdc", oasismath.NewInt(42000000)),
+			ExpectedTokenOut: sdk.NewCoin("eth", oasismath.NewInt(8396)),
 			ExpectedTick:     31003913,
 			// Corresponds to sqrt_next in script above
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.738348247484497718514800000003600626"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.738348247484497718514800000003600626"),
 			// tick's accum coins stay same since crossing tick does not occur in this case
 		},
 		"single position within one tick: usdc -> eth, with zero price limit": {
-			TokenIn:       sdk.NewCoin("usdc", osmomath.NewInt(42000000)),
+			TokenIn:       sdk.NewCoin("usdc", oasismath.NewInt(42000000)),
 			TokenOutDenom: "eth",
-			PriceLimit:    osmomath.ZeroBigDec(),
-			SpreadFactor:  osmomath.ZeroDec(),
+			PriceLimit:    oasismath.ZeroBigDec(),
+			SpreadFactor:  oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 
@@ -185,18 +185,18 @@ var (
 			// print(sqrt_next)
 			// print(token_in)
 			// print(token_out)
-			ExpectedTokenIn:  sdk.NewCoin("usdc", osmomath.NewInt(42000000)),
-			ExpectedTokenOut: sdk.NewCoin("eth", osmomath.NewInt(8396)),
+			ExpectedTokenIn:  sdk.NewCoin("usdc", oasismath.NewInt(42000000)),
+			ExpectedTokenOut: sdk.NewCoin("eth", oasismath.NewInt(8396)),
 			ExpectedTick:     31003913,
 			// Corresponds to sqrt_next in script above
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.738348247484497718514800000003600626"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.738348247484497718514800000003600626"),
 			// tick's accum coins stay same since crossing tick does not occur in this case
 		},
 		"single position within one tick: eth -> usdc": {
-			TokenIn:       sdk.NewCoin("eth", osmomath.NewInt(13370)),
+			TokenIn:       sdk.NewCoin("eth", oasismath.NewInt(13370)),
 			TokenOutDenom: "usdc",
-			PriceLimit:    osmomath.NewBigDec(4993),
-			SpreadFactor:  osmomath.ZeroDec(),
+			PriceLimit:    oasismath.NewBigDec(4993),
+			SpreadFactor:  oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 
@@ -224,16 +224,16 @@ var (
 			// print(sqrt_next)
 			// print(token_out)
 			// print(token_in)
-			ExpectedTokenIn:   sdk.NewCoin("eth", osmomath.NewInt(13370)),
-			ExpectedTokenOut:  sdk.NewCoin("usdc", osmomath.NewInt(66808388)),
+			ExpectedTokenIn:   sdk.NewCoin("eth", oasismath.NewInt(13370)),
+			ExpectedTokenOut:  sdk.NewCoin("usdc", oasismath.NewInt(66808388)),
 			ExpectedTick:      30993777,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.666663910857144332134093938182290274"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.666663910857144332134093938182290274"),
 		},
 		"single position within one tick: eth -> usdc, with zero price limit": {
-			TokenIn:       sdk.NewCoin("eth", osmomath.NewInt(13370)),
+			TokenIn:       sdk.NewCoin("eth", oasismath.NewInt(13370)),
 			TokenOutDenom: "usdc",
-			PriceLimit:    osmomath.ZeroBigDec(),
-			SpreadFactor:  osmomath.ZeroDec(),
+			PriceLimit:    oasismath.ZeroBigDec(),
+			SpreadFactor:  oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 
@@ -255,12 +255,12 @@ var (
 			// print(sqrt_next)
 			// print(expectedTokenIn)
 			// print(expectedTokenOut)
-			ExpectedTokenIn:  sdk.NewCoin("eth", osmomath.NewInt(13370)),
-			ExpectedTokenOut: sdk.NewCoin("usdc", osmomath.NewInt(66808388)),
+			ExpectedTokenIn:  sdk.NewCoin("eth", oasismath.NewInt(13370)),
+			ExpectedTokenOut: sdk.NewCoin("usdc", oasismath.NewInt(66808388)),
 			ExpectedTick:     30993777,
 			// True value with arbitrary precision: 70.6666639108571443321...
 			// Expected value due to our monotonic sqrt's >= true value guarantee: 70.666663910857144333
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.666663910857144332134093938182290274"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.666663910857144332134093938182290274"),
 		},
 		//  Two equal price ranges
 		//
@@ -268,10 +268,10 @@ var (
 		//  4545 -----|----- 5500
 		//  4545 -----|----- 5500
 		"two positions within one tick: usdc -> eth": {
-			TokenIn:                  sdk.NewCoin("usdc", osmomath.NewInt(42000000)),
+			TokenIn:                  sdk.NewCoin("usdc", oasismath.NewInt(42000000)),
 			TokenOutDenom:            "eth",
-			PriceLimit:               osmomath.NewBigDec(5002),
-			SpreadFactor:             osmomath.ZeroDec(),
+			PriceLimit:               oasismath.NewBigDec(5002),
+			SpreadFactor:             oasismath.ZeroDec(),
 			SecondPositionLowerPrice: DefaultLowerPrice,
 			SecondPositionUpperPrice: DefaultUpperPrice,
 			// from math import *
@@ -294,20 +294,20 @@ var (
 			// print(sqrt_next)
 			// print(token_in)
 			// print(token_out)
-			ExpectedTokenIn:  sdk.NewCoin("usdc", osmomath.NewInt(42000000)),
-			ExpectedTokenOut: sdk.NewCoin("eth", osmomath.NewInt(8398)),
+			ExpectedTokenIn:  sdk.NewCoin("usdc", oasismath.NewInt(42000000)),
+			ExpectedTokenOut: sdk.NewCoin("eth", oasismath.NewInt(8398)),
 			ExpectedTick:     31001956,
 			// Corresponds to sqrt_next in script above
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.724513183069625079757400000001800313"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.724513183069625079757400000001800313"),
 			// two positions with same liquidity entered
-			PoolLiqAmount0: osmomath.NewInt(1000000).MulRaw(2),
-			PoolLiqAmount1: osmomath.NewInt(5000000000).MulRaw(2),
+			PoolLiqAmount0: oasismath.NewInt(1000000).MulRaw(2),
+			PoolLiqAmount1: oasismath.NewInt(5000000000).MulRaw(2),
 		},
 		"two positions within one tick: eth -> usdc": {
-			TokenIn:                  sdk.NewCoin("eth", osmomath.NewInt(13370)),
+			TokenIn:                  sdk.NewCoin("eth", oasismath.NewInt(13370)),
 			TokenOutDenom:            "usdc",
-			PriceLimit:               osmomath.NewBigDec(4996),
-			SpreadFactor:             osmomath.ZeroDec(),
+			PriceLimit:               oasismath.NewBigDec(4996),
+			SpreadFactor:             oasismath.ZeroDec(),
 			SecondPositionLowerPrice: DefaultLowerPrice,
 			SecondPositionUpperPrice: DefaultUpperPrice,
 			// from math import *
@@ -331,15 +331,15 @@ var (
 			// print(sqrt_next)
 			// print(expectedTokenIn)
 			// print(expectedTokenOut)
-			ExpectedTokenIn:  sdk.NewCoin("eth", osmomath.NewInt(13370)),
-			ExpectedTokenOut: sdk.NewCoin("usdc", osmomath.NewInt(66829187)),
+			ExpectedTokenIn:  sdk.NewCoin("eth", oasismath.NewInt(13370)),
+			ExpectedTokenOut: sdk.NewCoin("usdc", oasismath.NewInt(66829187)),
 			ExpectedTick:     30996887,
 			// True value with arbitrary precision: 70.6886641634088363202...
 			// Expected value due to our monotonic sqrt's >= true value guarantee: 70.688664163408836321
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.688664163408836320215015370847179540"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.688664163408836320215015370847179540"),
 			// two positions with same liquidity entered
-			PoolLiqAmount0: osmomath.NewInt(1000000).MulRaw(2),
-			PoolLiqAmount1: osmomath.NewInt(5000000000).MulRaw(2),
+			PoolLiqAmount0: oasismath.NewInt(1000000).MulRaw(2),
+			PoolLiqAmount1: oasismath.NewInt(5000000000).MulRaw(2),
 		},
 		//  Consecutive price ranges
 
@@ -348,12 +348,12 @@ var (
 		//             5500 ----------- 6250
 
 		"two positions with consecutive price ranges: usdc -> eth": {
-			TokenIn:                  sdk.NewCoin("usdc", osmomath.NewInt(10000000000)),
+			TokenIn:                  sdk.NewCoin("usdc", oasismath.NewInt(10000000000)),
 			TokenOutDenom:            "eth",
-			PriceLimit:               osmomath.NewBigDec(6255),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(5500),
-			SecondPositionUpperPrice: osmomath.NewDec(6250),
+			PriceLimit:               oasismath.NewBigDec(6255),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(5500),
+			SecondPositionUpperPrice: oasismath.NewDec(6250),
 			// from math import *
 			// from decimal import *
 			// # Range 1: From 5000 to 5500
@@ -385,16 +385,16 @@ var (
 			// print(sqrt_next_2)
 			// print(token_in)
 			// print(token_out)
-			ExpectedTokenIn:  sdk.NewCoin("usdc", osmomath.NewInt(10000000000)),
-			ExpectedTokenOut: sdk.NewCoin("eth", osmomath.NewInt(1820630)),
+			ExpectedTokenIn:  sdk.NewCoin("usdc", oasismath.NewInt(10000000000)),
+			ExpectedTokenOut: sdk.NewCoin("eth", oasismath.NewInt(1820630)),
 			ExpectedTick:     32105414,
 			// Equivalent to sqrt_next_2 in the script above
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("78.137149196095607130096044752300452857"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("78.137149196095607130096044752300452857"),
 			//  second positions both have greater tick than the current tick, thus never initialized
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 315000, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(5500),
-			NewUpperPrice: osmomath.NewDec(6250),
+			NewLowerPrice: oasismath.NewDec(5500),
+			NewUpperPrice: oasismath.NewDec(6250),
 		},
 		//  Consecutive price ranges
 		//
@@ -403,14 +403,14 @@ var (
 		//  4000 ----------- 4545
 		//
 		"two positions with consecutive price ranges: eth -> usdc": {
-			TokenIn:                  sdk.NewCoin("eth", osmomath.NewInt(2000000)),
+			TokenIn:                  sdk.NewCoin("eth", oasismath.NewInt(2000000)),
 			TokenOutDenom:            "usdc",
-			PriceLimit:               osmomath.NewBigDec(3900),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(4000),
-			SecondPositionUpperPrice: osmomath.NewDec(4545),
-			ExpectedTokenIn:          sdk.NewCoin("eth", osmomath.NewInt(2000000)),
-			ExpectedTokenOut:         sdk.NewCoin("usdc", osmomath.NewInt(9103422788)),
+			PriceLimit:               oasismath.NewBigDec(3900),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(4000),
+			SecondPositionUpperPrice: oasismath.NewDec(4545),
+			ExpectedTokenIn:          sdk.NewCoin("eth", oasismath.NewInt(2000000)),
+			ExpectedTokenOut:         sdk.NewCoin("usdc", oasismath.NewInt(9103422788)),
 			// crosses one tick with spread reward growth outside
 			ExpectedTick: 30095166,
 			// from math import *
@@ -442,16 +442,16 @@ var (
 
 			// print(sqrt_next_2)
 			// print(token_out)
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("63.993489023323078692803734142129673908"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("63.993489023323078692803734142129673908"),
 			// crossing tick happens single time for each upper tick and lower tick.
 			// Thus the tick's spread reward growth is DefaultSpreadRewardAccumCoins * 3 - DefaultSpreadRewardAccumCoins
-			ExpectedLowerTickSpreadRewardGrowth: DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
-			ExpectedUpperTickSpreadRewardGrowth: DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
+			ExpectedLowerTickSpreadRewardGrowth: DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
+			ExpectedUpperTickSpreadRewardGrowth: DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
 			//  second positions both have greater tick than the current tick, thus never initialized
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 300000, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 305450, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(4000),
-			NewUpperPrice: osmomath.NewDec(4545),
+			NewLowerPrice: oasismath.NewDec(4000),
+			NewUpperPrice: oasismath.NewDec(4545),
 		},
 		//  Partially overlapping price ranges
 
@@ -460,14 +460,14 @@ var (
 		//        5001 ----------- 6250
 		//
 		"two positions with partially overlapping price ranges: usdc -> eth": {
-			TokenIn:                  sdk.NewCoin("usdc", osmomath.NewInt(10000000000)),
+			TokenIn:                  sdk.NewCoin("usdc", oasismath.NewInt(10000000000)),
 			TokenOutDenom:            "eth",
-			PriceLimit:               osmomath.NewBigDec(6056),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(5001),
-			SecondPositionUpperPrice: osmomath.NewDec(6250),
-			ExpectedTokenIn:          sdk.NewCoin("usdc", osmomath.NewInt(10000000000)),
-			ExpectedTokenOut:         sdk.NewCoin("eth", osmomath.NewInt(1864161)),
+			PriceLimit:               oasismath.NewBigDec(6056),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(5001),
+			SecondPositionUpperPrice: oasismath.NewDec(6250),
+			ExpectedTokenIn:          sdk.NewCoin("usdc", oasismath.NewInt(10000000000)),
+			ExpectedTokenOut:         sdk.NewCoin("eth", oasismath.NewInt(1864161)),
 			ExpectedTick:             32055919,
 			// from math import *
 			// from decimal import *
@@ -505,19 +505,19 @@ var (
 
 			// print(sqrt_next_3)
 			// print(token_out)
-			ExpectedSqrtPrice:                         osmomath.MustNewBigDecFromStr("77.819789636800169393792766394158739007"),
+			ExpectedSqrtPrice:                         oasismath.MustNewBigDecFromStr("77.819789636800169393792766394158739007"),
 			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins,
 			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins,
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 310010, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice:                             osmomath.NewDec(5001),
-			NewUpperPrice:                             osmomath.NewDec(6250),
+			NewLowerPrice:                             oasismath.NewDec(5001),
+			NewUpperPrice:                             oasismath.NewDec(6250),
 		},
 		"two positions with partially overlapping price ranges, not utilizing full liquidity of second position: usdc -> eth": {
-			TokenIn:       sdk.NewCoin("usdc", osmomath.NewInt(8500000000)),
+			TokenIn:       sdk.NewCoin("usdc", oasismath.NewInt(8500000000)),
 			TokenOutDenom: "eth",
-			PriceLimit:    osmomath.NewBigDec(6056),
-			SpreadFactor:  osmomath.ZeroDec(),
+			PriceLimit:    oasismath.NewBigDec(6056),
+			SpreadFactor:  oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 			// getcontext().prec = 60
@@ -559,19 +559,19 @@ var (
 			// print(sqrt_next_3)
 			// print(token_in)
 			// print(token_out)
-			SecondPositionLowerPrice:                  osmomath.NewDec(5001),
-			SecondPositionUpperPrice:                  osmomath.NewDec(6250),
-			ExpectedTokenIn:                           sdk.NewCoin("usdc", osmomath.NewInt(8500000000)),
-			ExpectedTokenOut:                          sdk.NewCoin("eth", osmomath.NewInt(1609138)),
+			SecondPositionLowerPrice:                  oasismath.NewDec(5001),
+			SecondPositionUpperPrice:                  oasismath.NewDec(6250),
+			ExpectedTokenIn:                           sdk.NewCoin("usdc", oasismath.NewInt(8500000000)),
+			ExpectedTokenOut:                          sdk.NewCoin("eth", oasismath.NewInt(1609138)),
 			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins,
 			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins,
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 310010, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedTick:                              31712695,
 			// Corresponds to sqrt_next_3 in the script above
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("75.582373164412551492069079174313215667"),
-			NewLowerPrice:     osmomath.NewDec(5001),
-			NewUpperPrice:     osmomath.NewDec(6250),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("75.582373164412551492069079174313215667"),
+			NewLowerPrice:     oasismath.NewDec(5001),
+			NewUpperPrice:     oasismath.NewDec(6250),
 		},
 		//  Partially overlapping price ranges
 		//
@@ -580,10 +580,10 @@ var (
 		//  4000 ----------- 4999
 		//
 		"two positions with partially overlapping price ranges: eth -> usdc": {
-			TokenIn:       sdk.NewCoin("eth", osmomath.NewInt(2000000)),
+			TokenIn:       sdk.NewCoin("eth", oasismath.NewInt(2000000)),
 			TokenOutDenom: "usdc",
-			PriceLimit:    osmomath.NewBigDec(4128),
-			SpreadFactor:  osmomath.ZeroDec(),
+			PriceLimit:    oasismath.NewBigDec(4128),
+			SpreadFactor:  oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 			// getcontext().prec = 60
@@ -624,34 +624,34 @@ var (
 			// print(sqrt_next_2)
 			// print(token_in)
 			// print(token_out)
-			SecondPositionLowerPrice: osmomath.NewDec(4000),
-			SecondPositionUpperPrice: osmomath.NewDec(4999),
-			ExpectedTokenIn:          sdk.NewCoin("eth", osmomath.NewInt(2000000)),
-			ExpectedTokenOut:         sdk.NewCoin("usdc", osmomath.NewInt(9321276930)),
+			SecondPositionLowerPrice: oasismath.NewDec(4000),
+			SecondPositionUpperPrice: oasismath.NewDec(4999),
+			ExpectedTokenIn:          sdk.NewCoin("eth", oasismath.NewInt(2000000)),
+			ExpectedTokenOut:         sdk.NewCoin("usdc", oasismath.NewInt(9321276930)),
 			ExpectedTick:             30129083,
 			// Corresponds to sqrt_next_2 in the script above
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("64.257943794993248953756640624575523292"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("64.257943794993248953756640624575523292"),
 			// Started from DefaultSpreadRewardAccumCoins * 3, crossed tick once, thus becoming
 			// DefaultSpreadRewardAccumCoins * 3 - DefaultSpreadRewardAccumCoins = DefaultSpreadRewardAccumCoins * 2
-			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
-			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
+			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
+			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 300000, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 309990, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(4000),
-			NewUpperPrice: osmomath.NewDec(4999),
+			NewLowerPrice: oasismath.NewDec(4000),
+			NewUpperPrice: oasismath.NewDec(4999),
 		},
 		//          		5000
 		//  		4545 -----|----- 5500
 		//  4000 ---------- 4999
 		"two positions with partially overlapping price ranges, not utilizing full liquidity of second position: eth -> usdc": {
-			TokenIn:                  sdk.NewCoin("eth", osmomath.NewInt(1800000)),
+			TokenIn:                  sdk.NewCoin("eth", oasismath.NewInt(1800000)),
 			TokenOutDenom:            "usdc",
-			PriceLimit:               osmomath.NewBigDec(4128),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(4000),
-			SecondPositionUpperPrice: osmomath.NewDec(4999),
-			ExpectedTokenIn:          sdk.NewCoin("eth", osmomath.NewInt(1800000)),
-			ExpectedTokenOut:         sdk.NewCoin("usdc", osmomath.NewInt(8479320318)),
+			PriceLimit:               oasismath.NewBigDec(4128),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(4000),
+			SecondPositionUpperPrice: oasismath.NewDec(4999),
+			ExpectedTokenIn:          sdk.NewCoin("eth", oasismath.NewInt(1800000)),
+			ExpectedTokenOut:         sdk.NewCoin("usdc", oasismath.NewInt(8479320318)),
 			ExpectedTick:             30292059,
 			// from math import *
 			// from decimal import *
@@ -688,15 +688,15 @@ var (
 
 			// print(sqrt_next_3)
 			// print(token_out)
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("65.513815285481060959469337552596846421"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("65.513815285481060959469337552596846421"),
 			// Started from DefaultSpreadRewardAccumCoins * 3, crossed tick once, thus becoming
 			// DefaultSpreadRewardAccumCoins * 3 - DefaultSpreadRewardAccumCoins = DefaultSpreadRewardAccumCoins * 2
-			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
-			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
+			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
+			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 300000, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 309990, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(4000),
-			NewUpperPrice: osmomath.NewDec(4999),
+			NewLowerPrice: oasismath.NewDec(4000),
+			NewUpperPrice: oasismath.NewDec(4999),
 		},
 		//  Sequential price ranges with a gap
 		//
@@ -705,14 +705,14 @@ var (
 		//              5501 ----------- 6250
 		//
 		"two sequential positions with a gap": {
-			TokenIn:                  sdk.NewCoin("usdc", osmomath.NewInt(10000000000)),
+			TokenIn:                  sdk.NewCoin("usdc", oasismath.NewInt(10000000000)),
 			TokenOutDenom:            "eth",
-			PriceLimit:               osmomath.NewBigDec(6106),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(5501),
-			SecondPositionUpperPrice: osmomath.NewDec(6250),
-			ExpectedTokenIn:          sdk.NewCoin("usdc", osmomath.NewInt(10000000000)),
-			ExpectedTokenOut:         sdk.NewCoin("eth", osmomath.NewInt(1820545)),
+			PriceLimit:               oasismath.NewBigDec(6106),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(5501),
+			SecondPositionUpperPrice: oasismath.NewDec(6250),
+			ExpectedTokenIn:          sdk.NewCoin("usdc", oasismath.NewInt(10000000000)),
+			ExpectedTokenOut:         sdk.NewCoin("eth", oasismath.NewInt(1820545)),
 			ExpectedTick:             32105555,
 			// from math import *
 			// from decimal import *
@@ -749,22 +749,22 @@ var (
 
 			// print(sqrt_next_3)
 			// print(token_out)
-			ExpectedSqrtPrice:                         osmomath.MustNewBigDecFromStr("78.138055169663761658508234345605157554"),
+			ExpectedSqrtPrice:                         oasismath.MustNewBigDecFromStr("78.138055169663761658508234345605157554"),
 			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins,
 			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins,
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 315010, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice:                             osmomath.NewDec(5501),
-			NewUpperPrice:                             osmomath.NewDec(6250),
+			NewLowerPrice:                             oasismath.NewDec(5501),
+			NewUpperPrice:                             oasismath.NewDec(6250),
 		},
 		// Slippage protection doesn't cause a failure but interrupts early.
 		//          5000
 		//  4545 ---!-|----- 5500
 		"single position within one tick, trade completes but slippage protection interrupts trade early: eth -> usdc": {
-			TokenIn:       sdk.NewCoin("eth", osmomath.NewInt(13370)),
+			TokenIn:       sdk.NewCoin("eth", oasismath.NewInt(13370)),
 			TokenOutDenom: "usdc",
-			PriceLimit:    osmomath.NewBigDec(4994),
-			SpreadFactor:  osmomath.ZeroDec(),
+			PriceLimit:    oasismath.NewBigDec(4994),
+			SpreadFactor:  oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 			//
@@ -784,14 +784,14 @@ var (
 			// print(sqrt_next)
 			// print(expectedTokenIn)
 			// print(expectedTokenOut)
-			ExpectedTokenIn:  sdk.NewCoin("eth", osmomath.NewInt(12892)),
-			ExpectedTokenOut: sdk.NewCoin("usdc", osmomath.NewInt(64417624)),
+			ExpectedTokenIn:  sdk.NewCoin("eth", oasismath.NewInt(12892)),
+			ExpectedTokenOut: sdk.NewCoin("usdc", oasismath.NewInt(64417624)),
 			ExpectedTick: func() int64 {
-				tick, _ := clmath.SqrtPriceToTickRoundDownSpacing(osmomath.BigDecFromDec(Sqrt4994), DefaultTickSpacing)
+				tick, _ := clmath.SqrtPriceToTickRoundDownSpacing(oasismath.BigDecFromDec(Sqrt4994), DefaultTickSpacing)
 				return tick
 			}(),
 			// Since the next sqrt price is based on the price limit, we can calculate this directly.
-			ExpectedSqrtPrice: osmomath.BigDecFromDec(osmomath.MustMonotonicSqrt(osmomath.NewDec(4994))),
+			ExpectedSqrtPrice: oasismath.BigDecFromDec(oasismath.MustMonotonicSqrt(oasismath.NewDec(4994))),
 		},
 	}
 
@@ -802,10 +802,10 @@ var (
 		//          5000
 		//  4545 -----|----- 5500
 		"single position within one tick: eth (in) -> usdc (out) | zfo": {
-			TokenOut:     sdk.NewCoin(USDC, osmomath.NewInt(42000000)),
+			TokenOut:     sdk.NewCoin(USDC, oasismath.NewInt(42000000)),
 			TokenInDenom: ETH,
-			PriceLimit:   osmomath.NewBigDec(4993),
-			SpreadFactor: osmomath.ZeroDec(),
+			PriceLimit:   oasismath.NewBigDec(4993),
+			SpreadFactor: oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 
@@ -825,16 +825,16 @@ var (
 			// token_in = token_in = liq * (sqrt_cur - sqrt_next) / (sqrt_cur * sqrt_next)
 			// print(sqrt_next)
 			// print(token_in)
-			ExpectedTokenOut:  sdk.NewCoin(USDC, osmomath.NewInt(42000000)),
-			ExpectedTokenIn:   sdk.NewCoin(ETH, osmomath.NewInt(8404)),
+			ExpectedTokenOut:  sdk.NewCoin(USDC, oasismath.NewInt(42000000)),
+			ExpectedTokenIn:   sdk.NewCoin(ETH, oasismath.NewInt(8404)),
 			ExpectedTick:      30996087,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.683007989825007163485199999996399373"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.683007989825007163485199999996399373"),
 		},
 		"single position within one tick: usdc (in) -> eth (out) ofz": {
-			TokenOut:     sdk.NewCoin(ETH, osmomath.NewInt(13370)),
+			TokenOut:     sdk.NewCoin(ETH, oasismath.NewInt(13370)),
 			TokenInDenom: USDC,
-			PriceLimit:   osmomath.NewBigDec(5010),
-			SpreadFactor: osmomath.ZeroDec(),
+			PriceLimit:   oasismath.NewBigDec(5010),
+			SpreadFactor: oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 			// import sys
@@ -849,10 +849,10 @@ var (
 			// token_in = ceil(liq * abs(sqrt_cur - sqrt_next))
 			// print(sqrt_next)
 			// print(token_in)
-			ExpectedTokenOut:  sdk.NewCoin(ETH, osmomath.NewInt(13370)),
-			ExpectedTokenIn:   sdk.NewCoin(USDC, osmomath.NewInt(66891663)),
+			ExpectedTokenOut:  sdk.NewCoin(ETH, oasismath.NewInt(13370)),
+			ExpectedTokenIn:   sdk.NewCoin(USDC, oasismath.NewInt(66891663)),
 			ExpectedTick:      31006234,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.754747188468900467378792612053774781"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.754747188468900467378792612053774781"),
 		},
 		//  Two equal price ranges
 		//
@@ -860,10 +860,10 @@ var (
 		//  4545 -----|----- 5500
 		//  4545 -----|----- 5500
 		"two positions within one tick: eth (in) -> usdc (out) | zfo": {
-			TokenOut:                 sdk.NewCoin("usdc", osmomath.NewInt(66829187)),
+			TokenOut:                 sdk.NewCoin("usdc", oasismath.NewInt(66829187)),
 			TokenInDenom:             "eth",
-			PriceLimit:               osmomath.NewBigDec(4990),
-			SpreadFactor:             osmomath.ZeroDec(),
+			PriceLimit:               oasismath.NewBigDec(4990),
+			SpreadFactor:             oasismath.ZeroDec(),
 			SecondPositionLowerPrice: DefaultLowerPrice,
 			SecondPositionUpperPrice: DefaultUpperPrice,
 			// from math import *
@@ -886,21 +886,21 @@ var (
 			// token_in = token_in = liq * (sqrt_cur - sqrt_next) / (sqrt_cur * sqrt_next)
 			// print(sqrt_next)
 			// print(token_in)
-			ExpectedTokenOut: sdk.NewCoin("usdc", osmomath.NewInt(66829187)),
-			ExpectedTokenIn:  sdk.NewCoin("eth", osmomath.NewInt(13370)),
+			ExpectedTokenOut: sdk.NewCoin("usdc", oasismath.NewInt(66829187)),
+			ExpectedTokenIn:  sdk.NewCoin("eth", oasismath.NewInt(13370)),
 			ExpectedTick:     30996887,
 			// This value is the direct output of sqrt_next in the script above.
 			// The precision is exact because we properly handle rounding behavior in intermediate steps.
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.688664163727643651554720661097135393"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.688664163727643651554720661097135393"),
 			// two positions with same liquidity entered
-			PoolLiqAmount0: osmomath.NewInt(1000000).MulRaw(2),
-			PoolLiqAmount1: osmomath.NewInt(5000000000).MulRaw(2),
+			PoolLiqAmount0: oasismath.NewInt(1000000).MulRaw(2),
+			PoolLiqAmount1: oasismath.NewInt(5000000000).MulRaw(2),
 		},
 		"two positions within one tick: usdc (in) -> eth (out) | ofz": {
-			TokenOut:                 sdk.NewCoin("eth", osmomath.NewInt(8398)),
+			TokenOut:                 sdk.NewCoin("eth", oasismath.NewInt(8398)),
 			TokenInDenom:             "usdc",
-			PriceLimit:               osmomath.NewBigDec(5020),
-			SpreadFactor:             osmomath.ZeroDec(),
+			PriceLimit:               oasismath.NewBigDec(5020),
+			SpreadFactor:             oasismath.ZeroDec(),
 			SecondPositionLowerPrice: DefaultLowerPrice,
 			SecondPositionUpperPrice: DefaultUpperPrice,
 			// from math import *
@@ -918,13 +918,13 @@ var (
 			//
 			// print(sqrt_next)
 			// print(token_in)
-			ExpectedTokenOut:  sdk.NewCoin("eth", osmomath.NewInt(8398)),
-			ExpectedTokenIn:   sdk.NewCoin("usdc", osmomath.NewInt(41998216)),
+			ExpectedTokenOut:  sdk.NewCoin("eth", oasismath.NewInt(8398)),
+			ExpectedTokenIn:   sdk.NewCoin("usdc", oasismath.NewInt(41998216)),
 			ExpectedTick:      31001956,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("70.724512595179305566327821490232558005"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("70.724512595179305566327821490232558005"),
 			// two positions with same liquidity entered
-			PoolLiqAmount0: osmomath.NewInt(1000000).MulRaw(2),
-			PoolLiqAmount1: osmomath.NewInt(5000000000).MulRaw(2),
+			PoolLiqAmount0: oasismath.NewInt(1000000).MulRaw(2),
+			PoolLiqAmount1: oasismath.NewInt(5000000000).MulRaw(2),
 		},
 		//  Consecutive price ranges
 		//
@@ -932,12 +932,12 @@ var (
 		//             4545 -----|----- 5500
 		//  4000 ----------- 4545
 		"two positions with consecutive price ranges: eth (in) -> usdc (out) | zfo": {
-			TokenOut:                 sdk.NewCoin("usdc", osmomath.NewInt(9103422788)),
+			TokenOut:                 sdk.NewCoin("usdc", oasismath.NewInt(9103422788)),
 			TokenInDenom:             "eth",
-			PriceLimit:               osmomath.NewBigDec(3900),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(4000),
-			SecondPositionUpperPrice: osmomath.NewDec(4545),
+			PriceLimit:               oasismath.NewBigDec(3900),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(4000),
+			SecondPositionUpperPrice: oasismath.NewDec(4545),
 			// from math import *
 			// from decimal import *
 
@@ -974,17 +974,17 @@ var (
 			// print(sqrt_next_2)
 			// print(token_in)
 			// print(token_out_2)
-			ExpectedTokenOut: sdk.NewCoin("usdc", osmomath.NewInt(9103422788)),
-			ExpectedTokenIn:  sdk.NewCoin("eth", osmomath.NewInt(2000000)),
+			ExpectedTokenOut: sdk.NewCoin("usdc", oasismath.NewInt(9103422788)),
+			ExpectedTokenIn:  sdk.NewCoin("eth", oasismath.NewInt(2000000)),
 			ExpectedTick:     30095166,
 
-			ExpectedSqrtPrice:                         osmomath.MustNewBigDecFromStr("63.993489023888951975210711246458277671"),
-			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
-			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
+			ExpectedSqrtPrice:                         oasismath.MustNewBigDecFromStr("63.993489023888951975210711246458277671"),
+			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
+			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 315000, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice:                             osmomath.NewDec(4000),
-			NewUpperPrice:                             osmomath.NewDec(4545),
+			NewLowerPrice:                             oasismath.NewDec(4000),
+			NewUpperPrice:                             oasismath.NewDec(4545),
 		},
 		//  Consecutive price ranges
 		//
@@ -993,12 +993,12 @@ var (
 		//             5500 ----------- 6250
 		//
 		"two positions with consecutive price ranges: usdc (in) -> eth (out) | ofz": {
-			TokenOut:                 sdk.NewCoin(ETH, osmomath.NewInt(1820630)),
+			TokenOut:                 sdk.NewCoin(ETH, oasismath.NewInt(1820630)),
 			TokenInDenom:             USDC,
-			PriceLimit:               osmomath.NewBigDec(6106),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(5500), // 315000
-			SecondPositionUpperPrice: osmomath.NewDec(6250), // 322500
+			PriceLimit:               oasismath.NewBigDec(6106),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(5500), // 315000
+			SecondPositionUpperPrice: oasismath.NewDec(6250), // 322500
 			// from math import *
 			// from decimal import *
 
@@ -1035,14 +1035,14 @@ var (
 			// print(sqrt_next_2)
 			// print(token_in)
 			// print(token_out_2)
-			ExpectedTokenOut:  sdk.NewCoin(ETH, osmomath.NewInt(1820630)),
-			ExpectedTokenIn:   sdk.NewCoin(USDC, osmomath.NewInt(9999999570)),
+			ExpectedTokenOut:  sdk.NewCoin(ETH, oasismath.NewInt(1820630)),
+			ExpectedTokenIn:   sdk.NewCoin(USDC, oasismath.NewInt(9999999570)),
 			ExpectedTick:      32105414,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("78.137148837036751554352224945360339905"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("78.137148837036751554352224945360339905"),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 315000, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(5500),
-			NewUpperPrice: osmomath.NewDec(6250),
+			NewLowerPrice: oasismath.NewDec(5500),
+			NewUpperPrice: oasismath.NewDec(6250),
 		},
 		//  Partially overlapping price ranges
 		//
@@ -1051,12 +1051,12 @@ var (
 		//  4000 ----------- 4999
 		//
 		"two positions with partially overlapping price ranges: eth (in) -> usdc (out) | zfo": {
-			TokenOut:                 sdk.NewCoin(USDC, osmomath.NewInt(9321276930)),
+			TokenOut:                 sdk.NewCoin(USDC, oasismath.NewInt(9321276930)),
 			TokenInDenom:             ETH,
-			PriceLimit:               osmomath.NewBigDec(4128),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(4000),
-			SecondPositionUpperPrice: osmomath.NewDec(4999),
+			PriceLimit:               oasismath.NewBigDec(4128),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(4000),
+			SecondPositionUpperPrice: oasismath.NewDec(4999),
 			// from math import *
 			// from decimal import *
 
@@ -1103,29 +1103,29 @@ var (
 			// print(sqrt_next_3)
 			// print(token_in)
 			// print(token_out_2)
-			ExpectedTokenIn:   sdk.NewCoin("eth", osmomath.NewInt(2000000)),
-			ExpectedTokenOut:  sdk.NewCoin("usdc", osmomath.NewInt(9321276930)),
+			ExpectedTokenIn:   sdk.NewCoin("eth", oasismath.NewInt(2000000)),
+			ExpectedTokenOut:  sdk.NewCoin("usdc", oasismath.NewInt(9321276930)),
 			ExpectedTick:      30129083,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("64.257943796086567725876595411582357676"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("64.257943796086567725876595411582357676"),
 			// Started from DefaultSpreadRewardAccumCoins * 3, crossed tick once, thus becoming
 			// DefaultSpreadRewardAccumCoins * 3 - DefaultSpreadRewardAccumCoins = DefaultSpreadRewardAccumCoins * 2
-			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
-			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
+			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
+			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 300000, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 309990, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(4000),
-			NewUpperPrice: osmomath.NewDec(4999),
+			NewLowerPrice: oasismath.NewDec(4000),
+			NewUpperPrice: oasismath.NewDec(4999),
 		},
 		//          		5000
 		//  		4545 -----|----- 5500
 		//  4000 ---------- 4999
 		"two positions with partially overlapping price ranges, not utilizing full liquidity of second position: eth (in) -> usdc (out) | zfo": {
-			TokenOut:                 sdk.NewCoin(USDC, osmomath.NewInt(8479320318)),
+			TokenOut:                 sdk.NewCoin(USDC, oasismath.NewInt(8479320318)),
 			TokenInDenom:             ETH,
-			PriceLimit:               osmomath.NewBigDec(4128),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(4000),
-			SecondPositionUpperPrice: osmomath.NewDec(4999),
+			PriceLimit:               oasismath.NewBigDec(4128),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(4000),
+			SecondPositionUpperPrice: oasismath.NewDec(4999),
 			// from math import *
 			// from decimal import *
 
@@ -1171,18 +1171,18 @@ var (
 			// print(sqrt_next_3)
 			// print(token_in)
 			// print(token_out_2)
-			ExpectedTokenIn:   sdk.NewCoin(ETH, osmomath.NewInt(1800000)),
-			ExpectedTokenOut:  sdk.NewCoin(USDC, osmomath.NewInt(8479320318)),
+			ExpectedTokenIn:   sdk.NewCoin(ETH, oasismath.NewInt(1800000)),
+			ExpectedTokenOut:  sdk.NewCoin(USDC, oasismath.NewInt(8479320318)),
 			ExpectedTick:      30292059,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("65.513815286452064191403749708246274698"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("65.513815286452064191403749708246274698"),
 			// Started from DefaultSpreadRewardAccumCoins * 3, crossed tick once, thus becoming
 			// DefaultSpreadRewardAccumCoins * 3 - DefaultSpreadRewardAccumCoins = DefaultSpreadRewardAccumCoins * 2
-			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
-			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(osmomath.NewDec(2)),
+			ExpectedLowerTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
+			ExpectedUpperTickSpreadRewardGrowth:       DefaultSpreadRewardAccumCoins.MulDec(oasismath.NewDec(2)),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 300000, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 309990, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(4000),
-			NewUpperPrice: osmomath.NewDec(4999),
+			NewLowerPrice: oasismath.NewDec(4000),
+			NewUpperPrice: oasismath.NewDec(4999),
 		},
 		//  Partially overlapping price ranges
 
@@ -1191,12 +1191,12 @@ var (
 		//        5001 ----------- 6250
 		//
 		"two positions with partially overlapping price ranges: usdc (in) -> eth (out) | ofz": {
-			TokenOut:                 sdk.NewCoin(ETH, osmomath.NewInt(1864161)),
+			TokenOut:                 sdk.NewCoin(ETH, oasismath.NewInt(1864161)),
 			TokenInDenom:             USDC,
-			PriceLimit:               osmomath.NewBigDec(6056),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(5001),
-			SecondPositionUpperPrice: osmomath.NewDec(6250),
+			PriceLimit:               oasismath.NewBigDec(6056),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(5001),
+			SecondPositionUpperPrice: oasismath.NewDec(6250),
 			// from math import *
 			// from decimal import *
 
@@ -1242,22 +1242,22 @@ var (
 			// print(sqrt_next_3)
 			// print(token_in)
 			// print(token_out_2)
-			ExpectedTokenIn:   sdk.NewCoin(USDC, osmomath.NewInt(9999994688)),
-			ExpectedTokenOut:  sdk.NewCoin(ETH, osmomath.NewInt(1864161)),
+			ExpectedTokenIn:   sdk.NewCoin(USDC, oasismath.NewInt(9999994688)),
+			ExpectedTokenOut:  sdk.NewCoin(ETH, oasismath.NewInt(1864161)),
 			ExpectedTick:      32055918,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("77.819781711876553578435870496972242531"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("77.819781711876553578435870496972242531"),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 310010, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(5001),
-			NewUpperPrice: osmomath.NewDec(6250),
+			NewLowerPrice: oasismath.NewDec(5001),
+			NewUpperPrice: oasismath.NewDec(6250),
 		},
 		"two positions with partially overlapping price ranges, not utilizing full liquidity of second position: usdc (in) -> eth (out) | ofz": {
-			TokenOut:                 sdk.NewCoin(ETH, osmomath.NewInt(1609138)),
+			TokenOut:                 sdk.NewCoin(ETH, oasismath.NewInt(1609138)),
 			TokenInDenom:             USDC,
-			PriceLimit:               osmomath.NewBigDec(6056),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(5001),
-			SecondPositionUpperPrice: osmomath.NewDec(6250),
+			PriceLimit:               oasismath.NewBigDec(6056),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(5001),
+			SecondPositionUpperPrice: oasismath.NewDec(6250),
 			// from math import *
 			// from decimal import *
 
@@ -1309,14 +1309,14 @@ var (
 			// print(token_in)
 			// print(spread_rewards_growth)
 			// print(token_out_2)
-			ExpectedTokenIn:  sdk.NewCoin(USDC, osmomath.NewInt(8499999458)),
-			ExpectedTokenOut: sdk.NewCoin(ETH, osmomath.NewInt(1609138)),
+			ExpectedTokenIn:  sdk.NewCoin(USDC, oasismath.NewInt(8499999458)),
+			ExpectedTokenOut: sdk.NewCoin(ETH, oasismath.NewInt(1609138)),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 310010, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedTick:      31712695,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("75.582372355128594342857800328292876450"),
-			NewLowerPrice:     osmomath.NewDec(5001),
-			NewUpperPrice:     osmomath.NewDec(6250),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("75.582372355128594342857800328292876450"),
+			NewLowerPrice:     oasismath.NewDec(5001),
+			NewUpperPrice:     oasismath.NewDec(6250),
 		},
 		//  Sequential price ranges with a gap
 		//
@@ -1325,12 +1325,12 @@ var (
 		//              5501 ----------- 6250
 		//
 		"two sequential positions with a gap usdc (in) -> eth (out) | ofz": {
-			TokenOut:                 sdk.NewCoin(ETH, osmomath.NewInt(1820545)),
+			TokenOut:                 sdk.NewCoin(ETH, oasismath.NewInt(1820545)),
 			TokenInDenom:             USDC,
-			PriceLimit:               osmomath.NewBigDec(6106),
-			SpreadFactor:             osmomath.ZeroDec(),
-			SecondPositionLowerPrice: osmomath.NewDec(5501), // 315010
-			SecondPositionUpperPrice: osmomath.NewDec(6250), // 322500
+			PriceLimit:               oasismath.NewBigDec(6106),
+			SpreadFactor:             oasismath.ZeroDec(),
+			SecondPositionLowerPrice: oasismath.NewDec(5501), // 315010
+			SecondPositionUpperPrice: oasismath.NewDec(6250), // 322500
 			// from math import *
 			// from decimal import *
 
@@ -1367,21 +1367,21 @@ var (
 			// print(sqrt_next_2)
 			// print(token_in_2)
 			// print(token_out_2)
-			ExpectedTokenOut:  sdk.NewCoin(ETH, osmomath.NewInt(1820545)),
-			ExpectedTokenIn:   sdk.NewCoin(USDC, osmomath.NewInt(9999994756)),
+			ExpectedTokenOut:  sdk.NewCoin(ETH, oasismath.NewInt(1820545)),
+			ExpectedTokenIn:   sdk.NewCoin(USDC, oasismath.NewInt(9999994756)),
 			ExpectedTick:      32105554,
-			ExpectedSqrtPrice: osmomath.MustNewBigDecFromStr("78.138050797173647031951910080474560428"),
+			ExpectedSqrtPrice: oasismath.MustNewBigDecFromStr("78.138050797173647031951910080474560428"),
 			ExpectedSecondLowerTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 315010, ExpectedSpreadRewardGrowth: EmptyCoins},
 			ExpectedSecondUpperTickSpreadRewardGrowth: SecondConcentratedPosition{TickIndex: 322500, ExpectedSpreadRewardGrowth: EmptyCoins},
-			NewLowerPrice: osmomath.NewDec(5501),
-			NewUpperPrice: osmomath.NewDec(6250),
+			NewLowerPrice: oasismath.NewDec(5501),
+			NewUpperPrice: oasismath.NewDec(6250),
 		},
 		// Slippage protection doesn't cause a failure but interrupts early.
 		"single position within one tick, trade completes but slippage protection interrupts trade early: usdc (in) -> eth (out) | ofz": {
-			TokenOut:     sdk.NewCoin(ETH, osmomath.NewInt(1820545)),
+			TokenOut:     sdk.NewCoin(ETH, oasismath.NewInt(1820545)),
 			TokenInDenom: USDC,
-			PriceLimit:   osmomath.NewBigDec(5002),
-			SpreadFactor: osmomath.ZeroDec(),
+			PriceLimit:   oasismath.NewBigDec(5002),
+			SpreadFactor: oasismath.ZeroDec(),
 			// from math import *
 			// from decimal import *
 			// # Range 1: From 5000 to 5002
@@ -1396,11 +1396,11 @@ var (
 			// # Summary:
 			// print(sqrt_next_1)
 			// print(token_in_1)
-			ExpectedTokenOut: sdk.NewCoin(ETH, osmomath.NewInt(4291)),
-			ExpectedTokenIn:  sdk.NewCoin(USDC, osmomath.NewInt(21463952)),
+			ExpectedTokenOut: sdk.NewCoin(ETH, oasismath.NewInt(4291)),
+			ExpectedTokenIn:  sdk.NewCoin(USDC, oasismath.NewInt(21463952)),
 			ExpectedTick:     31002000,
 			// Since we know we're going up to the price limit, we can calculate the sqrt price exactly.
-			ExpectedSqrtPrice: osmomath.BigDecFromDec(osmomath.MustMonotonicSqrt(osmomath.NewDec(5002))),
+			ExpectedSqrtPrice: oasismath.BigDecFromDec(oasismath.MustMonotonicSqrt(oasismath.NewDec(5002))),
 		},
 	}
 )
@@ -1408,18 +1408,18 @@ var (
 // PrepareConcentratedPool sets up an eth usdc concentrated liquidity pool with a tick spacing of 100,
 // no liquidity and zero spread factor.
 func (s *KeeperTestHelper) PrepareConcentratedPool() types.ConcentratedPoolExtension {
-	return s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, osmomath.ZeroDec())
+	return s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, oasismath.ZeroDec())
 }
 
 // PrepareConcentratedPoolWithCoins sets up a concentrated liquidity pool with custom denoms.
 func (s *KeeperTestHelper) PrepareConcentratedPoolWithCoins(denom1, denom2 string) types.ConcentratedPoolExtension {
-	return s.PrepareCustomConcentratedPool(s.TestAccs[0], denom1, denom2, DefaultTickSpacing, osmomath.ZeroDec())
+	return s.PrepareCustomConcentratedPool(s.TestAccs[0], denom1, denom2, DefaultTickSpacing, oasismath.ZeroDec())
 }
 
 // PrepareConcentratedPoolWithCoinsAndFullRangePosition sets up a concentrated liquidity pool with custom denoms.
 // It also creates a full range position.
 func (s *KeeperTestHelper) PrepareConcentratedPoolWithCoinsAndFullRangePosition(denom1, denom2 string) types.ConcentratedPoolExtension {
-	clPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], denom1, denom2, DefaultTickSpacing, osmomath.ZeroDec())
+	clPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], denom1, denom2, DefaultTickSpacing, oasismath.ZeroDec())
 	fundCoins := sdk.NewCoins(sdk.NewCoin(denom1, DefaultCoinAmount), sdk.NewCoin(denom2, DefaultCoinAmount))
 	s.FundAcc(s.TestAccs[0], fundCoins)
 	s.CreateFullRangePosition(clPool, fundCoins)
@@ -1428,14 +1428,14 @@ func (s *KeeperTestHelper) PrepareConcentratedPoolWithCoinsAndFullRangePosition(
 
 // createConcentratedPoolsFromCoinsWithSpreadFactor creates CL pools from given sets of coins and respective swap fees.
 // Where element 1 of the input corresponds to the first pool created, element 2 to the second pool created etc.
-func (s *KeeperTestHelper) CreateConcentratedPoolsAndFullRangePositionWithSpreadFactor(poolDenoms [][]string, spreadFactor []osmomath.Dec) {
+func (s *KeeperTestHelper) CreateConcentratedPoolsAndFullRangePositionWithSpreadFactor(poolDenoms [][]string, spreadFactor []oasismath.Dec) {
 	for i, curPoolDenoms := range poolDenoms {
 		s.Require().Equal(2, len(curPoolDenoms))
-		var curSpreadFactor osmomath.Dec
+		var curSpreadFactor oasismath.Dec
 		if len(spreadFactor) > i {
 			curSpreadFactor = spreadFactor[i]
 		} else {
-			curSpreadFactor = osmomath.ZeroDec()
+			curSpreadFactor = oasismath.ZeroDec()
 		}
 
 		clPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], curPoolDenoms[0], curPoolDenoms[1], DefaultTickSpacing, curSpreadFactor)
@@ -1448,13 +1448,13 @@ func (s *KeeperTestHelper) CreateConcentratedPoolsAndFullRangePositionWithSpread
 // createConcentratedPoolsFromCoins creates CL pools from given sets of coins (with zero swap fees).
 // Where element 1 of the input corresponds to the first pool created, element 2 to the second pool created etc.
 func (s *KeeperTestHelper) CreateConcentratedPoolsAndFullRangePosition(poolDenoms [][]string) {
-	s.CreateConcentratedPoolsAndFullRangePositionWithSpreadFactor(poolDenoms, []osmomath.Dec{osmomath.ZeroDec()})
+	s.CreateConcentratedPoolsAndFullRangePositionWithSpreadFactor(poolDenoms, []oasismath.Dec{oasismath.ZeroDec()})
 }
 
 // PrepareConcentratedPoolWithCoinsAndLockedFullRangePosition sets up a concentrated liquidity pool with custom denoms.
 // It also creates a full range position and locks it for 14 days.
 func (s *KeeperTestHelper) PrepareConcentratedPoolWithCoinsAndLockedFullRangePosition(denom1, denom2 string) (types.ConcentratedPoolExtension, uint64, uint64) {
-	clPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], denom1, denom2, DefaultTickSpacing, osmomath.ZeroDec())
+	clPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], denom1, denom2, DefaultTickSpacing, oasismath.ZeroDec())
 	fundCoins := sdk.NewCoins(sdk.NewCoin(denom1, DefaultCoinAmount), sdk.NewCoin(denom2, DefaultCoinAmount))
 	s.FundAcc(s.TestAccs[0], fundCoins)
 	positionData, concentratedLockId, err := s.App.ConcentratedLiquidityKeeper.CreateFullRangePositionLocked(s.Ctx, clPool.GetId(), s.TestAccs[0], fundCoins, time.Hour*24*14)
@@ -1465,7 +1465,7 @@ func (s *KeeperTestHelper) PrepareConcentratedPoolWithCoinsAndLockedFullRangePos
 }
 
 // PrepareCustomConcentratedPool sets up a concentrated liquidity pool with the custom parameters.
-func (s *KeeperTestHelper) PrepareCustomConcentratedPool(owner sdk.AccAddress, denom0, denom1 string, tickSpacing uint64, spreadFactor osmomath.Dec) types.ConcentratedPoolExtension {
+func (s *KeeperTestHelper) PrepareCustomConcentratedPool(owner sdk.AccAddress, denom0, denom1 string, tickSpacing uint64, spreadFactor oasismath.Dec) types.ConcentratedPoolExtension {
 	// Mint some assets to the account.
 	s.FundAcc(s.TestAccs[0], s.App.PoolManagerKeeper.GetParams(s.Ctx).PoolCreationFee)
 
@@ -1496,7 +1496,7 @@ func (s *KeeperTestHelper) PrepareMultipleConcentratedPools(poolsToCreate uint16
 }
 
 // CreateFullRangePosition creates a full range position and returns position id and the liquidity created.
-func (s *KeeperTestHelper) CreateFullRangePosition(pool types.ConcentratedPoolExtension, coins sdk.Coins) (uint64, osmomath.Dec) {
+func (s *KeeperTestHelper) CreateFullRangePosition(pool types.ConcentratedPoolExtension, coins sdk.Coins) (uint64, oasismath.Dec) {
 	s.FundAcc(s.TestAccs[0], coins)
 	positionData, err := s.App.ConcentratedLiquidityKeeper.CreateFullRangePosition(s.Ctx, pool.GetId(), s.TestAccs[0], coins)
 	s.Require().NoError(err)
@@ -1504,7 +1504,7 @@ func (s *KeeperTestHelper) CreateFullRangePosition(pool types.ConcentratedPoolEx
 }
 
 // WithdrawFullRangePosition withdraws given liquidity from a position specified by id.
-func (s *KeeperTestHelper) WithdrawFullRangePosition(pool types.ConcentratedPoolExtension, positionId uint64, liquidityToRemove osmomath.Dec) {
+func (s *KeeperTestHelper) WithdrawFullRangePosition(pool types.ConcentratedPoolExtension, positionId uint64, liquidityToRemove oasismath.Dec) {
 	clMsgServer := cl.NewMsgServerImpl(s.App.ConcentratedLiquidityKeeper)
 
 	_, err := clMsgServer.WithdrawPosition(s.Ctx, &types.MsgWithdrawPosition{
@@ -1543,7 +1543,7 @@ func (s *ConcentratedKeeperTestHelper) SetupAndFundSwapTest() {
 	s.FundAcc(s.TestAccs[1], swapFundCoins)
 }
 
-func (s *ConcentratedKeeperTestHelper) PreparePoolWithCustSpread(spread osmomath.Dec) types.ConcentratedPoolExtension {
+func (s *ConcentratedKeeperTestHelper) PreparePoolWithCustSpread(spread oasismath.Dec) types.ConcentratedPoolExtension {
 	clParams := s.App.ConcentratedLiquidityKeeper.GetParams(s.Ctx)
 	clParams.AuthorizedSpreadFactors = append(clParams.AuthorizedSpreadFactors, spread)
 	s.App.ConcentratedLiquidityKeeper.SetParams(s.Ctx, clParams)
@@ -1554,14 +1554,14 @@ func (s *ConcentratedKeeperTestHelper) SetupDefaultPosition(poolId uint64) {
 	s.SetupPosition(poolId, s.TestAccs[0], DefaultCoins, DefaultLowerTick, DefaultUpperTick, false)
 }
 
-func (s *ConcentratedKeeperTestHelper) SetupPosition(poolId uint64, owner sdk.AccAddress, providedCoins sdk.Coins, lowerTick, upperTick int64, addRoundingError bool) (osmomath.Dec, uint64) {
+func (s *ConcentratedKeeperTestHelper) SetupPosition(poolId uint64, owner sdk.AccAddress, providedCoins sdk.Coins, lowerTick, upperTick int64, addRoundingError bool) (oasismath.Dec, uint64) {
 	roundingErrorCoins := sdk.NewCoins()
 	if addRoundingError {
 		roundingErrorCoins = sdk.NewCoins(sdk.NewCoin(ETH, roundingError), sdk.NewCoin(USDC, roundingError))
 	}
 
 	s.FundAcc(owner, providedCoins.Add(roundingErrorCoins...))
-	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, poolId, owner, providedCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), lowerTick, upperTick)
+	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, poolId, owner, providedCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), lowerTick, upperTick)
 	s.Require().NoError(err)
 	liquidity, err := s.App.ConcentratedLiquidityKeeper.GetPositionLiquidity(s.Ctx, positionData.ID)
 	s.Require().NoError(err)
@@ -1572,17 +1572,17 @@ func (s *ConcentratedKeeperTestHelper) SetupSecondPosition(test ConcentratedSwap
 	if !test.SecondPositionLowerPrice.IsNil() {
 		newLowerTick, newUpperTick := s.LowerUpperPricesToTick(test.SecondPositionLowerPrice, test.SecondPositionUpperPrice, pool.GetTickSpacing())
 
-		_, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[1], DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), newLowerTick, newUpperTick)
+		_, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[1], DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), newLowerTick, newUpperTick)
 		s.Require().NoError(err)
 	}
 }
 
-func (s *ConcentratedKeeperTestHelper) LowerUpperPricesToTick(lowerPrice, upperPrice osmomath.Dec, tickSpacing uint64) (int64, int64) {
-	lowerSqrtPrice := osmomath.MustMonotonicSqrt(lowerPrice)
-	newLowerTick, err := clmath.SqrtPriceToTickRoundDownSpacing(osmomath.BigDecFromDec(lowerSqrtPrice), tickSpacing)
+func (s *ConcentratedKeeperTestHelper) LowerUpperPricesToTick(lowerPrice, upperPrice oasismath.Dec, tickSpacing uint64) (int64, int64) {
+	lowerSqrtPrice := oasismath.MustMonotonicSqrt(lowerPrice)
+	newLowerTick, err := clmath.SqrtPriceToTickRoundDownSpacing(oasismath.BigDecFromDec(lowerSqrtPrice), tickSpacing)
 	s.Require().NoError(err)
-	upperSqrtPrice := osmomath.MustMonotonicSqrt(upperPrice)
-	newUpperTick, err := clmath.SqrtPriceToTickRoundDownSpacing(osmomath.BigDecFromDec(upperSqrtPrice), tickSpacing)
+	upperSqrtPrice := oasismath.MustMonotonicSqrt(upperPrice)
+	newUpperTick, err := clmath.SqrtPriceToTickRoundDownSpacing(oasismath.BigDecFromDec(upperSqrtPrice), tickSpacing)
 	s.Require().NoError(err)
 	return newLowerTick, newUpperTick
 }

@@ -3,7 +3,7 @@ package keeper_test
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/protorev/keeper"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
@@ -11,8 +11,8 @@ import (
 
 // TestMsgSetHotRoutes tests the MsgSetHotRoutes message.
 func (s *KeeperTestSuite) TestMsgSetHotRoutes() {
-	validStepSize := osmomath.NewInt(1_000_000)
-	invalidStepSize := osmomath.NewInt(0)
+	validStepSize := oasismath.NewInt(1_000_000)
+	invalidStepSize := oasismath.NewInt(0)
 
 	testCases := []struct {
 		description       string
@@ -580,7 +580,7 @@ func (s *KeeperTestSuite) TestMsgSetBaseDenoms() {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1_000_000),
+					StepSize: oasismath.NewInt(1_000_000),
 				},
 			},
 			false,
@@ -592,7 +592,7 @@ func (s *KeeperTestSuite) TestMsgSetBaseDenoms() {
 			[]types.BaseDenom{
 				{
 					Denom:    "Atom",
-					StepSize: osmomath.NewInt(1_000_000),
+					StepSize: oasismath.NewInt(1_000_000),
 				},
 			},
 			false,
@@ -604,7 +604,7 @@ func (s *KeeperTestSuite) TestMsgSetBaseDenoms() {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(0),
+					StepSize: oasismath.NewInt(0),
 				},
 			},
 			false,
@@ -616,7 +616,7 @@ func (s *KeeperTestSuite) TestMsgSetBaseDenoms() {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1_000_000),
+					StepSize: oasismath.NewInt(1_000_000),
 				},
 			},
 			true,
@@ -628,7 +628,7 @@ func (s *KeeperTestSuite) TestMsgSetBaseDenoms() {
 			[]types.BaseDenom{
 				{
 					Denom:    types.OsmosisDenomination,
-					StepSize: osmomath.NewInt(1_000_000),
+					StepSize: oasismath.NewInt(1_000_000),
 				},
 			},
 			true,

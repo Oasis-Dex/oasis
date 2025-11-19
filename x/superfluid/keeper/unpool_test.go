@@ -9,7 +9,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/bank/testutil"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -23,20 +23,20 @@ var (
 
 	// pool assets
 	defaultFooAsset balancer.PoolAsset = balancer.PoolAsset{
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin("foo", osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin("foo", oasismath.NewInt(10000)),
 	}
 	defaultBondDenomAsset balancer.PoolAsset = balancer.PoolAsset{
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10000)),
 	}
 	defaultPoolAssets []balancer.PoolAsset = []balancer.PoolAsset{defaultFooAsset, defaultBondDenomAsset}
 	defaultAcctFunds  sdk.Coins            = sdk.NewCoins(
-		sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10000000000)),
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)),
-		sdk.NewCoin("foo", osmomath.NewInt(10000000)),
-		sdk.NewCoin("bar", osmomath.NewInt(10000000)),
-		sdk.NewCoin("baz", osmomath.NewInt(10000000)),
+		sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10000000000)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)),
+		sdk.NewCoin("foo", oasismath.NewInt(10000000)),
+		sdk.NewCoin("bar", oasismath.NewInt(10000000)),
+		sdk.NewCoin("baz", oasismath.NewInt(10000000)),
 	)
 )
 
@@ -111,8 +111,8 @@ func (s *KeeperTestSuite) TestUnpool() {
 
 			// create pool of "stake" and "foo"
 			msg := balancer.NewMsgCreateBalancerPool(poolCreateAcc, balancer.PoolParams{
-				SwapFee: osmomath.NewDecWithPrec(1, 2),
-				ExitFee: osmomath.NewDec(0),
+				SwapFee: oasismath.NewDecWithPrec(1, 2),
+				ExitFee: oasismath.NewDec(0),
 			}, defaultPoolAssets, defaultFutureGovernor)
 
 			poolId, err := poolmanagerKeeper.CreatePool(ctx, msg)
@@ -215,7 +215,7 @@ func (s *KeeperTestSuite) TestUnpool() {
 
 			// exitPool has rounding difference,
 			// we test if correct amt has been exited and locked via comparing with rounding tolerance
-			roundingToleranceCoins := sdk.NewCoins(sdk.NewCoin(defaultFooAsset.Token.Denom, osmomath.NewInt(5)), sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(5)))
+			roundingToleranceCoins := sdk.NewCoins(sdk.NewCoin(defaultFooAsset.Token.Denom, oasismath.NewInt(5)), sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(5)))
 			roundDownTolerance, _ := joinPoolAmt.SafeSub(roundingToleranceCoins...)
 			roundUpTolerance := joinPoolAmt.Add(roundingToleranceCoins...)
 			s.Require().True(cumulativeNewLockCoins.AmountOf("foo").GTE(roundDownTolerance.AmountOf("foo")))
@@ -299,42 +299,42 @@ func (s *KeeperTestSuite) TestValidateGammLockForSuperfluid() {
 	}
 	testCases := map[string]sendTest{
 		"happy path": {
-			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", osmomath.NewInt(100))),
+			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", oasismath.NewInt(100))),
 			accountToValidate: lockCreator,
 			poolIdToValidate:  1,
 			lockIdToValidate:  1,
 		},
 		"error: non-existent lock ID": {
-			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", osmomath.NewInt(100))),
+			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", oasismath.NewInt(100))),
 			accountToValidate: lockCreator,
 			poolIdToValidate:  1,
 			lockIdToValidate:  2,
 			expectedError:     errorsmod.Wrap(lockuptypes.ErrLockupNotFound, fmt.Sprintf("lock with ID %d does not exist", 2)),
 		},
 		"error: mismatched owner": {
-			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", osmomath.NewInt(100))),
+			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", oasismath.NewInt(100))),
 			accountToValidate: nonLockCreator,
 			poolIdToValidate:  1,
 			lockIdToValidate:  1,
 			expectedError:     lockuptypes.ErrNotLockOwner,
 		},
 		"error: more than one coin in lock": {
-			fundsToLock: sdk.NewCoins(sdk.NewCoin("gamm/pool/1", osmomath.NewInt(100)),
-				sdk.NewCoin("gamm/pool/2", osmomath.NewInt(100))),
+			fundsToLock: sdk.NewCoins(sdk.NewCoin("gamm/pool/1", oasismath.NewInt(100)),
+				sdk.NewCoin("gamm/pool/2", oasismath.NewInt(100))),
 			accountToValidate: lockCreator,
 			poolIdToValidate:  1,
 			lockIdToValidate:  1,
 			expectedError:     types.ErrMultipleCoinsLockupNotSupported,
 		},
 		"error: wrong pool ID provided when compared to lock denom": {
-			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", osmomath.NewInt(100))),
+			fundsToLock:       sdk.NewCoins(sdk.NewCoin("gamm/pool/1", oasismath.NewInt(100))),
 			accountToValidate: lockCreator,
 			poolIdToValidate:  2,
 			lockIdToValidate:  1,
 			expectedError:     types.UnexpectedDenomError{ExpectedDenom: gammtypes.GetPoolShareDenom(2), ProvidedDenom: "gamm/pool/1"},
 		},
 		"error: right pool ID provided but not gamm/pool/ prefix": {
-			fundsToLock:       sdk.NewCoins(sdk.NewCoin("cl/pool/1", osmomath.NewInt(100))),
+			fundsToLock:       sdk.NewCoins(sdk.NewCoin("cl/pool/1", oasismath.NewInt(100))),
 			accountToValidate: lockCreator,
 			poolIdToValidate:  1,
 			lockIdToValidate:  1,

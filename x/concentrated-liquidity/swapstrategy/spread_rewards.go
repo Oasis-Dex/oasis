@@ -3,10 +3,10 @@ package swapstrategy
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
-type spreadFactorOverOneMinusSpreadFactorGetter func() osmomath.Dec
+type spreadFactorOverOneMinusSpreadFactorGetter func() oasismath.Dec
 
 // computeSpreadRewardChargePerSwapStepOutGivenIn returns the total spread factor charge per swap step given the parameters.
 // Assumes swapping for token out given token in.
@@ -24,15 +24,15 @@ type spreadFactorOverOneMinusSpreadFactorGetter func() osmomath.Dec
 //
 // If spread factor is negative, it panics.
 // If spread factor is 0, returns 0. Otherwise, computes and returns the spread factor charge per step.
-func computeSpreadRewardChargePerSwapStepOutGivenIn(hasReachedTarget bool, amountIn, amountSpecifiedRemaining, spreadFactor osmomath.Dec, SfOveroneMinSf spreadFactorOverOneMinusSpreadFactorGetter) osmomath.Dec {
+func computeSpreadRewardChargePerSwapStepOutGivenIn(hasReachedTarget bool, amountIn, amountSpecifiedRemaining, spreadFactor oasismath.Dec, SfOveroneMinSf spreadFactorOverOneMinusSpreadFactorGetter) oasismath.Dec {
 	if spreadFactor.IsZero() {
-		return osmomath.ZeroDec()
+		return oasismath.ZeroDec()
 	} else if spreadFactor.IsNegative() {
 		// This should never happen but is added as a defense-in-depth measure.
 		panic(fmt.Errorf("spread factor must be non-negative, was (%s), if figure is more than -1 this panic is known and not an issue", spreadFactor))
 	}
 
-	var spreadRewardChargeTotal osmomath.Dec
+	var spreadRewardChargeTotal oasismath.Dec
 	if hasReachedTarget {
 		// This branch implies two options:
 		// 1) either sqrtPriceNextTick is reached
@@ -61,6 +61,6 @@ func computeSpreadRewardChargePerSwapStepOutGivenIn(hasReachedTarget bool, amoun
 // at precision end. This is necessary to ensure that the spread factor charge is always
 // rounded in favor of the pool.
 // TODO: Change this fn to take in 1 - spreadFactor as it should already have been computed.
-func computeSpreadRewardChargeFromAmountIn(amountIn osmomath.Dec, spreadFactorOverOneMinusSpreadFactor osmomath.Dec) osmomath.Dec {
+func computeSpreadRewardChargeFromAmountIn(amountIn oasismath.Dec, spreadFactorOverOneMinusSpreadFactor oasismath.Dec) oasismath.Dec {
 	return amountIn.MulRoundUp(spreadFactorOverOneMinusSpreadFactor)
 }

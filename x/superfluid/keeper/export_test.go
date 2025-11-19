@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
@@ -19,7 +19,7 @@ func (k Keeper) ValidateLockForSFDelegate(ctx sdk.Context, lock *lockuptypes.Per
 	return k.validateLockForSFDelegate(ctx, lock, sender)
 }
 
-func (k Keeper) PrepareConcentratedLockForSlash(ctx sdk.Context, lock *lockuptypes.PeriodLock, slashAmt osmomath.Dec) (sdk.AccAddress, sdk.Coins, error) {
+func (k Keeper) PrepareConcentratedLockForSlash(ctx sdk.Context, lock *lockuptypes.PeriodLock, slashAmt oasismath.Dec) (sdk.AccAddress, sdk.Coins, error) {
 	return k.prepareConcentratedLockForSlash(ctx, lock, slashAmt)
 }
 
@@ -31,7 +31,7 @@ func (k Keeper) GetMigrationType(ctx sdk.Context, lockId int64) (synthLockBefore
 	return k.getMigrationType(ctx, lockId)
 }
 
-func (k Keeper) AddToConcentratedLiquiditySuperfluidPosition(ctx sdk.Context, owner sdk.AccAddress, positionId uint64, amount0Added, amount1Added osmomath.Int) (cltypes.CreateFullRangePositionData, uint64, error) {
+func (k Keeper) AddToConcentratedLiquiditySuperfluidPosition(ctx sdk.Context, owner sdk.AccAddress, positionId uint64, amount0Added, amount1Added oasismath.Int) (cltypes.CreateFullRangePositionData, uint64, error) {
 	return k.addToConcentratedLiquiditySuperfluidPosition(ctx, owner, positionId, amount0Added, amount1Added)
 }
 
@@ -48,23 +48,23 @@ func (k Keeper) DistributeSuperfluidGauges(ctx sdk.Context) {
 }
 
 func (k Keeper) ConvertLockToStake(ctx sdk.Context, sender sdk.AccAddress, valAddr string, lockId uint64,
-	minAmtToStake osmomath.Int) (totalAmtConverted osmomath.Int, err error) {
+	minAmtToStake oasismath.Int) (totalAmtConverted oasismath.Int, err error) {
 	return k.convertLockToStake(ctx, sender, valAddr, lockId, minAmtToStake)
 }
 
 func (k Keeper) ConvertGammSharesToOsmoAndStake(
 	ctx sdk.Context,
 	sender sdk.AccAddress, valAddr string,
-	poolIdLeaving uint64, exitCoins sdk.Coins, minAmtToStake osmomath.Int, originalSuperfluidValAddr string,
-) (totalAmtCoverted osmomath.Int, err error) {
+	poolIdLeaving uint64, exitCoins sdk.Coins, minAmtToStake oasismath.Int, originalSuperfluidValAddr string,
+) (totalAmtCoverted oasismath.Int, err error) {
 	return k.convertGammSharesToOsmoAndStake(ctx, sender, valAddr, poolIdLeaving, exitCoins, minAmtToStake, originalSuperfluidValAddr)
 }
 
 func (k Keeper) ConvertUnlockedToStake(ctx sdk.Context, sender sdk.AccAddress, valAddr string, sharesToStake sdk.Coin,
-	minAmtToStake osmomath.Int) (totalAmtConverted osmomath.Int, err error) {
+	minAmtToStake oasismath.Int) (totalAmtConverted oasismath.Int, err error) {
 	return k.convertUnlockedToStake(ctx, sender, valAddr, sharesToStake, minAmtToStake)
 }
 
-func (k Keeper) DelegateBaseOnValsetPref(ctx sdk.Context, sender sdk.AccAddress, valAddr, originalSuperfluidValAddr string, totalAmtToStake osmomath.Int) error {
+func (k Keeper) DelegateBaseOnValsetPref(ctx sdk.Context, sender sdk.AccAddress, valAddr, originalSuperfluidValAddr string, totalAmtToStake oasismath.Int) error {
 	return k.delegateBaseOnValsetPref(ctx, sender, valAddr, originalSuperfluidValAddr, totalAmtToStake)
 }

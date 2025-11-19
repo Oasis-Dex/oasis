@@ -10,7 +10,7 @@ import (
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	"github.com/hashicorp/go-metrics"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
@@ -21,7 +21,7 @@ const (
 	dayEpochIdentifier = "day"
 )
 
-var zeroDec = osmomath.ZeroDec()
+var zeroDec = oasismath.ZeroDec()
 
 func (k Keeper) BeforeEpochStart(ctx sdk.Context, epochIdentifier string, epochNumber int64) error {
 	return nil
@@ -115,7 +115,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 	osmoTakerFeeDistribution := takerFeeParams.OsmoTakerFeeDistribution
 
 	// Community Pool:
-	if osmoTakerFeeDistribution.CommunityPool.GT(zeroDec) && osmoFromTakerFeeModuleAccount.Amount.GT(osmomath.ZeroInt()) {
+	if osmoTakerFeeDistribution.CommunityPool.GT(zeroDec) && osmoFromTakerFeeModuleAccount.Amount.GT(oasismath.ZeroInt()) {
 		// Osmo community pool funds are a direct send to the community pool.
 		osmoTakerFeeToCommunityPoolDec := osmoFromTakerFeeModuleAccount.Amount.ToLegacyDec().Mul(osmoTakerFeeDistribution.CommunityPool)
 		osmoTakerFeeToCommunityPoolCoin := sdk.NewCoin(defaultFeesDenom, osmoTakerFeeToCommunityPoolDec.TruncateInt())
@@ -130,7 +130,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 	}
 
 	// Burn:
-	if osmoTakerFeeDistribution.Burn.GT(zeroDec) && osmoFromTakerFeeModuleAccount.Amount.GT(osmomath.ZeroInt()) {
+	if osmoTakerFeeDistribution.Burn.GT(zeroDec) && osmoFromTakerFeeModuleAccount.Amount.GT(oasismath.ZeroInt()) {
 		// Calculate burn amount and send to null address to effectively burn the tokens
 		osmoTakerFeeToBurnDec := osmoFromTakerFeeModuleAccount.Amount.ToLegacyDec().Mul(osmoTakerFeeDistribution.Burn)
 		osmoTakerFeeToBurnCoin := sdk.NewCoin(defaultFeesDenom, osmoTakerFeeToBurnDec.TruncateInt())
@@ -146,7 +146,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 	}
 
 	// Staking Rewards:
-	if osmoTakerFeeDistribution.StakingRewards.GT(zeroDec) && osmoFromTakerFeeModuleAccount.Amount.GT(osmomath.ZeroInt()) {
+	if osmoTakerFeeDistribution.StakingRewards.GT(zeroDec) && osmoFromTakerFeeModuleAccount.Amount.GT(oasismath.ZeroInt()) {
 		// Osmo staking rewards funds are sent to the smoothing buffer for gradual distribution to stakers
 		osmoTakerFeeToStakingRewardsDec := osmoFromTakerFeeModuleAccount.Amount.ToLegacyDec().Mul(osmoTakerFeeDistribution.StakingRewards)
 		osmoTakerFeeToStakingRewardsCoin := sdk.NewCoin(defaultFeesDenom, osmoTakerFeeToStakingRewardsDec.TruncateInt())
@@ -174,7 +174,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 		originalAmount := takerFeeCoin.Amount
 
 		// Community Pool:
-		if nonOsmoTakerFeeDistribution.CommunityPool.GT(zeroDec) && originalAmount.GT(osmomath.ZeroInt()) {
+		if nonOsmoTakerFeeDistribution.CommunityPool.GT(zeroDec) && originalAmount.GT(oasismath.ZeroInt()) {
 			denomIsWhitelisted := isDenomWhitelisted(takerFeeCoin.Denom, communityPoolDenomWhitelist)
 			// If the non osmo denom is a whitelisted quote asset, we directly send to the community pool
 			if denomIsWhitelisted {
@@ -201,7 +201,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 		}
 
 		// Burn: Calculate from original amount, not remaining amount
-		if nonOsmoTakerFeeDistribution.Burn.GT(zeroDec) && originalAmount.GT(osmomath.ZeroInt()) {
+		if nonOsmoTakerFeeDistribution.Burn.GT(zeroDec) && originalAmount.GT(oasismath.ZeroInt()) {
 			// For burn, we don't care about whitelist - all non-OSMO tokens designated for burn should be swapped to OSMO and burned
 			nonOsmoTakerFeeToBurnDec := originalAmount.ToLegacyDec().Mul(nonOsmoTakerFeeDistribution.Burn)
 			nonOsmoTakerFeeToBurnCoin := sdk.NewCoin(takerFeeCoin.Denom, nonOsmoTakerFeeToBurnDec.TruncateInt())
@@ -224,7 +224,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 	denomToSwapTo := poolManagerParams.TakerFeeParams.CommunityPoolDenomToSwapNonWhitelistedAssetsTo
 	totalCoinOut := k.swapNonNativeFeeToDenom(ctx, denomToSwapTo, takerFeeCommunityPoolModuleAccount)
 	// Now that the non whitelisted assets have been swapped, fund the community pool with the denom we swapped to.
-	if totalCoinOut.Amount.GT(osmomath.ZeroInt()) {
+	if totalCoinOut.Amount.GT(oasismath.ZeroInt()) {
 		applyFuncIfNoErrorAndLog(ctx, func(cacheCtx sdk.Context) error {
 			err := k.distributionKeeper.FundCommunityPool(ctx, sdk.NewCoins(totalCoinOut), takerFeeCommunityPoolModuleAccount)
 			trackerErr := k.poolManager.UpdateTakerFeeTrackerForCommunityPoolByDenom(ctx, totalCoinOut.Denom, totalCoinOut.Amount)
@@ -246,7 +246,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 	takerFeeBurnModuleAccount := k.accountKeeper.GetModuleAddress(txfeestypes.TakerFeeBurnName)
 	totalCoinOutForBurn := k.swapNonNativeFeeToDenom(ctx, defaultFeesDenom, takerFeeBurnModuleAccount)
 	// Now that the non-native assets have been swapped to OSMO, burn them by sending to the null address.
-	if totalCoinOutForBurn.Amount.GT(osmomath.ZeroInt()) {
+	if totalCoinOutForBurn.Amount.GT(oasismath.ZeroInt()) {
 		applyFuncIfNoErrorAndLog(ctx, func(cacheCtx sdk.Context) error {
 			err := k.bankKeeper.SendCoins(ctx, takerFeeBurnModuleAccount, txfeestypes.DefaultNullAddress, sdk.NewCoins(totalCoinOutForBurn))
 			trackerErr := k.poolManager.UpdateTakerFeeTrackerForBurnByDenom(ctx, totalCoinOutForBurn.Denom, totalCoinOutForBurn.Amount)
@@ -269,7 +269,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 	// Swap the taker fees slated for staking rewards into the base denom.
 	takerFeeStakersModuleAccount := k.accountKeeper.GetModuleAddress(txfeestypes.TakerFeeStakersName)
 	totalCoinOut = k.swapNonNativeFeeToDenom(ctx, defaultFeesDenom, takerFeeStakersModuleAccount)
-	if totalCoinOut.Amount.GT(osmomath.ZeroInt()) {
+	if totalCoinOut.Amount.GT(oasismath.ZeroInt()) {
 		// Now that the assets have been swapped, transfer any base denom existing in the taker fee module account to the smoothing buffer for gradual distribution to stakers
 		applyFuncIfNoErrorAndLog(ctx, func(cacheCtx sdk.Context) error {
 			err := k.bankKeeper.SendCoinsFromModuleToModule(ctx, txfeestypes.TakerFeeStakersName, txfeestypes.TakerFeeStakingRewardsBuffer, sdk.NewCoins(totalCoinOut))
@@ -288,7 +288,7 @@ func (k Keeper) calculateDistributeAndTrackTakerFees(ctx sdk.Context, defaultFee
 // CONTRACT: protorev must be configured to have a pool for the given denom pair. Otherwise, the denom will be skipped.
 func (k Keeper) swapNonNativeFeeToDenom(ctx sdk.Context, denomToSwapTo string, feeCollectorAddress sdk.AccAddress) sdk.Coin {
 	coinsToSwap := k.bankKeeper.GetAllBalances(ctx, feeCollectorAddress)
-	totalCoinOut := sdk.NewCoin(denomToSwapTo, osmomath.ZeroInt())
+	totalCoinOut := sdk.NewCoin(denomToSwapTo, oasismath.ZeroInt())
 	coinsNotSwapped := []string{}
 
 	for _, coin := range coinsToSwap {
@@ -340,7 +340,7 @@ func (k Keeper) swapNonNativeFeeToDenom(ctx sdk.Context, denomToSwapTo string, f
 			// but even then the point is a bit moot.
 			// The only thing that could be done is a costly griefing attack to reduce the amount of osmo given as tx fees.
 			// However the idea of the txfees FeeToken gating is that the pool is sufficiently liquid for that base token.
-			minAmountOut := osmomath.ZeroInt()
+			minAmountOut := oasismath.ZeroInt()
 
 			// We swap without charging a taker fee / sending to the non native fee collector, since these are funds that
 			// are accruing from the taker fee itself.

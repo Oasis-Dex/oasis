@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	sqscosmwasmpool "github.com/dubious-tom/oasis/v31/ingest/types/cosmwasmpool"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 )
 
@@ -38,7 +38,7 @@ type orderbookTickState struct {
 // orderbookTickValues represents the values of the orderbook tick.
 // Other values are present in the response but omitted on purpose since it's not being used in sqs.
 type orderbookTickValues struct {
-	TotalAmountOfLiquidity osmomath.BigDec `json:"total_amount_of_liquidity"`
+	TotalAmountOfLiquidity oasismath.BigDec `json:"total_amount_of_liquidity"`
 }
 
 type orderbook struct {

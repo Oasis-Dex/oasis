@@ -11,7 +11,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/client/queryproto"
@@ -19,8 +19,8 @@ import (
 )
 
 var (
-	// 1 << 256 - 1 where 256 is the max bit length defined for osmomath.Int
-	intMaxValue = osmomath.NewIntFromBigInt(new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 256), big.NewInt(1)))
+	// 1 << 256 - 1 where 256 is the max bit length defined for oasismath.Int
+	intMaxValue = oasismath.NewIntFromBigInt(new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 256), big.NewInt(1)))
 	// lessPoolIFunc is used for sorting pools by poolID
 	lessPoolIFunc = func(i, j types.PoolI) bool {
 		return i.GetId() < j.GetId()
@@ -55,11 +55,11 @@ func (k Keeper) RouteExactAmountIn(
 	sender sdk.AccAddress,
 	route []types.SwapAmountInRoute,
 	tokenIn sdk.Coin,
-	tokenOutMinAmount osmomath.Int,
-) (tokenOutAmount osmomath.Int, err error) {
+	tokenOutMinAmount oasismath.Int,
+) (tokenOutAmount oasismath.Int, err error) {
 	// Ensure that provided route is not empty and has valid denom format.
 	if err := types.SwapAmountInRoutes(route).Validate(); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	totalTakerFeesCharged := sdk.Coins{}
@@ -69,7 +69,7 @@ func (k Keeper) RouteExactAmountIn(
 	for i, routeStep := range route {
 		// To prevent the multihop swap from being interrupted prematurely, we keep
 		// the minimum expected output at a very low number until the last pool
-		_outMinAmount := osmomath.NewInt(1)
+		_outMinAmount := oasismath.NewInt(1)
 		if len(route)-1 == i {
 			_outMinAmount = tokenOutMinAmount
 		}
@@ -77,7 +77,7 @@ func (k Keeper) RouteExactAmountIn(
 		var takerFeeCharged sdk.Coin
 		tokenOutAmount, takerFeeCharged, err = k.SwapExactAmountIn(ctx, sender, routeStep.PoolId, tokenIn, routeStep.TokenOutDenom, _outMinAmount)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		// Chain output of current pool as the input for the next routed pool
@@ -95,7 +95,7 @@ func (k Keeper) RouteExactAmountIn(
 	// Run taker fee skim logic
 	err = k.TakerFeeSkim(ctx, denomsInvolvedInRoute, totalTakerFeesCharged)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return tokenOutAmount, nil
@@ -121,18 +121,18 @@ func (k Keeper) SplitRouteExactAmountIn(
 	sender sdk.AccAddress,
 	routes []types.SwapAmountInSplitRoute,
 	tokenInDenom string,
-	tokenOutMinAmount osmomath.Int,
-) (osmomath.Int, error) {
+	tokenOutMinAmount oasismath.Int,
+) (oasismath.Int, error) {
 	if err := types.ValidateSwapAmountInSplitRoute(routes); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	var (
 		// We start the multihop min amount as zero because we want
 		// to perform a price impact protection check on the combination of tokens out
 		// from all multihop paths.
-		multihopStartTokenOutMinAmount = osmomath.ZeroInt()
-		totalOutAmount                 = osmomath.ZeroInt()
+		multihopStartTokenOutMinAmount = oasismath.ZeroInt()
+		totalOutAmount                 = oasismath.ZeroInt()
 	)
 
 	for _, multihopRoute := range routes {
@@ -143,18 +143,18 @@ func (k Keeper) SplitRouteExactAmountIn(
 			sdk.NewCoin(tokenInDenom, multihopRoute.TokenInAmount),
 			multihopStartTokenOutMinAmount)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		totalOutAmount = totalOutAmount.Add(tokenOutAmount)
 	}
 
 	if !totalOutAmount.IsPositive() {
-		return osmomath.Int{}, types.FinalAmountIsNotPositiveError{IsAmountOut: true, Amount: totalOutAmount}
+		return oasismath.Int{}, types.FinalAmountIsNotPositiveError{IsAmountOut: true, Amount: totalOutAmount}
 	}
 
 	if totalOutAmount.LT(tokenOutMinAmount) {
-		return osmomath.Int{}, types.PriceImpactProtectionExactInError{Actual: totalOutAmount, MinAmount: tokenOutMinAmount}
+		return oasismath.Int{}, types.PriceImpactProtectionExactInError{Actual: totalOutAmount, MinAmount: tokenOutMinAmount}
 	}
 
 	ctx.EventManager().EmitEvents(sdk.Events{
@@ -180,27 +180,27 @@ func (k Keeper) SwapExactAmountIn(
 	poolId uint64,
 	tokenIn sdk.Coin,
 	tokenOutDenom string,
-	tokenOutMinAmount osmomath.Int,
-) (tokenOutAmount osmomath.Int, takerFeeCharged sdk.Coin, err error) {
+	tokenOutMinAmount oasismath.Int,
+) (tokenOutAmount oasismath.Int, takerFeeCharged sdk.Coin, err error) {
 	swapModule, pool, err := k.GetPoolModuleAndPool(ctx, poolId)
 	if err != nil {
-		return osmomath.Int{}, sdk.Coin{}, err
+		return oasismath.Int{}, sdk.Coin{}, err
 	}
 
 	// Check if pool has swaps enabled.
 	if !pool.IsActive(ctx) {
-		return osmomath.Int{}, sdk.Coin{}, fmt.Errorf("pool %d is not active", pool.GetId())
+		return oasismath.Int{}, sdk.Coin{}, fmt.Errorf("pool %d is not active", pool.GetId())
 	}
 
 	tokenInAfterSubTakerFee, takerFeeCharged, err := k.chargeTakerFee(ctx, tokenIn, tokenOutDenom, sender, true)
 	if err != nil {
-		return osmomath.Int{}, sdk.Coin{}, err
+		return oasismath.Int{}, sdk.Coin{}, err
 	}
 
 	// routeStep to the pool-specific SwapExactAmountIn implementation.
 	tokenOutAmount, err = swapModule.SwapExactAmountIn(ctx, sender, pool, tokenInAfterSubTakerFee, tokenOutDenom, tokenOutMinAmount, pool.GetSpreadFactor(ctx))
 	if err != nil {
-		return osmomath.Int{}, sdk.Coin{}, err
+		return oasismath.Int{}, sdk.Coin{}, err
 	}
 
 	// Track volume for volume-splitting incentives
@@ -220,22 +220,22 @@ func (k Keeper) SwapExactAmountInNoTakerFee(
 	poolId uint64,
 	tokenIn sdk.Coin,
 	tokenOutDenom string,
-	tokenOutMinAmount osmomath.Int,
-) (tokenOutAmount osmomath.Int, err error) {
+	tokenOutMinAmount oasismath.Int,
+) (tokenOutAmount oasismath.Int, err error) {
 	swapModule, pool, err := k.GetPoolModuleAndPool(ctx, poolId)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Check if pool has swaps enabled.
 	if !pool.IsActive(ctx) {
-		return osmomath.Int{}, fmt.Errorf("pool %d is not active", pool.GetId())
+		return oasismath.Int{}, fmt.Errorf("pool %d is not active", pool.GetId())
 	}
 
 	// routeStep to the pool-specific SwapExactAmountIn implementation.
 	tokenOutAmount, err = swapModule.SwapExactAmountIn(ctx, sender, pool, tokenIn, tokenOutDenom, tokenOutMinAmount, pool.GetSpreadFactor(ctx))
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Track volume for volume-splitting incentives
@@ -251,25 +251,25 @@ func (k Keeper) RouteExactAmountInNoTakerFee(
 	sender sdk.AccAddress,
 	route []types.SwapAmountInRoute,
 	tokenIn sdk.Coin,
-	tokenOutMinAmount osmomath.Int,
-) (tokenOutAmount osmomath.Int, err error) {
+	tokenOutMinAmount oasismath.Int,
+) (tokenOutAmount oasismath.Int, err error) {
 	// Ensure that provided route is not empty and has valid denom format.
 	if err := types.SwapAmountInRoutes(route).Validate(); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Iterate through the route and execute a series of swaps through each pool.
 	for i, routeStep := range route {
 		// To prevent the multihop swap from being interrupted prematurely, we keep
 		// the minimum expected output at a very low number until the last pool
-		_outMinAmount := osmomath.NewInt(1)
+		_outMinAmount := oasismath.NewInt(1)
 		if len(route)-1 == i {
 			_outMinAmount = tokenOutMinAmount
 		}
 
 		tokenOutAmount, err = k.SwapExactAmountInNoTakerFee(ctx, sender, routeStep.PoolId, tokenIn, routeStep.TokenOutDenom, _outMinAmount)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		// Chain output of current pool as the input for the next routed pool
@@ -283,7 +283,7 @@ func (k Keeper) MultihopEstimateOutGivenExactAmountInNoTakerFee(
 	ctx sdk.Context,
 	route []types.SwapAmountInRoute,
 	tokenIn sdk.Coin,
-) (tokenOutAmount osmomath.Int, err error) {
+) (tokenOutAmount oasismath.Int, err error) {
 	return k.multihopEstimateOutGivenExactAmountInInternal(ctx, route, tokenIn, false)
 }
 
@@ -291,7 +291,7 @@ func (k Keeper) MultihopEstimateOutGivenExactAmountIn(
 	ctx sdk.Context,
 	route []types.SwapAmountInRoute,
 	tokenIn sdk.Coin,
-) (tokenOutAmount osmomath.Int, err error) {
+) (tokenOutAmount oasismath.Int, err error) {
 	return k.multihopEstimateOutGivenExactAmountInInternal(ctx, route, tokenIn, true)
 }
 
@@ -300,11 +300,11 @@ func (k Keeper) multihopEstimateOutGivenExactAmountInInternal(
 	route []types.SwapAmountInRoute,
 	tokenIn sdk.Coin,
 	applyTakerFee bool,
-) (tokenOutAmount osmomath.Int, err error) {
+) (tokenOutAmount oasismath.Int, err error) {
 	// recover from panic
 	defer func() {
 		if r := recover(); r != nil {
-			tokenOutAmount = osmomath.Int{}
+			tokenOutAmount = oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function MultihopEstimateOutGivenExactAmountIn failed due to lack of gas: %v", d)
 			} else {
@@ -314,13 +314,13 @@ func (k Keeper) multihopEstimateOutGivenExactAmountInInternal(
 	}()
 
 	if err := types.SwapAmountInRoutes(route).Validate(); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	for _, routeStep := range route {
 		swapModule, poolI, err := k.GetPoolModuleAndPool(ctx, routeStep.PoolId)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		spreadFactor := poolI.GetSpreadFactor(ctx)
@@ -330,7 +330,7 @@ func (k Keeper) multihopEstimateOutGivenExactAmountInInternal(
 		if applyTakerFee {
 			takerFee, err := k.GetTradingPairTakerFee(ctx, tokenIn.Denom, routeStep.TokenOutDenom)
 			if err != nil {
-				return osmomath.Int{}, err
+				return oasismath.Int{}, err
 			}
 
 			actualTokenIn, _ = CalcTakerFeeExactIn(tokenIn, takerFee)
@@ -338,12 +338,12 @@ func (k Keeper) multihopEstimateOutGivenExactAmountInInternal(
 
 		tokenOut, err := swapModule.CalcOutAmtGivenIn(ctx, poolI, actualTokenIn, routeStep.TokenOutDenom, spreadFactor)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		tokenOutAmount = tokenOut.Amount
 		if !tokenOutAmount.IsPositive() {
-			return osmomath.Int{}, errors.New("token amount must be positive")
+			return oasismath.Int{}, errors.New("token amount must be positive")
 		}
 
 		// Chain output of current pool as the input for the next routed pool
@@ -363,18 +363,18 @@ func (k Keeper) multihopEstimateOutGivenExactAmountInInternal(
 func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 	sender sdk.AccAddress,
 	route []types.SwapAmountOutRoute,
-	tokenInMaxAmount osmomath.Int,
+	tokenInMaxAmount oasismath.Int,
 	tokenOut sdk.Coin,
-) (tokenInAmount osmomath.Int, err error) {
-	isMultiHopRouted, routeSpreadFactor, sumOfSpreadFactors := false, osmomath.Dec{}, osmomath.Dec{}
+) (tokenInAmount oasismath.Int, err error) {
+	isMultiHopRouted, routeSpreadFactor, sumOfSpreadFactors := false, oasismath.Dec{}, oasismath.Dec{}
 	// Ensure that provided route is not empty and has valid denom format.
 	if err := types.SwapAmountOutRoutes(route).Validate(); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	defer func() {
 		if r := recover(); r != nil {
-			tokenInAmount = osmomath.Int{}
+			tokenInAmount = oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function RouteExactAmountOut failed due to lack of gas: %v", d)
 			} else {
@@ -383,14 +383,14 @@ func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 		}
 	}()
 
-	var insExpected []osmomath.Int
+	var insExpected []oasismath.Int
 	insExpected, err = k.createMultihopExpectedSwapOuts(ctx, route, tokenOut)
 
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	if len(insExpected) == 0 {
-		return osmomath.Int{}, nil
+		return oasismath.Int{}, nil
 	}
 	insExpected[0] = tokenInMaxAmount
 
@@ -403,7 +403,7 @@ func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 	for i, routeStep := range route {
 		swapModule, pool, err := k.GetPoolModuleAndPool(ctx, routeStep.PoolId)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		_tokenOut := tokenOut
@@ -416,7 +416,7 @@ func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 
 		// check if pool is active, if not error
 		if !pool.IsActive(ctx) {
-			return osmomath.Int{}, types.InactivePoolError{PoolId: pool.GetId()}
+			return oasismath.Int{}, types.InactivePoolError{PoolId: pool.GetId()}
 		}
 
 		spreadFactor := pool.GetSpreadFactor(ctx)
@@ -428,13 +428,13 @@ func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 
 		curTokenInAmount, swapErr := swapModule.SwapExactAmountOut(ctx, sender, pool, routeStep.TokenInDenom, insExpected[i], _tokenOut, spreadFactor)
 		if swapErr != nil {
-			return osmomath.Int{}, swapErr
+			return oasismath.Int{}, swapErr
 		}
 
 		tokenIn := sdk.NewCoin(routeStep.TokenInDenom, curTokenInAmount)
 		tokenInAfterAddTakerFee, takerFeeCharged, err := k.chargeTakerFee(ctx, tokenIn, _tokenOut.Denom, sender, false)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		// Track volume for volume-splitting incentives
@@ -459,7 +459,7 @@ func (k Keeper) RouteExactAmountOut(ctx sdk.Context,
 	// Run taker fee skim logic
 	err = k.TakerFeeSkim(ctx, denomsInvolvedInRoute, totalTakerFeesCharged)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return tokenInAmount, nil
@@ -485,19 +485,19 @@ func (k Keeper) SplitRouteExactAmountOut(
 	sender sdk.AccAddress,
 	route []types.SwapAmountOutSplitRoute,
 	tokenOutDenom string,
-	tokenInMaxAmount osmomath.Int,
-) (osmomath.Int, error) {
+	tokenInMaxAmount oasismath.Int,
+) (oasismath.Int, error) {
 	if err := types.ValidateSwapAmountOutSplitRoute(route); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	var (
 		// We start the multihop min amount as int max value
-		// that is defined as one under the max bit length of osmomath.Int
+		// that is defined as one under the max bit length of oasismath.Int
 		// which is 256. This is to ensure that we utilize price impact protection
 		// on the total of in amount from all multihop paths.
 		multihopStartTokenInMaxAmount = intMaxValue
-		totalInAmount                 = osmomath.ZeroInt()
+		totalInAmount                 = oasismath.ZeroInt()
 	)
 
 	for _, multihopRoute := range route {
@@ -508,18 +508,18 @@ func (k Keeper) SplitRouteExactAmountOut(
 			multihopStartTokenInMaxAmount,
 			sdk.NewCoin(tokenOutDenom, multihopRoute.TokenOutAmount))
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
 		totalInAmount = totalInAmount.Add(tokenOutAmount)
 	}
 
 	if !totalInAmount.IsPositive() {
-		return osmomath.Int{}, types.FinalAmountIsNotPositiveError{IsAmountOut: false, Amount: totalInAmount}
+		return oasismath.Int{}, types.FinalAmountIsNotPositiveError{IsAmountOut: false, Amount: totalInAmount}
 	}
 
 	if totalInAmount.GT(tokenInMaxAmount) {
-		return osmomath.Int{}, types.PriceImpactProtectionExactOutError{Actual: totalInAmount, MaxAmount: tokenInMaxAmount}
+		return oasismath.Int{}, types.PriceImpactProtectionExactOutError{Actual: totalInAmount, MaxAmount: tokenInMaxAmount}
 	}
 
 	ctx.EventManager().EmitEvents(sdk.Events{
@@ -556,15 +556,15 @@ func (k Keeper) RouteCalculateSpotPrice(
 	poolId uint64,
 	quoteAssetDenom string,
 	baseAssetDenom string,
-) (price osmomath.BigDec, err error) {
+) (price oasismath.BigDec, err error) {
 	swapModule, err := k.GetPoolModule(ctx, poolId)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 
 	price, err = swapModule.CalculateSpotPrice(ctx, poolId, quoteAssetDenom, baseAssetDenom)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 
 	return price, nil
@@ -574,13 +574,13 @@ func (k Keeper) MultihopEstimateInGivenExactAmountOut(
 	ctx sdk.Context,
 	route []types.SwapAmountOutRoute,
 	tokenOut sdk.Coin,
-) (tokenInAmount osmomath.Int, err error) {
-	var insExpected []osmomath.Int
+) (tokenInAmount oasismath.Int, err error) {
+	var insExpected []oasismath.Int
 
 	// recover from panic
 	defer func() {
 		if r := recover(); r != nil {
-			insExpected = []osmomath.Int{}
+			insExpected = []oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function MultihopEstimateInGivenExactAmountOut failed due to lack of gas: %v", d)
 			} else {
@@ -591,16 +591,16 @@ func (k Keeper) MultihopEstimateInGivenExactAmountOut(
 
 	routeStep := types.SwapAmountOutRoutes(route)
 	if err := routeStep.Validate(); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Determine what the estimated input would be for each pool along the multi-hop route
 	insExpected, err = k.createMultihopExpectedSwapOuts(ctx, route, tokenOut)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	if len(insExpected) == 0 {
-		return osmomath.Int{}, nil
+		return oasismath.Int{}, nil
 	}
 
 	return insExpected[0], nil
@@ -677,8 +677,8 @@ func (k Keeper) createMultihopExpectedSwapOuts(
 	ctx sdk.Context,
 	route []types.SwapAmountOutRoute,
 	tokenOut sdk.Coin,
-) ([]osmomath.Int, error) {
-	insExpected := make([]osmomath.Int, len(route))
+) ([]oasismath.Int, error) {
+	insExpected := make([]oasismath.Int, len(route))
 	for i := len(route) - 1; i >= 0; i-- {
 		routeStep := route[i]
 
@@ -788,7 +788,7 @@ func (k Keeper) trackVolume(ctx sdk.Context, poolId uint64, volumeGenerated sdk.
 
 	// Multiply `volumeGenerated.Amount.ToDec()` by this spot price.
 	// While rounding does not particularly matter here, we round down to ensure that we do not overcount volume.
-	volumeInOsmo := osmomath.BigDecFromSDKInt(volumeGenerated.Amount).Mul(osmoPerInputToken).Dec().TruncateInt()
+	volumeInOsmo := oasismath.BigDecFromSDKInt(volumeGenerated.Amount).Mul(osmoPerInputToken).Dec().TruncateInt()
 
 	// Add this new volume to the global tracked volume for the pool ID
 	k.addVolume(ctx, poolId, sdk.NewCoin(OSMO, volumeInOsmo))
@@ -835,7 +835,7 @@ func (k Keeper) GetTotalVolumeForPool(ctx sdk.Context, poolId uint64) sdk.Coins 
 }
 
 // GetOsmoVolumeForPool gets the total OSMO-denominated historical volume for a given pool ID.
-func (k Keeper) GetOsmoVolumeForPool(ctx sdk.Context, poolId uint64) osmomath.Int {
+func (k Keeper) GetOsmoVolumeForPool(ctx sdk.Context, poolId uint64) oasismath.Int {
 	totalVolume := k.GetTotalVolumeForPool(ctx, poolId)
 	OSMO, err := k.stakingKeeper.BondDenom(ctx)
 	if err != nil {
@@ -851,7 +851,7 @@ func (k Keeper) GetOsmoVolumeForPool(ctx sdk.Context, poolId uint64) osmomath.In
 func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 	ctx sdk.Context,
 	req queryproto.EstimateTradeBasedOnPriceImpactRequest,
-	spotPrice, adjustedMaxPriceImpact osmomath.Dec,
+	spotPrice, adjustedMaxPriceImpact oasismath.Dec,
 	swapModule types.PoolModuleI,
 	poolI types.PoolI,
 ) (*queryproto.EstimateTradeBasedOnPriceImpactResponse, error) {
@@ -859,16 +859,16 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 	if err != nil {
 		if errors.Is(err, gammtypes.ErrInvalidMathApprox) {
 			return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-				OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+				OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 			}, nil
 		}
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	if tokenOut.IsZero() {
 		return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-			OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+			OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 		}, nil
 	}
 
@@ -882,8 +882,8 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 		if err != nil {
 			if errors.Is(err, gammtypes.ErrInvalidMathApprox) {
 				return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-					InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-					OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+					InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+					OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 				}, nil
 			}
 			return nil, status.Error(codes.Internal, err.Error())
@@ -896,7 +896,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 	}
 
 	// Define low and high amount to search between. Start from 1 and req.FromCoin.Amount as initial range.
-	lowAmount := osmomath.OneInt()
+	lowAmount := oasismath.OneInt()
 	highAmount := req.FromCoin.Amount
 	currFromCoin := req.FromCoin
 
@@ -916,7 +916,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 	// point the optimal amount respecting the max price impact will have been found.
 	for lowAmount.LTE(highAmount) {
 		// Calculate currFromCoin as the new middle amount to try trade.
-		midAmount := lowAmount.Add(highAmount).Quo(osmomath.NewInt(2))
+		midAmount := lowAmount.Add(highAmount).Quo(oasismath.NewInt(2))
 		currFromCoin = sdk.NewCoin(req.FromCoin.Denom, midAmount)
 
 		tokenOut, err := swapModule.CalcOutAmtGivenIn(
@@ -925,24 +925,24 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 		if err != nil {
 			if errors.Is(err, gammtypes.ErrInvalidMathApprox) {
 				return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-					InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-					OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+					InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+					OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 				}, nil
 			}
 			return nil, status.Error(codes.Internal, err.Error())
 		}
 		if tokenOut.IsZero() {
 			return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-				OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+				OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 			}, nil
 		}
 
 		priceDeviation := calculatePriceDeviation(currFromCoin, tokenOut, spotPrice)
 		if priceDeviation.LTE(adjustedMaxPriceImpact) {
-			lowAmount = midAmount.Add(osmomath.OneInt())
+			lowAmount = midAmount.Add(oasismath.OneInt())
 		} else {
-			highAmount = midAmount.Sub(osmomath.OneInt())
+			highAmount = midAmount.Sub(oasismath.OneInt())
 		}
 	}
 
@@ -950,8 +950,8 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 	// the price impact.
 	if highAmount.IsZero() {
 		return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-			OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+			OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 		}, nil
 	}
 
@@ -975,7 +975,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactBalancerPool(
 func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 	ctx sdk.Context,
 	req queryproto.EstimateTradeBasedOnPriceImpactRequest,
-	spotPrice, adjustedMaxPriceImpact osmomath.Dec,
+	spotPrice, adjustedMaxPriceImpact oasismath.Dec,
 	swapModule types.PoolModuleI,
 	poolI types.PoolI,
 ) (*queryproto.EstimateTradeBasedOnPriceImpactResponse, error) {
@@ -992,8 +992,8 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 	// are too large due to the maths involved, while Balancer pool types do not.
 	if err != nil && !strings.Contains(err.Error(), "panic") {
 		return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-			OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+			OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 		}, nil
 	} else if err == nil {
 		// Validate if the trade as is respects the price impact, if it does re-estimate it with a swap fee and return
@@ -1015,7 +1015,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 	}
 
 	// Define low and high amount to search between. Start from 1 and req.FromCoin.Amount as initial range.
-	lowAmount := osmomath.OneInt()
+	lowAmount := oasismath.OneInt()
 	highAmount := req.FromCoin.Amount
 	currFromCoin := req.FromCoin
 
@@ -1035,7 +1035,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 	// point the optimal amount respecting the max price impact will have been found.
 	for lowAmount.LTE(highAmount) {
 		// Calculate currFromCoin as the new middle amount to try trade.
-		midAmount := lowAmount.Add(highAmount).Quo(osmomath.NewInt(2))
+		midAmount := lowAmount.Add(highAmount).Quo(oasismath.NewInt(2))
 		currFromCoin = sdk.NewCoin(req.FromCoin.Denom, midAmount)
 
 		err = osmoutils.ApplyFuncIfNoError(ctx, func(ctx sdk.Context) error {
@@ -1048,19 +1048,19 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 		// pool types.
 		if err != nil && !strings.Contains(err.Error(), "panic") {
 			return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-				OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+				OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 			}, nil
 		} else if err != nil {
 			// If there is an error that does contain a panic it means the amount is still too large,
 			// and we should continue halving.
-			highAmount = midAmount.Sub(osmomath.OneInt())
+			highAmount = midAmount.Sub(oasismath.OneInt())
 		} else {
 			priceDeviation := calculatePriceDeviation(currFromCoin, tokenOut, spotPrice)
 			if priceDeviation.LTE(adjustedMaxPriceImpact) {
-				lowAmount = midAmount.Add(osmomath.OneInt())
+				lowAmount = midAmount.Add(oasismath.OneInt())
 			} else {
-				highAmount = midAmount.Sub(osmomath.OneInt())
+				highAmount = midAmount.Sub(oasismath.OneInt())
 			}
 		}
 	}
@@ -1069,8 +1069,8 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 	// the price impact.
 	if highAmount.IsZero() {
 		return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-			OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+			OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 		}, nil
 	}
 
@@ -1095,7 +1095,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactStableSwapPool(
 func (k Keeper) EstimateTradeBasedOnPriceImpactConcentratedLiquidity(
 	ctx sdk.Context,
 	req queryproto.EstimateTradeBasedOnPriceImpactRequest,
-	spotPrice, adjustedMaxPriceImpact osmomath.Dec,
+	spotPrice, adjustedMaxPriceImpact oasismath.Dec,
 	swapModule types.PoolModuleI,
 	poolI types.PoolI,
 ) (*queryproto.EstimateTradeBasedOnPriceImpactResponse, error) {
@@ -1106,8 +1106,8 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactConcentratedLiquidity(
 		// error output here as it could mean that the input is too large.
 		if tokenOut.IsZero() {
 			return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-				OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+				InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+				OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 			}, nil
 		}
 
@@ -1128,7 +1128,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactConcentratedLiquidity(
 	}
 
 	// Define low and high amount to search between. Start from 1 and req.FromCoin.Amount as initial range.
-	lowAmount := osmomath.OneInt()
+	lowAmount := oasismath.OneInt()
 	highAmount := req.FromCoin.Amount
 	currFromCoin := req.FromCoin
 
@@ -1148,7 +1148,7 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactConcentratedLiquidity(
 	// point the optimal amount respecting the max price impact will have been found.
 	for lowAmount.LTE(highAmount) {
 		// Calculate currFromCoin as the new middle amount to try trade.
-		midAmount := lowAmount.Add(highAmount).Quo(osmomath.NewInt(2))
+		midAmount := lowAmount.Add(highAmount).Quo(oasismath.NewInt(2))
 		currFromCoin = sdk.NewCoin(req.FromCoin.Denom, midAmount)
 
 		tokenOut, err := swapModule.CalcOutAmtGivenIn(ctx, poolI, currFromCoin, req.ToCoinDenom, types.ZeroDec)
@@ -1157,19 +1157,19 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactConcentratedLiquidity(
 			// error output here as it could mean that the input is too large.
 			if tokenOut.IsZero() {
 				return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-					InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-					OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+					InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+					OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 				}, nil
 			}
 
 			priceDeviation := calculatePriceDeviation(currFromCoin, tokenOut, spotPrice)
 			if priceDeviation.LTE(adjustedMaxPriceImpact) {
-				lowAmount = midAmount.Add(osmomath.OneInt())
+				lowAmount = midAmount.Add(oasismath.OneInt())
 			} else {
-				highAmount = midAmount.Sub(osmomath.OneInt())
+				highAmount = midAmount.Sub(oasismath.OneInt())
 			}
 		} else {
-			highAmount = midAmount.Sub(osmomath.OneInt())
+			highAmount = midAmount.Sub(oasismath.OneInt())
 		}
 	}
 
@@ -1177,8 +1177,8 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactConcentratedLiquidity(
 	// the price impact.
 	if highAmount.IsZero() {
 		return &queryproto.EstimateTradeBasedOnPriceImpactResponse{
-			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, osmomath.ZeroInt()),
-			OutputCoin: sdk.NewCoin(req.ToCoinDenom, osmomath.ZeroInt()),
+			InputCoin:  sdk.NewCoin(req.FromCoin.Denom, oasismath.ZeroInt()),
+			OutputCoin: sdk.NewCoin(req.ToCoinDenom, oasismath.ZeroInt()),
 		}, nil
 	}
 
@@ -1198,8 +1198,8 @@ func (k Keeper) EstimateTradeBasedOnPriceImpactConcentratedLiquidity(
 // calculatePriceDeviation calculates the price deviation between the current trade price and the spot price.
 // We have an `Abs()` at the end of the priceDeviation equation as we cannot be sure if any pool types based on their
 // configurations trade out more tokens than given for a trade, it is added just in-case.
-func calculatePriceDeviation(currFromCoin, tokenOut sdk.Coin, spotPrice osmomath.Dec) osmomath.Dec {
-	currTradePrice := osmomath.NewDec(currFromCoin.Amount.Int64()).QuoInt(tokenOut.Amount)
+func calculatePriceDeviation(currFromCoin, tokenOut sdk.Coin, spotPrice oasismath.Dec) oasismath.Dec {
+	currTradePrice := oasismath.NewDec(currFromCoin.Amount.Int64()).QuoInt(tokenOut.Amount)
 	priceDeviation := currTradePrice.Sub(spotPrice).Quo(spotPrice).Abs()
 	return priceDeviation
 }

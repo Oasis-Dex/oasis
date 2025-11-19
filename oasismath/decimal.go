@@ -1,4 +1,4 @@
-package osmomath
+package oasismath
 
 import (
 	"encoding/json"
@@ -622,7 +622,7 @@ func (d BigDec) MustFloat64() float64 {
 	}
 }
 
-// Dec returns the osmomath.Dec representation of a BigDec.
+// Dec returns the oasismath.Dec representation of a BigDec.
 // Values in any additional decimal places are truncated.
 func (d BigDec) Dec() Dec {
 	dec := math.LegacyNewDec(0)
@@ -678,7 +678,7 @@ func (d *BigDec) ChopPrecision(precision uint64) BigDec {
 	return copy.ChopPrecisionMut(precision)
 }
 
-// DecRoundUp returns the osmomath.Dec representation of a BigDec.
+// DecRoundUp returns the oasismath.Dec representation of a BigDec.
 // Round up at precision end.
 // Values in any additional decimal places are truncated.
 func (d BigDec) DecRoundUp() Dec {

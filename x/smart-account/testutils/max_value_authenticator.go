@@ -11,7 +11,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/smart-account/authenticator"
 )
 
@@ -19,7 +19,7 @@ import (
 var _ authenticator.Authenticator = &MaxAmountAuthenticator{}
 
 type MaxAmountAuthenticatorData struct {
-	Amount osmomath.Int
+	Amount oasismath.Int
 }
 type MaxAmountAuthenticator struct {
 	KvStoreKey storetypes.StoreKey
@@ -47,7 +47,7 @@ func (m MaxAmountAuthenticator) Authenticate(ctx sdk.Context, request authentica
 	if err != nil {
 		return err
 	}
-	if m.GetAmount(ctx).Add(send.Amount[0].Amount).GTE(osmomath.NewInt(3_000)) {
+	if m.GetAmount(ctx).Add(send.Amount[0].Amount).GTE(oasismath.NewInt(3_000)) {
 		return fmt.Errorf("total amount sent is greater than 3_000")
 	}
 	return nil
@@ -80,21 +80,21 @@ func (m MaxAmountAuthenticator) OnAuthenticatorRemoved(ctx sdk.Context, account 
 }
 
 // The following methods for MaxAmountAuthenticator are similar to the set and get value methods for StatefulAuthenticator but set and get an int
-func (m MaxAmountAuthenticator) SetAmount(ctx sdk.Context, amount osmomath.Int) {
+func (m MaxAmountAuthenticator) SetAmount(ctx sdk.Context, amount oasismath.Int) {
 	kvStore := prefix.NewStore(ctx.KVStore(m.KvStoreKey), []byte(m.Type()))
 	maxAmountData := MaxAmountAuthenticatorData{Amount: amount}
 	newBz, _ := json.Marshal(maxAmountData)
 	kvStore.Set([]byte("amount"), newBz)
 }
 
-func (m MaxAmountAuthenticator) GetAmount(ctx sdk.Context) osmomath.Int {
+func (m MaxAmountAuthenticator) GetAmount(ctx sdk.Context) oasismath.Int {
 	kvStore := prefix.NewStore(ctx.KVStore(m.KvStoreKey), []byte(m.Type()))
 	bz := kvStore.Get([]byte("amount")) // global value. On the real thing we may want the account
 	var amountData MaxAmountAuthenticatorData
 	err := json.Unmarshal(bz, &amountData)
 	// if we can't unmarshal, we just assume it's 0
 	if err != nil {
-		return osmomath.NewInt(0)
+		return oasismath.NewInt(0)
 	}
 	return amountData.Amount
 }

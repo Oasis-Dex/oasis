@@ -8,25 +8,25 @@ import (
 	errorsmod "cosmossdk.io/errors"
 	"cosmossdk.io/math"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
 
 const errMsgFormatSharesLargerThanMax = "cannot exit all shares in a pool. Attempted to exit %s shares, max allowed is %s"
 
 // CalcExitPool returns how many tokens should come out, when exiting k LP shares against a "standard" CFMM
-func CalcExitPool(ctx sdk.Context, pool types.CFMMPoolI, exitingShares osmomath.Int, exitFee osmomath.Dec) (sdk.Coins, error) {
+func CalcExitPool(ctx sdk.Context, pool types.CFMMPoolI, exitingShares oasismath.Int, exitFee oasismath.Dec) (sdk.Coins, error) {
 	totalShares := pool.GetTotalShares()
 	if exitingShares.GTE(totalShares) {
-		return sdk.Coins{}, errorsmod.Wrapf(types.ErrLimitMaxAmount, errMsgFormatSharesLargerThanMax, exitingShares, totalShares.Sub(osmomath.OneInt()))
+		return sdk.Coins{}, errorsmod.Wrapf(types.ErrLimitMaxAmount, errMsgFormatSharesLargerThanMax, exitingShares, totalShares.Sub(oasismath.OneInt()))
 	}
 
 	// refundedShares = exitingShares * (1 - exit fee)
 	// with 0 exit fee optimization
-	var refundedShares osmomath.Dec
+	var refundedShares oasismath.Dec
 	if !exitFee.IsZero() {
 		// exitingShares * (1 - exit fee)
-		oneSubExitFee := osmomath.OneDec().SubMut(exitFee)
+		oneSubExitFee := oasismath.OneDec().SubMut(exitFee)
 		refundedShares = oneSubExitFee.MulIntMut(exitingShares)
 	} else {
 		refundedShares = exitingShares.ToLegacyDec()
@@ -40,7 +40,7 @@ func CalcExitPool(ctx sdk.Context, pool types.CFMMPoolI, exitingShares osmomath.
 	for _, asset := range poolLiquidity {
 		// round down here, due to not wanting to over-exit
 		exitAmt := shareOutRatio.MulInt(asset.Amount).TruncateInt()
-		if exitAmt.LTE(osmomath.ZeroInt()) {
+		if exitAmt.LTE(oasismath.ZeroInt()) {
 			continue
 		}
 		if exitAmt.GTE(asset.Amount) {
@@ -64,10 +64,10 @@ func CalcExitPool(ctx sdk.Context, pool types.CFMMPoolI, exitingShares osmomath.
 //  1. iterate through all the tokens provided as an argument, calculate how much ratio it accounts for the asset in the pool
 //  2. get the minimal share ratio that would work as the benchmark for all tokens.
 //  3. calculate the number of shares that could be joined (total share * min share ratio), return the remaining coins
-func MaximalExactRatioJoin(p types.CFMMPoolI, ctx sdk.Context, tokensIn sdk.Coins) (numShares osmomath.Int, remCoins sdk.Coins, err error) {
-	coinShareRatios := make([]osmomath.Dec, len(tokensIn))
+func MaximalExactRatioJoin(p types.CFMMPoolI, ctx sdk.Context, tokensIn sdk.Coins) (numShares oasismath.Int, remCoins sdk.Coins, err error) {
+	coinShareRatios := make([]oasismath.Dec, len(tokensIn))
 	minShareRatio := math.LegacyMaxSortableDec
-	maxShareRatio := osmomath.ZeroDec()
+	maxShareRatio := oasismath.ZeroDec()
 
 	poolLiquidity := p.GetTotalPoolLiquidity(ctx)
 	totalShares := p.GetTotalShares()
@@ -127,42 +127,42 @@ func MaximalExactRatioJoin(p types.CFMMPoolI, ctx sdk.Context, tokensIn sdk.Coin
 func BinarySearchSingleAssetJoin(
 	pool types.CFMMPoolI,
 	tokenIn sdk.Coin,
-	poolWithAddedLiquidityAndShares func(newLiquidity sdk.Coin, newShares osmomath.Int) types.CFMMPoolI,
-) (numLPShares osmomath.Int, err error) {
+	poolWithAddedLiquidityAndShares func(newLiquidity sdk.Coin, newShares oasismath.Int) types.CFMMPoolI,
+) (numLPShares oasismath.Int, err error) {
 	// use dummy context
 	ctx := sdk.Context{}
-	// should be guaranteed to converge if above 256 since osmomath.Int has 256 bits
+	// should be guaranteed to converge if above 256 since oasismath.Int has 256 bits
 	maxIterations := 300
 	// upperbound of number of LP shares = existingShares * tokenIn.Amount / pool.totalLiquidity.AmountOf(tokenIn.Denom)
 	existingTokenLiquidity := pool.GetTotalPoolLiquidity(ctx).AmountOf(tokenIn.Denom)
 	existingLPShares := pool.GetTotalShares()
 	LPShareUpperBound := existingLPShares.Mul(tokenIn.Amount).ToLegacyDec().QuoInt(existingTokenLiquidity).Ceil().TruncateInt()
-	LPShareLowerBound := osmomath.ZeroInt()
+	LPShareLowerBound := oasismath.ZeroInt()
 
 	// Creates a pool with tokenIn liquidity added, where it created `sharesIn` number of shares.
 	// Returns how many tokens you'd get, if you then exited all of `sharesIn` for tokenIn.Denom
-	estimateCoinOutGivenShares := func(sharesIn osmomath.Int) (tokenOut osmomath.Int, err error) {
+	estimateCoinOutGivenShares := func(sharesIn oasismath.Int) (tokenOut oasismath.Int, err error) {
 		// new pool with added liquidity & LP shares, which we can mutate.
 		poolWithUpdatedLiquidity := poolWithAddedLiquidityAndShares(tokenIn, sharesIn)
 		swapToDenom := tokenIn.Denom
 		// so now due to correctness of exitPool, we exitPool and swap all remaining assets to base asset
-		exitFee := osmomath.ZeroDec()
+		exitFee := oasismath.ZeroDec()
 		exitedCoins, err := poolWithUpdatedLiquidity.ExitPool(ctx, sharesIn, exitFee)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 
-		return SwapAllCoinsToSingleAsset(poolWithUpdatedLiquidity, ctx, exitedCoins, swapToDenom, osmomath.ZeroDec())
+		return SwapAllCoinsToSingleAsset(poolWithUpdatedLiquidity, ctx, exitedCoins, swapToDenom, oasismath.ZeroDec())
 	}
 
 	// We accept an additive tolerance of 1 LP share error and round down
-	errTolerance := osmomath.ErrTolerance{AdditiveTolerance: osmomath.OneDec(), MultiplicativeTolerance: osmomath.Dec{}, RoundingDir: osmomath.RoundDown}
+	errTolerance := oasismath.ErrTolerance{AdditiveTolerance: oasismath.OneDec(), MultiplicativeTolerance: oasismath.Dec{}, RoundingDir: oasismath.RoundDown}
 
-	numLPShares, err = osmomath.BinarySearch(
+	numLPShares, err = oasismath.BinarySearch(
 		estimateCoinOutGivenShares,
 		LPShareLowerBound, LPShareUpperBound, tokenIn.Amount, errTolerance, maxIterations)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return numLPShares, nil
@@ -170,8 +170,8 @@ func BinarySearchSingleAssetJoin(
 
 // SwapAllCoinsToSingleAsset iterates through each token in the input set and trades it against the same pool sequentially
 func SwapAllCoinsToSingleAsset(pool types.CFMMPoolI, ctx sdk.Context, inTokens sdk.Coins, swapToDenom string,
-	spreadFactor osmomath.Dec,
-) (osmomath.Int, error) {
+	spreadFactor oasismath.Dec,
+) (oasismath.Int, error) {
 	tokenOutAmt := inTokens.AmountOfNoDenomValidation(swapToDenom)
 	for _, coin := range inTokens {
 		if coin.Denom == swapToDenom {
@@ -179,7 +179,7 @@ func SwapAllCoinsToSingleAsset(pool types.CFMMPoolI, ctx sdk.Context, inTokens s
 		}
 		tokenOut, err := pool.SwapOutAmtGivenIn(ctx, sdk.NewCoins(coin), swapToDenom, spreadFactor)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 		tokenOutAmt = tokenOutAmt.Add(tokenOut.Amount)
 	}

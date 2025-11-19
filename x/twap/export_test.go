@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/twap/types"
 )
 
@@ -48,15 +48,15 @@ func (k Keeper) GetInterpolatedRecord(ctx sdk.Context, poolId uint64, asset0Deno
 	return k.getInterpolatedRecord(ctx, poolId, t, asset0Denom, asset1Denom)
 }
 
-func ComputeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string, strategy twapStrategy) (osmomath.Dec, error) {
+func ComputeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string, strategy twapStrategy) (oasismath.Dec, error) {
 	return computeTwap(startRecord, endRecord, quoteAsset, strategy)
 }
 
-func (s arithmetic) ComputeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) osmomath.Dec {
+func (s arithmetic) ComputeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) oasismath.Dec {
 	return s.computeTwap(startRecord, endRecord, quoteAsset)
 }
 
-func (s geometric) ComputeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) osmomath.Dec {
+func (s geometric) ComputeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) oasismath.Dec {
 	return s.computeTwap(startRecord, endRecord, quoteAsset)
 }
 
@@ -68,16 +68,16 @@ func NewTwapRecord(k types.PoolManagerInterface, ctx sdk.Context, poolId uint64,
 	return newTwapRecord(k, ctx, poolId, denom0, denom1)
 }
 
-func TwapLog(x osmomath.Dec) osmomath.Dec {
+func TwapLog(x oasismath.Dec) oasismath.Dec {
 	return twapLog(x)
 }
 
 // twapPow exponentiates 2 to the given exponent.
 // Used as a test-helper for the power function used in geometric twap.
-func TwapPow(exponent osmomath.Dec) osmomath.Dec {
-	exp2 := osmomath.Exp2(osmomath.BigDecFromDec(exponent.Abs()))
+func TwapPow(exponent oasismath.Dec) oasismath.Dec {
+	exp2 := oasismath.Exp2(oasismath.BigDecFromDec(exponent.Abs()))
 	if exponent.IsNegative() {
-		return osmomath.OneBigDec().Quo(exp2).Dec()
+		return oasismath.OneBigDec().Quo(exp2).Dec()
 	}
 	return exp2.Dec()
 }
@@ -88,7 +88,7 @@ func GetSpotPrices(
 	poolId uint64,
 	denom0, denom1 string,
 	previousErrorTime time.Time,
-) (sp0 osmomath.Dec, sp1 osmomath.Dec, latestErrTime time.Time) {
+) (sp0 oasismath.Dec, sp1 oasismath.Dec, latestErrTime time.Time) {
 	return getSpotPrices(ctx, k, poolId, denom0, denom1, previousErrorTime)
 }
 

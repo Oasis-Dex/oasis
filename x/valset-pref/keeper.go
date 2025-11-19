@@ -12,7 +12,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	paramtypes "github.com/cosmos/cosmos-sdk/x/params/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"
 
 	storetypes "cosmossdk.io/store/types"
@@ -114,10 +114,10 @@ func (k Keeper) GetValSetPreferencesWithDelegations(ctx sdk.Context, delegator s
 // Used to calculate weights for the each delegation towards validator.
 // CONTRACT: This method assumes no duplicated ValOperAddress exists in the given delegation.
 func (k Keeper) formatToValPrefArr(ctx sdk.Context, delegations []stakingtypes.Delegation) ([]types.ValidatorPreference, error) {
-	totalTokens := osmomath.NewDec(0)
+	totalTokens := oasismath.NewDec(0)
 
 	// We cache token amounts for each delegation to avoid a second set of reads
-	tokenDelegations := make(map[stakingtypes.Delegation]osmomath.Dec)
+	tokenDelegations := make(map[stakingtypes.Delegation]oasismath.Dec)
 	for _, existingDelegation := range delegations {
 		// Fetch validator corresponding to current delegation
 		valAddr, err := sdk.ValAddressFromBech32(existingDelegation.ValidatorAddress)

@@ -8,7 +8,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/lockup"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -32,7 +32,7 @@ func TestMsgLockTokens(t *testing.T) {
 			msg: types.MsgLockTokens{
 				Owner:    addr1,
 				Duration: time.Hour,
-				Coins:    sdk.NewCoins(sdk.NewCoin("test", osmomath.NewInt(100))),
+				Coins:    sdk.NewCoins(sdk.NewCoin("test", oasismath.NewInt(100))),
 			},
 			expectPass: true,
 		},
@@ -41,7 +41,7 @@ func TestMsgLockTokens(t *testing.T) {
 			msg: types.MsgLockTokens{
 				Owner:    invalidAddr,
 				Duration: time.Hour,
-				Coins:    sdk.NewCoins(sdk.NewCoin("test", osmomath.NewInt(100))),
+				Coins:    sdk.NewCoins(sdk.NewCoin("test", oasismath.NewInt(100))),
 			},
 		},
 		{
@@ -49,7 +49,7 @@ func TestMsgLockTokens(t *testing.T) {
 			msg: types.MsgLockTokens{
 				Owner:    addr1,
 				Duration: -1,
-				Coins:    sdk.NewCoins(sdk.NewCoin("test", osmomath.NewInt(100))),
+				Coins:    sdk.NewCoins(sdk.NewCoin("test", oasismath.NewInt(100))),
 			},
 		},
 		{
@@ -57,7 +57,7 @@ func TestMsgLockTokens(t *testing.T) {
 			msg: types.MsgLockTokens{
 				Owner:    addr1,
 				Duration: time.Hour,
-				Coins:    sdk.NewCoins(sdk.NewCoin("test1", osmomath.NewInt(100000)), sdk.NewCoin("test2", osmomath.NewInt(100000))),
+				Coins:    sdk.NewCoins(sdk.NewCoin("test1", oasismath.NewInt(100000)), sdk.NewCoin("test2", oasismath.NewInt(100000))),
 			},
 		},
 		{
@@ -65,7 +65,7 @@ func TestMsgLockTokens(t *testing.T) {
 			msg: types.MsgLockTokens{
 				Owner:    addr1,
 				Duration: time.Hour,
-				Coins:    sdk.NewCoins(sdk.NewCoin("test", osmomath.NewInt(0))),
+				Coins:    sdk.NewCoins(sdk.NewCoin("test", oasismath.NewInt(0))),
 			},
 		},
 	}
@@ -140,7 +140,7 @@ func TestMsgBeginUnlocking(t *testing.T) {
 			msg: types.MsgBeginUnlocking{
 				Owner: addr1,
 				ID:    1,
-				Coins: sdk.NewCoins(sdk.NewCoin("test", osmomath.NewInt(100))),
+				Coins: sdk.NewCoins(sdk.NewCoin("test", oasismath.NewInt(100))),
 			},
 			expectPass: true,
 		},
@@ -149,7 +149,7 @@ func TestMsgBeginUnlocking(t *testing.T) {
 			msg: types.MsgBeginUnlocking{
 				Owner: invalidAddr,
 				ID:    1,
-				Coins: sdk.NewCoins(sdk.NewCoin("test", osmomath.NewInt(100))),
+				Coins: sdk.NewCoins(sdk.NewCoin("test", oasismath.NewInt(100))),
 			},
 		},
 		{
@@ -157,7 +157,7 @@ func TestMsgBeginUnlocking(t *testing.T) {
 			msg: types.MsgBeginUnlocking{
 				Owner: addr1,
 				ID:    0,
-				Coins: sdk.NewCoins(sdk.NewCoin("test", osmomath.NewInt(100))),
+				Coins: sdk.NewCoins(sdk.NewCoin("test", oasismath.NewInt(100))),
 			},
 		},
 		{
@@ -165,7 +165,7 @@ func TestMsgBeginUnlocking(t *testing.T) {
 			msg: types.MsgBeginUnlocking{
 				Owner: addr1,
 				ID:    1,
-				Coins: sdk.NewCoins(sdk.NewCoin("test1", osmomath.NewInt(100000)), sdk.NewCoin("test2", osmomath.NewInt(100000))),
+				Coins: sdk.NewCoins(sdk.NewCoin("test1", oasismath.NewInt(100000)), sdk.NewCoin("test2", oasismath.NewInt(100000))),
 			},
 		},
 		{
@@ -173,7 +173,7 @@ func TestMsgBeginUnlocking(t *testing.T) {
 			msg: types.MsgBeginUnlocking{
 				Owner: addr1,
 				ID:    1,
-				Coins: sdk.NewCoins(sdk.NewCoin("test1", osmomath.NewInt(0))),
+				Coins: sdk.NewCoins(sdk.NewCoin("test1", oasismath.NewInt(0))),
 			},
 			expectPass: true,
 		},
@@ -268,7 +268,7 @@ func TestMsgExtendLockup(t *testing.T) {
 func TestAuthzMsg(t *testing.T) {
 	pk1 := ed25519.GenPrivKey().PubKey()
 	addr1 := sdk.AccAddress(pk1.Address()).String()
-	coin := sdk.NewCoin("denom", osmomath.NewInt(1))
+	coin := sdk.NewCoin("denom", oasismath.NewInt(1))
 
 	testCases := []struct {
 		name string

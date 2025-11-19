@@ -4,7 +4,7 @@ import (
 	"github.com/cometbft/cometbft/crypto/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
@@ -19,8 +19,8 @@ func (s *KeeperTestSuite) createGammPool(denoms []string) uint64 {
 	for _, denom := range denoms {
 		coins = coins.Add(sdk.NewInt64Coin(denom, 1000000000000000000))
 		poolAssets = append(poolAssets, balancer.PoolAsset{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin(denom, osmomath.NewInt(1000000000000000000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin(denom, oasismath.NewInt(1000000000000000000)),
 		})
 	}
 
@@ -31,8 +31,8 @@ func (s *KeeperTestSuite) createGammPool(denoms []string) uint64 {
 	s.Require().NoError(err)
 
 	msg := balancer.NewMsgCreateBalancerPool(acc1, balancer.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}, poolAssets, "")
 	poolId, err := s.App.PoolManagerKeeper.CreatePool(s.Ctx, msg)
 	s.Require().NoError(err)

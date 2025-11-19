@@ -6,7 +6,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/testutil/testdata"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -36,33 +36,33 @@ var (
 	denomB = apptesting.DefaultTransmuterDenomB
 	denomC = apptesting.DefaultTransmuterDenomC
 
-	oneHundred   = osmomath.NewInt(100)
-	twoHundred   = osmomath.NewInt(200)
-	threeHundred = osmomath.NewInt(300)
+	oneHundred   = oasismath.NewInt(100)
+	twoHundred   = oasismath.NewInt(200)
+	threeHundred = oasismath.NewInt(300)
 
 	defaultTakerFeeShareAgreements = []poolmanagertypes.TakerFeeShareAgreement{
 		{
 			Denom:       denomA,
-			SkimPercent: osmomath.MustNewDecFromStr("0.01"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.01"),
 			SkimAddress: "osmo1785depelc44z2ezt7vf30psa9609xt0y28lrtn",
 		},
 		{
 			Denom:       denomB,
-			SkimPercent: osmomath.MustNewDecFromStr("0.02"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.02"),
 			SkimAddress: "osmo1jj6t7xrevz5fhvs5zg5jtpnht2mzv539008uc2",
 		},
 		{
 			Denom:       denomC,
-			SkimPercent: osmomath.MustNewDecFromStr("0.03"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.03"),
 			SkimAddress: "osmo1jermpr9yust7cyhfjme3cr08kt6n8jv6p35l39",
 		},
 	}
 
 	// Test taker fee distribution with burn
 	testOsmoTakerFeeDistributionWithBurn = poolmanagertypes.TakerFeeDistributionPercentage{
-		StakingRewards: osmomath.MustNewDecFromStr("0.3"),
-		CommunityPool:  osmomath.MustNewDecFromStr("0.0"),
-		Burn:           osmomath.MustNewDecFromStr("0.7"),
+		StakingRewards: oasismath.MustNewDecFromStr("0.3"),
+		CommunityPool:  oasismath.MustNewDecFromStr("0.0"),
+		Burn:           oasismath.MustNewDecFromStr("0.7"),
 	}
 )
 
@@ -97,7 +97,7 @@ func (s *KeeperTestSuite) TestTxFeesAfterEpochEnd() {
 		baseDenom    string
 		denoms       []string
 		poolTypes    []poolmanagertypes.PoolI
-		spreadFactor osmomath.Dec
+		spreadFactor oasismath.Dec
 		expectPass   bool
 	}{
 		{
@@ -106,7 +106,7 @@ func (s *KeeperTestSuite) TestTxFeesAfterEpochEnd() {
 			baseDenom:    baseDenom,
 			denoms:       []string{uion},
 			poolTypes:    []poolmanagertypes.PoolI{uionPool},
-			spreadFactor: osmomath.MustNewDecFromStr("0"),
+			spreadFactor: oasismath.MustNewDecFromStr("0"),
 		},
 		{
 			name:         "Multiple non-osmo fee token: TxFees AfterEpochEnd",
@@ -114,11 +114,11 @@ func (s *KeeperTestSuite) TestTxFeesAfterEpochEnd() {
 			baseDenom:    baseDenom,
 			denoms:       []string{atom, ust},
 			poolTypes:    []poolmanagertypes.PoolI{atomPool, ustPool},
-			spreadFactor: osmomath.MustNewDecFromStr("0"),
+			spreadFactor: oasismath.MustNewDecFromStr("0"),
 		},
 	}
 
-	finalOutputAmount := osmomath.NewInt(0)
+	finalOutputAmount := oasismath.NewInt(0)
 
 	for _, tc := range tests {
 		tc := tc
@@ -189,9 +189,9 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom() {
 
 	var (
 		defaultTxFeesDenom, _  = s.App.TxFeesKeeper.GetBaseDenom(s.Ctx)
-		defaultPoolCoins       = sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(100)), sdk.NewCoin(defaultTxFeesDenom, osmomath.NewInt(100)))
-		balanceToSwapFoo       = sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(50)))
-		balanceToSwapBaseDenom = sdk.NewCoins(sdk.NewCoin(defaultTxFeesDenom, osmomath.NewInt(50)))
+		defaultPoolCoins       = sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(100)), sdk.NewCoin(defaultTxFeesDenom, oasismath.NewInt(100)))
+		balanceToSwapFoo       = sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(50)))
+		balanceToSwapBaseDenom = sdk.NewCoins(sdk.NewCoin(defaultTxFeesDenom, oasismath.NewInt(50)))
 	)
 
 	tests := []struct {
@@ -263,8 +263,8 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 
 	var (
 		defaultTxFeesDenom, _      = s.App.TxFeesKeeper.GetBaseDenom(s.Ctx)
-		defaultPoolCoins           = sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100)), sdk.NewCoin(defaultTxFeesDenom, osmomath.NewInt(100)))
-		defaultBalanceToSwap       = sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100)))
+		defaultPoolCoins           = sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100)), sdk.NewCoin(defaultTxFeesDenom, oasismath.NewInt(100)))
+		defaultBalanceToSwap       = sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100)))
 		defaultProtorevLinkDenoms  = []string{preSwapDenom, defaultTxFeesDenom}
 		reversedProtorevLinkDenoms = []string{defaultTxFeesDenom, preSwapDenom}
 	)
@@ -464,8 +464,8 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 		setupBothHopPools := func(s *KeeperTestSuite, inputDenom, intermediaryDenom, denomToSwapTo string) {
 			// Create first hop pool: inputDenom -> intermediaryDenom
 			firstHopPoolCoins := sdk.NewCoins(
-				sdk.NewCoin(inputDenom, osmomath.NewInt(100)),
-				sdk.NewCoin(intermediaryDenom, osmomath.NewInt(100)),
+				sdk.NewCoin(inputDenom, oasismath.NewInt(100)),
+				sdk.NewCoin(intermediaryDenom, oasismath.NewInt(100)),
 			)
 			firstHopPoolId := s.PrepareConcentratedPoolWithCoins(inputDenom, intermediaryDenom).GetId()
 			s.FundAcc(s.TestAccs[0], firstHopPoolCoins)
@@ -475,8 +475,8 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 
 			// Create second hop pool: intermediaryDenom -> denomToSwapTo
 			secondHopPoolCoins := sdk.NewCoins(
-				sdk.NewCoin(intermediaryDenom, osmomath.NewInt(100)),
-				sdk.NewCoin(denomToSwapTo, osmomath.NewInt(100)),
+				sdk.NewCoin(intermediaryDenom, oasismath.NewInt(100)),
+				sdk.NewCoin(denomToSwapTo, oasismath.NewInt(100)),
 			)
 			secondHopPoolId := s.PrepareConcentratedPoolWithCoins(intermediaryDenom, denomToSwapTo).GetId()
 			s.FundAcc(s.TestAccs[1], secondHopPoolCoins)
@@ -488,8 +488,8 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 		setupDirectPoolWithFallback := func(s *KeeperTestSuite, inputDenom, intermediaryDenom, denomToSwapTo string) {
 			// Create direct pool: inputDenom -> denomToSwapTo (should take precedence)
 			directPoolCoins := sdk.NewCoins(
-				sdk.NewCoin(inputDenom, osmomath.NewInt(100)),
-				sdk.NewCoin(denomToSwapTo, osmomath.NewInt(100)),
+				sdk.NewCoin(inputDenom, oasismath.NewInt(100)),
+				sdk.NewCoin(denomToSwapTo, oasismath.NewInt(100)),
 			)
 			directPoolId := s.PrepareConcentratedPoolWithCoins(inputDenom, denomToSwapTo).GetId()
 			s.FundAcc(s.TestAccs[0], directPoolCoins)
@@ -504,8 +504,8 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 		setupFirstHopOnly := func(s *KeeperTestSuite, inputDenom, intermediaryDenom, denomToSwapTo string) {
 			// Only create first hop pool
 			firstHopPoolCoins := sdk.NewCoins(
-				sdk.NewCoin(inputDenom, osmomath.NewInt(100)),
-				sdk.NewCoin(intermediaryDenom, osmomath.NewInt(100)),
+				sdk.NewCoin(inputDenom, oasismath.NewInt(100)),
+				sdk.NewCoin(intermediaryDenom, oasismath.NewInt(100)),
 			)
 			firstHopPoolId := s.PrepareConcentratedPoolWithCoins(inputDenom, intermediaryDenom).GetId()
 			s.FundAcc(s.TestAccs[0], firstHopPoolCoins)
@@ -517,8 +517,8 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 		setupSecondHopOnly := func(s *KeeperTestSuite, inputDenom, intermediaryDenom, denomToSwapTo string) {
 			// Only create second hop pool
 			secondHopPoolCoins := sdk.NewCoins(
-				sdk.NewCoin(intermediaryDenom, osmomath.NewInt(100)),
-				sdk.NewCoin(denomToSwapTo, osmomath.NewInt(100)),
+				sdk.NewCoin(intermediaryDenom, oasismath.NewInt(100)),
+				sdk.NewCoin(denomToSwapTo, oasismath.NewInt(100)),
 			)
 			secondHopPoolId := s.PrepareConcentratedPoolWithCoins(intermediaryDenom, denomToSwapTo).GetId()
 			s.FundAcc(s.TestAccs[0], secondHopPoolCoins)
@@ -545,7 +545,7 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 				denomToSwapTo:            defaultTxFeesDenom,
 				inputDenom:               preSwapDenom,
 				intermediaryDenom:        intermediaryDenom,
-				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100))),
+				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100))),
 				poolSetup:                setupBothHopPools,
 				expectedEndBalanceDenoms: []string{defaultTxFeesDenom},
 			},
@@ -554,7 +554,7 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 				denomToSwapTo:            defaultTxFeesDenom,
 				inputDenom:               preSwapDenom,
 				intermediaryDenom:        intermediaryDenom,
-				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100))),
+				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100))),
 				poolSetup:                setupDirectPoolWithFallback,
 				expectedEndBalanceDenoms: []string{defaultTxFeesDenom},
 			},
@@ -563,7 +563,7 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 				denomToSwapTo:            defaultTxFeesDenom,
 				inputDenom:               preSwapDenom,
 				intermediaryDenom:        intermediaryDenom,
-				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100))),
+				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100))),
 				poolSetup:                setupSecondHopOnly,
 				expectedEndBalanceDenoms: []string{preSwapDenom}, // No swap happened
 			},
@@ -572,7 +572,7 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 				denomToSwapTo:            defaultTxFeesDenom,
 				inputDenom:               preSwapDenom,
 				intermediaryDenom:        intermediaryDenom,
-				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100))),
+				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100))),
 				poolSetup:                setupFirstHopOnly,
 				expectedEndBalanceDenoms: []string{preSwapDenom}, // No swap happened
 			},
@@ -581,7 +581,7 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 				denomToSwapTo:            defaultTxFeesDenom,
 				inputDenom:               preSwapDenom,
 				intermediaryDenom:        anotherIntermediaryDenom, // Use second intermediary denom
-				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100))),
+				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100))),
 				poolSetup:                setupBothHopPools,
 				expectedEndBalanceDenoms: []string{defaultTxFeesDenom},
 			},
@@ -590,7 +590,7 @@ func (s *KeeperTestSuite) TestSwapNonNativeFeeToDenom_SimpleCases() {
 				denomToSwapTo:            defaultTxFeesDenom,
 				inputDenom:               preSwapDenom,
 				intermediaryDenom:        intermediaryDenom,
-				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, osmomath.NewInt(100))),
+				preFundCoins:             sdk.NewCoins(sdk.NewCoin(preSwapDenom, oasismath.NewInt(100))),
 				poolSetup:                setupNoPools,
 				expectedEndBalanceDenoms: []string{preSwapDenom}, // No swap happened
 			},
@@ -751,8 +751,8 @@ func (s *KeeperTestSuite) preparePoolsForSwappingToDenom(nonNativeDenomA, nonNat
 	poolIdTwo := s.PrepareConcentratedPoolWithCoins(nonNativeDenomB, denomToSwapTo).GetId()
 
 	// Add liquidity to both pools
-	poolOneCoins := sdk.NewCoins(sdk.NewCoin(nonNativeDenomA, osmomath.NewInt(100)), sdk.NewCoin(denomToSwapTo, osmomath.NewInt(100)))
-	poolTwoCoins := sdk.NewCoins(sdk.NewCoin(nonNativeDenomB, osmomath.NewInt(100)), sdk.NewCoin(denomToSwapTo, osmomath.NewInt(100)))
+	poolOneCoins := sdk.NewCoins(sdk.NewCoin(nonNativeDenomA, oasismath.NewInt(100)), sdk.NewCoin(denomToSwapTo, oasismath.NewInt(100)))
+	poolTwoCoins := sdk.NewCoins(sdk.NewCoin(nonNativeDenomB, oasismath.NewInt(100)), sdk.NewCoin(denomToSwapTo, oasismath.NewInt(100)))
 	s.FundAcc(s.TestAccs[0], poolOneCoins.Add(poolTwoCoins...))
 
 	_, err := s.App.ConcentratedLiquidityKeeper.CreateFullRangePosition(s.Ctx, poolIdOne, s.TestAccs[0], poolOneCoins)
@@ -771,11 +771,11 @@ func (s *KeeperTestSuite) preparePoolsForSwappingToDenom(nonNativeDenomA, nonNat
 // returns a set of coins that covers all edge cases and success scenarios for swapping to denom.
 func prepareCoinsForSwapToDenomTest(swapToDenom string) sdk.Coins {
 	return sdk.NewCoins(
-		sdk.NewCoin(preSwapDenom, osmomath.NewInt(100)),            // first pool with a link to denom pair in protorev (gets swapped)
-		sdk.NewCoin(swapToDenom, osmomath.NewInt(300)),             // swapToDenom (left as is in balance)
-		sdk.NewCoin(denomWithNoPool, osmomath.NewInt(400)),         // no pool exists, silently skipped
-		sdk.NewCoin(denomWithNoProtorevLink, osmomath.NewInt(500)), // pool with no link to denom pair in protorev, silently skipped
-		sdk.NewCoin(otherPreSwapDenom, osmomath.NewInt(600)),       // second pool with a link to denom pair in protorev (gets swapped)
+		sdk.NewCoin(preSwapDenom, oasismath.NewInt(100)),            // first pool with a link to denom pair in protorev (gets swapped)
+		sdk.NewCoin(swapToDenom, oasismath.NewInt(300)),             // swapToDenom (left as is in balance)
+		sdk.NewCoin(denomWithNoPool, oasismath.NewInt(400)),         // no pool exists, silently skipped
+		sdk.NewCoin(denomWithNoProtorevLink, oasismath.NewInt(500)), // pool with no link to denom pair in protorev, silently skipped
+		sdk.NewCoin(otherPreSwapDenom, oasismath.NewInt(600)),       // second pool with a link to denom pair in protorev (gets swapped)
 	)
 }
 
@@ -832,7 +832,7 @@ func (s *KeeperTestSuite) TestClearTakerFeeShareAccumulators() {
 				s.App.PoolManagerKeeper.SetTakerFeeShareDenomsToAccruedValue(s.Ctx, denomB, "bar", twoHundred)
 			},
 			fundTakerFeeCollector: func() {
-				s.FundModuleAcc(types.TakerFeeCollectorName, sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(600)), sdk.NewCoin("bar", osmomath.NewInt(600))))
+				s.FundModuleAcc(types.TakerFeeCollectorName, sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(600)), sdk.NewCoin("bar", oasismath.NewInt(600))))
 			},
 			expectedTakerFeeShareAccumulators: []poolmanagertypes.TakerFeeSkimAccumulator{},
 			checkSkimAddressBalance: func() {
@@ -920,7 +920,7 @@ func (s *KeeperTestSuite) TestOsmoTakerFeeBurnMechanism() {
 	s.App.PoolManagerKeeper.SetParams(s.Ctx, poolManagerParams)
 
 	// Fund the taker fee collector with OSMO
-	initialAmount := osmomath.NewInt(1000000) // 1 OSMO
+	initialAmount := oasismath.NewInt(1000000) // 1 OSMO
 	s.FundModuleAcc(types.TakerFeeCollectorName, sdk.NewCoins(sdk.NewCoin(baseDenom, initialAmount)))
 
 	// Get initial balances
@@ -934,8 +934,8 @@ func (s *KeeperTestSuite) TestOsmoTakerFeeBurnMechanism() {
 	s.Require().NoError(err)
 
 	// Calculate expected amounts based on distribution percentages
-	expectedBurnAmount := osmomath.NewInt(700000)
-	expectedStakingRewardsAmount := osmomath.NewInt(300000)
+	expectedBurnAmount := oasismath.NewInt(700000)
+	expectedStakingRewardsAmount := oasismath.NewInt(300000)
 
 	// Verify burn address received the correct amount
 	finalBurnBalance := s.App.BankKeeper.GetBalance(s.Ctx, burnAddress, baseDenom)
@@ -1000,9 +1000,9 @@ func (s *KeeperTestSuite) TestNonOsmoTakerFeeBurnMechanism() {
 	// Set non-OSMO taker fee distribution: staking_rewards=22.5%, burn=52.5%, community_pool=25%
 	takerFeeParams := s.App.PoolManagerKeeper.GetParams(s.Ctx).TakerFeeParams
 	takerFeeParams.NonOsmoTakerFeeDistribution = poolmanagertypes.TakerFeeDistributionPercentage{
-		StakingRewards: osmomath.MustNewDecFromStr("0.225"), // 22.5%
-		CommunityPool:  osmomath.MustNewDecFromStr("0.25"),  // 25%
-		Burn:           osmomath.MustNewDecFromStr("0.525"), // 52.5%
+		StakingRewards: oasismath.MustNewDecFromStr("0.225"), // 22.5%
+		CommunityPool:  oasismath.MustNewDecFromStr("0.25"),  // 25%
+		Burn:           oasismath.MustNewDecFromStr("0.525"), // 52.5%
 	}
 
 	poolManagerParams := s.App.PoolManagerKeeper.GetParams(s.Ctx)
@@ -1010,9 +1010,9 @@ func (s *KeeperTestSuite) TestNonOsmoTakerFeeBurnMechanism() {
 	s.App.PoolManagerKeeper.SetParams(s.Ctx, poolManagerParams)
 
 	// Fund the taker fee collector with multiple non-OSMO tokens
-	initialDaiAmount := osmomath.NewInt(1000000)   // 1 DAI
-	initialUsdcAmount := osmomath.NewInt(1000000)  // 1 USDC
-	initialFailedAmount := osmomath.NewInt(500000) // 0.5 of failed swap token
+	initialDaiAmount := oasismath.NewInt(1000000)   // 1 DAI
+	initialUsdcAmount := oasismath.NewInt(1000000)  // 1 USDC
+	initialFailedAmount := oasismath.NewInt(500000) // 0.5 of failed swap token
 
 	s.FundModuleAcc(types.TakerFeeCollectorName, sdk.NewCoins(
 		sdk.NewCoin(daiDenom, initialDaiAmount),
@@ -1020,11 +1020,11 @@ func (s *KeeperTestSuite) TestNonOsmoTakerFeeBurnMechanism() {
 		sdk.NewCoin(failedSwapDenom, initialFailedAmount),
 	))
 
-	communityPoolPercentage := osmomath.MustNewDecFromStr("0.25")                                      // 25%
+	communityPoolPercentage := oasismath.MustNewDecFromStr("0.25")                                      // 25%
 	daiForCommunityPool := initialDaiAmount.ToLegacyDec().Mul(communityPoolPercentage).TruncateInt()   // 25% of 1,000,000 = 250,000
 	usdcForCommunityPool := initialUsdcAmount.ToLegacyDec().Mul(communityPoolPercentage).TruncateInt() // 25% of 1,000,000 = 250,000
 
-	burnPercentage := osmomath.MustNewDecFromStr("0.525")                            // 52.5%
+	burnPercentage := oasismath.MustNewDecFromStr("0.525")                            // 52.5%
 	daiForBurn := initialDaiAmount.ToLegacyDec().Mul(burnPercentage).TruncateInt()   // 52.5% of 1,000,000 = 525,000
 	usdcForBurn := initialUsdcAmount.ToLegacyDec().Mul(burnPercentage).TruncateInt() // 52.5% of 1,000,000 = 525,000
 
@@ -1038,21 +1038,21 @@ func (s *KeeperTestSuite) TestNonOsmoTakerFeeBurnMechanism() {
 	s.Require().NoError(err)
 
 	// Calculate expected OSMO outputs from swapping
-	expectedDaiBurnOsmo, err := daiCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(daiDenom, daiForBurn)}, baseDenom, osmomath.ZeroDec())
+	expectedDaiBurnOsmo, err := daiCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(daiDenom, daiForBurn)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
 
-	expectedUsdcBurnOsmo, err := usdcCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(usdcDenom, usdcForBurn)}, baseDenom, osmomath.ZeroDec())
+	expectedUsdcBurnOsmo, err := usdcCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(usdcDenom, usdcForBurn)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
 
 	// update state
-	_, err = daiCfmmPool.SwapOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(daiDenom, daiForBurn)}, baseDenom, osmomath.ZeroDec())
+	_, err = daiCfmmPool.SwapOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(daiDenom, daiForBurn)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
-	_, err = usdcCfmmPool.SwapOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(usdcDenom, usdcForBurn)}, baseDenom, osmomath.ZeroDec())
+	_, err = usdcCfmmPool.SwapOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(usdcDenom, usdcForBurn)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
 
-	expectedDaiStakingOsmo, err := daiCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(daiDenom, daiForStaking)}, baseDenom, osmomath.ZeroDec())
+	expectedDaiStakingOsmo, err := daiCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(daiDenom, daiForStaking)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
-	expectedUsdcStakingOsmo, err := usdcCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(usdcDenom, usdcForStaking)}, baseDenom, osmomath.ZeroDec())
+	expectedUsdcStakingOsmo, err := usdcCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(usdcDenom, usdcForStaking)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
 
 	expectedTotalBurnOsmo := expectedDaiBurnOsmo.Amount.Add(expectedUsdcBurnOsmo.Amount)
@@ -1123,15 +1123,15 @@ func (s *KeeperTestSuite) TestNonOsmoTakerFeeBurnMechanism() {
 
 	// Use actual amounts from the first epoch to calculate expected swap outputs
 	actualBurnTokenAmount := burnModuleFailedBalance.Amount
-	expectedFailedBurnOsmo, err := failedTokenCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(failedSwapDenom, actualBurnTokenAmount)}, baseDenom, osmomath.ZeroDec())
+	expectedFailedBurnOsmo, err := failedTokenCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(failedSwapDenom, actualBurnTokenAmount)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
 
 	// update state
-	_, err = failedTokenCfmmPool.SwapOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(failedSwapDenom, actualBurnTokenAmount)}, baseDenom, osmomath.ZeroDec())
+	_, err = failedTokenCfmmPool.SwapOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(failedSwapDenom, actualBurnTokenAmount)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
 
 	actualStakersTokenAmount := stakersModuleFailedBalance.Amount
-	expectedFailedStakersOsmo, err := failedTokenCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(failedSwapDenom, actualStakersTokenAmount)}, baseDenom, osmomath.ZeroDec())
+	expectedFailedStakersOsmo, err := failedTokenCfmmPool.CalcOutAmtGivenIn(s.Ctx, sdk.Coins{sdk.NewCoin(failedSwapDenom, actualStakersTokenAmount)}, baseDenom, oasismath.ZeroDec())
 	s.Require().NoError(err)
 
 	// Record balances before second epoch end
@@ -1171,38 +1171,38 @@ func (s *KeeperTestSuite) TestDistributeSmoothingBufferToStakers() {
 
 	tests := []struct {
 		name                    string
-		bufferBalance           osmomath.Int
+		bufferBalance           oasismath.Int
 		smoothingFactor         uint64
-		expectedDistribution    osmomath.Int
-		expectedRemainingBuffer osmomath.Int
+		expectedDistribution    oasismath.Int
+		expectedRemainingBuffer oasismath.Int
 	}{
 		{
 			name:                    "Normal smoothing with factor 7",
-			bufferBalance:           osmomath.NewInt(7000000),
+			bufferBalance:           oasismath.NewInt(7000000),
 			smoothingFactor:         7,
-			expectedDistribution:    osmomath.NewInt(1000000), // 7000000 / 7
-			expectedRemainingBuffer: osmomath.NewInt(6000000),
+			expectedDistribution:    oasismath.NewInt(1000000), // 7000000 / 7
+			expectedRemainingBuffer: oasismath.NewInt(6000000),
 		},
 		{
 			name:                    "No smoothing (factor 1)",
-			bufferBalance:           osmomath.NewInt(5000000),
+			bufferBalance:           oasismath.NewInt(5000000),
 			smoothingFactor:         1,
-			expectedDistribution:    osmomath.NewInt(5000000), // All distributed
-			expectedRemainingBuffer: osmomath.ZeroInt(),
+			expectedDistribution:    oasismath.NewInt(5000000), // All distributed
+			expectedRemainingBuffer: oasismath.ZeroInt(),
 		},
 		{
 			name:                    "Large smoothing factor",
-			bufferBalance:           osmomath.NewInt(30000000),
+			bufferBalance:           oasismath.NewInt(30000000),
 			smoothingFactor:         30,
-			expectedDistribution:    osmomath.NewInt(1000000), // 30000000 / 30
-			expectedRemainingBuffer: osmomath.NewInt(29000000),
+			expectedDistribution:    oasismath.NewInt(1000000), // 30000000 / 30
+			expectedRemainingBuffer: oasismath.NewInt(29000000),
 		},
 		{
 			name:                    "Empty buffer",
-			bufferBalance:           osmomath.ZeroInt(),
+			bufferBalance:           oasismath.ZeroInt(),
 			smoothingFactor:         7,
-			expectedDistribution:    osmomath.ZeroInt(),
-			expectedRemainingBuffer: osmomath.ZeroInt(),
+			expectedDistribution:    oasismath.ZeroInt(),
+			expectedRemainingBuffer: oasismath.ZeroInt(),
 		},
 	}
 
@@ -1217,7 +1217,7 @@ func (s *KeeperTestSuite) TestDistributeSmoothingBufferToStakers() {
 			s.App.PoolManagerKeeper.SetParams(s.Ctx, poolManagerParams)
 
 			// Fund the smoothing buffer by sending from a test account
-			if tc.bufferBalance.GT(osmomath.ZeroInt()) {
+			if tc.bufferBalance.GT(oasismath.ZeroInt()) {
 				bufferAddr := s.App.AccountKeeper.GetModuleAddress(types.TakerFeeStakingRewardsBuffer)
 				err := s.App.BankKeeper.SendCoins(s.Ctx, s.TestAccs[0], bufferAddr, sdk.NewCoins(sdk.NewCoin(baseDenom, tc.bufferBalance)))
 				s.Require().NoError(err)
@@ -1261,13 +1261,13 @@ func (s *KeeperTestSuite) TestStakingRewardSmoothing() {
 	poolManagerParams := s.App.PoolManagerKeeper.GetParams(s.Ctx)
 	poolManagerParams.TakerFeeParams.DailyStakingRewardsSmoothingFactor = 7
 	// Set staking rewards distribution to 30% for OSMO (rest to burn/community pool)
-	poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.StakingRewards = osmomath.MustNewDecFromStr("0.3")
-	poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.Burn = osmomath.MustNewDecFromStr("0.7")
-	poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.CommunityPool = osmomath.ZeroDec()
+	poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.StakingRewards = oasismath.MustNewDecFromStr("0.3")
+	poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.Burn = oasismath.MustNewDecFromStr("0.7")
+	poolManagerParams.TakerFeeParams.OsmoTakerFeeDistribution.CommunityPool = oasismath.ZeroDec()
 	// Set staking rewards distribution to 22.5% for non-OSMO
-	poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.StakingRewards = osmomath.MustNewDecFromStr("0.225")
-	poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.Burn = osmomath.MustNewDecFromStr("0.525")
-	poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.CommunityPool = osmomath.MustNewDecFromStr("0.25")
+	poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.StakingRewards = oasismath.MustNewDecFromStr("0.225")
+	poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.Burn = oasismath.MustNewDecFromStr("0.525")
+	poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.CommunityPool = oasismath.MustNewDecFromStr("0.25")
 	s.App.PoolManagerKeeper.SetParams(s.Ctx, poolManagerParams)
 
 	// Create pools for DAI and USDC with liquidity
@@ -1297,9 +1297,9 @@ func (s *KeeperTestSuite) TestStakingRewardSmoothing() {
 	s.Require().True(initialBufferBalance.IsZero(), "Buffer should start empty")
 
 	// Fund taker fee collector with OSMO and non-OSMO tokens
-	osmoTakerFees := osmomath.NewInt(7000000) // 7 OSMO
-	daiTakerFees := osmomath.NewInt(4000000)  // 4 DAI
-	usdcTakerFees := osmomath.NewInt(6000000) // 6 USDC
+	osmoTakerFees := oasismath.NewInt(7000000) // 7 OSMO
+	daiTakerFees := oasismath.NewInt(4000000)  // 4 DAI
+	usdcTakerFees := oasismath.NewInt(6000000) // 6 USDC
 	s.FundModuleAcc(types.TakerFeeCollectorName, sdk.NewCoins(
 		sdk.NewCoin(baseDenom, osmoTakerFees),
 		sdk.NewCoin(daiDenom, daiTakerFees),
@@ -1308,8 +1308,8 @@ func (s *KeeperTestSuite) TestStakingRewardSmoothing() {
 
 	// Also fund NonNativeTxFeeCollectorName with some non-OSMO tokens
 	s.FundModuleAcc(types.NonNativeTxFeeCollectorName, sdk.NewCoins(
-		sdk.NewCoin(daiDenom, osmomath.NewInt(1000000)),  // 1 DAI
-		sdk.NewCoin(usdcDenom, osmomath.NewInt(2000000)), // 2 USDC
+		sdk.NewCoin(daiDenom, oasismath.NewInt(1000000)),  // 1 DAI
+		sdk.NewCoin(usdcDenom, oasismath.NewInt(2000000)), // 2 USDC
 	))
 
 	// Record initial fee collector balance

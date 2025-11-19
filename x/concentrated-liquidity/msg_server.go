@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -72,10 +72,10 @@ func (server msgServer) AddToPosition(goCtx context.Context, msg *types.MsgAddTo
 	}
 
 	if msg.TokenMinAmount0.IsNil() {
-		msg.TokenMinAmount0 = osmomath.ZeroInt()
+		msg.TokenMinAmount0 = oasismath.ZeroInt()
 	}
 	if msg.TokenMinAmount1.IsNil() {
-		msg.TokenMinAmount1 = osmomath.ZeroInt()
+		msg.TokenMinAmount1 = oasismath.ZeroInt()
 	}
 
 	positionId, actualAmount0, actualAmount1, err := server.keeper.addToPosition(ctx, sender, msg.PositionId, msg.Amount0, msg.Amount1, msg.TokenMinAmount0, msg.TokenMinAmount1)

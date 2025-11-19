@@ -16,7 +16,7 @@ import (
 
 	icqtypes "github.com/cosmos/ibc-apps/modules/async-icq/v8/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/app/keepers"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
@@ -161,7 +161,7 @@ func CreateUpgradeHandler(
 		if err != nil {
 			return nil, err
 		}
-		govParams.ExpeditedMinDeposit = sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(5000000000)))
+		govParams.ExpeditedMinDeposit = sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(5000000000)))
 		govParams.MinInitialDepositRatio = "0.250000000000000000"
 		err = keepers.GovKeeper.Params.Set(ctx, govParams)
 		if err != nil {

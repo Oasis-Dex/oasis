@@ -6,7 +6,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	v8constants "github.com/dubious-tom/oasis/v31/app/upgrades/v8/constants"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	lockupkeeper "github.com/dubious-tom/oasis/v31/x/lockup/keeper"
@@ -15,7 +15,7 @@ import (
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
 
-var defaultFunds = sdk.NewCoins(defaultPoolAssets[0].Token, sdk.NewCoin("stake", osmomath.NewInt(5000000000)))
+var defaultFunds = sdk.NewCoins(defaultPoolAssets[0].Token, sdk.NewCoin("stake", oasismath.NewInt(5000000000)))
 
 func (s *KeeperTestSuite) TestMsgSuperfluidDelegate() {
 	type param struct {
@@ -62,11 +62,11 @@ func (s *KeeperTestSuite) TestMsgSuperfluidDelegate() {
 			lockupMsgServer := lockupkeeper.NewMsgServerImpl(s.App.LockupKeeper)
 			c := s.Ctx
 
-			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 			// If there is no coinsToLock in the param, use pool denom
 			if test.param.coinsToLock.Empty() {
-				test.param.coinsToLock = sdk.NewCoins(sdk.NewCoin(denoms[0], osmomath.NewInt(20)))
+				test.param.coinsToLock = sdk.NewCoins(sdk.NewCoin(denoms[0], oasismath.NewInt(20)))
 			}
 			s.FundAcc(test.param.lockOwner, test.param.coinsToLock)
 			resp, err := lockupMsgServer.LockTokens(c, lockuptypes.NewMsgLockTokens(test.param.lockOwner, test.param.duration, test.param.coinsToLock))
@@ -384,7 +384,7 @@ func (s *KeeperTestSuite) TestMsgSuperfluidUndelegate_Event() {
 		// setup validators
 		valAddrs := s.SetupValidators(test.validatorStats)
 
-		denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20)})
+		denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20)})
 
 		// setup superfluid delegations
 		s.setupSuperfluidDelegations(valAddrs, test.superDelegations, denoms)
@@ -417,7 +417,7 @@ func (s *KeeperTestSuite) TestMsgSuperfluidUnbondLock_Event() {
 	// setup validators
 	valAddrs := s.SetupValidators([]stakingtypes.BondStatus{stakingtypes.Bonded})
 
-	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 	// setup superfluid delegations
 	_, _, locks := s.setupSuperfluidDelegations(valAddrs, []superfluidDelegation{{0, 0, 0, 1000000}}, denoms)
@@ -452,7 +452,7 @@ func (s *KeeperTestSuite) TestMsgUnPoolWhitelistedPool_Event() {
 	// setup validators
 	valAddrs := s.SetupValidators([]stakingtypes.BondStatus{stakingtypes.Bonded})
 
-	denoms, poolIds := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20)})
+	denoms, poolIds := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20)})
 
 	// whitelist designated pools
 	s.App.SuperfluidKeeper.SetUnpoolAllowedPools(s.Ctx, poolIds)

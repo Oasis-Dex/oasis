@@ -12,7 +12,7 @@ import (
 	"github.com/spf13/cobra"
 	flag "github.com/spf13/pflag"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
@@ -415,7 +415,7 @@ func NewBuildCreateBalancerPoolMsg(clientCtx client.Context, fs *flag.FlagSet) (
 		return nil, errors.New("deposit tokens and token weights should have same length")
 	}
 
-	spreadFactor, err := osmomath.NewDecFromStr(pool.SwapFee)
+	spreadFactor, err := oasismath.NewDecFromStr(pool.SwapFee)
 	if err != nil {
 		return nil, err
 	}
@@ -434,7 +434,7 @@ func NewBuildCreateBalancerPoolMsg(clientCtx client.Context, fs *flag.FlagSet) (
 
 	poolParams := &balancer.PoolParams{
 		SwapFee: spreadFactor,
-		ExitFee: osmomath.NewDec(0),
+		ExitFee: oasismath.NewDec(0),
 	}
 
 	msg := &balancer.MsgCreateBalancerPool{
@@ -505,14 +505,14 @@ func NewBuildCreateStableswapPoolMsg(clientCtx client.Context, fs *flag.FlagSet)
 		return nil, err
 	}
 
-	spreadFactor, err := osmomath.NewDecFromStr(flags.SwapFee)
+	spreadFactor, err := oasismath.NewDecFromStr(flags.SwapFee)
 	if err != nil {
 		return nil, err
 	}
 
 	poolParams := &stableswap.PoolParams{
 		SwapFee: spreadFactor,
-		ExitFee: osmomath.NewDec(0),
+		ExitFee: oasismath.NewDec(0),
 	}
 
 	scalingFactors := []uint64{}
@@ -640,7 +640,7 @@ func NewBuildSwapExactAmountOutMsg(clientCtx client.Context, args []string, fs *
 		return nil, err
 	}
 
-	tokenInMaxAmount, ok := osmomath.NewIntFromString(tokenInMaxAmountStr)
+	tokenInMaxAmount, ok := oasismath.NewIntFromString(tokenInMaxAmountStr)
 	if !ok {
 		return nil, errors.New("invalid token in max amount")
 	}
@@ -832,13 +832,13 @@ func parsePoolRecordsWithCFMMLink(cmd *cobra.Command) ([]types.PoolRecordWithCFM
 		}
 
 		exponentAtPriceOneStr := poolRecordsWithCFMMLink[i+3]
-		exponentAtPriceOne, ok := osmomath.NewIntFromString(exponentAtPriceOneStr)
+		exponentAtPriceOne, ok := oasismath.NewIntFromString(exponentAtPriceOneStr)
 		if !ok {
 			return nil, fmt.Errorf("invalid exponentAtPriceOne: %s", exponentAtPriceOneStr)
 		}
 
 		spreadFactorStr := poolRecordsWithCFMMLink[i+4]
-		spreadFactor, err := osmomath.NewDecFromStr(spreadFactorStr)
+		spreadFactor, err := oasismath.NewDecFromStr(spreadFactorStr)
 		if err != nil {
 			return nil, err
 		}

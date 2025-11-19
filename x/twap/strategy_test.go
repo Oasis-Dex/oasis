@@ -3,7 +3,7 @@ package twap_test
 import (
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	"github.com/dubious-tom/oasis/v31/x/twap"
@@ -15,7 +15,7 @@ type computeTwapTestCase struct {
 	endRecord      types.TwapRecord
 	twapStrategies []twap.TwapStrategy
 	quoteAsset     string
-	expTwap        osmomath.Dec
+	expTwap        oasismath.Dec
 	expErr         bool
 	expPanic       bool
 }
@@ -35,56 +35,56 @@ func (s *TestSuite) TestComputeTwap() {
 
 	tests := map[string]computeTwapTestCase{
 		"arithmetic only, basic: spot price = 1 for one second, 0 init accumulator": {
-			startRecord: newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			startRecord: newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			endRecord:   newOneSidedRecord(tPlusOne, OneSec, true),
 			quoteAsset:  denom0,
 			twapStrategies: []twap.TwapStrategy{
 				arithStrategy,
 			},
-			expTwap: osmomath.OneDec(),
+			expTwap: oasismath.OneDec(),
 		},
 		// this test just shows what happens in case the records are reversed.
 		// It should return the correct result, even though this is incorrect internal API usage
 		"arithmetic only: invalid call: reversed records of above": {
 			startRecord: newOneSidedRecord(tPlusOne, OneSec, true),
-			endRecord:   newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			endRecord:   newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			quoteAsset:  denom0,
 			twapStrategies: []twap.TwapStrategy{
 				arithStrategy,
 			},
-			expTwap: osmomath.OneDec(),
+			expTwap: oasismath.OneDec(),
 		},
 		"same record: denom0, end spot price = 0": {
-			startRecord: newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
-			endRecord:   newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			startRecord: newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
+			endRecord:   newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			quoteAsset:  denom0,
 			twapStrategies: []twap.TwapStrategy{
 				arithStrategy,
 				geomStrategy,
 			},
-			expTwap: osmomath.ZeroDec(),
+			expTwap: oasismath.ZeroDec(),
 		},
 		"same record: denom1, end spot price = 1": {
-			startRecord: newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
-			endRecord:   newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			startRecord: newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
+			endRecord:   newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			quoteAsset:  denom1,
 			twapStrategies: []twap.TwapStrategy{
 				arithStrategy,
 				geomStrategy,
 			},
-			expTwap: osmomath.OneDec(),
+			expTwap: oasismath.OneDec(),
 		},
 		"arithmetic only: accumulator = 10*OneSec, t=5s. 0 base accum": testCaseFromDeltas(
-			s, osmomath.ZeroDec(), tenSecAccum, 5*time.Second, osmomath.NewDec(2)),
-		"arithmetic only: accumulator = 10*OneSec, t=100s. 0 base accum (asset 1)": testCaseFromDeltasAsset1(s, osmomath.ZeroDec(), OneSec.MulInt64(10), 100*time.Second, osmomath.NewDecWithPrec(1, 1)),
+			s, oasismath.ZeroDec(), tenSecAccum, 5*time.Second, oasismath.NewDec(2)),
+		"arithmetic only: accumulator = 10*OneSec, t=100s. 0 base accum (asset 1)": testCaseFromDeltasAsset1(s, oasismath.ZeroDec(), OneSec.MulInt64(10), 100*time.Second, oasismath.NewDecWithPrec(1, 1)),
 		"geometric only: accumulator = log(10)*OneSec, t=5s. 0 base accum": geometricTestCaseFromDeltas0(
-			s, osmomath.ZeroDec(), geometricTenSecAccum, 5*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(5*1000))),
-		"geometric only: accumulator = log(10)*OneSec, t=100s. 0 base accum (asset 1)": geometricTestCaseFromDeltas1(s, osmomath.ZeroDec(), geometricTenSecAccum, 100*time.Second, osmomath.OneDec().Quo(twap.TwapPow(geometricTenSecAccum.QuoInt64(100*1000)))),
+			s, oasismath.ZeroDec(), geometricTenSecAccum, 5*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(5*1000))),
+		"geometric only: accumulator = log(10)*OneSec, t=100s. 0 base accum (asset 1)": geometricTestCaseFromDeltas1(s, oasismath.ZeroDec(), geometricTenSecAccum, 100*time.Second, oasismath.OneDec().Quo(twap.TwapPow(geometricTenSecAccum.QuoInt64(100*1000)))),
 		"three asset same record: asset1, end spot price = 1": {
-			startRecord: newThreeAssetOneSidedRecord(baseTime, osmomath.ZeroDec(), true)[1],
-			endRecord:   newThreeAssetOneSidedRecord(baseTime, osmomath.ZeroDec(), true)[1],
+			startRecord: newThreeAssetOneSidedRecord(baseTime, oasismath.ZeroDec(), true)[1],
+			endRecord:   newThreeAssetOneSidedRecord(baseTime, oasismath.ZeroDec(), true)[1],
 			quoteAsset:  denom2,
-			expTwap:     osmomath.OneDec(),
+			expTwap:     oasismath.OneDec(),
 			twapStrategies: []twap.TwapStrategy{
 				arithStrategy,
 				geomStrategy,
@@ -96,7 +96,7 @@ func (s *TestSuite) TestComputeTwap() {
 			for _, twapStrategy := range test.twapStrategies {
 				actualTwap, err := twap.ComputeTwap(test.startRecord, test.endRecord, test.quoteAsset, twapStrategy)
 				s.Require().NoError(err)
-				osmoassert.DecApproxEq(s.T(), test.expTwap, actualTwap, osmomath.GetPowPrecision())
+				osmoassert.DecApproxEq(s.T(), test.expTwap, actualTwap, oasismath.GetPowPrecision())
 			}
 		})
 	}
@@ -109,47 +109,47 @@ func (s *TestSuite) TestComputeArithmeticStrategyTwap() {
 	pointOneAccum := OneSec.QuoInt64(10)
 	tests := map[string]computeTwapTestCase{
 		"basic: spot price = 1 for one second, 0 init accumulator": {
-			startRecord: newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			startRecord: newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			endRecord:   newOneSidedRecord(tPlusOne, OneSec, true),
 			quoteAsset:  denom0,
-			expTwap:     osmomath.OneDec(),
+			expTwap:     oasismath.OneDec(),
 		},
 		// this test just shows what happens in case the records are reversed.
 		// It should return the correct result, even though this is incorrect internal API usage
 		"invalid call: reversed records of above": {
 			startRecord: newOneSidedRecord(tPlusOne, OneSec, true),
-			endRecord:   newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			endRecord:   newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			quoteAsset:  denom0,
-			expTwap:     osmomath.OneDec(),
+			expTwap:     oasismath.OneDec(),
 		},
 		"same record (zero time delta), division by 0 - panic": {
-			startRecord: newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
-			endRecord:   newOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			startRecord: newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
+			endRecord:   newOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			quoteAsset:  denom0,
 			expPanic:    true,
 		},
 		"accumulator = 10*OneSec, t=5s. 0 base accum": testCaseFromDeltas(
-			s, osmomath.ZeroDec(), tenSecAccum, 5*time.Second, osmomath.NewDec(2)),
+			s, oasismath.ZeroDec(), tenSecAccum, 5*time.Second, oasismath.NewDec(2)),
 		"accumulator = 10*OneSec, t=3s. 0 base accum": testCaseFromDeltas(
-			s, osmomath.ZeroDec(), tenSecAccum, 3*time.Second, ThreePlusOneThird),
+			s, oasismath.ZeroDec(), tenSecAccum, 3*time.Second, ThreePlusOneThird),
 		"accumulator = 10*OneSec, t=100s. 0 base accum": testCaseFromDeltas(
-			s, osmomath.ZeroDec(), tenSecAccum, 100*time.Second, osmomath.NewDecWithPrec(1, 1)),
+			s, oasismath.ZeroDec(), tenSecAccum, 100*time.Second, oasismath.NewDecWithPrec(1, 1)),
 
 		// test that base accum has no impact
 		"accumulator = 10*OneSec, t=5s. 10 base accum": testCaseFromDeltas(
-			s, osmomath.NewDec(10), tenSecAccum, 5*time.Second, osmomath.NewDec(2)),
+			s, oasismath.NewDec(10), tenSecAccum, 5*time.Second, oasismath.NewDec(2)),
 		"accumulator = 10*OneSec, t=3s. 10*second base accum": testCaseFromDeltas(
 			s, tenSecAccum, tenSecAccum, 3*time.Second, ThreePlusOneThird),
 		"accumulator = 10*OneSec, t=100s. .1*second base accum": testCaseFromDeltas(
-			s, pointOneAccum, tenSecAccum, 100*time.Second, osmomath.NewDecWithPrec(1, 1)),
+			s, pointOneAccum, tenSecAccum, 100*time.Second, oasismath.NewDecWithPrec(1, 1)),
 
-		"accumulator = 10*OneSec, t=100s. 0 base accum (asset 1)": testCaseFromDeltasAsset1(s, osmomath.ZeroDec(), OneSec.MulInt64(10), 100*time.Second, osmomath.NewDecWithPrec(1, 1)),
+		"accumulator = 10*OneSec, t=100s. 0 base accum (asset 1)": testCaseFromDeltasAsset1(s, oasismath.ZeroDec(), OneSec.MulInt64(10), 100*time.Second, oasismath.NewDecWithPrec(1, 1)),
 
 		"start record time with nanoseconds does not change result": {
-			startRecord: newOneSidedRecord(baseTime.Add(oneHundredNanoseconds), osmomath.ZeroDec(), true),
+			startRecord: newOneSidedRecord(baseTime.Add(oneHundredNanoseconds), oasismath.ZeroDec(), true),
 			endRecord:   newOneSidedRecord(tPlusOne, OneSec, true),
 			quoteAsset:  denom0,
-			expTwap:     osmomath.OneDec(),
+			expTwap:     oasismath.OneDec(),
 		},
 	}
 	for name, test := range tests {
@@ -168,9 +168,9 @@ func (s *TestSuite) TestComputeArithmeticStrategyTwap() {
 // this function should panic in case of zero delta.
 func (s *TestSuite) TestComputeGeometricStrategyTwap() {
 	var (
-		errTolerance = osmomath.ErrTolerance{
-			MultiplicativeTolerance: osmomath.SmallestDec(),
-			RoundingDir:             osmomath.RoundDown,
+		errTolerance = oasismath.ErrTolerance{
+			MultiplicativeTolerance: oasismath.SmallestDec(),
+			RoundingDir:             oasismath.RoundDown,
 		}
 
 		// Compute accumulator difference for the underflow test case by
@@ -198,39 +198,39 @@ func (s *TestSuite) TestComputeGeometricStrategyTwap() {
 	tests := map[string]computeTwapTestCase{
 		// basic test for both denom with zero start accumulator
 		"basic denom0: spot price = 1 for one second, 0 init accumulator": {
-			startRecord: newOneSidedGeometricRecord(baseTime, osmomath.ZeroDec()),
+			startRecord: newOneSidedGeometricRecord(baseTime, oasismath.ZeroDec()),
 			endRecord:   newOneSidedGeometricRecord(tPlusOne, geometricTenSecAccum),
 			quoteAsset:  denom0,
-			expTwap:     osmomath.NewDec(10),
+			expTwap:     oasismath.NewDec(10),
 		},
 		"basic denom1: spot price = 1 for one second, 0 init accumulator": {
-			startRecord: newOneSidedGeometricRecord(baseTime, osmomath.ZeroDec()),
+			startRecord: newOneSidedGeometricRecord(baseTime, oasismath.ZeroDec()),
 			endRecord:   newOneSidedGeometricRecord(tPlusOne, geometricTenSecAccum),
 			quoteAsset:  denom1,
-			expTwap:     osmomath.OneDec().Quo(osmomath.NewDec(10)),
+			expTwap:     oasismath.OneDec().Quo(oasismath.NewDec(10)),
 		},
 
 		// basic test for both denom with non-zero start accumulator
 		"denom0: start accumulator of 10 * 1s, end accumulator 10 * 1s + 20 * 2s = 20": {
 			startRecord: newOneSidedGeometricRecord(baseTime, geometricTenSecAccum),
-			endRecord:   newOneSidedGeometricRecord(baseTime.Add(time.Second*2), geometricTenSecAccum.Add(OneSec.MulInt64(2).Mul(twap.TwapLog(osmomath.NewDec(20))))),
+			endRecord:   newOneSidedGeometricRecord(baseTime.Add(time.Second*2), geometricTenSecAccum.Add(OneSec.MulInt64(2).Mul(twap.TwapLog(oasismath.NewDec(20))))),
 			quoteAsset:  denom0,
-			expTwap:     osmomath.NewDec(20),
+			expTwap:     oasismath.NewDec(20),
 		},
 		"denom1 start accumulator of 10 * 1s, end accumulator 10 * 1s + 20 * 2s = 20": {
 			startRecord: newOneSidedGeometricRecord(baseTime, geometricTenSecAccum),
-			endRecord:   newOneSidedGeometricRecord(baseTime.Add(time.Second*2), geometricTenSecAccum.Add(OneSec.MulInt64(2).Mul(twap.TwapLog(osmomath.NewDec(20))))),
+			endRecord:   newOneSidedGeometricRecord(baseTime.Add(time.Second*2), geometricTenSecAccum.Add(OneSec.MulInt64(2).Mul(twap.TwapLog(oasismath.NewDec(20))))),
 			quoteAsset:  denom1,
-			expTwap:     osmomath.OneDec().Quo(osmomath.NewDec(20)),
+			expTwap:     oasismath.OneDec().Quo(oasismath.NewDec(20)),
 		},
 
 		// toggle time delta.
 		"accumulator = log(10)*OneSec, t=5s. 0 base accum": geometricTestCaseFromDeltas0(
-			s, osmomath.ZeroDec(), geometricTenSecAccum, 5*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(5*1000))),
+			s, oasismath.ZeroDec(), geometricTenSecAccum, 5*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(5*1000))),
 		"accumulator = log(10)*OneSec, t=3s. 0 base accum": geometricTestCaseFromDeltas0(
-			s, osmomath.ZeroDec(), geometricTenSecAccum, 3*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(3*1000))),
+			s, oasismath.ZeroDec(), geometricTenSecAccum, 3*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(3*1000))),
 		"accumulator = log(10)*OneSec, t=100s. 0 base accum": geometricTestCaseFromDeltas0(
-			s, osmomath.ZeroDec(), geometricTenSecAccum, 100*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(100*1000))),
+			s, oasismath.ZeroDec(), geometricTenSecAccum, 100*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(100*1000))),
 
 		// test that base accum has no impact
 		"accumulator = log(10)*OneSec, t=5s. 10 base accum": geometricTestCaseFromDeltas0(
@@ -241,10 +241,10 @@ func (s *TestSuite) TestComputeGeometricStrategyTwap() {
 			s, OneSec.MulInt64(10).Mul(logOneOverTen), geometricTenSecAccum, 100*time.Second, twap.TwapPow(geometricTenSecAccum.QuoInt64(100*1000))),
 
 		"price of 1_000_000 for an hour": {
-			startRecord: newOneSidedGeometricRecord(baseTime, osmomath.ZeroDec()),
-			endRecord:   newOneSidedGeometricRecord(baseTime.Add(time.Hour), OneSec.MulInt64(60*60).Mul(twap.TwapLog(osmomath.NewDec(1_000_000)))),
+			startRecord: newOneSidedGeometricRecord(baseTime, oasismath.ZeroDec()),
+			endRecord:   newOneSidedGeometricRecord(baseTime.Add(time.Hour), OneSec.MulInt64(60*60).Mul(twap.TwapLog(oasismath.NewDec(1_000_000)))),
 			quoteAsset:  denom0,
-			expTwap:     osmomath.NewDec(1_000_000),
+			expTwap:     oasismath.NewDec(1_000_000),
 		},
 
 		"no overflow test: at max spot price denom0 quote - get max spot price": {
@@ -259,36 +259,36 @@ func (s *TestSuite) TestComputeGeometricStrategyTwap() {
 			endRecord:   newOneSidedGeometricRecord(baseRecord.Time.Add(oneHundredYearsMin1MsDuration), overflowTestCaseAccumDiff),
 			quoteAsset:  denom1,
 
-			expTwap: osmomath.ZeroDec(),
+			expTwap: oasismath.ZeroDec(),
 		},
 
 		"no underflow test: spot price is smallest possible denom0 quote": {
-			startRecord: newOneSidedGeometricRecord(baseTime, osmomath.ZeroDec()),
+			startRecord: newOneSidedGeometricRecord(baseTime, oasismath.ZeroDec()),
 			endRecord:   newOneSidedGeometricRecord(baseRecord.Time.Add(oneHundredYearsMin1MsDuration), underflowTestCaseAccumDiff),
 			quoteAsset:  denom0,
 			expTwap:     gammtypes.MinSpotPrice,
 		},
 
 		"no underflow test: spot price is smallest possible denom1 quote": {
-			startRecord: newOneSidedGeometricRecord(baseTime, osmomath.ZeroDec()),
+			startRecord: newOneSidedGeometricRecord(baseTime, oasismath.ZeroDec()),
 			endRecord:   newOneSidedGeometricRecord(baseRecord.Time.Add(oneHundredYearsMin1MsDuration), underflowTestCaseAccumDiff),
 			quoteAsset:  denom1,
-			expTwap:     osmomath.OneDec().Quo(gammtypes.MinSpotPrice),
+			expTwap:     oasismath.OneDec().Quo(gammtypes.MinSpotPrice),
 		},
 
 		"zero accum difference - return zero": {
-			startRecord: newOneSidedGeometricRecord(baseTime, osmomath.ZeroDec()),
-			endRecord:   newOneSidedGeometricRecord(baseRecord.Time.Add(time.Millisecond), osmomath.ZeroDec()),
+			startRecord: newOneSidedGeometricRecord(baseTime, oasismath.ZeroDec()),
+			endRecord:   newOneSidedGeometricRecord(baseRecord.Time.Add(time.Millisecond), oasismath.ZeroDec()),
 			quoteAsset:  denom1,
 
-			expTwap: osmomath.ZeroDec(),
+			expTwap: oasismath.ZeroDec(),
 		},
 
 		"start record time with nanoseconds does not change result": {
-			startRecord: newOneSidedGeometricRecord(baseTime.Add(oneHundredNanoseconds), osmomath.ZeroDec()),
+			startRecord: newOneSidedGeometricRecord(baseTime.Add(oneHundredNanoseconds), oasismath.ZeroDec()),
 			endRecord:   newOneSidedGeometricRecord(tPlusOne, geometricTenSecAccum),
 			quoteAsset:  denom0,
-			expTwap:     osmomath.NewDec(10),
+			expTwap:     oasismath.NewDec(10),
 		},
 	}
 
@@ -300,9 +300,9 @@ func (s *TestSuite) TestComputeGeometricStrategyTwap() {
 				actualTwap := geometricStrategy.ComputeTwap(tc.startRecord, tc.endRecord, tc.quoteAsset)
 
 				// Sig fig round the expected value.
-				tc.expTwap = osmomath.SigFigRound(tc.expTwap, gammtypes.SpotPriceSigFigs)
+				tc.expTwap = oasismath.SigFigRound(tc.expTwap, gammtypes.SpotPriceSigFigs)
 
-				osmoassert.Equal(s.T(), errTolerance, osmomath.BigDecFromDec(tc.expTwap), osmomath.BigDecFromDec(actualTwap))
+				osmoassert.Equal(s.T(), errTolerance, oasismath.BigDecFromDec(tc.expTwap), oasismath.BigDecFromDec(actualTwap))
 			})
 		})
 	}
@@ -313,19 +313,19 @@ func (s *TestSuite) TestComputeArithmeticStrategyTwap_ThreeAsset() {
 	pointOneAccum := OneSec.QuoInt64(10)
 	tests := map[string]computeThreeAssetArithmeticTwapTestCase{
 		"three asset basic: spot price = 1 for one second, 0 init accumulator": {
-			startRecord: newThreeAssetOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			startRecord: newThreeAssetOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			endRecord:   newThreeAssetOneSidedRecord(tPlusOne, OneSec, true),
 			quoteAsset:  []string{denom0, denom0, denom1},
-			expTwap:     []osmomath.Dec{osmomath.OneDec(), osmomath.OneDec(), osmomath.OneDec()},
+			expTwap:     []oasismath.Dec{oasismath.OneDec(), oasismath.OneDec(), oasismath.OneDec()},
 		},
 		"three asset. accumulator = 10*OneSec, t=5s. 0 base accum": testThreeAssetCaseFromDeltas(
-			osmomath.ZeroDec(), tenSecAccum, 5*time.Second, osmomath.NewDec(2)),
+			oasismath.ZeroDec(), tenSecAccum, 5*time.Second, oasismath.NewDec(2)),
 
 		// test that base accum has no impact
 		"three asset. accumulator = 10*OneSec, t=5s. 10 base accum": testThreeAssetCaseFromDeltas(
-			osmomath.NewDec(10), tenSecAccum, 5*time.Second, osmomath.NewDec(2)),
+			oasismath.NewDec(10), tenSecAccum, 5*time.Second, oasismath.NewDec(2)),
 		"three asset. accumulator = 10*OneSec, t=100s. .1*second base accum": testThreeAssetCaseFromDeltas(
-			pointOneAccum, tenSecAccum, 100*time.Second, osmomath.NewDecWithPrec(1, 1)),
+			pointOneAccum, tenSecAccum, 100*time.Second, oasismath.NewDecWithPrec(1, 1)),
 	}
 	for name, test := range tests {
 		s.Run(name, func() {
@@ -340,24 +340,24 @@ func (s *TestSuite) TestComputeArithmeticStrategyTwap_ThreeAsset() {
 
 func (s *TestSuite) TestComputeGeometricStrategyTwap_ThreeAsset() {
 	var (
-		five        = osmomath.NewDec(5)
+		five        = oasismath.NewDec(5)
 		fiveFor3Sec = OneSec.MulInt64(3).Mul(twap.TwapLog(five))
 
 		ten          = five.MulInt64(2)
 		tenFor100Sec = OneSec.MulInt64(100).Mul(twap.TwapLog(ten))
 
-		errTolerance = osmomath.MustNewDecFromStr("0.00000001")
+		errTolerance = oasismath.MustNewDecFromStr("0.00000001")
 	)
 
 	tests := map[string]computeThreeAssetArithmeticTwapTestCase{
 		"three asset basic: spot price = 10 for one second, 0 init accumulator": {
-			startRecord: newThreeAssetOneSidedRecord(baseTime, osmomath.ZeroDec(), true),
+			startRecord: newThreeAssetOneSidedRecord(baseTime, oasismath.ZeroDec(), true),
 			endRecord:   newThreeAssetOneSidedRecord(tPlusOne, geometricTenSecAccum, true),
 			quoteAsset:  []string{denom0, denom0, denom1},
-			expTwap:     []osmomath.Dec{osmomath.NewDec(10), osmomath.NewDec(10), osmomath.NewDec(10)},
+			expTwap:     []oasismath.Dec{oasismath.NewDec(10), oasismath.NewDec(10), oasismath.NewDec(10)},
 		},
 		"three asset. accumulator = 5*3Sec, t=3s, no start accum": testThreeAssetCaseFromDeltas(
-			osmomath.ZeroDec(), fiveFor3Sec, 3*time.Second, five),
+			oasismath.ZeroDec(), fiveFor3Sec, 3*time.Second, five),
 
 		// test that base accum has no impact
 		"three asset. accumulator = 5*3Sec, t=3s. 10 base accum": testThreeAssetCaseFromDeltas(

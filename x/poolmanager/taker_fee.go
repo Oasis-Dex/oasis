@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	storetypes "cosmossdk.io/store/types"
 
@@ -16,15 +16,15 @@ import (
 	txfeestypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
 
-var zero = osmomath.ZeroInt()
+var zero = oasismath.ZeroInt()
 
-func (k *Keeper) GetDefaultTakerFee(ctx sdk.Context) osmomath.Dec {
+func (k *Keeper) GetDefaultTakerFee(ctx sdk.Context) oasismath.Dec {
 	defaultTakerFeeBz := k.paramSpace.GetRaw(ctx, types.KeyDefaultTakerFee)
 	if !bytes.Equal(defaultTakerFeeBz, k.defaultTakerFeeBz) {
-		var defaultTakerFeeValue osmomath.Dec
+		var defaultTakerFeeValue oasismath.Dec
 		err := json.Unmarshal(defaultTakerFeeBz, &defaultTakerFeeValue)
 		if err != nil {
-			defaultTakerFeeValue = osmomath.ZeroDec()
+			defaultTakerFeeValue = oasismath.ZeroDec()
 		}
 		k.defaultTakerFeeBz = defaultTakerFeeBz
 		k.defaultTakerFeeVal = defaultTakerFeeValue
@@ -35,7 +35,7 @@ func (k *Keeper) GetDefaultTakerFee(ctx sdk.Context) osmomath.Dec {
 // SetDenomPairTakerFee sets the taker fee for the given trading pair.
 // If the taker fee for this denom pair matches the default taker fee, then
 // it is deleted from state.
-func (k Keeper) SetDenomPairTakerFee(ctx sdk.Context, denom0, denom1 string, takerFee osmomath.Dec) {
+func (k Keeper) SetDenomPairTakerFee(ctx sdk.Context, denom0, denom1 string, takerFee oasismath.Dec) {
 	store := ctx.KVStore(k.storeKey)
 	key := types.FormatDenomTradePairKey(denom0, denom1)
 	// if given taker fee is equal to the default taker fee,
@@ -51,7 +51,7 @@ func (k Keeper) SetDenomPairTakerFee(ctx sdk.Context, denom0, denom1 string, tak
 
 // SenderValidationSetDenomPairTakerFee sets the taker fee for the given trading pair iff the sender's address
 // also exists in the pool manager taker fee admin address list.
-func (k Keeper) SenderValidationSetDenomPairTakerFee(ctx sdk.Context, sender, denom0, denom1 string, takerFee osmomath.Dec) error {
+func (k Keeper) SenderValidationSetDenomPairTakerFee(ctx sdk.Context, sender, denom0, denom1 string, takerFee oasismath.Dec) error {
 	adminAddresses := k.GetParams(ctx).TakerFeeParams.AdminAddresses
 	isAdmin := false
 	for _, admin := range adminAddresses {
@@ -83,14 +83,14 @@ func (k Keeper) SenderValidationSetDenomPairTakerFee(ctx sdk.Context, sender, de
 // GetTradingPairTakerFee returns the taker fee for the given trading pair.
 // If the trading pair does not exist, it returns the default taker fee.
 // The order of the trading pair matters.
-func (k Keeper) GetTradingPairTakerFee(ctx sdk.Context, tokenInDenom, tokenOutDenom string) (osmomath.Dec, error) {
+func (k Keeper) GetTradingPairTakerFee(ctx sdk.Context, tokenInDenom, tokenOutDenom string) (oasismath.Dec, error) {
 	store := ctx.KVStore(k.storeKey)
 	key := types.FormatDenomTradePairKey(tokenInDenom, tokenOutDenom)
 
 	takerFee := &sdk.DecProto{}
 	found, err := osmoutils.Get(store, key, takerFee)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 	if !found {
 		return k.GetDefaultTakerFee(ctx), nil
@@ -161,8 +161,8 @@ func (k Keeper) chargeTakerFee(ctx sdk.Context, tokenIn sdk.Coin, tokenOutDenom 
 
 // Returns remaining amount in to swap, and takerFeeCoins.
 // returns (1 - takerFee) * tokenIn, takerFee * tokenIn
-func CalcTakerFeeExactIn(tokenIn sdk.Coin, takerFee osmomath.Dec) (sdk.Coin, sdk.Coin) {
-	takerFeeFactor := osmomath.OneDec().SubMut(takerFee)
+func CalcTakerFeeExactIn(tokenIn sdk.Coin, takerFee oasismath.Dec) (sdk.Coin, sdk.Coin) {
+	takerFeeFactor := oasismath.OneDec().SubMut(takerFee)
 	amountInAfterSubTakerFee := takerFeeFactor.MulIntMut(tokenIn.Amount)
 	tokenInAfterSubTakerFee := sdk.Coin{Denom: tokenIn.Denom, Amount: amountInAfterSubTakerFee.TruncateInt()}
 	takerFeeCoin := sdk.Coin{Denom: tokenIn.Denom, Amount: tokenIn.Amount.Sub(tokenInAfterSubTakerFee.Amount)}
@@ -170,8 +170,8 @@ func CalcTakerFeeExactIn(tokenIn sdk.Coin, takerFee osmomath.Dec) (sdk.Coin, sdk
 	return tokenInAfterSubTakerFee, takerFeeCoin
 }
 
-func CalcTakerFeeExactOut(tokenIn sdk.Coin, takerFee osmomath.Dec) (sdk.Coin, sdk.Coin) {
-	takerFeeFactor := osmomath.OneDec().SubMut(takerFee)
+func CalcTakerFeeExactOut(tokenIn sdk.Coin, takerFee oasismath.Dec) (sdk.Coin, sdk.Coin) {
+	takerFeeFactor := oasismath.OneDec().SubMut(takerFee)
 	amountInAfterAddTakerFee := tokenIn.Amount.ToLegacyDec().Quo(takerFeeFactor)
 	tokenInAfterAddTakerFee := sdk.Coin{Denom: tokenIn.Denom, Amount: amountInAfterAddTakerFee.Ceil().TruncateInt()}
 	takerFeeCoin := sdk.Coin{Denom: tokenIn.Denom, Amount: tokenInAfterAddTakerFee.Amount.Sub(tokenIn.Amount)}
@@ -241,7 +241,7 @@ func (k Keeper) processShareAgreements(ctx sdk.Context, shareAgreements []types.
 		return nil
 	}
 
-	percentageOfTakerFeeToSkim := osmomath.ZeroDec()
+	percentageOfTakerFeeToSkim := oasismath.ZeroDec()
 	for _, agreement := range shareAgreements {
 		// Add up the percentage of the taker fee that should be skimmed off.
 		percentageOfTakerFeeToSkim.AddMut(agreement.SkimPercent)
@@ -255,7 +255,7 @@ func (k Keeper) processShareAgreements(ctx sdk.Context, shareAgreements []types.
 	// For each taker fee coin, calculate the amount to skim off and increase the accumulator for the underlying denomShareAgreement denom / taker fee denom pair.
 	for _, takerFeeCoin := range totalTakerFees {
 		for _, agreement := range shareAgreements {
-			amountToSkim := osmomath.NewDecFromInt(takerFeeCoin.Amount).Mul(agreement.SkimPercent).TruncateInt()
+			amountToSkim := oasismath.NewDecFromInt(takerFeeCoin.Amount).Mul(agreement.SkimPercent).TruncateInt()
 			// Increase the accumulator for the underlying denomShareAgreement denom / taker fee denom pair.
 			if err := k.increaseTakerFeeShareDenomsToAccruedValue(ctx, agreement.Denom, takerFeeCoin.Denom, amountToSkim); err != nil {
 				return err
@@ -267,7 +267,7 @@ func (k Keeper) processShareAgreements(ctx sdk.Context, shareAgreements []types.
 }
 
 // validatePercentage validates the total percentage of taker fees to skim.
-func (k Keeper) validatePercentage(percentage osmomath.Dec) error {
+func (k Keeper) validatePercentage(percentage oasismath.Dec) error {
 	if percentage.GT(types.OneDec) || percentage.LT(types.ZeroDec) {
 		return types.InvalidTakerFeeSharePercentageError{Percentage: percentage}
 	}

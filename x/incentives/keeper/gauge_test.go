@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	incentiveskeeper "github.com/dubious-tom/oasis/v31/x/incentives/keeper"
@@ -35,15 +35,15 @@ const (
 
 var (
 	defaultEmptyGaugeInfo = types.InternalGaugeInfo{
-		TotalWeight:  osmomath.ZeroInt(),
+		TotalWeight:  oasismath.ZeroInt(),
 		GaugeRecords: []types.InternalGaugeRecord{},
 	}
 
 	defaultTime = time.Unix(1, 0).UTC()
 
 	defaultGaugeCreationCoins = sdk.NewCoins(
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000)),
-		sdk.NewCoin("atom", osmomath.NewInt(99999)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000)),
+		sdk.NewCoin("atom", oasismath.NewInt(99999)),
 	)
 
 	customGroupCreationFee = sdk.NewCoins(sdk.NewInt64Coin(feeDenom, 1000000))
@@ -297,51 +297,51 @@ func (s *KeeperTestSuite) TestChargeFeeIfSufficientFeeDenomBalance() {
 		expectError bool
 	}{
 		"fee + base denom gauge coin == account balance, success": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee)),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee)),
 			feeToCharge:          baseFee / 2,
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee/2))),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee/2))),
 		},
 		"fee + base denom gauge coin < account balance, success": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee)),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee)),
 			feeToCharge:          baseFee/2 - 1,
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee/2))),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee/2))),
 		},
 		"fee + base denom gauge coin > account balance, error": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee)),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee)),
 			feeToCharge:          baseFee/2 + 1,
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee/2))),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee/2))),
 
 			expectError: true,
 		},
 		"fee + base denom gauge coin < account balance, custom values, success": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(11793193112)),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(11793193112)),
 			feeToCharge:          55,
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(328812))),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(328812))),
 		},
 		"account funded with coins other than base denom, error": {
-			accountBalanceToFund: sdk.NewCoin("usdc", osmomath.NewInt(baseFee)),
+			accountBalanceToFund: sdk.NewCoin("usdc", oasismath.NewInt(baseFee)),
 			feeToCharge:          baseFee,
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee/2))),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee/2))),
 
 			expectError: true,
 		},
 		"fee == account balance, no gauge coins, success": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee)),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee)),
 			feeToCharge:          baseFee,
 		},
 		"gauge coins == account balance, no fee, success": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee)),
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee))),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee)),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee))),
 		},
 		"fee == account balance, gauge coins in denom other than base, success": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee)),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee)),
 			feeToCharge:          baseFee,
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin("usdc", osmomath.NewInt(baseFee*2))),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin("usdc", oasismath.NewInt(baseFee*2))),
 		},
 		"fee + gauge coins == account balance, multiple gauge coins, one in denom other than base, success": {
-			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee)),
+			accountBalanceToFund: sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee)),
 			feeToCharge:          baseFee / 2,
-			gaugeCoins:           sdk.NewCoins(sdk.NewCoin("usdc", osmomath.NewInt(baseFee*2)), sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(baseFee/2))),
+			gaugeCoins:           sdk.NewCoins(sdk.NewCoin("usdc", oasismath.NewInt(baseFee*2)), sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(baseFee/2))),
 		},
 	}
 
@@ -361,7 +361,7 @@ func (s *KeeperTestSuite) TestChargeFeeIfSufficientFeeDenomBalance() {
 			oldBalanceAmount := bankKeeper.GetBalance(ctx, testAccount, sdk.DefaultBondDenom).Amount
 
 			// System under test.
-			err := incentivesKeepers.ChargeFeeIfSufficientFeeDenomBalance(ctx, testAccount, osmomath.NewInt(tc.feeToCharge), tc.gaugeCoins)
+			err := incentivesKeepers.ChargeFeeIfSufficientFeeDenomBalance(ctx, testAccount, oasismath.NewInt(tc.feeToCharge), tc.gaugeCoins)
 
 			// Assertions.
 			newBalanceAmount := bankKeeper.GetBalance(ctx, testAccount, sdk.DefaultBondDenom).Amount
@@ -374,7 +374,7 @@ func (s *KeeperTestSuite) TestChargeFeeIfSufficientFeeDenomBalance() {
 				s.Require().NoError(err)
 
 				// check account balance changed.
-				expectedNewBalanceAmount := oldBalanceAmount.Sub(osmomath.NewInt(tc.feeToCharge))
+				expectedNewBalanceAmount := oldBalanceAmount.Sub(oasismath.NewInt(tc.feeToCharge))
 				s.Require().Equal(expectedNewBalanceAmount.String(), newBalanceAmount.String())
 			}
 		})
@@ -416,8 +416,8 @@ func (s *KeeperTestSuite) TestAddToGaugeRewards() {
 			name:  "valid case: valid gauge",
 			owner: s.TestAccs[0],
 			coinsToAdd: sdk.NewCoins(
-				sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000)),
-				sdk.NewCoin("atom", osmomath.NewInt(99999)),
+				sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000)),
+				sdk.NewCoin("atom", oasismath.NewInt(99999)),
 			),
 			gaugeId:            1,
 			minimumGasConsumed: uint64(2 * types.BaseGasFeeForAddRewardToGauge),
@@ -428,14 +428,14 @@ func (s *KeeperTestSuite) TestAddToGaugeRewards() {
 			name:  "valid case: valid gauge with >4 denoms",
 			owner: s.TestAccs[0],
 			coinsToAdd: sdk.NewCoins(
-				sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000)),
-				sdk.NewCoin("atom", osmomath.NewInt(99999)),
-				sdk.NewCoin("mars", osmomath.NewInt(88888)),
-				sdk.NewCoin("akash", osmomath.NewInt(77777)),
-				sdk.NewCoin("eth", osmomath.NewInt(6666)),
-				sdk.NewCoin("usdc", osmomath.NewInt(555)),
-				sdk.NewCoin("dai", osmomath.NewInt(4444)),
-				sdk.NewCoin("ust", osmomath.NewInt(3333)),
+				sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000)),
+				sdk.NewCoin("atom", oasismath.NewInt(99999)),
+				sdk.NewCoin("mars", oasismath.NewInt(88888)),
+				sdk.NewCoin("akash", oasismath.NewInt(77777)),
+				sdk.NewCoin("eth", oasismath.NewInt(6666)),
+				sdk.NewCoin("usdc", oasismath.NewInt(555)),
+				sdk.NewCoin("dai", oasismath.NewInt(4444)),
+				sdk.NewCoin("ust", oasismath.NewInt(3333)),
 			),
 			gaugeId:            1,
 			minimumGasConsumed: uint64(8 * types.BaseGasFeeForAddRewardToGauge),
@@ -446,8 +446,8 @@ func (s *KeeperTestSuite) TestAddToGaugeRewards() {
 			name:  "invalid case: gauge Id is not valid",
 			owner: s.TestAccs[0],
 			coinsToAdd: sdk.NewCoins(
-				sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000)),
-				sdk.NewCoin("atom", osmomath.NewInt(99999)),
+				sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000)),
+				sdk.NewCoin("atom", oasismath.NewInt(99999)),
 			),
 			gaugeId:            0,
 			minimumGasConsumed: uint64(0),
@@ -458,8 +458,8 @@ func (s *KeeperTestSuite) TestAddToGaugeRewards() {
 			name:  "invalid case: valid gauge, but errors due to no protorev route",
 			owner: s.TestAccs[0],
 			coinsToAdd: sdk.NewCoins(
-				sdk.NewCoin("uosmo", osmomath.NewInt(100000)),
-				sdk.NewCoin("atom", osmomath.NewInt(99999)),
+				sdk.NewCoin("uosmo", oasismath.NewInt(100000)),
+				sdk.NewCoin("atom", oasismath.NewInt(99999)),
 			),
 			gaugeId:            1,
 			minimumGasConsumed: uint64(2 * types.BaseGasFeeForAddRewardToGauge),
@@ -916,9 +916,9 @@ func (s *KeeperTestSuite) validateNoGaugeIDInSlice(slice []types.Gauge, gaugeID 
 func (s *KeeperTestSuite) TestCheckIfDenomsAreDistributable() {
 	s.SetupTest()
 
-	coinWithRouteA := sdk.NewCoin("denom1", osmomath.NewInt(100))
-	coinWithRouteB := sdk.NewCoin("denom2", osmomath.NewInt(100))
-	coinWithoutRouteC := sdk.NewCoin("denom3", osmomath.NewInt(100))
+	coinWithRouteA := sdk.NewCoin("denom1", oasismath.NewInt(100))
+	coinWithRouteB := sdk.NewCoin("denom2", oasismath.NewInt(100))
+	coinWithoutRouteC := sdk.NewCoin("denom3", oasismath.NewInt(100))
 
 	for _, coin := range []sdk.Coin{coinWithRouteA, coinWithRouteB} {
 		s.App.ProtoRevKeeper.SetPoolForDenomPair(s.Ctx, appparams.BaseCoinUnit, coin.Denom, 9999)

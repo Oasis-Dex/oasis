@@ -6,17 +6,17 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
 )
 
 var (
 	defaultCoins = sdk.NewCoins(
-		sdk.NewCoin("foo", osmomath.NewInt(100)),
-		sdk.NewCoin("bar", osmomath.NewInt(200)),
+		sdk.NewCoin("foo", oasismath.NewInt(100)),
+		sdk.NewCoin("bar", oasismath.NewInt(200)),
 	)
 
-	defaultMultiplier = osmomath.NewInt(2)
+	defaultMultiplier = oasismath.NewInt(2)
 
 	defaultMulExpectedResult = sdk.NewCoins(
 		sdk.NewCoin(defaultCoins[0].Denom, defaultCoins[0].Amount.Mul(defaultMultiplier)),
@@ -56,7 +56,7 @@ func TestMul(t *testing.T) {
 
 		t.Run("MulDecMut", func(t *testing.T) {
 			defaulCoins := deepCopy(defaultCoins)
-			coinutil.MulDecMut(defaulCoins, osmomath.NewDecFromInt(defaultMultiplier))
+			coinutil.MulDecMut(defaulCoins, oasismath.NewDecFromInt(defaultMultiplier))
 			require.Equal(t, defaultMulExpectedResult, defaulCoins)
 		})
 	})
@@ -80,7 +80,7 @@ func TestMul(t *testing.T) {
 
 		t.Run("MulDec", func(t *testing.T) {
 			defaulCoinsCopy := deepCopy(defaultCoins)
-			result := coinutil.MulDec(defaulCoinsCopy, osmomath.NewDecFromInt(defaultMultiplier))
+			result := coinutil.MulDec(defaulCoinsCopy, oasismath.NewDecFromInt(defaultMultiplier))
 			require.Equal(t, defaultMulExpectedResult, result)
 			require.Equal(t, defaultCoins, defaulCoinsCopy)
 		})
@@ -103,7 +103,7 @@ func TestQuo(t *testing.T) {
 
 		t.Run("QuoDecMut", func(t *testing.T) {
 			defaulCoins := deepCopy(defaultCoins)
-			coinutil.QuoDecMut(defaulCoins, osmomath.NewDecFromInt(defaultMultiplier))
+			coinutil.QuoDecMut(defaulCoins, oasismath.NewDecFromInt(defaultMultiplier))
 			require.Equal(t, defaultQuoExpectedResult, defaulCoins)
 		})
 	})
@@ -127,7 +127,7 @@ func TestQuo(t *testing.T) {
 
 		t.Run("QuoDec", func(t *testing.T) {
 			defaulCoinsCopy := deepCopy(defaultCoins)
-			result := coinutil.QuoDec(defaulCoinsCopy, osmomath.NewDecFromInt(defaultMultiplier))
+			result := coinutil.QuoDec(defaulCoinsCopy, oasismath.NewDecFromInt(defaultMultiplier))
 			require.Equal(t, defaultQuoExpectedResult, result)
 			require.Equal(t, defaultCoins, defaulCoinsCopy)
 		})

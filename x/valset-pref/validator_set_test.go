@@ -5,7 +5,7 @@ import (
 
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	valPref "github.com/dubious-tom/oasis/v31/x/valset-pref"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"
 )
@@ -74,33 +74,33 @@ func (s *KeeperTestSuite) TestIsValidatorSetEqual() {
 	valSetOne := []types.ValidatorPreference{
 		{
 			ValOperAddress: valAddrs[0],
-			Weight:         osmomath.NewDecWithPrec(5, 1),
+			Weight:         oasismath.NewDecWithPrec(5, 1),
 		},
 		{
 			ValOperAddress: valAddrs[1],
-			Weight:         osmomath.NewDecWithPrec(5, 1),
+			Weight:         oasismath.NewDecWithPrec(5, 1),
 		},
 	}
 
 	valSetTwo := []types.ValidatorPreference{
 		{
 			ValOperAddress: valAddrs[0],
-			Weight:         osmomath.NewDecWithPrec(5, 1),
+			Weight:         oasismath.NewDecWithPrec(5, 1),
 		},
 		{
 			ValOperAddress: valAddrs[2],
-			Weight:         osmomath.NewDecWithPrec(5, 1),
+			Weight:         oasismath.NewDecWithPrec(5, 1),
 		},
 	}
 
 	valSetThree := []types.ValidatorPreference{
 		{
 			ValOperAddress: valAddrs[0],
-			Weight:         osmomath.NewDecWithPrec(2, 1),
+			Weight:         oasismath.NewDecWithPrec(2, 1),
 		},
 		{
 			ValOperAddress: valAddrs[1],
-			Weight:         osmomath.NewDecWithPrec(8, 1),
+			Weight:         oasismath.NewDecWithPrec(8, 1),
 		},
 	}
 
@@ -147,28 +147,28 @@ func (s *KeeperTestSuite) TestIsValidatorSetEqual() {
 func (s *KeeperTestSuite) TestUndelegateFromValidatorSet() {
 	tests := []struct {
 		name                  string
-		delegateAmt           []osmomath.Int
-		undelegateAmt         osmomath.Int
+		delegateAmt           []oasismath.Int
+		undelegateAmt         oasismath.Int
 		noValset              bool
-		expectedUndelegateAmt []osmomath.Int
+		expectedUndelegateAmt []oasismath.Int
 		expectedError         error
 	}{
 		{
 			name:                  "exit at step 4: undelegating amount is under existing delegation amount",
-			delegateAmt:           []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(50)},
-			undelegateAmt:         osmomath.NewInt(50),
-			expectedUndelegateAmt: []osmomath.Int{osmomath.NewInt(33), osmomath.NewInt(17)},
+			delegateAmt:           []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(50)},
+			undelegateAmt:         oasismath.NewInt(50),
+			expectedUndelegateAmt: []oasismath.Int{oasismath.NewInt(33), oasismath.NewInt(17)},
 		},
 		{
 			name:          "error: attempt to undelegate more than delegated",
-			delegateAmt:   []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(50)},
-			undelegateAmt: osmomath.NewInt(200),
-			expectedError: types.UndelegateMoreThanDelegatedError{TotalDelegatedAmt: osmomath.NewDec(150), UndelegationAmt: osmomath.NewInt(200)},
+			delegateAmt:   []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(50)},
+			undelegateAmt: oasismath.NewInt(200),
+			expectedError: types.UndelegateMoreThanDelegatedError{TotalDelegatedAmt: oasismath.NewDec(150), UndelegationAmt: oasismath.NewInt(200)},
 		},
 		{
 			name:          "error: user does not have val-set preference set",
-			delegateAmt:   []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(50)},
-			undelegateAmt: osmomath.NewInt(100),
+			delegateAmt:   []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(50)},
+			undelegateAmt: oasismath.NewInt(100),
 			noValset:      true,
 			expectedError: types.NoValidatorSetOrExistingDelegationsError{DelegatorAddr: s.TestAccs[0].String()},
 		},
@@ -185,11 +185,11 @@ func (s *KeeperTestSuite) TestUndelegateFromValidatorSet() {
 			valPreferences := []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(1, 1),
+					Weight:         oasismath.NewDecWithPrec(1, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(9, 1),
+					Weight:         oasismath.NewDecWithPrec(9, 1),
 				},
 			}
 
@@ -235,46 +235,46 @@ func (s *KeeperTestSuite) TestUndelegateFromValidatorSet() {
 func (s *KeeperTestSuite) TestUndelegateFromRebalancedValidatorSet() {
 	tests := []struct {
 		name                  string
-		delegateAmt           []osmomath.Int
-		undelegateAmt         osmomath.Int
+		delegateAmt           []oasismath.Int
+		undelegateAmt         oasismath.Int
 		noValset              bool
-		expectedUndelegateAmt []osmomath.Int
+		expectedUndelegateAmt []oasismath.Int
 		expectedError         error
 	}{
 		{
 			name:                  "happy path: undelegate all, weights match the current delegations to valset",
-			delegateAmt:           []osmomath.Int{osmomath.NewInt(10), osmomath.NewInt(90)},
-			undelegateAmt:         osmomath.NewInt(100),
-			expectedUndelegateAmt: []osmomath.Int{osmomath.NewInt(10), osmomath.NewInt(90)},
+			delegateAmt:           []oasismath.Int{oasismath.NewInt(10), oasismath.NewInt(90)},
+			undelegateAmt:         oasismath.NewInt(100),
+			expectedUndelegateAmt: []oasismath.Int{oasismath.NewInt(10), oasismath.NewInt(90)},
 		},
 		{
 			name:                  "happy path: undelegate some, weights match the current delegations to valset",
-			delegateAmt:           []osmomath.Int{osmomath.NewInt(10), osmomath.NewInt(90)},
-			undelegateAmt:         osmomath.NewInt(50),
-			expectedUndelegateAmt: []osmomath.Int{osmomath.NewInt(5), osmomath.NewInt(45)},
+			delegateAmt:           []oasismath.Int{oasismath.NewInt(10), oasismath.NewInt(90)},
+			undelegateAmt:         oasismath.NewInt(50),
+			expectedUndelegateAmt: []oasismath.Int{oasismath.NewInt(5), oasismath.NewInt(45)},
 		},
 		{
 			name:                  "undelegate all, weights do not match the current delegations to valset",
-			delegateAmt:           []osmomath.Int{osmomath.NewInt(90), osmomath.NewInt(10)},
-			undelegateAmt:         osmomath.NewInt(100),
-			expectedUndelegateAmt: []osmomath.Int{osmomath.NewInt(90), osmomath.NewInt(10)},
+			delegateAmt:           []oasismath.Int{oasismath.NewInt(90), oasismath.NewInt(10)},
+			undelegateAmt:         oasismath.NewInt(100),
+			expectedUndelegateAmt: []oasismath.Int{oasismath.NewInt(90), oasismath.NewInt(10)},
 		},
 		{
 			name:                  "undelegate some, weights do not match the current delegations to valset",
-			delegateAmt:           []osmomath.Int{osmomath.NewInt(90), osmomath.NewInt(10)},
-			undelegateAmt:         osmomath.NewInt(50),
-			expectedUndelegateAmt: []osmomath.Int{osmomath.NewInt(45), osmomath.NewInt(5)},
+			delegateAmt:           []oasismath.Int{oasismath.NewInt(90), oasismath.NewInt(10)},
+			undelegateAmt:         oasismath.NewInt(50),
+			expectedUndelegateAmt: []oasismath.Int{oasismath.NewInt(45), oasismath.NewInt(5)},
 		},
 		{
 			name:          "error: attempt to undelegate more than delegated",
-			delegateAmt:   []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(50)},
-			undelegateAmt: osmomath.NewInt(200),
-			expectedError: types.UndelegateMoreThanDelegatedError{TotalDelegatedAmt: osmomath.NewDec(150), UndelegationAmt: osmomath.NewInt(200)},
+			delegateAmt:   []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(50)},
+			undelegateAmt: oasismath.NewInt(200),
+			expectedError: types.UndelegateMoreThanDelegatedError{TotalDelegatedAmt: oasismath.NewDec(150), UndelegationAmt: oasismath.NewInt(200)},
 		},
 		{
 			name:          "error: user does not have val-set preference set",
-			delegateAmt:   []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(50)},
-			undelegateAmt: osmomath.NewInt(100),
+			delegateAmt:   []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(50)},
+			undelegateAmt: oasismath.NewInt(100),
 			noValset:      true,
 			expectedError: types.NoValidatorSetOrExistingDelegationsError{DelegatorAddr: s.TestAccs[0].String()},
 		},
@@ -291,11 +291,11 @@ func (s *KeeperTestSuite) TestUndelegateFromRebalancedValidatorSet() {
 			valPreferences := []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.NewDecWithPrec(1, 1),
+					Weight:         oasismath.NewDecWithPrec(1, 1),
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.NewDecWithPrec(9, 1),
+					Weight:         oasismath.NewDecWithPrec(9, 1),
 				},
 			}
 
@@ -339,11 +339,11 @@ func (s *KeeperTestSuite) TestUndelegateFromRebalancedValidatorSet() {
 }
 
 func (s *KeeperTestSuite) TestGetValsetRatios() {
-	defaultDelegationAmt := osmomath.NewInt(100)
+	defaultDelegationAmt := oasismath.NewInt(100)
 	tests := []struct {
 		name              string
 		useSingleValPref  bool
-		undelegateAmt     osmomath.Int
+		undelegateAmt     oasismath.Int
 		expectedError     bool
 		notDelegated      bool
 		expectedValRatios []valPref.ValRatio
@@ -351,27 +351,27 @@ func (s *KeeperTestSuite) TestGetValsetRatios() {
 		{
 			name:             "single validator, undelegate full amount",
 			useSingleValPref: true,
-			undelegateAmt:    osmomath.NewInt(100),
+			undelegateAmt:    oasismath.NewInt(100),
 			expectedValRatios: []valPref.ValRatio{
 				{
-					Weight:        osmomath.NewDec(1),
+					Weight:        oasismath.NewDec(1),
 					DelegatedAmt:  defaultDelegationAmt,
 					UndelegateAmt: defaultDelegationAmt,
-					VRatio:        osmomath.NewDec(1),
+					VRatio:        oasismath.NewDec(1),
 				},
 			},
 		},
 		{
 			name:             "single validator, undelegate partial amount",
 			useSingleValPref: true,
-			undelegateAmt:    osmomath.NewInt(50),
+			undelegateAmt:    oasismath.NewInt(50),
 			expectedValRatios: []valPref.ValRatio{
 				{
-					Weight:        osmomath.NewDec(1),
+					Weight:        oasismath.NewDec(1),
 					DelegatedAmt:  defaultDelegationAmt,
-					UndelegateAmt: defaultDelegationAmt.Quo(osmomath.NewInt(2)),
+					UndelegateAmt: defaultDelegationAmt.Quo(oasismath.NewInt(2)),
 					// 0.5 since we are undelegating half amount
-					VRatio: osmomath.NewDecWithPrec(5, 1),
+					VRatio: oasismath.NewDecWithPrec(5, 1),
 				},
 			},
 		},
@@ -380,36 +380,36 @@ func (s *KeeperTestSuite) TestGetValsetRatios() {
 			undelegateAmt: defaultDelegationAmt,
 			expectedValRatios: []valPref.ValRatio{
 				{
-					Weight:        osmomath.MustNewDecFromStr("0.333333333333333333"),
+					Weight:        oasismath.MustNewDecFromStr("0.333333333333333333"),
 					DelegatedAmt:  defaultDelegationAmt,
-					UndelegateAmt: osmomath.NewInt(33),
-					VRatio:        osmomath.MustNewDecFromStr("0.33"),
+					UndelegateAmt: oasismath.NewInt(33),
+					VRatio:        oasismath.MustNewDecFromStr("0.33"),
 				},
 				{
-					Weight:        osmomath.MustNewDecFromStr("0.666666666666666667"),
+					Weight:        oasismath.MustNewDecFromStr("0.666666666666666667"),
 					DelegatedAmt:  defaultDelegationAmt,
-					UndelegateAmt: osmomath.NewInt(66),
-					VRatio:        osmomath.MustNewDecFromStr("0.66"),
+					UndelegateAmt: oasismath.NewInt(66),
+					VRatio:        oasismath.MustNewDecFromStr("0.66"),
 				},
 			},
 		},
 		{
 			name:          "multiple validator, undelegate partial amount",
-			undelegateAmt: defaultDelegationAmt.Quo(osmomath.NewInt(2)),
+			undelegateAmt: defaultDelegationAmt.Quo(oasismath.NewInt(2)),
 			expectedValRatios: []valPref.ValRatio{
 				{
-					Weight:       osmomath.MustNewDecFromStr("0.333333333333333333"),
+					Weight:       oasismath.MustNewDecFromStr("0.333333333333333333"),
 					DelegatedAmt: defaultDelegationAmt,
 					// 1/3 of undelegating amount(50)
-					UndelegateAmt: osmomath.NewInt(16),
-					VRatio:        osmomath.MustNewDecFromStr("0.16"),
+					UndelegateAmt: oasismath.NewInt(16),
+					VRatio:        oasismath.MustNewDecFromStr("0.16"),
 				},
 				{
-					Weight:       osmomath.MustNewDecFromStr("0.666666666666666667"),
+					Weight:       oasismath.MustNewDecFromStr("0.666666666666666667"),
 					DelegatedAmt: defaultDelegationAmt,
 					// 2/3 of undelegating amount(50)
-					UndelegateAmt: osmomath.NewInt(33),
-					VRatio:        osmomath.MustNewDecFromStr("0.33"),
+					UndelegateAmt: oasismath.NewInt(33),
+					VRatio:        oasismath.MustNewDecFromStr("0.33"),
 				},
 			},
 		},
@@ -432,24 +432,24 @@ func (s *KeeperTestSuite) TestGetValsetRatios() {
 				valsetPrefs = []types.ValidatorPreference{
 					{
 						ValOperAddress: valAddrs[0],
-						Weight:         osmomath.OneDec(),
+						Weight:         oasismath.OneDec(),
 					},
 				}
 			} else { // other cases, we assume we are using val set pref with multiple validators
 				valsetPrefs = []types.ValidatorPreference{
 					{
 						ValOperAddress: valAddrs[0],
-						Weight:         osmomath.MustNewDecFromStr("0.333333333333333333"),
+						Weight:         oasismath.MustNewDecFromStr("0.333333333333333333"),
 					},
 					{
 						ValOperAddress: valAddrs[1],
-						Weight:         osmomath.MustNewDecFromStr("0.666666666666666667"),
+						Weight:         oasismath.MustNewDecFromStr("0.666666666666666667"),
 					},
 				}
 			}
 
 			// set up delegation for each of the valset prefs
-			expectedTotalDelegatedAmt := osmomath.ZeroDec()
+			expectedTotalDelegatedAmt := oasismath.ZeroDec()
 			if !test.notDelegated {
 				for i, valsetPref := range valsetPrefs {
 					valAddr, err := sdk.ValAddressFromBech32(valsetPref.ValOperAddress)
@@ -497,7 +497,7 @@ func (s *KeeperTestSuite) TestIsPreferenceValid() {
 	tests := []struct {
 		name             string
 		valSetPreference []types.ValidatorPreference
-		expectedWeights  []osmomath.Dec
+		expectedWeights  []oasismath.Dec
 		expectPass       bool
 	}{
 		{
@@ -505,22 +505,22 @@ func (s *KeeperTestSuite) TestIsPreferenceValid() {
 			valSetPreference: []types.ValidatorPreference{
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.MustNewDecFromStr("0.3315"), // rounds to = 0.33
+					Weight:         oasismath.MustNewDecFromStr("0.3315"), // rounds to = 0.33
 				},
 				{
 					ValOperAddress: valAddrs[1],
-					Weight:         osmomath.MustNewDecFromStr("0.000"), // rounds to = 0
+					Weight:         oasismath.MustNewDecFromStr("0.000"), // rounds to = 0
 				},
 				{
 					ValOperAddress: valAddrs[2],
-					Weight:         osmomath.MustNewDecFromStr("0.536"), // rounds to = 0.54
+					Weight:         oasismath.MustNewDecFromStr("0.536"), // rounds to = 0.54
 				},
 				{
 					ValOperAddress: valAddrs[3],
-					Weight:         osmomath.MustNewDecFromStr("0.119"), // rounds to = 0.12
+					Weight:         oasismath.MustNewDecFromStr("0.119"), // rounds to = 0.12
 				},
 			},
-			expectedWeights: []osmomath.Dec{osmomath.NewDecWithPrec(33, 2), osmomath.ZeroDec(), osmomath.NewDecWithPrec(54, 2), osmomath.NewDecWithPrec(12, 2)},
+			expectedWeights: []oasismath.Dec{oasismath.NewDecWithPrec(33, 2), oasismath.ZeroDec(), oasismath.NewDecWithPrec(54, 2), oasismath.NewDecWithPrec(12, 2)},
 			expectPass:      true,
 		},
 		{
@@ -528,11 +528,11 @@ func (s *KeeperTestSuite) TestIsPreferenceValid() {
 			valSetPreference: []types.ValidatorPreference{
 				{
 					ValOperAddress: "addr1---------------",
-					Weight:         osmomath.MustNewDecFromStr("0.3415"),
+					Weight:         oasismath.MustNewDecFromStr("0.3415"),
 				},
 				{
 					ValOperAddress: valAddrs[0],
-					Weight:         osmomath.MustNewDecFromStr("0.000"),
+					Weight:         oasismath.MustNewDecFromStr("0.000"),
 				},
 			},
 			expectPass: false,
@@ -562,18 +562,18 @@ func (s *KeeperTestSuite) TestUndelegateFromValSetErrorCase() {
 	valPreferences := []types.ValidatorPreference{
 		{
 			ValOperAddress: valAddrs[0],
-			Weight:         osmomath.NewDecWithPrec(5, 1), // 0.5
+			Weight:         oasismath.NewDecWithPrec(5, 1), // 0.5
 		},
 		{
 			ValOperAddress: valAddrs[1],
-			Weight:         osmomath.NewDecWithPrec(5, 1), // 0.5
+			Weight:         oasismath.NewDecWithPrec(5, 1), // 0.5
 		},
 	}
 
 	delegator := sdk.AccAddress([]byte("addr1---------------"))
-	coinToStake := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10_000_000))   // delegate 10osmo using Valset now and 10 osmo using regular staking delegate
-	coinToUnStake := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(20_000_000)) // undelegate 20osmo
-	expectedShares := []osmomath.Dec{osmomath.NewDec(15_000_000), osmomath.NewDec(500_000)}
+	coinToStake := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10_000_000))   // delegate 10osmo using Valset now and 10 osmo using regular staking delegate
+	coinToUnStake := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(20_000_000)) // undelegate 20osmo
+	expectedShares := []oasismath.Dec{oasismath.NewDec(15_000_000), oasismath.NewDec(500_000)}
 
 	s.FundAcc(delegator, sdk.Coins{sdk.NewInt64Coin(sdk.DefaultBondDenom, 100_000_000)}) // 100 osmo
 
@@ -597,7 +597,7 @@ func (s *KeeperTestSuite) TestUndelegateFromValSetErrorCase() {
 	s.Require().NoError(err)
 
 	// Delegate more token to the validator. This will cause valset and regular staking to go out of sync
-	_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, osmomath.NewInt(10_000_000), stakingtypes.Unbonded, validator, true)
+	_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, oasismath.NewInt(10_000_000), stakingtypes.Unbonded, validator, true)
 	s.Require().NoError(err)
 
 	err = s.App.ValidatorSetPreferenceKeeper.UndelegateFromValidatorSet(s.Ctx, delegator.String(), coinToUnStake)
@@ -624,25 +624,25 @@ func (s *KeeperTestSuite) TestUndelegateFromValSetErrorCase1() {
 	valPreferences := []types.ValidatorPreference{
 		{
 			ValOperAddress: valAddrs[0],
-			Weight:         osmomath.MustNewDecFromStr("0.05"),
+			Weight:         oasismath.MustNewDecFromStr("0.05"),
 		},
 		{
 			ValOperAddress: valAddrs[1],
-			Weight:         osmomath.MustNewDecFromStr("0.05"),
+			Weight:         oasismath.MustNewDecFromStr("0.05"),
 		},
 		{
 			ValOperAddress: valAddrs[2],
-			Weight:         osmomath.NewDecWithPrec(45, 2), // 0.45
+			Weight:         oasismath.NewDecWithPrec(45, 2), // 0.45
 		},
 		{
 			ValOperAddress: valAddrs[3],
-			Weight:         osmomath.NewDecWithPrec(45, 2), // 0.45
+			Weight:         oasismath.NewDecWithPrec(45, 2), // 0.45
 		},
 	}
 
 	delegator := sdk.AccAddress([]byte("addr4---------------"))
-	coinToStake := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(100_000_000))   // delegate 100osmo using Valset now and 10 osmo using regular staking delegate
-	coinToUnStake := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(200_000_000)) // undelegate 20osmo
+	coinToStake := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(100_000_000))   // delegate 100osmo using Valset now and 10 osmo using regular staking delegate
+	coinToUnStake := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(200_000_000)) // undelegate 20osmo
 
 	s.FundAcc(delegator, sdk.Coins{sdk.NewInt64Coin(sdk.DefaultBondDenom, 300_000_000)}) // 100 osmo
 
@@ -672,10 +672,10 @@ func (s *KeeperTestSuite) TestUndelegateFromValSetErrorCase1() {
 	s.Require().NoError(err)
 
 	// Delegate more token to the validator. This will cause valset and regular staking to go out of sync
-	_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, osmomath.NewInt(50_000_000), stakingtypes.Unbonded, validator, true)
+	_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, oasismath.NewInt(50_000_000), stakingtypes.Unbonded, validator, true)
 	s.Require().NoError(err)
 
-	_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, osmomath.NewInt(50_000_000), stakingtypes.Unbonded, validator2, true)
+	_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, oasismath.NewInt(50_000_000), stakingtypes.Unbonded, validator2, true)
 	s.Require().NoError(err)
 
 	err = s.App.ValidatorSetPreferenceKeeper.UndelegateFromValidatorSet(s.Ctx, delegator.String(), coinToUnStake)

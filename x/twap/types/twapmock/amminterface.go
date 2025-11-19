@@ -3,7 +3,7 @@ package twapmock
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/twap/types"
 )
 
@@ -22,7 +22,7 @@ type SpotPriceInput struct {
 	quoteDenom string
 }
 type SpotPriceResult struct {
-	Sp  osmomath.Dec
+	Sp  oasismath.Dec
 	Err error
 }
 
@@ -53,7 +53,7 @@ func (p *ProgrammedPoolManagerInterface) ProgramPoolDenomsOverride(poolId uint64
 }
 
 func (p *ProgrammedPoolManagerInterface) ProgramPoolSpotPriceOverride(poolId uint64,
-	quoteDenom, baseDenom string, overrideSp osmomath.Dec, overrideErr error,
+	quoteDenom, baseDenom string, overrideSp oasismath.Dec, overrideErr error,
 ) {
 	input := SpotPriceInput{poolId, baseDenom, quoteDenom}
 	p.programmedSpotPrice[input] = SpotPriceResult{overrideSp, overrideErr}
@@ -74,14 +74,14 @@ func (p *ProgrammedPoolManagerInterface) RouteCalculateSpotPrice(ctx sdk.Context
 	poolId uint64,
 	quoteDenom,
 	baseDenom string,
-) (price osmomath.BigDec, err error) {
+) (price oasismath.BigDec, err error) {
 	input := SpotPriceInput{poolId, baseDenom, quoteDenom}
 	if res, ok := p.programmedSpotPrice[input]; ok {
-		if (res.Sp == osmomath.Dec{}) {
-			return osmomath.BigDec{}, res.Err
+		if (res.Sp == oasismath.Dec{}) {
+			return oasismath.BigDec{}, res.Err
 		}
 
-		return osmomath.BigDecFromDec(res.Sp), res.Err
+		return oasismath.BigDecFromDec(res.Sp), res.Err
 	}
 	return p.underlyingKeeper.RouteCalculateSpotPrice(ctx, poolId, quoteDenom, baseDenom)
 }

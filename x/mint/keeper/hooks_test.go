@@ -9,7 +9,7 @@ import (
 	tmproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	osmoapp "github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/x/mint/keeper"
@@ -31,12 +31,12 @@ const (
 )
 
 var (
-	defaultReductionFactor         = osmomath.NewDec(2).Quo(osmomath.NewDec(3))
+	defaultReductionFactor         = oasismath.NewDec(2).Quo(oasismath.NewDec(3))
 	defaultDistributionProportions = types.DistributionProportions{
-		Staking:          osmomath.NewDecWithPrec(25, 2),
-		PoolIncentives:   osmomath.NewDecWithPrec(45, 2),
-		DeveloperRewards: osmomath.NewDecWithPrec(25, 2),
-		CommunityPool:    osmomath.NewDecWithPrec(0o5, 2),
+		Staking:          oasismath.NewDecWithPrec(25, 2),
+		PoolIncentives:   oasismath.NewDecWithPrec(45, 2),
+		DeveloperRewards: oasismath.NewDecWithPrec(25, 2),
+		CommunityPool:    oasismath.NewDecWithPrec(0o5, 2),
 	}
 )
 
@@ -51,33 +51,33 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 		testWeightedAddresses = []types.WeightedAddress{
 			{
 				Address: testAddressOne.String(),
-				Weight:  osmomath.NewDecWithPrec(233, 3),
+				Weight:  oasismath.NewDecWithPrec(233, 3),
 			},
 			{
 				Address: testAddressTwo.String(),
-				Weight:  osmomath.NewDecWithPrec(5, 1),
+				Weight:  oasismath.NewDecWithPrec(5, 1),
 			},
 			{
 				Address: testAddressThree.String(),
-				Weight:  osmomath.NewDecWithPrec(50, 3),
+				Weight:  oasismath.NewDecWithPrec(50, 3),
 			},
 			{
 				Address: testAddressFour.String(),
-				Weight:  osmomath.NewDecWithPrec(217, 3),
+				Weight:  oasismath.NewDecWithPrec(217, 3),
 			},
 		}
-		maxArithmeticTolerance = osmomath.NewDec(5)
+		maxArithmeticTolerance = oasismath.NewDec(5)
 		// In test setup, we set a validator with a delegation equal to sdk.DefaultPowerReduction.
 		expectedSupplyWithOffset = sdk.DefaultPowerReduction.ToLegacyDec()
-		expectedSupply           = osmomath.NewDec(keeper.DeveloperVestingAmount).Add(sdk.DefaultPowerReduction.ToLegacyDec())
+		expectedSupply           = oasismath.NewDec(keeper.DeveloperVestingAmount).Add(sdk.DefaultPowerReduction.ToLegacyDec())
 	)
 
 	s.assertAddressWeightsAddUpToOne(testWeightedAddresses)
 
-	defaultGenesisEpochProvisionsDec, err := osmomath.NewDecFromStr(defaultGenesisEpochProvisions)
+	defaultGenesisEpochProvisionsDec, err := oasismath.NewDecFromStr(defaultGenesisEpochProvisions)
 	s.Require().NoError(err)
 
-	defaultMainnetThirdenedProvisionsDec, err := osmomath.NewDecFromStr(defaultMainnetThirdenedProvisions)
+	defaultMainnetThirdenedProvisionsDec, err := oasismath.NewDecFromStr(defaultMainnetThirdenedProvisions)
 	s.Require().NoError(err)
 
 	testcases := map[string]struct {
@@ -88,16 +88,16 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 		preExistingEpochNum     int64
 		mintDenom               string
 		epochIdentifier         string
-		genesisEpochProvisions  osmomath.Dec
+		genesisEpochProvisions  oasismath.Dec
 		reductionPeriodInEpochs int64
-		reductionFactor         osmomath.Dec
+		reductionFactor         oasismath.Dec
 		distributionProportions types.DistributionProportions
 		weightedAddresses       []types.WeightedAddress
 		mintStartEpoch          int64
 
 		// Expected results.
 		expectedLastReductionEpochNum int64
-		expectedDistribution          osmomath.Dec
+		expectedDistribution          oasismath.Dec
 		expectedError                 bool
 	}{
 		"before start epoch - no distributions": {
@@ -112,7 +112,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			weightedAddresses:       testWeightedAddresses,
 			mintStartEpoch:          defaultMintingRewardsDistributionStartEpoch,
 
-			expectedDistribution: osmomath.ZeroDec(),
+			expectedDistribution: oasismath.ZeroDec(),
 		},
 		"at start epoch - distributes": {
 			hookArgEpochNum: defaultMintingRewardsDistributionStartEpoch,
@@ -235,7 +235,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			weightedAddresses:       testWeightedAddresses,
 			mintStartEpoch:          defaultReductionPeriodInEpochs + 1,
 
-			expectedDistribution: osmomath.ZeroDec(),
+			expectedDistribution: oasismath.ZeroDec(),
 		},
 		// N.B.: This test case would not work since it would require changing default genesis denom.
 		// Leaving it to potentially revisit in the future.
@@ -252,13 +252,13 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			weightedAddresses:       testWeightedAddresses,
 			mintStartEpoch:          defaultMintingRewardsDistributionStartEpoch,
 
-			expectedDistribution: osmomath.ZeroDec(),
+			expectedDistribution: oasismath.ZeroDec(),
 		},
 		"custom genesisEpochProvisions, at start epoch": {
 			hookArgEpochNum: defaultMintingRewardsDistributionStartEpoch,
 
 			mintDenom:               sdk.DefaultBondDenom,
-			genesisEpochProvisions:  osmomath.NewDec(1_000_000_000),
+			genesisEpochProvisions:  oasismath.NewDec(1_000_000_000),
 			epochIdentifier:         defaultEpochIdentifier,
 			reductionPeriodInEpochs: defaultReductionPeriodInEpochs,
 			reductionFactor:         defaultReductionFactor,
@@ -276,12 +276,12 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			genesisEpochProvisions:  defaultGenesisEpochProvisionsDec,
 			epochIdentifier:         defaultEpochIdentifier,
 			reductionPeriodInEpochs: defaultReductionPeriodInEpochs,
-			reductionFactor:         osmomath.NewDec(43).Quo(osmomath.NewDec(55)),
+			reductionFactor:         oasismath.NewDec(43).Quo(oasismath.NewDec(55)),
 			distributionProportions: defaultDistributionProportions,
 			weightedAddresses:       testWeightedAddresses,
 			mintStartEpoch:          defaultMintingRewardsDistributionStartEpoch,
 
-			expectedDistribution:          defaultGenesisEpochProvisionsDec.Mul(osmomath.NewDec(43)).Quo(osmomath.NewDec(55)),
+			expectedDistribution:          defaultGenesisEpochProvisionsDec.Mul(oasismath.NewDec(43)).Quo(oasismath.NewDec(55)),
 			expectedLastReductionEpochNum: defaultMintingRewardsDistributionStartEpoch + defaultReductionPeriodInEpochs,
 		},
 		"custom distribution proportions, at start epoch": {
@@ -293,10 +293,10 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			reductionPeriodInEpochs: defaultReductionPeriodInEpochs,
 			reductionFactor:         defaultReductionFactor,
 			distributionProportions: types.DistributionProportions{
-				Staking:          osmomath.NewDecWithPrec(11, 2),
-				PoolIncentives:   osmomath.NewDecWithPrec(22, 2),
-				DeveloperRewards: osmomath.NewDecWithPrec(33, 2),
-				CommunityPool:    osmomath.NewDecWithPrec(34, 2),
+				Staking:          oasismath.NewDecWithPrec(11, 2),
+				PoolIncentives:   oasismath.NewDecWithPrec(22, 2),
+				DeveloperRewards: oasismath.NewDecWithPrec(33, 2),
+				CommunityPool:    oasismath.NewDecWithPrec(34, 2),
 			},
 			weightedAddresses: testWeightedAddresses,
 			mintStartEpoch:    defaultMintingRewardsDistributionStartEpoch,
@@ -317,19 +317,19 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			weightedAddresses: []types.WeightedAddress{
 				{
 					Address: testAddressOne.String(),
-					Weight:  osmomath.NewDecWithPrec(11, 2),
+					Weight:  oasismath.NewDecWithPrec(11, 2),
 				},
 				{
 					Address: testAddressTwo.String(),
-					Weight:  osmomath.NewDecWithPrec(22, 2),
+					Weight:  oasismath.NewDecWithPrec(22, 2),
 				},
 				{
 					Address: testAddressThree.String(),
-					Weight:  osmomath.NewDecWithPrec(33, 2),
+					Weight:  oasismath.NewDecWithPrec(33, 2),
 				},
 				{
 					Address: testAddressFour.String(),
-					Weight:  osmomath.NewDecWithPrec(34, 2),
+					Weight:  oasismath.NewDecWithPrec(34, 2),
 				},
 			},
 			mintStartEpoch: defaultMintingRewardsDistributionStartEpoch,
@@ -349,7 +349,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			weightedAddresses:       testWeightedAddresses,
 			mintStartEpoch:          defaultMintingRewardsDistributionStartEpoch,
 
-			expectedDistribution:          osmomath.ZeroDec(),
+			expectedDistribution:          oasismath.ZeroDec(),
 			expectedLastReductionEpochNum: defaultMintingRewardsDistributionStartEpoch,
 			expectedError:                 true,
 		},
@@ -394,7 +394,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 				// If panic is expected, burn developer module account balance so that it causes an error that leads to a
 				// panic in the hook.
 				s.Require().NoError(distrKeeper.FundCommunityPool(ctx, sdk.NewCoins(developerAccountBalanceBeforeHook), accountKeeper.GetModuleAddress(types.DeveloperVestingModuleAcctName)))
-				developerAccountBalanceBeforeHook.Amount = osmomath.ZeroInt()
+				developerAccountBalanceBeforeHook.Amount = oasismath.ZeroInt()
 			}
 
 			// Old supply
@@ -402,7 +402,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 			// We require a validator be setup in the app setup logic, or else tests won't run.
 			// This validator has a delegation equal to sdk.DefaultPowerReduction, so we add this
 			// to the expected supply.
-			s.Require().Equal(osmomath.NewInt(keeper.DeveloperVestingAmount).Add(sdk.DefaultPowerReduction), oldSupply)
+			s.Require().Equal(oasismath.NewInt(keeper.DeveloperVestingAmount).Add(sdk.DefaultPowerReduction), oldSupply)
 
 			if tc.expectedError {
 				s.Require().Error(mintKeeper.AfterEpochEnd(ctx, defaultEpochIdentifier, tc.hookArgEpochNum))
@@ -430,7 +430,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd() {
 
 			if !tc.expectedDistribution.IsZero() {
 				// Validate distribution.
-				osmoassert.DecApproxEq(s.T(), tc.expectedDistribution, mintKeeper.GetMinter(ctx).EpochProvisions, osmomath.NewDecWithPrec(1, 6))
+				osmoassert.DecApproxEq(s.T(), tc.expectedDistribution, mintKeeper.GetMinter(ctx).EpochProvisions, oasismath.NewDecWithPrec(1, 6))
 			}
 		})
 	}
@@ -447,7 +447,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_FirstYearThirdening_RealParameters()
 	mintKeeper := app.MintKeeper
 	accountKeeper := app.AccountKeeper
 
-	genesisEpochProvisionsDec, err := osmomath.NewDecFromStr(defaultGenesisEpochProvisions)
+	genesisEpochProvisionsDec, err := oasismath.NewDecFromStr(defaultGenesisEpochProvisions)
 	s.Require().NoError(err)
 
 	mintParams := types.Params{
@@ -457,71 +457,71 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_FirstYearThirdening_RealParameters()
 		ReductionPeriodInEpochs: defaultReductionPeriodInEpochs,
 		ReductionFactor:         defaultReductionFactor,
 		DistributionProportions: types.DistributionProportions{
-			Staking:          osmomath.NewDecWithPrec(25, 2),
-			PoolIncentives:   osmomath.NewDecWithPrec(45, 2),
-			DeveloperRewards: osmomath.NewDecWithPrec(25, 2),
-			CommunityPool:    osmomath.NewDecWithPrec(0o5, 2),
+			Staking:          oasismath.NewDecWithPrec(25, 2),
+			PoolIncentives:   oasismath.NewDecWithPrec(45, 2),
+			DeveloperRewards: oasismath.NewDecWithPrec(25, 2),
+			CommunityPool:    oasismath.NewDecWithPrec(0o5, 2),
 		},
 		WeightedDeveloperRewardsReceivers: []types.WeightedAddress{
 			{
 				Address: "osmo14kjcwdwcqsujkdt8n5qwpd8x8ty2rys5rjrdjj",
-				Weight:  osmomath.NewDecWithPrec(2887, 4),
+				Weight:  oasismath.NewDecWithPrec(2887, 4),
 			},
 			{
 				Address: "osmo1gw445ta0aqn26suz2rg3tkqfpxnq2hs224d7gq",
-				Weight:  osmomath.NewDecWithPrec(229, 3),
+				Weight:  oasismath.NewDecWithPrec(229, 3),
 			},
 			{
 				Address: "osmo13lt0hzc6u3htsk7z5rs6vuurmgg4hh2ecgxqkf",
-				Weight:  osmomath.NewDecWithPrec(1625, 4),
+				Weight:  oasismath.NewDecWithPrec(1625, 4),
 			},
 			{
 				Address: "osmo1kvc3he93ygc0us3ycslwlv2gdqry4ta73vk9hu",
-				Weight:  osmomath.NewDecWithPrec(109, 3),
+				Weight:  oasismath.NewDecWithPrec(109, 3),
 			},
 			{
 				Address: "osmo19qgldlsk7hdv3ddtwwpvzff30pxqe9phq9evxf",
-				Weight:  osmomath.NewDecWithPrec(995, 3).Quo(osmomath.NewDec(10)), // 0.0995
+				Weight:  oasismath.NewDecWithPrec(995, 3).Quo(oasismath.NewDec(10)), // 0.0995
 			},
 			{
 				Address: "osmo19fs55cx4594een7qr8tglrjtt5h9jrxg458htd",
-				Weight:  osmomath.NewDecWithPrec(6, 1).Quo(osmomath.NewDec(10)), // 0.06
+				Weight:  oasismath.NewDecWithPrec(6, 1).Quo(oasismath.NewDec(10)), // 0.06
 			},
 			{
 				Address: "osmo1ssp6px3fs3kwreles3ft6c07mfvj89a544yj9k",
-				Weight:  osmomath.NewDecWithPrec(15, 2).Quo(osmomath.NewDec(10)), // 0.015
+				Weight:  oasismath.NewDecWithPrec(15, 2).Quo(oasismath.NewDec(10)), // 0.015
 			},
 			{
 				Address: "osmo1c5yu8498yzqte9cmfv5zcgtl07lhpjrj0skqdx",
-				Weight:  osmomath.NewDecWithPrec(1, 1).Quo(osmomath.NewDec(10)), // 0.01
+				Weight:  oasismath.NewDecWithPrec(1, 1).Quo(oasismath.NewDec(10)), // 0.01
 			},
 			{
 				Address: "osmo1yhj3r9t9vw7qgeg22cehfzj7enwgklw5k5v7lj",
-				Weight:  osmomath.NewDecWithPrec(75, 2).Quo(osmomath.NewDec(100)), // 0.0075
+				Weight:  oasismath.NewDecWithPrec(75, 2).Quo(oasismath.NewDec(100)), // 0.0075
 			},
 			{
 				Address: "osmo18nzmtyn5vy5y45dmcdnta8askldyvehx66lqgm",
-				Weight:  osmomath.NewDecWithPrec(7, 1).Quo(osmomath.NewDec(100)), // 0.007
+				Weight:  oasismath.NewDecWithPrec(7, 1).Quo(oasismath.NewDec(100)), // 0.007
 			},
 			{
 				Address: "osmo1z2x9z58cg96ujvhvu6ga07yv9edq2mvkxpgwmc",
-				Weight:  osmomath.NewDecWithPrec(5, 1).Quo(osmomath.NewDec(100)), // 0.005
+				Weight:  oasismath.NewDecWithPrec(5, 1).Quo(oasismath.NewDec(100)), // 0.005
 			},
 			{
 				Address: "osmo1tvf3373skua8e6480eyy38avv8mw3hnt8jcxg9",
-				Weight:  osmomath.NewDecWithPrec(25, 2).Quo(osmomath.NewDec(100)), // 0.0025
+				Weight:  oasismath.NewDecWithPrec(25, 2).Quo(oasismath.NewDec(100)), // 0.0025
 			},
 			{
 				Address: "osmo1zs0txy03pv5crj2rvty8wemd3zhrka2ne8u05n",
-				Weight:  osmomath.NewDecWithPrec(25, 2).Quo(osmomath.NewDec(100)), // 0.0025
+				Weight:  oasismath.NewDecWithPrec(25, 2).Quo(oasismath.NewDec(100)), // 0.0025
 			},
 			{
 				Address: "osmo1djgf9p53n7m5a55hcn6gg0cm5mue4r5g3fadee",
-				Weight:  osmomath.NewDecWithPrec(1, 1).Quo(osmomath.NewDec(100)), // 0.001
+				Weight:  oasismath.NewDecWithPrec(1, 1).Quo(oasismath.NewDec(100)), // 0.001
 			},
 			{
 				Address: "osmo1488zldkrn8xcjh3z40v2mexq7d088qkna8ceze",
-				Weight:  osmomath.NewDecWithPrec(8, 1).Quo(osmomath.NewDec(1000)), // 0.0008
+				Weight:  oasismath.NewDecWithPrec(8, 1).Quo(oasismath.NewDec(1000)), // 0.0008
 			},
 		},
 		MintingRewardsDistributionStartEpoch: defaultMintingRewardsDistributionStartEpoch,
@@ -539,7 +539,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_FirstYearThirdening_RealParameters()
 
 	// In test setup, we set a validator with a delegation equal to sdk.DefaultPowerReduction.
 	expectedSupplyWithOffset := sdk.DefaultPowerReduction.ToLegacyDec()
-	expectedSupply := osmomath.NewDec(keeper.DeveloperVestingAmount).Add(sdk.DefaultPowerReduction.ToLegacyDec())
+	expectedSupply := oasismath.NewDec(keeper.DeveloperVestingAmount).Add(sdk.DefaultPowerReduction.ToLegacyDec())
 
 	supplyWithOffset := app.BankKeeper.GetSupplyWithOffset(ctx, sdk.DefaultBondDenom)
 	s.Require().Equal(expectedSupplyWithOffset.TruncateInt64(), supplyWithOffset.Amount.Int64())
@@ -547,8 +547,8 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_FirstYearThirdening_RealParameters()
 	supply := app.BankKeeper.GetSupply(ctx, sdk.DefaultBondDenom)
 	s.Require().Equal(expectedSupply.TruncateInt64(), supply.Amount.Int64())
 
-	devRewardsDelta := osmomath.ZeroDec()
-	epochProvisionsDelta := genesisEpochProvisionsDec.Sub(genesisEpochProvisionsDec.TruncateInt().ToLegacyDec()).Mul(osmomath.NewDec(defaultReductionPeriodInEpochs))
+	devRewardsDelta := oasismath.ZeroDec()
+	epochProvisionsDelta := genesisEpochProvisionsDec.Sub(genesisEpochProvisionsDec.TruncateInt().ToLegacyDec()).Mul(oasismath.NewDec(defaultReductionPeriodInEpochs))
 
 	// Actual test for running AfterEpochEnd hook thirdeningEpoch times.
 	for i := int64(1); i <= defaultReductionPeriodInEpochs; i++ {
@@ -607,7 +607,7 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_FirstYearThirdening_RealParameters()
 	//
 	// expectedTotalProvisionedSupply = 365 * 821917808219.178082191780821917 = 299_999_999_999_999.999999999999999705
 	// In test setup, we set a validator with a delegation equal to sdk.DefaultPowerReduction.
-	expectedTotalProvisionedSupply := osmomath.NewDec(defaultReductionPeriodInEpochs).Mul(genesisEpochProvisionsDec).Add(sdk.DefaultPowerReduction.ToLegacyDec())
+	expectedTotalProvisionedSupply := oasismath.NewDec(defaultReductionPeriodInEpochs).Mul(genesisEpochProvisionsDec).Add(sdk.DefaultPowerReduction.ToLegacyDec())
 	// actualTotalProvisionedSupply = 299_999_999_997_380 (off by 2619.999999999999999705)
 	// devRewardsDelta = 2555 (hard to estimate but the source is from truncating dev rewards )
 	// epochProvisionsDelta = 0.178082191780821917 * 365 = 64.999999999999999705
@@ -630,10 +630,10 @@ func (s *KeeperTestSuite) TestAfterEpochEnd_FirstYearThirdening_RealParameters()
 }
 
 func (s *KeeperTestSuite) assertAddressWeightsAddUpToOne(receivers []types.WeightedAddress) { //nolint:govet // this is a test and we can copy locks here.
-	sumOfWeights := osmomath.ZeroDec()
+	sumOfWeights := oasismath.ZeroDec()
 	// As a sanity check, ensure developer reward receivers add up to 1.
 	for _, w := range receivers {
 		sumOfWeights = sumOfWeights.Add(w.Weight)
 	}
-	s.Require().Equal(osmomath.OneDec(), sumOfWeights)
+	s.Require().Equal(oasismath.OneDec(), sumOfWeights)
 }

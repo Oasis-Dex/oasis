@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	clquery "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -130,14 +130,14 @@ func (q Querier) LiquidityNetInDirection(ctx sdk.Context, req clquery.LiquidityN
 		return nil, status.Error(codes.InvalidArgument, "tokenIn is empty")
 	}
 
-	var startTick osmomath.Int
+	var startTick oasismath.Int
 	if !req.UseCurTick {
-		startTick = osmomath.NewInt(req.StartTick)
+		startTick = oasismath.NewInt(req.StartTick)
 	}
 
-	var boundTick osmomath.Int
+	var boundTick oasismath.Int
 	if !req.UseNoBound {
-		boundTick = osmomath.NewInt(req.BoundTick)
+		boundTick = oasismath.NewInt(req.BoundTick)
 	}
 
 	liquidityDepths, err := q.Keeper.GetTickLiquidityNetInDirection(

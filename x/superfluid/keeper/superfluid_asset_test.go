@@ -1,7 +1,7 @@
 package keeper_test
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
 
@@ -47,7 +47,7 @@ func (s *KeeperTestSuite) TestGetRiskAdjustedOsmoValue() {
 
 	adjustedValue := s.App.SuperfluidKeeper.GetRiskAdjustedOsmoValue(
 		s.Ctx,
-		osmomath.NewInt(100),
+		oasismath.NewInt(100),
 	)
-	s.Require().Equal(osmomath.NewInt(50), adjustedValue)
+	s.Require().Equal(oasismath.NewInt(50), adjustedValue)
 }

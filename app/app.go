@@ -66,7 +66,7 @@ import (
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	commonservice "github.com/dubious-tom/oasis/v31/ingest/common/service"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	storetypes "cosmossdk.io/store/types"
 
@@ -816,19 +816,19 @@ func InitOsmosisAppForTestnet(app *OsmosisApp, newValAddr bytes.HexBytes, newVal
 		ConsensusPubkey: pubkeyAny,
 		Jailed:          false,
 		Status:          stakingtypes.Bonded,
-		Tokens:          osmomath.NewInt(900000000000000),
-		DelegatorShares: osmomath.MustNewDecFromStr("10000000"),
+		Tokens:          oasismath.NewInt(900000000000000),
+		DelegatorShares: oasismath.MustNewDecFromStr("10000000"),
 		Description: stakingtypes.Description{
 			Moniker: "Testnet Validator",
 		},
 		Commission: stakingtypes.Commission{
 			CommissionRates: stakingtypes.CommissionRates{
-				Rate:          osmomath.MustNewDecFromStr("0.05"),
-				MaxRate:       osmomath.MustNewDecFromStr("0.1"),
-				MaxChangeRate: osmomath.MustNewDecFromStr("0.05"),
+				Rate:          oasismath.MustNewDecFromStr("0.05"),
+				MaxRate:       oasismath.MustNewDecFromStr("0.1"),
+				MaxChangeRate: oasismath.MustNewDecFromStr("0.05"),
 			},
 		},
-		MinSelfDelegation: osmomath.OneInt(),
+		MinSelfDelegation: oasismath.OneInt(),
 	}
 
 	// Remove all validators from power store

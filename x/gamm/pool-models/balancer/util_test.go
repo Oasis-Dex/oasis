@@ -7,12 +7,12 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 )
 
-func createTestPool(t *testing.T, spreadFactor, exitFee osmomath.Dec, poolAssets ...balancer.PoolAsset) *balancer.Pool {
+func createTestPool(t *testing.T, spreadFactor, exitFee oasismath.Dec, poolAssets ...balancer.PoolAsset) *balancer.Pool {
 	t.Helper()
 	pool, err := balancer.NewBalancerPool(
 		1,
@@ -26,12 +26,12 @@ func createTestPool(t *testing.T, spreadFactor, exitFee osmomath.Dec, poolAssets
 	return &pool
 }
 
-func assertExpectedSharesErrRatio(t *testing.T, expectedShares, actualShares osmomath.Int) {
+func assertExpectedSharesErrRatio(t *testing.T, expectedShares, actualShares oasismath.Int) {
 	t.Helper()
-	allowedErrRatioDec, err := osmomath.NewDecFromStr(allowedErrRatio)
+	allowedErrRatioDec, err := oasismath.NewDecFromStr(allowedErrRatio)
 	require.NoError(t, err)
 
-	errTolerance := osmomath.ErrTolerance{
+	errTolerance := oasismath.ErrTolerance{
 		MultiplicativeTolerance: allowedErrRatioDec,
 	}
 

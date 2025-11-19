@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v3 "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/v3"
 	cosmwasmpooltypes "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/types"
@@ -24,24 +24,24 @@ var (
 	secondaryDenomB  = "testB"
 	nonExistentDenom = "nonExistentDenom"
 
-	oneHundred   = osmomath.NewInt(100)
-	twoHundred   = osmomath.NewInt(200)
-	threeHundred = osmomath.NewInt(300)
+	oneHundred   = oasismath.NewInt(100)
+	twoHundred   = oasismath.NewInt(200)
+	threeHundred = oasismath.NewInt(300)
 
 	defaultTakerFeeShareAgreements = []types.TakerFeeShareAgreement{
 		{
 			Denom:       denomA,
-			SkimPercent: osmomath.MustNewDecFromStr("0.01"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.01"),
 			SkimAddress: "osmo1785depelc44z2ezt7vf30psa9609xt0y28lrtn",
 		},
 		{
 			Denom:       denomB,
-			SkimPercent: osmomath.MustNewDecFromStr("0.02"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.02"),
 			SkimAddress: "osmo1jj6t7xrevz5fhvs5zg5jtpnht2mzv539008uc2",
 		},
 		{
 			Denom:       denomC,
-			SkimPercent: osmomath.MustNewDecFromStr("0.03"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.03"),
 			SkimAddress: "osmo1jermpr9yust7cyhfjme3cr08kt6n8jv6p35l39",
 		},
 	}
@@ -49,12 +49,12 @@ var (
 	secondaryTakerFeeShareAgreements = []types.TakerFeeShareAgreement{
 		{
 			Denom:       secondaryDenomA,
-			SkimPercent: osmomath.MustNewDecFromStr("0.03"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.03"),
 			SkimAddress: "osmo1jj6t7xrevz5fhvs5zg5jtpnht2mzv539008uc2",
 		},
 		{
 			Denom:       secondaryDenomB,
-			SkimPercent: osmomath.MustNewDecFromStr("0.04"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.04"),
 			SkimAddress: "osmo1jj6t7xrevz5fhvs5zg5jtpnht2mzv539008uc3",
 		},
 	}
@@ -298,7 +298,7 @@ func (s *KeeperTestSuite) TestGetTakerFeeShareDenomsToAccruedValue() {
 		setupFunc            func()
 		takerFeeShareDenom   string
 		takerFeeChargedDenom string
-		expectedValue        osmomath.Int
+		expectedValue        oasismath.Int
 		expectedError        error
 	}{
 		"tier denom accrued denom value, retrieve denom value": {
@@ -350,7 +350,7 @@ func (s *KeeperTestSuite) TestSetTakerFeeShareDenomsToAccruedValue() {
 		setupFunc     func()
 		tierDenom     string
 		takerFeeDenom string
-		accruedValue  osmomath.Int
+		accruedValue  oasismath.Int
 		expectErr     bool
 	}{
 		"set value that was previously non existent": {
@@ -407,8 +407,8 @@ func (s *KeeperTestSuite) TestIncreaseTakerFeeShareDenomsToAccruedValue() {
 		setupFunc          func()
 		takerFeeShareDenom string
 		takerFeeDenom      string
-		additiveValue      osmomath.Int
-		expectedValue      osmomath.Int
+		additiveValue      oasismath.Int
+		expectedValue      oasismath.Int
 		expectErr          bool
 	}{
 		"increase value that was previously non existent": {
@@ -437,7 +437,7 @@ func (s *KeeperTestSuite) TestIncreaseTakerFeeShareDenomsToAccruedValue() {
 			},
 			takerFeeShareDenom: denomA,
 			takerFeeDenom:      denomB,
-			additiveValue:      osmomath.ZeroInt(),
+			additiveValue:      oasismath.ZeroInt(),
 			expectedValue:      twoHundred,
 			expectErr:          false,
 		},
@@ -448,8 +448,8 @@ func (s *KeeperTestSuite) TestIncreaseTakerFeeShareDenomsToAccruedValue() {
 			},
 			takerFeeShareDenom: denomA,
 			takerFeeDenom:      denomB,
-			additiveValue:      osmomath.NewIntFromUint64(math.MaxUint64),
-			expectedValue:      osmomath.NewIntFromUint64(math.MaxUint64).Add(twoHundred),
+			additiveValue:      oasismath.NewIntFromUint64(math.MaxUint64),
+			expectedValue:      oasismath.NewIntFromUint64(math.MaxUint64).Add(twoHundred),
 			expectErr:          false,
 		},
 	}
@@ -635,7 +635,7 @@ func (s *KeeperTestSuite) TestSetRegisteredAlloyedPool() {
 			postSetFunc: func(ctx sdk.Context) {
 				setTakerFeeShareAgreements(ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[1:2])
 			},
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{osmomath.MustNewDecFromStr("0.5"), osmomath.MustNewDecFromStr("0.5")}),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{oasismath.MustNewDecFromStr("0.5"), oasismath.MustNewDecFromStr("0.5")}),
 		},
 		"set alloyed pool, with both taker fee share agreements set before alloyed pool is registered": {
 			poolType: AlloyedPool,
@@ -643,7 +643,7 @@ func (s *KeeperTestSuite) TestSetRegisteredAlloyedPool() {
 				setTakerFeeShareAgreements(ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:2])
 			},
 			postSetFunc:                     func(ctx sdk.Context) {},
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{osmomath.MustNewDecFromStr("0.5"), osmomath.MustNewDecFromStr("0.5")}),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{oasismath.MustNewDecFromStr("0.5"), oasismath.MustNewDecFromStr("0.5")}),
 		},
 		"set alloyed pool, with both taker fee share agreements set after alloyed pool is registered": {
 			poolType:   AlloyedPool,
@@ -651,7 +651,7 @@ func (s *KeeperTestSuite) TestSetRegisteredAlloyedPool() {
 			postSetFunc: func(ctx sdk.Context) {
 				setTakerFeeShareAgreements(ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:2])
 			},
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{osmomath.MustNewDecFromStr("0.5"), osmomath.MustNewDecFromStr("0.5")}),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{oasismath.MustNewDecFromStr("0.5"), oasismath.MustNewDecFromStr("0.5")}),
 		},
 	}
 
@@ -726,8 +726,8 @@ func (s *KeeperTestSuite) TestGetRegisteredAlloyedPoolFromDenom() {
 			},
 			getDenomFromPool: true,
 			expectFound:      true,
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.5"),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.5"),
 			}),
 		},
 		"setup alloyed pool, get the alloyed pool denom, with multiple taker fee share agreements": {
@@ -736,16 +736,16 @@ func (s *KeeperTestSuite) TestGetRegisteredAlloyedPoolFromDenom() {
 			},
 			getDenomFromPool: true,
 			expectFound:      true,
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.5"),
-				osmomath.MustNewDecFromStr("0.5"),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.5"),
+				oasismath.MustNewDecFromStr("0.5"),
 			}),
 		},
 		"setup alloyed pool, get the alloyed pool denom, with unrelated taker fee share agreement": {
 			setupFunc: func() {
 				unrelatedAgreement := types.TakerFeeShareAgreement{
 					Denom:       "unrelatedDenom",
-					SkimPercent: osmomath.MustNewDecFromStr("0.01"),
+					SkimPercent: oasismath.MustNewDecFromStr("0.01"),
 					SkimAddress: "osmo1785depelc44z2ezt7vf30psa9609xt0y28lrtn",
 				}
 				s.App.PoolManagerKeeper.SetTakerFeeShareAgreementForDenom(s.Ctx, unrelatedAgreement)
@@ -815,8 +815,8 @@ func (s *KeeperTestSuite) TestGetRegisteredAlloyedPoolFromPoolId() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:1])
 			},
 			poolId: 5,
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.5"),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.5"),
 			}),
 		},
 		"get existing non-alloyed pool": {
@@ -889,8 +889,8 @@ func (s *KeeperTestSuite) TestGetAllRegisteredAlloyedPools() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:1])
 			},
 			expectedTakerFeeShareAgreements: [][]types.TakerFeeShareAgreement{
-				modifySkimPercent(defaultTakerFeeShareAgreements[:1], []osmomath.Dec{
-					osmomath.MustNewDecFromStr("0.5"),
+				modifySkimPercent(defaultTakerFeeShareAgreements[:1], []oasismath.Dec{
+					oasismath.MustNewDecFromStr("0.5"),
 				}),
 			},
 		},
@@ -906,12 +906,12 @@ func (s *KeeperTestSuite) TestGetAllRegisteredAlloyedPools() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, secondaryTakerFeeShareAgreements[:1])
 			},
 			expectedTakerFeeShareAgreements: [][]types.TakerFeeShareAgreement{
-				modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-					osmomath.MustNewDecFromStr("0.5"),
-					osmomath.MustNewDecFromStr("0.5"),
+				modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+					oasismath.MustNewDecFromStr("0.5"),
+					oasismath.MustNewDecFromStr("0.5"),
 				}),
-				modifySkimPercent(secondaryTakerFeeShareAgreements[:1], []osmomath.Dec{
-					osmomath.MustNewDecFromStr("0.5"),
+				modifySkimPercent(secondaryTakerFeeShareAgreements[:1], []oasismath.Dec{
+					oasismath.MustNewDecFromStr("0.5"),
 				}),
 			},
 		},
@@ -993,8 +993,8 @@ func (s *KeeperTestSuite) TestGetAllRegisteredAlloyedPoolsMap() {
 				return map[string]types.AlloyContractTakerFeeShareState{
 					denom: {
 						ContractAddress: pool.GetAddress().String(),
-						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []osmomath.Dec{
-							osmomath.MustNewDecFromStr("0.5"),
+						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []oasismath.Dec{
+							oasismath.MustNewDecFromStr("0.5"),
 						}),
 					},
 				}
@@ -1017,15 +1017,15 @@ func (s *KeeperTestSuite) TestGetAllRegisteredAlloyedPoolsMap() {
 				return map[string]types.AlloyContractTakerFeeShareState{
 					denomA: {
 						ContractAddress: pool.GetAddress().String(),
-						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-							osmomath.MustNewDecFromStr("0.5"),
-							osmomath.MustNewDecFromStr("0.5"),
+						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+							oasismath.MustNewDecFromStr("0.5"),
+							oasismath.MustNewDecFromStr("0.5"),
 						}),
 					},
 					denomB: {
 						ContractAddress: cwPool.GetAddress().String(),
-						TakerFeeShareAgreements: modifySkimPercent(secondaryTakerFeeShareAgreements[:1], []osmomath.Dec{
-							osmomath.MustNewDecFromStr("0.5"),
+						TakerFeeShareAgreements: modifySkimPercent(secondaryTakerFeeShareAgreements[:1], []oasismath.Dec{
+							oasismath.MustNewDecFromStr("0.5"),
 						}),
 					},
 				}
@@ -1106,8 +1106,8 @@ func (s *KeeperTestSuite) TestSetAllRegisteredAlloyedPoolsCached() {
 				return map[string]types.AlloyContractTakerFeeShareState{
 					denom: {
 						ContractAddress: pool.GetAddress().String(),
-						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []osmomath.Dec{
-							osmomath.MustNewDecFromStr("0.5"),
+						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []oasismath.Dec{
+							oasismath.MustNewDecFromStr("0.5"),
 						}),
 					},
 				}
@@ -1130,15 +1130,15 @@ func (s *KeeperTestSuite) TestSetAllRegisteredAlloyedPoolsCached() {
 				return map[string]types.AlloyContractTakerFeeShareState{
 					denomA: {
 						ContractAddress: pool.GetAddress().String(),
-						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-							osmomath.MustNewDecFromStr("0.5"),
-							osmomath.MustNewDecFromStr("0.5"),
+						TakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+							oasismath.MustNewDecFromStr("0.5"),
+							oasismath.MustNewDecFromStr("0.5"),
 						}),
 					},
 					denomB: {
 						ContractAddress: cwPool.GetAddress().String(),
-						TakerFeeShareAgreements: modifySkimPercent(secondaryTakerFeeShareAgreements[:1], []osmomath.Dec{
-							osmomath.MustNewDecFromStr("0.5"),
+						TakerFeeShareAgreements: modifySkimPercent(secondaryTakerFeeShareAgreements[:1], []oasismath.Dec{
+							oasismath.MustNewDecFromStr("0.5"),
 						}),
 					},
 				}
@@ -1270,8 +1270,8 @@ func (s *KeeperTestSuite) TestSnapshotTakerFeeShareAlloyComposition() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:1])
 				return cwPool
 			},
-			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.3333333333333333"),
+			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:1], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.3333333333333333"),
 			}),
 			expectedError: nil,
 		},
@@ -1283,9 +1283,9 @@ func (s *KeeperTestSuite) TestSnapshotTakerFeeShareAlloyComposition() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:2])
 				return cwPool
 			},
-			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.1"),
-				osmomath.MustNewDecFromStr("0.3"),
+			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.1"),
+				oasismath.MustNewDecFromStr("0.3"),
 			}),
 			expectedError: nil,
 		},
@@ -1297,9 +1297,9 @@ func (s *KeeperTestSuite) TestSnapshotTakerFeeShareAlloyComposition() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:2])
 				return cwPool
 			},
-			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.ZeroDec(),
-				osmomath.MustNewDecFromStr("0.33333333333333333"),
+			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.ZeroDec(),
+				oasismath.MustNewDecFromStr("0.33333333333333333"),
 			}),
 			expectedError: nil,
 		},
@@ -1318,9 +1318,9 @@ func (s *KeeperTestSuite) TestSnapshotTakerFeeShareAlloyComposition() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:2])
 				return cwPool
 			},
-			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("100000000000000").Quo(osmomath.MustNewDecFromStr("100000000000100")),
-				osmomath.MustNewDecFromStr("100").Quo(osmomath.MustNewDecFromStr("100000000000100")),
+			expectedComposition: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("100000000000000").Quo(oasismath.MustNewDecFromStr("100000000000100")),
+				oasismath.MustNewDecFromStr("100").Quo(oasismath.MustNewDecFromStr("100000000000100")),
 			}),
 			expectedError: nil,
 		},
@@ -1331,19 +1331,19 @@ func (s *KeeperTestSuite) TestSnapshotTakerFeeShareAlloyComposition() {
 				s.Require().NoError(err)
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, append(defaultTakerFeeShareAgreements[:2], types.TakerFeeShareAgreement{
 					Denom:       denomC,
-					SkimPercent: osmomath.MustNewDecFromStr("0.03"),
+					SkimPercent: oasismath.MustNewDecFromStr("0.03"),
 					SkimAddress: "osmo1k5t7xrevz5fhvs5zg5jtpnht2mzv539008uc3",
 				}))
 				return cwPool
 			},
 			expectedComposition: modifySkimPercent(append(defaultTakerFeeShareAgreements[:2], types.TakerFeeShareAgreement{
 				Denom:       denomC,
-				SkimPercent: osmomath.MustNewDecFromStr("0.03"),
+				SkimPercent: oasismath.MustNewDecFromStr("0.03"),
 				SkimAddress: "osmo1k5t7xrevz5fhvs5zg5jtpnht2mzv539008uc3",
-			}), []osmomath.Dec{
-				osmomath.MustNewDecFromStr("100000000000000").Quo(osmomath.MustNewDecFromStr("200000000000100")),
-				osmomath.MustNewDecFromStr("100").Quo(osmomath.MustNewDecFromStr("200000000000100")),
-				osmomath.MustNewDecFromStr("100000000000000").Quo(osmomath.MustNewDecFromStr("200000000000100")),
+			}), []oasismath.Dec{
+				oasismath.MustNewDecFromStr("100000000000000").Quo(oasismath.MustNewDecFromStr("200000000000100")),
+				oasismath.MustNewDecFromStr("100").Quo(oasismath.MustNewDecFromStr("200000000000100")),
+				oasismath.MustNewDecFromStr("100000000000000").Quo(oasismath.MustNewDecFromStr("200000000000100")),
 			}),
 			expectedError: nil,
 		},
@@ -1367,7 +1367,7 @@ func (s *KeeperTestSuite) TestSnapshotTakerFeeShareAlloyComposition() {
 func (s *KeeperTestSuite) TestCreateNormalizationFactorsMap() {
 	tests := map[string]struct {
 		assetConfigs []v3.AssetConfig
-		expected     map[string]osmomath.Dec
+		expected     map[string]oasismath.Dec
 		expectedErr  error
 	}{
 		"successful creation": {
@@ -1375,9 +1375,9 @@ func (s *KeeperTestSuite) TestCreateNormalizationFactorsMap() {
 				{Denom: "denomA", NormalizationFactor: "1"},
 				{Denom: "denomB", NormalizationFactor: "1000"},
 			},
-			expected: map[string]osmomath.Dec{
-				"denomA": osmomath.OneDec(),
-				"denomB": osmomath.MustNewDecFromStr("1000"),
+			expected: map[string]oasismath.Dec{
+				"denomA": oasismath.OneDec(),
+				"denomB": oasismath.MustNewDecFromStr("1000"),
 			},
 			expectedErr: nil,
 		},
@@ -1408,7 +1408,7 @@ func (s *KeeperTestSuite) TestCreateNormalizationFactorsMap() {
 func (s *KeeperTestSuite) TestCalculateTakerFeeShareAgreements() {
 	tests := map[string]struct {
 		totalPoolLiquidity   []sdk.Coin
-		normalizationFactors map[string]osmomath.Dec
+		normalizationFactors map[string]oasismath.Dec
 		setupFunc            func()
 		expected             []types.TakerFeeShareAgreement
 		expectedErr          error
@@ -1418,27 +1418,27 @@ func (s *KeeperTestSuite) TestCalculateTakerFeeShareAgreements() {
 				{Denom: denomA, Amount: oneHundred},
 				{Denom: denomB, Amount: twoHundred},
 			},
-			normalizationFactors: map[string]osmomath.Dec{
-				denomA: osmomath.OneDec(),
-				denomB: osmomath.MustNewDecFromStr("10"),
+			normalizationFactors: map[string]oasismath.Dec{
+				denomA: oasismath.OneDec(),
+				denomB: oasismath.MustNewDecFromStr("10"),
 			},
 			setupFunc: func() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:2])
 			},
-			expected: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("1000").Quo(osmomath.MustNewDecFromStr("1200")),
-				osmomath.MustNewDecFromStr("200").Quo(osmomath.MustNewDecFromStr("1200")),
+			expected: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("1000").Quo(oasismath.MustNewDecFromStr("1200")),
+				oasismath.MustNewDecFromStr("200").Quo(oasismath.MustNewDecFromStr("1200")),
 			}),
 			expectedErr: nil,
 		},
 		"error: total alloyed liquidity is zero": {
 			totalPoolLiquidity: []sdk.Coin{
-				{Denom: denomA, Amount: osmomath.ZeroInt()},
-				{Denom: denomB, Amount: osmomath.ZeroInt()},
+				{Denom: denomA, Amount: oasismath.ZeroInt()},
+				{Denom: denomB, Amount: oasismath.ZeroInt()},
 			},
-			normalizationFactors: map[string]osmomath.Dec{
-				denomA: osmomath.OneDec(),
-				denomB: osmomath.OneDec(),
+			normalizationFactors: map[string]oasismath.Dec{
+				denomA: oasismath.OneDec(),
+				denomB: oasismath.OneDec(),
 			},
 			setupFunc: func() {
 				setTakerFeeShareAgreements(s.Ctx, s.App.PoolManagerKeeper, defaultTakerFeeShareAgreements[:2])
@@ -1467,7 +1467,7 @@ func (s *KeeperTestSuite) TestCalculateTakerFeeShareAgreements() {
 func (s *KeeperTestSuite) TestRecalculateAndSetTakerFeeShareAlloyComposition() {
 	tests := map[string]struct {
 		setupFunc                  func() uint64
-		expectedUpdatedSkimPercent []osmomath.Dec
+		expectedUpdatedSkimPercent []oasismath.Dec
 		expectedError              error
 	}{
 		"1:1 to 2:1": {
@@ -1477,14 +1477,14 @@ func (s *KeeperTestSuite) TestRecalculateAndSetTakerFeeShareAlloyComposition() {
 				err := s.App.PoolManagerKeeper.SetRegisteredAlloyedPool(s.Ctx, cwPool.GetId())
 				s.Require().NoError(err)
 
-				testACoins := sdk.NewCoins(sdk.NewCoin(denomA, osmomath.NewInt(1000000000)))
+				testACoins := sdk.NewCoins(sdk.NewCoin(denomA, oasismath.NewInt(1000000000)))
 				s.FundAcc(s.TestAccs[0], testACoins)
 				s.JoinTransmuterPool(s.TestAccs[0], cwPool.GetId(), testACoins)
 				return cwPool.GetId()
 			},
-			expectedUpdatedSkimPercent: []osmomath.Dec{
-				defaultTakerFeeShareAgreements[0].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.66666666666666666")),
-				defaultTakerFeeShareAgreements[1].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.33333333333333333")),
+			expectedUpdatedSkimPercent: []oasismath.Dec{
+				defaultTakerFeeShareAgreements[0].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.66666666666666666")),
+				defaultTakerFeeShareAgreements[1].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.33333333333333333")),
 			},
 			expectedError: nil,
 		},
@@ -1496,17 +1496,17 @@ func (s *KeeperTestSuite) TestRecalculateAndSetTakerFeeShareAlloyComposition() {
 				s.Require().NoError(err)
 
 				// Change the ratio to 3:2:1 by adding more of denomA and denomB
-				testACoins := sdk.NewCoins(sdk.NewCoin(denomA, osmomath.NewInt(2000000000)))
-				testBCoins := sdk.NewCoins(sdk.NewCoin(denomB, osmomath.NewInt(1000000000)))
+				testACoins := sdk.NewCoins(sdk.NewCoin(denomA, oasismath.NewInt(2000000000)))
+				testBCoins := sdk.NewCoins(sdk.NewCoin(denomB, oasismath.NewInt(1000000000)))
 				s.FundAcc(s.TestAccs[0], testACoins.Add(testBCoins...))
 				s.JoinTransmuterPool(s.TestAccs[0], cwPool.GetId(), testACoins.Add(testBCoins...))
 
 				return cwPool.GetId()
 			},
-			expectedUpdatedSkimPercent: []osmomath.Dec{
-				defaultTakerFeeShareAgreements[0].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.5")),
-				defaultTakerFeeShareAgreements[1].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.33333333333333333")),
-				defaultTakerFeeShareAgreements[2].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.16666666666666666")),
+			expectedUpdatedSkimPercent: []oasismath.Dec{
+				defaultTakerFeeShareAgreements[0].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.5")),
+				defaultTakerFeeShareAgreements[1].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.33333333333333333")),
+				defaultTakerFeeShareAgreements[2].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.16666666666666666")),
 			},
 			expectedError: nil,
 		},
@@ -1518,17 +1518,17 @@ func (s *KeeperTestSuite) TestRecalculateAndSetTakerFeeShareAlloyComposition() {
 				s.Require().NoError(err)
 
 				// Change the ratio to 4:2:1 by adding more of denomA and denomB
-				testACoins := sdk.NewCoins(sdk.NewCoin(denomA, osmomath.NewInt(3000000000)))
-				testBCoins := sdk.NewCoins(sdk.NewCoin(denomB, osmomath.NewInt(1000000000)))
+				testACoins := sdk.NewCoins(sdk.NewCoin(denomA, oasismath.NewInt(3000000000)))
+				testBCoins := sdk.NewCoins(sdk.NewCoin(denomB, oasismath.NewInt(1000000000)))
 				s.FundAcc(s.TestAccs[0], testACoins.Add(testBCoins...))
 				s.JoinTransmuterPool(s.TestAccs[0], cwPool.GetId(), testACoins.Add(testBCoins...))
 
 				return cwPool.GetId()
 			},
-			expectedUpdatedSkimPercent: []osmomath.Dec{
-				defaultTakerFeeShareAgreements[0].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.5714285714285714")),
-				defaultTakerFeeShareAgreements[1].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.2857142857142857")),
-				defaultTakerFeeShareAgreements[2].SkimPercent.Mul(osmomath.MustNewDecFromStr("0.14285714285714285")),
+			expectedUpdatedSkimPercent: []oasismath.Dec{
+				defaultTakerFeeShareAgreements[0].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.5714285714285714")),
+				defaultTakerFeeShareAgreements[1].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.2857142857142857")),
+				defaultTakerFeeShareAgreements[2].SkimPercent.Mul(oasismath.MustNewDecFromStr("0.14285714285714285")),
 			},
 			expectedError: nil,
 		},
@@ -1563,7 +1563,7 @@ func setTakerFeeShareAgreements(ctx sdk.Context, keeper *poolmanager.Keeper, agr
 	}
 }
 
-func modifySkimPercent(agreements []types.TakerFeeShareAgreement, factors []osmomath.Dec) []types.TakerFeeShareAgreement {
+func modifySkimPercent(agreements []types.TakerFeeShareAgreement, factors []oasismath.Dec) []types.TakerFeeShareAgreement {
 	if len(agreements) != len(factors) {
 		panic("length of agreements and factors must match")
 	}
@@ -1571,7 +1571,7 @@ func modifySkimPercent(agreements []types.TakerFeeShareAgreement, factors []osmo
 	for i, agreement := range agreements {
 		modified[i] = agreement
 		if factors[i].IsZero() {
-			modified[i].SkimPercent = osmomath.ZeroDec()
+			modified[i].SkimPercent = oasismath.ZeroDec()
 		} else {
 			modified[i].SkimPercent = agreement.SkimPercent.Mul(factors[i])
 		}

@@ -12,7 +12,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/swapstrategy"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
@@ -28,7 +28,7 @@ const (
 type swapAmountsMismatchErr struct {
 	swapInFunded       sdk.Coin
 	amountInSwapResult sdk.Coin
-	diff               osmomath.Int
+	diff               oasismath.Int
 }
 
 func (e swapAmountsMismatchErr) Error() string {
@@ -218,7 +218,7 @@ func (s *KeeperTestSuite) swapNearNextTickBoundary(r *rand.Rand, pool types.Conc
 func (s *KeeperTestSuite) swapNearInitializedTickBoundary(r *rand.Rand, pool types.ConcentratedPoolExtension, zfo bool) (didSwap bool, fatalErr bool) {
 	fmt.Println("swap type: near initialized tick boundary")
 
-	ss := swapstrategy.New(zfo, osmomath.ZeroBigDec(), s.App.GetKey(types.ModuleName), osmomath.ZeroDec())
+	ss := swapstrategy.New(zfo, oasismath.ZeroBigDec(), s.App.GetKey(types.ModuleName), oasismath.ZeroDec())
 
 	iter := ss.InitializeNextTickIterator(s.Ctx, pool.GetId(), pool.GetCurrentTick())
 	defer iter.Close()
@@ -242,7 +242,7 @@ func (s *KeeperTestSuite) swapNearTickBoundary(r *rand.Rand, pool types.Concentr
 
 	// Decide if below, exactly, or above target tick
 
-	poolSpotPrice := pool.GetCurrentSqrtPrice().Power(osmomath.NewBigDec(2))
+	poolSpotPrice := pool.GetCurrentSqrtPrice().Power(oasismath.NewBigDec(2))
 	fmt.Printf("pool: tick %d, spot price: %s, liq %s \n", pool.GetCurrentTick(), poolSpotPrice, curLiquidity)
 
 	amountInRequired = tickAmtChange(r, amountInRequired)
@@ -252,14 +252,14 @@ func (s *KeeperTestSuite) swapNearTickBoundary(r *rand.Rand, pool types.Concentr
 }
 
 // change tick amount to be at, above or below the target amount
-func tickAmtChange(r *rand.Rand, targetAmount osmomath.Dec) osmomath.Dec {
+func tickAmtChange(r *rand.Rand, targetAmount oasismath.Dec) oasismath.Dec {
 	changeType := r.Intn(3)
 
 	// Generate a random percentage under 0.1%
-	randChangePercent := osmomath.NewDec(r.Int63n(1)).QuoInt64(1000)
+	randChangePercent := oasismath.NewDec(r.Int63n(1)).QuoInt64(1000)
 	change := targetAmount.Mul(randChangePercent)
 
-	change = osmomath.MaxDec(osmomath.NewDec(1), randChangePercent)
+	change = oasismath.MaxDec(oasismath.NewDec(1), randChangePercent)
 
 	switch changeType {
 	case 0:
@@ -273,7 +273,7 @@ func tickAmtChange(r *rand.Rand, targetAmount osmomath.Dec) osmomath.Dec {
 		return targetAmount.Add(change.TruncateDec())
 	}
 
-	if targetAmount.LTE(osmomath.OneDec()) {
+	if targetAmount.LTE(oasismath.OneDec()) {
 		fmt.Printf("tick amt change type: no change, orig: %s \n", targetAmount)
 		return targetAmount
 	}
@@ -288,11 +288,11 @@ func (s *KeeperTestSuite) swap(pool types.ConcentratedPoolExtension, swapInFunde
 	// Reason for adding one int:
 	// Seed 1688658883- causes an error in swap in given out due to rounding (acceptable). This is because we use
 	// token out from "swap out given in" as an input to "in given out". "in given out" rounds by one in pool's favor
-	s.FundAcc(s.TestAccs[0], sdk.NewCoins(swapInFunded).Add(sdk.NewCoin(swapInFunded.Denom, osmomath.OneInt())))
+	s.FundAcc(s.TestAccs[0], sdk.NewCoins(swapInFunded).Add(sdk.NewCoin(swapInFunded.Denom, oasismath.OneInt())))
 	// // Execute swap
 	fmt.Printf("swap in: %s\n", swapInFunded)
 	cacheCtx, writeOutGivenIn := s.Ctx.CacheContext()
-	_, tokenOut, _, err := s.Clk.SwapOutAmtGivenIn(cacheCtx, s.TestAccs[0], pool, swapInFunded, swapOutDenom, pool.GetSpreadFactor(s.Ctx), osmomath.ZeroBigDec())
+	_, tokenOut, _, err := s.Clk.SwapOutAmtGivenIn(cacheCtx, s.TestAccs[0], pool, swapInFunded, swapOutDenom, pool.GetSpreadFactor(s.Ctx), oasismath.ZeroBigDec())
 	if errors.As(err, &types.InvalidAmountCalculatedError{}) {
 		// If the swap we're about to execute will not generate enough output, we skip the swap.
 		// it would error for a real user though. This is good though, since that user would just be burning funds.
@@ -311,7 +311,7 @@ func (s *KeeperTestSuite) swap(pool types.ConcentratedPoolExtension, swapInFunde
 	// We expect the returned amountIn to be roughly equal to the original swapInFunded.
 	cacheCtx, _ = s.Ctx.CacheContext()
 	fmt.Printf("swap out: %s\n", tokenOut)
-	amountInSwapResult, _, _, err := s.Clk.SwapInAmtGivenOut(cacheCtx, s.TestAccs[0], pool, tokenOut, swapInFunded.Denom, pool.GetSpreadFactor(s.Ctx), osmomath.ZeroBigDec())
+	amountInSwapResult, _, _, err := s.Clk.SwapInAmtGivenOut(cacheCtx, s.TestAccs[0], pool, tokenOut, swapInFunded.Denom, pool.GetSpreadFactor(s.Ctx), oasismath.ZeroBigDec())
 	if errors.As(err, &types.InvalidAmountCalculatedError{}) {
 		// If the swap we're about to execute will not generate enough output, we skip the swap.
 		// it would error for a real user though. This is good though, since that user would just be burning funds.
@@ -327,16 +327,16 @@ func (s *KeeperTestSuite) swap(pool types.ConcentratedPoolExtension, swapInFunde
 		return false, false
 	}
 
-	errTolerance := osmomath.ErrTolerance{
+	errTolerance := oasismath.ErrTolerance{
 		// 2% tolerance
-		MultiplicativeTolerance: osmomath.NewDecWithPrec(2, 2),
+		MultiplicativeTolerance: oasismath.NewDecWithPrec(2, 2),
 		// Expected amount in returned from swap "in given out" to be smaller
 		// than original amount in given to "out given in".
 		// Reason: rounding in pool's favor.
-		RoundingDir: osmomath.RoundDown,
+		RoundingDir: oasismath.RoundDown,
 	}
 
-	result := errTolerance.CompareBigDec(osmomath.BigDecFromDecMut(swapInFunded.Amount.ToLegacyDec()), osmomath.BigDecFromDecMut(amountInSwapResult.Amount.ToLegacyDec()))
+	result := errTolerance.CompareBigDec(oasismath.BigDecFromDecMut(swapInFunded.Amount.ToLegacyDec()), oasismath.BigDecFromDecMut(amountInSwapResult.Amount.ToLegacyDec()))
 
 	if result != 0 {
 		// Note: did some investigations into why this happens.
@@ -490,8 +490,8 @@ func (s *KeeperTestSuite) addRandomPositonMinMaxOneSpacing(r *rand.Rand, poolId 
 }
 
 func (s *KeeperTestSuite) addRandomPositon(r *rand.Rand, poolId uint64, minTick, maxTick int64, tickSpacing int64) {
-	tokenDesired0 := sdk.NewCoin(ETH, osmomath.NewInt(r.Int63n(maxAmountDeposited)))
-	tokenDesired1 := sdk.NewCoin(USDC, osmomath.NewInt(r.Int63n(maxAmountDeposited)))
+	tokenDesired0 := sdk.NewCoin(ETH, oasismath.NewInt(r.Int63n(maxAmountDeposited)))
+	tokenDesired1 := sdk.NewCoin(USDC, oasismath.NewInt(r.Int63n(maxAmountDeposited)))
 	tokensDesired := sdk.NewCoins(tokenDesired0, tokenDesired1)
 
 	accountIndex := r.Intn(len(s.TestAccs))
@@ -504,7 +504,7 @@ func (s *KeeperTestSuite) addRandomPositon(r *rand.Rand, poolId uint64, minTick,
 
 	fmt.Println("creating position: ", "accountName", "lowerTick", lowerTick, "upperTick", upperTick, "token0Desired", tokenDesired0, "tokenDesired1", tokenDesired1)
 
-	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, poolId, s.TestAccs[accountIndex], tokensDesired, osmomath.ZeroInt(), osmomath.ZeroInt(), types.MinInitializedTick, types.MaxTick)
+	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, poolId, s.TestAccs[accountIndex], tokensDesired, oasismath.ZeroInt(), oasismath.ZeroInt(), types.MinInitializedTick, types.MaxTick)
 	s.Require().NoError(err)
 	fmt.Printf("actually created: %s%s %s%s \n", positionData.Amount0, ETH, positionData.Amount1, USDC)
 
@@ -586,15 +586,15 @@ func (s *KeeperTestSuite) transferRandomPosition(r *rand.Rand) {
 }
 
 // returns multiplier of the liqudity to withdraw
-func (s *KeeperTestSuite) choosePartialOrFullWithdraw(r *rand.Rand) osmomath.Dec {
-	multiplier := osmomath.OneDec()
+func (s *KeeperTestSuite) choosePartialOrFullWithdraw(r *rand.Rand) oasismath.Dec {
+	multiplier := oasismath.OneDec()
 	if r.Intn(2) == 0 {
 		// full withdraw
 		return multiplier
 	}
 
 	// partial withdraw
-	multiplier = multiplier.Mul(osmomath.NewDec(r.Int63n(100))).QuoInt64(100)
+	multiplier = multiplier.Mul(oasismath.NewDec(r.Int63n(100))).QuoInt64(100)
 
 	return multiplier
 }
@@ -619,6 +619,6 @@ func roundTickDownSpacing(tickIndex int64, tickSpacing int64) int64 {
 	return tickIndex
 }
 
-func randomIntAmount(r *rand.Rand) osmomath.Int {
-	return osmomath.NewInt(r.Int63n(maxAmountDeposited))
+func randomIntAmount(r *rand.Rand) oasismath.Int {
+	return oasismath.NewInt(r.Int63n(maxAmountDeposited))
 }

@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cast"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	servertypes "github.com/cosmos/cosmos-sdk/server/types"
 )
@@ -17,10 +17,10 @@ import (
 
 // DefaultMinGasPriceForArbitrageTx represents minimum gas price
 // for arbitrage transactions.
-var DefaultMinGasPriceForArbitrageTx = osmomath.ZeroDec()
+var DefaultMinGasPriceForArbitrageTx = oasismath.ZeroDec()
 
 var (
-	DefaultMinGasPriceForHighGasTx = osmomath.ZeroDec()
+	DefaultMinGasPriceForHighGasTx = oasismath.ZeroDec()
 	DefaultMaxGasWantedPerTx       = uint64(30 * 1000 * 1000)
 	DefaultHighGasTxThreshold      = uint64(2.5 * 1000 * 1000)
 	DefaultMempool1559Enabled      = true
@@ -30,9 +30,9 @@ var GlobalMempool1559Enabled = false
 
 type MempoolFeeOptions struct {
 	MaxGasWantedPerTx         uint64
-	MinGasPriceForArbitrageTx osmomath.Dec
+	MinGasPriceForArbitrageTx oasismath.Dec
 	HighGasTxThreshold        uint64
-	MinGasPriceForHighGasTx   osmomath.Dec
+	MinGasPriceForHighGasTx   oasismath.Dec
 	Mempool1559Enabled        bool
 }
 
@@ -68,11 +68,11 @@ func parseMaxGasWantedPerTx(opts servertypes.AppOptions) uint64 {
 	return value
 }
 
-func parseMinGasPriceForArbitrageTx(opts servertypes.AppOptions) osmomath.Dec {
+func parseMinGasPriceForArbitrageTx(opts servertypes.AppOptions) oasismath.Dec {
 	return parseDecFromConfig(opts, "arbitrage-min-gas-fee", DefaultMinGasPriceForArbitrageTx.Clone())
 }
 
-func parseMinGasPriceForHighGasTx(opts servertypes.AppOptions) osmomath.Dec {
+func parseMinGasPriceForHighGasTx(opts servertypes.AppOptions) oasismath.Dec {
 	return parseDecFromConfig(opts, "min-gas-price-for-high-gas-tx", DefaultMinGasPriceForHighGasTx.Clone())
 }
 
@@ -81,7 +81,7 @@ func parseMempool1559(opts servertypes.AppOptions) bool {
 	return GlobalMempool1559Enabled
 }
 
-func parseDecFromConfig(opts servertypes.AppOptions, optName string, defaultValue osmomath.Dec) osmomath.Dec {
+func parseDecFromConfig(opts servertypes.AppOptions, optName string, defaultValue oasismath.Dec) oasismath.Dec {
 	valueInterface := opts.Get("osmosis-mempool." + optName)
 	value := defaultValue
 	if valueInterface != nil {
@@ -91,7 +91,7 @@ func parseDecFromConfig(opts servertypes.AppOptions, optName string, defaultValu
 		}
 		var err error
 		// prepend 0 to allow the config to start with a decimal, e.g. ".01"
-		value, err = osmomath.NewDecFromStr("0" + valueStr)
+		value, err = oasismath.NewDecFromStr("0" + valueStr)
 		if err != nil {
 			panic(fmt.Errorf("invalidly configured osmosis-mempool.%v, err= %v", optName, err))
 		}

@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/internal/cfmm_common"
 	types "github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
@@ -16,13 +16,13 @@ import (
 // When w = 0, this is equivalent to solidly's CFMM
 // We use this version for calculations since the u
 // term in the full CFMM is constant.
-func cfmmConstantMultiNoV(xReserve, yReserve, wSumSquares osmomath.BigDec) osmomath.BigDec {
+func cfmmConstantMultiNoV(xReserve, yReserve, wSumSquares oasismath.BigDec) oasismath.BigDec {
 	return cfmmConstantMultiNoVY(xReserve, yReserve, wSumSquares).Mul(yReserve)
 }
 
 // returns x(x^2 + y^2 + w) = k
 // For use in comparing values with the same y
-func cfmmConstantMultiNoVY(xReserve, yReserve, wSumSquares osmomath.BigDec) osmomath.BigDec {
+func cfmmConstantMultiNoVY(xReserve, yReserve, wSumSquares oasismath.BigDec) oasismath.BigDec {
 	if !xReserve.IsPositive() || !yReserve.IsPositive() || wSumSquares.IsNegative() {
 		panic("invalid input: reserves must be positive")
 	}
@@ -38,8 +38,8 @@ func cfmmConstantMultiNoVY(xReserve, yReserve, wSumSquares osmomath.BigDec) osmo
 // So we solve the following expression for `a`:
 // xy(x^2 + y^2 + w) = (x - a)(y + b)((x - a)^2 + (y + b)^2 + w)
 // with w set to 0 for 2 asset pools
-func solveCfmm(xReserve, yReserve osmomath.BigDec, remReserves []osmomath.BigDec, yIn osmomath.BigDec) osmomath.BigDec {
-	wSumSquares := osmomath.ZeroBigDec()
+func solveCfmm(xReserve, yReserve oasismath.BigDec, remReserves []oasismath.BigDec, yIn oasismath.BigDec) oasismath.BigDec {
+	wSumSquares := oasismath.ZeroBigDec()
 	for _, assetReserve := range remReserves {
 		wSumSquares = wSumSquares.Add(assetReserve.Mul(assetReserve))
 	}
@@ -47,7 +47,7 @@ func solveCfmm(xReserve, yReserve osmomath.BigDec, remReserves []osmomath.BigDec
 }
 
 // $$k_{target} = \frac{x_0 y_0 (x_0^2 + y_0^2 + w)}{y_f} - (x_0 (y_f^2 + w) + x_0^3)$$
-func targetKCalculator(x0, y0, w, yf osmomath.BigDec) osmomath.BigDec {
+func targetKCalculator(x0, y0, w, yf oasismath.BigDec) oasismath.BigDec {
 	// cfmmNoV(x0, y0, w) = x_0 y_0 (x_0^2 + y_0^2 + w)
 	startK := cfmmConstantMultiNoV(x0, y0, w)
 	// remove extra yf term
@@ -62,12 +62,12 @@ func targetKCalculator(x0, y0, w, yf osmomath.BigDec) osmomath.BigDec {
 
 // $$k_{iter}(x_f) = -x_{out}^3 + 3 x_0 x_{out}^2 - (y_f^2 + w + 3x_0^2)x_{out}$$
 // where x_out = x_0 - x_f
-func iterKCalculator(x0, w, yf osmomath.BigDec) func(osmomath.BigDec) osmomath.BigDec {
+func iterKCalculator(x0, w, yf oasismath.BigDec) func(oasismath.BigDec) oasismath.BigDec {
 	// compute coefficients first. Notice that the leading coefficient is -1, we will use this to compute faster.
 	// cubicCoeff := -1
 	quadraticCoeff := x0.MulInt64(3)
 	linearCoeff := quadraticCoeff.Mul(x0).AddMut(w).AddMut(yf.Mul(yf)).NegMut()
-	return func(xf osmomath.BigDec) osmomath.BigDec {
+	return func(xf oasismath.BigDec) oasismath.BigDec {
 		xOut := x0.Sub(xf)
 		// horners method
 		// ax^3 + bx^2 + cx = x(c + x(b + ax))
@@ -80,12 +80,12 @@ func iterKCalculator(x0, w, yf osmomath.BigDec) func(osmomath.BigDec) osmomath.B
 }
 
 var (
-	zero = osmomath.ZeroBigDec()
-	one  = osmomath.OneBigDec()
+	zero = oasismath.ZeroBigDec()
+	one  = oasismath.OneBigDec()
 )
 
-func deriveUpperLowerXFinalReserveBounds(xReserve, yReserve, wSumSquares, yFinal osmomath.BigDec) (
-	xFinalLowerbound, xFinalUpperbound osmomath.BigDec,
+func deriveUpperLowerXFinalReserveBounds(xReserve, yReserve, wSumSquares, yFinal oasismath.BigDec) (
+	xFinalLowerbound, xFinalUpperbound oasismath.BigDec,
 ) {
 	xFinalLowerbound, xFinalUpperbound = xReserve, xReserve
 
@@ -103,7 +103,7 @@ func deriveUpperLowerXFinalReserveBounds(xReserve, yReserve, wSumSquares, yFinal
 		xFinalUpperbound = xReserve.Quo(kRatio).Ceil()
 	} else if kRatio.GT(one) {
 		// need to find a lowerbound. We could use a cubic relation, but for now we just set it to 0.
-		xFinalLowerbound = osmomath.ZeroBigDec()
+		xFinalLowerbound = oasismath.ZeroBigDec()
 	}
 	// else
 	// k remains unchanged.
@@ -112,7 +112,7 @@ func deriveUpperLowerXFinalReserveBounds(xReserve, yReserve, wSumSquares, yFinal
 }
 
 // solveCFMMBinarySearch searches the correct dx using binary search over constant K.
-func solveCFMMBinarySearchMulti(xReserve, yReserve, wSumSquares, yIn osmomath.BigDec) osmomath.BigDec {
+func solveCFMMBinarySearchMulti(xReserve, yReserve, wSumSquares, yIn oasismath.BigDec) oasismath.BigDec {
 	if !xReserve.IsPositive() || !yReserve.IsPositive() || wSumSquares.IsNegative() {
 		panic("invalid input: reserves and input must be positive")
 	} else if yIn.Abs().GTE(yReserve) {
@@ -126,7 +126,7 @@ func solveCFMMBinarySearchMulti(xReserve, yReserve, wSumSquares, yIn osmomath.Bi
 	maxIterations := 256
 
 	// we use a geometric error tolerance that guarantees approximately 10^-12 precision on outputs
-	errTolerance := osmomath.ErrTolerance{AdditiveTolerance: osmomath.Dec{}, MultiplicativeTolerance: osmomath.NewDecWithPrec(1, 12)}
+	errTolerance := oasismath.ErrTolerance{AdditiveTolerance: oasismath.Dec{}, MultiplicativeTolerance: oasismath.NewDecWithPrec(1, 12)}
 
 	// if yIn is positive, we want to under-estimate the amount of xOut.
 	// This means, we want x_out to be rounded down, as x_out = x_init - x_final, for x_init > x_final.
@@ -136,10 +136,10 @@ func solveCFMMBinarySearchMulti(xReserve, yReserve, wSumSquares, yIn osmomath.Bi
 	// we want to over_estimate |x_out|, which means rounding x_out down as its a negative quantity.
 	// This means rounding x_final up, to give us a larger negative.
 	// Therefore we always round up.
-	roundingDirection := osmomath.RoundUp
+	roundingDirection := oasismath.RoundUp
 	errTolerance.RoundingDir = roundingDirection
 
-	xEst, err := osmomath.BinarySearchBigDec(iterKCalc, xLowEst, xHighEst, targetK, errTolerance, maxIterations)
+	xEst, err := oasismath.BinarySearchBigDec(iterKCalc, xLowEst, xHighEst, targetK, errTolerance, maxIterations)
 	if err != nil {
 		panic(err)
 	}
@@ -156,7 +156,7 @@ func solveCFMMBinarySearchMulti(xReserve, yReserve, wSumSquares, yIn osmomath.Bi
 	return xOut
 }
 
-func (p Pool) spotPrice(quoteDenom, baseDenom string) (spotPrice osmomath.Dec, err error) {
+func (p Pool) spotPrice(quoteDenom, baseDenom string) (spotPrice oasismath.Dec, err error) {
 	// Define f_{y -> x}(a) as the function that outputs the amount of tokens X you'd get by
 	// trading "a" units of Y against the pool, assuming 0 spread factor, at the current liquidity.
 	// The spot price of the pool is then lim a -> 0, f_{y -> x}(a) / a
@@ -170,28 +170,28 @@ func (p Pool) spotPrice(quoteDenom, baseDenom string) (spotPrice osmomath.Dec, e
 
 	// We arbitrarily choose a = 1, and anticipate that this is a small value at the scale of
 	// xReserve & yReserve.
-	a := osmomath.OneInt()
+	a := oasismath.OneInt()
 
-	res, err := p.calcOutAmtGivenIn(sdk.NewCoin(baseDenom, a), quoteDenom, osmomath.ZeroDec())
+	res, err := p.calcOutAmtGivenIn(sdk.NewCoin(baseDenom, a), quoteDenom, oasismath.ZeroDec())
 	// fmt.Println("spot price res", res)
 	return res, err
 }
 
-func oneMinus(spreadFactor osmomath.Dec) osmomath.BigDec {
-	return osmomath.BigDecFromDecMut(osmomath.OneDec().SubMut(spreadFactor))
+func oneMinus(spreadFactor oasismath.Dec) oasismath.BigDec {
+	return oasismath.BigDecFromDecMut(oasismath.OneDec().SubMut(spreadFactor))
 }
 
-// calcOutAmtGivenIn calculate amount of specified denom to output from a pool in osmomath.Dec given the input `tokenIn`
-func (p Pool) calcOutAmtGivenIn(tokenIn sdk.Coin, tokenOutDenom string, spreadFactor osmomath.Dec) (osmomath.Dec, error) {
+// calcOutAmtGivenIn calculate amount of specified denom to output from a pool in oasismath.Dec given the input `tokenIn`
+func (p Pool) calcOutAmtGivenIn(tokenIn sdk.Coin, tokenOutDenom string, spreadFactor oasismath.Dec) (oasismath.Dec, error) {
 	// round liquidity down, and round token in down
-	reserves, err := p.scaledSortedPoolReserves(tokenIn.Denom, tokenOutDenom, osmomath.RoundDown)
+	reserves, err := p.scaledSortedPoolReserves(tokenIn.Denom, tokenOutDenom, oasismath.RoundDown)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 	tokenInSupply, tokenOutSupply, remReserves := reserves[0], reserves[1], reserves[2:]
-	tokenInDec, err := p.scaleCoin(tokenIn, osmomath.RoundDown)
+	tokenInDec, err := p.scaleCoin(tokenIn, oasismath.RoundDown)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	// amm input = tokenIn * (1 - spread factor)
@@ -205,16 +205,16 @@ func (p Pool) calcOutAmtGivenIn(tokenIn sdk.Coin, tokenOutDenom string, spreadFa
 }
 
 // calcInAmtGivenOut calculates exact input amount given the desired output and return as a decimal
-func (p *Pool) calcInAmtGivenOut(tokenOut sdk.Coin, tokenInDenom string, spreadFactor osmomath.Dec) (osmomath.Dec, error) {
+func (p *Pool) calcInAmtGivenOut(tokenOut sdk.Coin, tokenInDenom string, spreadFactor oasismath.Dec) (oasismath.Dec, error) {
 	// round liquidity down, and round token out up
-	reserves, err := p.scaledSortedPoolReserves(tokenInDenom, tokenOut.Denom, osmomath.RoundDown)
+	reserves, err := p.scaledSortedPoolReserves(tokenInDenom, tokenOut.Denom, oasismath.RoundDown)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 	tokenInSupply, tokenOutSupply, remReserves := reserves[0], reserves[1], reserves[2:]
-	tokenOutAmount, err := p.scaleCoin(tokenOut, osmomath.RoundUp)
+	tokenOutAmount, err := p.scaleCoin(tokenOut, oasismath.RoundUp)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	// We are solving for the amount of token in, cfmm(x,y) = cfmm(x + x_in, y - y_out)
@@ -231,8 +231,8 @@ func (p *Pool) calcInAmtGivenOut(tokenOut sdk.Coin, tokenInDenom string, spreadF
 
 // calcSingleAssetJoinShares calculates the number of LP shares that
 // should be granted given the passed in single-token input (non-mutative)
-func (p *Pool) calcSingleAssetJoinShares(tokenIn sdk.Coin, spreadFactor osmomath.Dec) (osmomath.Int, error) {
-	poolWithAddedLiquidityAndShares := func(newLiquidity sdk.Coin, newShares osmomath.Int) types.CFMMPoolI {
+func (p *Pool) calcSingleAssetJoinShares(tokenIn sdk.Coin, spreadFactor oasismath.Dec) (oasismath.Int, error) {
+	poolWithAddedLiquidityAndShares := func(newLiquidity sdk.Coin, newShares oasismath.Int) types.CFMMPoolI {
 		paCopy := p.Copy()
 		paCopy.updatePoolForJoin(sdk.NewCoins(newLiquidity), newShares)
 		return &paCopy
@@ -245,9 +245,9 @@ func (p *Pool) calcSingleAssetJoinShares(tokenIn sdk.Coin, spreadFactor osmomath
 	// 4) Multiplying token in by one minus spread factor.
 	spreadFactorApplicableRatio, err := p.singleAssetJoinSpreadFactorRatio(tokenIn.Denom)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
-	oneMinusSpreadFactor := osmomath.OneDec().Sub(spreadFactor.Mul(spreadFactorApplicableRatio))
+	oneMinusSpreadFactor := oasismath.OneDec().Sub(spreadFactor.Mul(spreadFactorApplicableRatio))
 	tokenInAmtAfterFee := tokenIn.Amount.ToLegacyDec().Mul(oneMinusSpreadFactor).TruncateInt()
 
 	return cfmm_common.BinarySearchSingleAssetJoin(p, sdk.NewCoin(tokenIn.Denom, tokenInAmtAfterFee), poolWithAddedLiquidityAndShares)
@@ -259,51 +259,51 @@ func (p *Pool) calcSingleAssetJoinShares(tokenIn sdk.Coin, spreadFactor osmomath
 // and we input asset A, this function will return 20%.
 // Note that this will over-estimate spread factor for single asset joins slightly,
 // as in the swapping process into the pool, the A to B ratio would decrease the relative supply of B.
-func (p *Pool) singleAssetJoinSpreadFactorRatio(tokenInDenom string) (osmomath.Dec, error) {
+func (p *Pool) singleAssetJoinSpreadFactorRatio(tokenInDenom string) (oasismath.Dec, error) {
 	// get a second denom in pool
 	tokenOut := p.PoolLiquidity[0]
 	if tokenOut.Denom == tokenInDenom {
 		tokenOut = p.PoolLiquidity[1]
 	}
 	// We round bankers scaled liquidity, since we care about the ratio of liquidity.
-	scaledLiquidity, err := p.scaledSortedPoolReserves(tokenInDenom, tokenOut.Denom, osmomath.RoundDown)
+	scaledLiquidity, err := p.scaledSortedPoolReserves(tokenInDenom, tokenOut.Denom, oasismath.RoundDown)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
-	totalLiquidityDenominator := osmomath.ZeroBigDec()
+	totalLiquidityDenominator := oasismath.ZeroBigDec()
 	for _, amount := range scaledLiquidity {
 		totalLiquidityDenominator = totalLiquidityDenominator.Add(amount)
 	}
 	ratioOfInputAssetLiquidityToTotalLiquidity := scaledLiquidity[0].Quo(totalLiquidityDenominator)
 	// Dec() rounds down (as it truncates), therefore 1 - term is rounded up, as desired.
-	nonInternalAssetRatio := osmomath.OneDec().Sub(ratioOfInputAssetLiquidityToTotalLiquidity.Dec())
+	nonInternalAssetRatio := oasismath.OneDec().Sub(ratioOfInputAssetLiquidityToTotalLiquidity.Dec())
 	return nonInternalAssetRatio, nil
 }
 
 // Route a pool join attempt to either a single-asset join or all-asset join (mutates pool state)
 // Eventually, we intend to switch this to a COW wrapped pa for better performance
-func (p *Pool) joinPoolSharesInternal(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor osmomath.Dec) (numShares osmomath.Int, tokensJoined sdk.Coins, err error) {
+func (p *Pool) joinPoolSharesInternal(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor oasismath.Dec) (numShares oasismath.Int, tokensJoined sdk.Coins, err error) {
 	if !tokensIn.DenomsSubsetOf(p.GetTotalPoolLiquidity(ctx)) {
-		return osmomath.ZeroInt(), sdk.NewCoins(), errors.New("attempted joining pool with assets that do not exist in pool")
+		return oasismath.ZeroInt(), sdk.NewCoins(), errors.New("attempted joining pool with assets that do not exist in pool")
 	}
 
-	if len(tokensIn) == 1 && tokensIn[0].Amount.GT(osmomath.OneInt()) {
+	if len(tokensIn) == 1 && tokensIn[0].Amount.GT(oasismath.OneInt()) {
 		numShares, err = p.calcSingleAssetJoinShares(tokensIn[0], spreadFactor)
 		if err != nil {
-			return osmomath.ZeroInt(), sdk.NewCoins(), err
+			return oasismath.ZeroInt(), sdk.NewCoins(), err
 		}
 
 		tokensJoined = tokensIn
 	} else if len(tokensIn) != p.NumAssets() {
-		return osmomath.ZeroInt(), sdk.NewCoins(), errors.New(
+		return oasismath.ZeroInt(), sdk.NewCoins(), errors.New(
 			"stableswap pool only supports LP'ing with one asset, or all assets in pool")
 	} else {
 		// Add all exact coins we can (no swap). ctx arg doesn't matter for Stableswap
 		var remCoins sdk.Coins
 		numShares, remCoins, err = cfmm_common.MaximalExactRatioJoin(p, sdk.Context{}, tokensIn)
 		if err != nil {
-			return osmomath.ZeroInt(), sdk.NewCoins(), err
+			return oasismath.ZeroInt(), sdk.NewCoins(), err
 		}
 
 		tokensJoined = tokensIn.Sub(remCoins...)
@@ -312,7 +312,7 @@ func (p *Pool) joinPoolSharesInternal(ctx sdk.Context, tokensIn sdk.Coins, sprea
 	p.updatePoolForJoin(tokensJoined, numShares)
 
 	if err = validatePoolLiquidity(p.PoolLiquidity, p.ScalingFactors); err != nil {
-		return osmomath.ZeroInt(), sdk.NewCoins(), err
+		return oasismath.ZeroInt(), sdk.NewCoins(), err
 	}
 
 	return numShares, tokensJoined, nil

@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	types "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
@@ -35,9 +35,9 @@ type liquidityChangeEvent struct {
 	lowerTick      int64
 	upperTick      int64
 	joinTime       time.Time
-	liquidityDelta osmomath.Dec
-	actualAmount0  osmomath.Int
-	actualAmount1  osmomath.Int
+	liquidityDelta oasismath.Dec
+	actualAmount0  oasismath.Int
+	actualAmount1  oasismath.Int
 }
 
 // emit emits an event for a liquidity change when creating or withdrawing a position based its field.

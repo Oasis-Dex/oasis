@@ -1,6 +1,6 @@
 package bindings
 
-import "github.com/osmosis-labs/osmosis/osmomath"
+import "github.com/osmosis-labs/osmosis/oasismath"
 
 type OsmosisMsg struct {
 	/// Contracts can create denoms, namespaced under the contract's address.
@@ -36,13 +36,13 @@ type ChangeAdmin struct {
 
 type MintTokens struct {
 	Denom         string       `json:"denom"`
-	Amount        osmomath.Int `json:"amount"`
+	Amount        oasismath.Int `json:"amount"`
 	MintToAddress string       `json:"mint_to_address"`
 }
 
 type BurnTokens struct {
 	Denom  string       `json:"denom"`
-	Amount osmomath.Int `json:"amount"`
+	Amount oasismath.Int `json:"amount"`
 	// BurnFromAddress must be set to "" for now.
 	BurnFromAddress string `json:"burn_from_address"`
 }

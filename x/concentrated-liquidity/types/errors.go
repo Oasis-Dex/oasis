@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 var (
@@ -51,8 +51,8 @@ func (e NotPositiveRequireAmountError) Error() string {
 }
 
 type QualifyingLiquidityOrTimeElapsedNotPositiveError struct {
-	QualifyingLiquidity osmomath.Dec
-	TimeElapsed         osmomath.Dec
+	QualifyingLiquidity oasismath.Dec
+	TimeElapsed         oasismath.Dec
 }
 
 func (e QualifyingLiquidityOrTimeElapsedNotPositiveError) Error() string {
@@ -60,7 +60,7 @@ func (e QualifyingLiquidityOrTimeElapsedNotPositiveError) Error() string {
 }
 
 type TimeElapsedNotPositiveError struct {
-	TimeElapsed osmomath.Dec
+	TimeElapsed oasismath.Dec
 }
 
 func (e TimeElapsedNotPositiveError) Error() string {
@@ -118,8 +118,8 @@ func (e InvalidTickError) Error() string {
 }
 
 type InsufficientLiquidityError struct {
-	Actual    osmomath.Dec
-	Available osmomath.Dec
+	Actual    oasismath.Dec
+	Available oasismath.Dec
 }
 
 func (e InsufficientLiquidityError) Error() string {
@@ -127,8 +127,8 @@ func (e InsufficientLiquidityError) Error() string {
 }
 
 type InsufficientLiquidityCreatedError struct {
-	Actual      osmomath.Int
-	Minimum     osmomath.Int
+	Actual      oasismath.Int
+	Minimum     oasismath.Int
 	IsTokenZero bool
 }
 
@@ -141,7 +141,7 @@ func (e InsufficientLiquidityCreatedError) Error() string {
 }
 
 type NegativeLiquidityError struct {
-	Liquidity osmomath.Dec
+	Liquidity oasismath.Dec
 }
 
 func (e NegativeLiquidityError) Error() string {
@@ -158,8 +158,8 @@ func (e DenomDuplicatedError) Error() string {
 }
 
 type AmountLessThanMinError struct {
-	TokenAmount osmomath.Int
-	TokenMin    osmomath.Int
+	TokenAmount oasismath.Int
+	TokenMin    oasismath.Int
 }
 
 func (e AmountLessThanMinError) Error() string {
@@ -167,8 +167,8 @@ func (e AmountLessThanMinError) Error() string {
 }
 
 type AmountGreaterThanMaxError struct {
-	TokenAmount osmomath.Int
-	TokenMax    osmomath.Int
+	TokenAmount oasismath.Int
+	TokenMax    oasismath.Int
 }
 
 func (e AmountGreaterThanMaxError) Error() string {
@@ -192,9 +192,9 @@ func (e TokenOutDenomNotInPoolError) Error() string {
 }
 
 type SqrtPriceValidationError struct {
-	SqrtPriceLimit osmomath.BigDec
-	LowerBound     osmomath.BigDec
-	UpperBound     osmomath.BigDec
+	SqrtPriceLimit oasismath.BigDec
+	LowerBound     oasismath.BigDec
+	UpperBound     oasismath.BigDec
 }
 
 func (e SqrtPriceValidationError) Error() string {
@@ -222,8 +222,8 @@ func (e TickSpacingBoundaryError) Error() string {
 }
 
 type InitialLiquidityZeroError struct {
-	Amount0 osmomath.Int
-	Amount1 osmomath.Int
+	Amount0 oasismath.Int
+	Amount1 oasismath.Int
 }
 
 func (e InitialLiquidityZeroError) Error() string {
@@ -265,9 +265,9 @@ func (e TickNotFoundError) Error() string {
 }
 
 type PriceBoundError struct {
-	ProvidedPrice osmomath.BigDec
-	MinSpotPrice  osmomath.BigDec
-	MaxSpotPrice  osmomath.Dec
+	ProvidedPrice oasismath.BigDec
+	MinSpotPrice  oasismath.BigDec
+	MaxSpotPrice  oasismath.Dec
 }
 
 func (e PriceBoundError) Error() string {
@@ -275,7 +275,7 @@ func (e PriceBoundError) Error() string {
 }
 
 type SpotPriceNegativeError struct {
-	ProvidedPrice osmomath.Dec
+	ProvidedPrice oasismath.Dec
 }
 
 func (e SpotPriceNegativeError) Error() string {
@@ -283,7 +283,7 @@ func (e SpotPriceNegativeError) Error() string {
 }
 
 type SqrtPriceNegativeError struct {
-	ProvidedSqrtPrice osmomath.BigDec
+	ProvidedSqrtPrice oasismath.BigDec
 }
 
 func (e SqrtPriceNegativeError) Error() string {
@@ -291,7 +291,7 @@ func (e SqrtPriceNegativeError) Error() string {
 }
 
 type InvalidSpreadFactorError struct {
-	ActualSpreadFactor osmomath.Dec
+	ActualSpreadFactor oasismath.Dec
 }
 
 func (e InvalidSpreadFactorError) Error() string {
@@ -332,7 +332,7 @@ func (e StartTimeTooEarlyError) Error() string {
 type IncentiveInsufficientBalanceError struct {
 	PoolId          uint64
 	IncentiveDenom  string
-	IncentiveAmount osmomath.Int
+	IncentiveAmount oasismath.Int
 }
 
 func (e IncentiveInsufficientBalanceError) Error() string {
@@ -380,7 +380,7 @@ func (e InvalidIncentiveCoinError) Error() string {
 
 type NonPositiveEmissionRateError struct {
 	PoolId       uint64
-	EmissionRate osmomath.Dec
+	EmissionRate oasismath.Dec
 }
 
 func (e NonPositiveEmissionRateError) Error() string {
@@ -407,8 +407,8 @@ func (e InvalidUptimeIndexError) Error() string {
 }
 
 type QueryRangeUnsupportedError struct {
-	RequestedRange osmomath.Int
-	MaxRange       osmomath.Int
+	RequestedRange oasismath.Int
+	MaxRange       oasismath.Int
 }
 
 func (e QueryRangeUnsupportedError) Error() string {
@@ -494,7 +494,7 @@ func (e InsufficientUserBalanceError) Error() string {
 func (e *InsufficientUserBalanceError) Unwrap() error { return e.Err }
 
 type InvalidAmountCalculatedError struct {
-	Amount osmomath.Int
+	Amount oasismath.Int
 }
 
 func (e InvalidAmountCalculatedError) Error() string {
@@ -609,7 +609,7 @@ func (e PositionsNotInSameTickRangeError) Error() string {
 }
 
 type InvalidDiscountRateError struct {
-	DiscountRate osmomath.Dec
+	DiscountRate oasismath.Dec
 }
 
 func (e InvalidDiscountRateError) Error() string {
@@ -668,8 +668,8 @@ func (e AddToLastPositionInPoolError) Error() string {
 
 type NegativeAmountAddedError struct {
 	PositionId   uint64
-	Asset0Amount osmomath.Int
-	Asset1Amount osmomath.Int
+	Asset0Amount oasismath.Int
+	Asset1Amount oasismath.Int
 }
 
 func (e NegativeAmountAddedError) Error() string {
@@ -694,8 +694,8 @@ func (e UnauthorizedQuoteDenomError) Error() string {
 }
 
 type UnauthorizedSpreadFactorError struct {
-	ProvidedSpreadFactor    osmomath.Dec
-	AuthorizedSpreadFactors []osmomath.Dec
+	ProvidedSpreadFactor    oasismath.Dec
+	AuthorizedSpreadFactors []oasismath.Dec
 }
 
 func (e UnauthorizedSpreadFactorError) Error() string {
@@ -712,7 +712,7 @@ func (e UnauthorizedTickSpacingError) Error() string {
 }
 
 type NonPositiveLiquidityForNewPositionError struct {
-	LiquidityDelta osmomath.Dec
+	LiquidityDelta oasismath.Dec
 	PositionId     uint64
 }
 
@@ -722,8 +722,8 @@ func (e NonPositiveLiquidityForNewPositionError) Error() string {
 
 type LiquidityWithdrawalError struct {
 	PositionID       uint64
-	RequestedAmount  osmomath.Dec
-	CurrentLiquidity osmomath.Dec
+	RequestedAmount  oasismath.Dec
+	CurrentLiquidity oasismath.Dec
 }
 
 func (e LiquidityWithdrawalError) Error() string {
@@ -780,7 +780,7 @@ func (e PositionNotFullRangeError) Error() string {
 }
 
 type Amount0IsNegativeError struct {
-	Amount0 osmomath.Int
+	Amount0 oasismath.Int
 }
 
 func (e Amount0IsNegativeError) Error() string {
@@ -788,7 +788,7 @@ func (e Amount0IsNegativeError) Error() string {
 }
 
 type Amount1IsNegativeError struct {
-	Amount1 osmomath.Int
+	Amount1 oasismath.Int
 }
 
 func (e Amount1IsNegativeError) Error() string {
@@ -829,7 +829,7 @@ func (e RanOutOfTicksForPoolError) Error() string {
 }
 
 type SqrtRootCalculationError struct {
-	SqrtPriceLimit osmomath.BigDec
+	SqrtPriceLimit oasismath.BigDec
 }
 
 func (e SqrtRootCalculationError) Error() string {
@@ -854,9 +854,9 @@ func (e SwapNoProgressError) Error() string {
 }
 
 type SwapNoProgressWithConsumptionError struct {
-	ComputedSqrtPrice osmomath.BigDec
-	AmountIn          osmomath.Dec
-	AmountOut         osmomath.Dec
+	ComputedSqrtPrice oasismath.BigDec
+	AmountIn          oasismath.Dec
+	AmountOut         oasismath.Dec
 }
 
 func (e SwapNoProgressWithConsumptionError) Error() string {
@@ -872,7 +872,7 @@ func (e SqrtPriceToTickError) Error() string {
 }
 
 type OverChargeSwapOutGivenInError struct {
-	AmountSpecifiedRemaining osmomath.Dec
+	AmountSpecifiedRemaining oasismath.Dec
 }
 
 func (e OverChargeSwapOutGivenInError) Error() string {
@@ -881,8 +881,8 @@ func (e OverChargeSwapOutGivenInError) Error() string {
 
 type ComputedSqrtPriceInequalityError struct {
 	IsZeroForOne                 bool
-	NextInitializedTickSqrtPrice osmomath.BigDec
-	ComputedSqrtPrice            osmomath.BigDec
+	NextInitializedTickSqrtPrice oasismath.BigDec
+	ComputedSqrtPrice            oasismath.BigDec
 }
 
 func (e ComputedSqrtPriceInequalityError) Error() string {

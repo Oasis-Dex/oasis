@@ -5,14 +5,14 @@ import (
 
 	distributiontypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
 
 var (
 	usdcDenom = "usdc"
-	arbProfit = osmomath.NewInt(1000)
+	arbProfit = oasismath.NewInt(1000)
 )
 
 func (suite *KeeperTestSuite) TestDistributeProfit() {
@@ -45,9 +45,9 @@ func (suite *KeeperTestSuite) TestDistributeProfit() {
 			},
 			denom:             types.OsmosisDenomination,
 			expectedErr:       false,
-			expectedDevProfit: sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(200)),
-			expectedBurnBal:   sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(800)),
-			expectedCommBal:   sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(0)),
+			expectedDevProfit: sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(200)),
+			expectedBurnBal:   sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(800)),
+			expectedCommBal:   sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(0)),
 		},
 		{
 			description: "Send with set developer account in second phase",
@@ -60,9 +60,9 @@ func (suite *KeeperTestSuite) TestDistributeProfit() {
 			},
 			denom:             types.OsmosisDenomination,
 			expectedErr:       false,
-			expectedDevProfit: sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(100)),
-			expectedBurnBal:   sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(900)),
-			expectedCommBal:   sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(0)),
+			expectedDevProfit: sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(100)),
+			expectedBurnBal:   sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(900)),
+			expectedCommBal:   sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(0)),
 		},
 		{
 			description: "Send with set developer account in third (final) phase",
@@ -75,9 +75,9 @@ func (suite *KeeperTestSuite) TestDistributeProfit() {
 			},
 			denom:             types.OsmosisDenomination,
 			expectedErr:       false,
-			expectedDevProfit: sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(50)),
-			expectedBurnBal:   sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(950)),
-			expectedCommBal:   sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(0)),
+			expectedDevProfit: sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(50)),
+			expectedBurnBal:   sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(950)),
+			expectedCommBal:   sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(0)),
 		},
 		{
 			description: "Send with set developer account in first phase with non-osmo profit",
@@ -90,9 +90,9 @@ func (suite *KeeperTestSuite) TestDistributeProfit() {
 			},
 			denom:             usdcDenom,
 			expectedErr:       false,
-			expectedDevProfit: sdk.NewCoin(usdcDenom, osmomath.NewInt(200)),
-			expectedBurnBal:   sdk.NewCoin(usdcDenom, osmomath.NewInt(0)),
-			expectedCommBal:   sdk.NewCoin(usdcDenom, osmomath.NewInt(800)),
+			expectedDevProfit: sdk.NewCoin(usdcDenom, oasismath.NewInt(200)),
+			expectedBurnBal:   sdk.NewCoin(usdcDenom, oasismath.NewInt(0)),
+			expectedCommBal:   sdk.NewCoin(usdcDenom, oasismath.NewInt(800)),
 		},
 		{
 			description: "Send with set developer account in second phase with non-osmo profit",
@@ -105,9 +105,9 @@ func (suite *KeeperTestSuite) TestDistributeProfit() {
 			},
 			denom:             usdcDenom,
 			expectedErr:       false,
-			expectedDevProfit: sdk.NewCoin(usdcDenom, osmomath.NewInt(100)),
-			expectedBurnBal:   sdk.NewCoin(usdcDenom, osmomath.NewInt(0)),
-			expectedCommBal:   sdk.NewCoin(usdcDenom, osmomath.NewInt(900)),
+			expectedDevProfit: sdk.NewCoin(usdcDenom, oasismath.NewInt(100)),
+			expectedBurnBal:   sdk.NewCoin(usdcDenom, oasismath.NewInt(0)),
+			expectedCommBal:   sdk.NewCoin(usdcDenom, oasismath.NewInt(900)),
 		},
 		{
 			description: "Send with set developer account in third (final) phase with non-osmo profit",
@@ -120,9 +120,9 @@ func (suite *KeeperTestSuite) TestDistributeProfit() {
 			},
 			denom:             usdcDenom,
 			expectedErr:       false,
-			expectedDevProfit: sdk.NewCoin(usdcDenom, osmomath.NewInt(50)),
-			expectedBurnBal:   sdk.NewCoin(usdcDenom, osmomath.NewInt(0)),
-			expectedCommBal:   sdk.NewCoin(usdcDenom, osmomath.NewInt(950)),
+			expectedDevProfit: sdk.NewCoin(usdcDenom, oasismath.NewInt(50)),
+			expectedBurnBal:   sdk.NewCoin(usdcDenom, oasismath.NewInt(0)),
+			expectedCommBal:   sdk.NewCoin(usdcDenom, oasismath.NewInt(950)),
 		},
 	}
 
@@ -162,7 +162,7 @@ func (suite *KeeperTestSuite) TestDistributeProfit() {
 }
 
 // pseudoExecuteTrade is a helper function to execute a trade given denom of profit, profit, and days since genesis
-func (suite *KeeperTestSuite) pseudoExecuteTrade(denom string, profit osmomath.Int, daysSinceGenesis uint64) error {
+func (suite *KeeperTestSuite) pseudoExecuteTrade(denom string, profit oasismath.Int, daysSinceGenesis uint64) error {
 	// Initialize the number of days since genesis
 	suite.App.ProtoRevKeeper.SetDaysSinceModuleGenesis(suite.Ctx, daysSinceGenesis)
 	// Mint the profit to the module account (which will be sent to the developer account later)

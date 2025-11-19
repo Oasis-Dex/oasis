@@ -13,7 +13,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	osmoapp "github.com/dubious-tom/oasis/v31/app"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 
@@ -54,14 +54,14 @@ var (
 
 	gaugeOneRecord = types.InternalGaugeRecord{
 		GaugeId:          1,
-		CurrentWeight:    osmomath.NewInt(100),
-		CumulativeWeight: osmomath.NewInt(200),
+		CurrentWeight:    oasismath.NewInt(100),
+		CumulativeWeight: oasismath.NewInt(200),
 	}
 
 	gaugeTwoRecord = types.InternalGaugeRecord{
 		GaugeId:          2,
-		CurrentWeight:    osmomath.NewInt(100),
-		CumulativeWeight: osmomath.NewInt(200),
+		CurrentWeight:    oasismath.NewInt(100),
+		CumulativeWeight: oasismath.NewInt(200),
 	}
 
 	expectedGroups = []types.Group{
@@ -116,7 +116,7 @@ func TestIncentivesExportGenesis(t *testing.T) {
 		Denom0:       "uion",
 		Denom1:       appparams.BaseCoinUnit,
 		TickSpacing:  100,
-		SpreadFactor: osmomath.MustNewDecFromStr("0.0005"),
+		SpreadFactor: oasismath.MustNewDecFromStr("0.0005"),
 	}
 	_, err = app.PoolManagerKeeper.CreatePool(ctx, msgCreatePool)
 	require.NoError(t, err)

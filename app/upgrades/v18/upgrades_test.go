@@ -15,7 +15,7 @@ import (
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v17 "github.com/dubious-tom/oasis/v31/app/upgrades/v17"
 
@@ -75,7 +75,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	s.Require().NoError(err)
 
 	// LP Fails before the upgrade
-	lpTokens := sdk.NewCoins(sdk.NewCoin(pool.GetToken0(), osmomath.NewInt(1_000_000)), sdk.NewCoin(pool.GetToken1(), osmomath.NewInt(1_000_000)))
+	lpTokens := sdk.NewCoins(sdk.NewCoin(pool.GetToken0(), oasismath.NewInt(1_000_000)), sdk.NewCoin(pool.GetToken1(), oasismath.NewInt(1_000_000)))
 	s.FundAcc(s.TestAccs[0], lpTokens)
 	// require a panic
 	s.Require().Panics(func() {
@@ -97,7 +97,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 		Denom:         "gamm/pool/3",
 		Duration:      time.Hour * 24 * 14,
 	})
-	valueAfterClear.Equal(osmomath.NewInt(shareStaysLocked))
+	valueAfterClear.Equal(oasismath.NewInt(shareStaysLocked))
 
 	s.ensurePostUpgradeDistributionWorks()
 
@@ -114,9 +114,9 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	s.Require().NoError(err)
 
 	// Swap
-	toSwap := sdk.NewCoin(pool.GetToken0(), osmomath.NewInt(100))
+	toSwap := sdk.NewCoin(pool.GetToken0(), oasismath.NewInt(100))
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(toSwap))
-	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], updatedCLPool, toSwap, pool.GetToken1(), osmomath.NewInt(1), osmomath.ZeroDec())
+	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], updatedCLPool, toSwap, pool.GetToken1(), oasismath.NewInt(1), oasismath.ZeroDec())
 	s.Require().NoError(err)
 }
 
@@ -147,13 +147,13 @@ func (s *UpgradeTestSuite) setupPoolsToMainnetState() {
 		// If LinkedClassicPool is specified, but it's smaller than the current pool ID,
 		// create dummy pools to fill the gap.
 		for lastPoolID+1 < poolID {
-			poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, osmomath.NewInt(100000000000)), sdk.NewCoin(assetPair.QuoteAsset, osmomath.NewInt(100000000000)))
+			poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, oasismath.NewInt(100000000000)), sdk.NewCoin(assetPair.QuoteAsset, oasismath.NewInt(100000000000)))
 			s.PrepareBalancerPoolWithCoins(poolCoins...)
 			lastPoolID++
 		}
 
 		// Now create the pool with the correct pool ID.
-		poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, osmomath.NewInt(100000000000)), sdk.NewCoin(assetPair.QuoteAsset, osmomath.NewInt(100000000000)))
+		poolCoins := sdk.NewCoins(sdk.NewCoin(assetPair.BaseAsset, oasismath.NewInt(100000000000)), sdk.NewCoin(assetPair.QuoteAsset, oasismath.NewInt(100000000000)))
 		s.PrepareBalancerPoolWithCoins(poolCoins...)
 
 		// Enable the GAMM pool for superfluid if the record says so.
@@ -182,13 +182,13 @@ func (s *UpgradeTestSuite) setupCorruptedState() {
 	addr, err := sdk.AccAddressFromBech32("osmo1urn0pnx8fl5kt89r5nzqd8htruq7skadc2xdk3")
 	s.Require().NoError(err)
 	keepers := &s.App.AppKeepers
-	err = keepers.BankKeeper.MintCoins(s.Ctx, protorevtypes.ModuleName, sdk.NewCoins(sdk.NewCoin(v17.OSMO, osmomath.NewInt(50000000000))))
+	err = keepers.BankKeeper.MintCoins(s.Ctx, protorevtypes.ModuleName, sdk.NewCoins(sdk.NewCoin(v17.OSMO, oasismath.NewInt(50000000000))))
 	s.Require().NoError(err)
-	err = keepers.BankKeeper.SendCoinsFromModuleToAccount(s.Ctx, protorevtypes.ModuleName, addr, sdk.NewCoins(sdk.NewCoin(v17.OSMO, osmomath.NewInt(50000000000))))
+	err = keepers.BankKeeper.SendCoinsFromModuleToAccount(s.Ctx, protorevtypes.ModuleName, addr, sdk.NewCoins(sdk.NewCoin(v17.OSMO, oasismath.NewInt(50000000000))))
 	s.Require().NoError(err)
 	aktGAMMPool, err := keepers.GAMMKeeper.GetPool(s.Ctx, 3)
 	s.Require().NoError(err)
-	sharesOut, err := keepers.GAMMKeeper.JoinSwapExactAmountIn(s.Ctx, addr, aktGAMMPool.GetId(), sdk.NewCoins(sdk.NewCoin(v17.OSMO, osmomath.NewInt(50000000000))), osmomath.ZeroInt())
+	sharesOut, err := keepers.GAMMKeeper.JoinSwapExactAmountIn(s.Ctx, addr, aktGAMMPool.GetId(), sdk.NewCoins(sdk.NewCoin(v17.OSMO, oasismath.NewInt(50000000000))), oasismath.ZeroInt())
 	s.Require().NoError(err)
 	aktSharesDenom := fmt.Sprintf("gamm/pool/%d", aktGAMMPool.GetId())
 	shareCoins := sdk.NewCoins(sdk.NewCoin(aktSharesDenom, sharesOut))
@@ -197,7 +197,7 @@ func (s *UpgradeTestSuite) setupCorruptedState() {
 
 	// also create a lock with the shares that would stay locked during the upgrade.
 	// doing this would help us assert if the accumulator has been reset to the correct value.
-	shareCoinsStaysLocked := sdk.NewCoins(sdk.NewCoin(aktSharesDenom, osmomath.NewInt(shareStaysLocked)))
+	shareCoinsStaysLocked := sdk.NewCoins(sdk.NewCoin(aktSharesDenom, oasismath.NewInt(shareStaysLocked)))
 	s.FundAcc(addr, shareCoinsStaysLocked)
 	_, err = keepers.LockupKeeper.CreateLock(s.Ctx, addr, shareCoinsStaysLocked, time.Hour*24*14)
 	s.Require().NoError(err)
@@ -257,7 +257,7 @@ func (s *UpgradeTestSuite) ensurePreUpgradeDistributionPanics() {
 	s.App.GAMMKeeper.SetMigrationRecords(s.Ctx, migrationInfo)
 
 	// add new coins to the CL pool gauge so that it would be distributed after epoch ends then trigger panic
-	coinsToAdd := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000)))
+	coinsToAdd := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000)))
 	gagueId, err := s.App.PoolIncentivesKeeper.GetPoolGaugeId(s.Ctx, clPool.GetId(), epochInfo.Duration)
 	s.Require().NoError(err)
 	gauge, err := s.App.IncentivesKeeper.GetGaugeByID(s.Ctx, gagueId)

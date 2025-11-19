@@ -3,7 +3,7 @@ package types
 import (
 	fmt "fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
@@ -32,8 +32,8 @@ func (e NoPoolVolumeError) Error() string {
 
 type CumulativeVolumeDecreasedError struct {
 	PoolId         uint64
-	PreviousVolume osmomath.Int
-	NewVolume      osmomath.Int
+	PreviousVolume oasismath.Int
+	NewVolume      oasismath.Int
 }
 
 func (e CumulativeVolumeDecreasedError) Error() string {

@@ -10,7 +10,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 const (
@@ -42,20 +42,20 @@ func RandStringOfLength(r *rand.Rand, n int) string {
 	return *(*string)(unsafe.Pointer(&b))
 }
 
-// RandPositiveInt get a rand positive osmomath.Int
-func RandPositiveInt(r *rand.Rand, max osmomath.Int) (osmomath.Int, error) {
-	if !max.GTE(osmomath.OneInt()) {
-		return osmomath.Int{}, errors.New("max too small")
+// RandPositiveInt get a rand positive oasismath.Int
+func RandPositiveInt(r *rand.Rand, max oasismath.Int) (oasismath.Int, error) {
+	if !max.GTE(oasismath.OneInt()) {
+		return oasismath.Int{}, errors.New("max too small")
 	}
 
-	max = max.Sub(osmomath.OneInt())
+	max = max.Sub(oasismath.OneInt())
 
-	return osmomath.NewIntFromBigInt(new(big.Int).Rand(r, max.BigInt())).Add(osmomath.OneInt()), nil
+	return oasismath.NewIntFromBigInt(new(big.Int).Rand(r, max.BigInt())).Add(oasismath.OneInt()), nil
 }
 
 // RandomAmount generates a random amount
 // Note: The range of RandomAmount includes max, and is, in fact, biased to return max as well as 0.
-func RandomAmount(r *rand.Rand, max osmomath.Int) osmomath.Int {
+func RandomAmount(r *rand.Rand, max oasismath.Int) oasismath.Int {
 	randInt := big.NewInt(0)
 
 	switch r.Intn(10) {
@@ -67,12 +67,12 @@ func RandomAmount(r *rand.Rand, max osmomath.Int) osmomath.Int {
 		randInt = big.NewInt(0).Rand(r, max.BigInt()) // up to max - 1
 	}
 
-	return osmomath.NewIntFromBigInt(randInt)
+	return oasismath.NewIntFromBigInt(randInt)
 }
 
 // RandomDecAmount generates a random decimal amount
 // Note: The range of RandomDecAmount includes max, and is, in fact, biased to return max as well as 0.
-func RandomDecAmount(r *rand.Rand, max osmomath.Dec) osmomath.Dec {
+func RandomDecAmount(r *rand.Rand, max oasismath.Dec) oasismath.Dec {
 	randInt := big.NewInt(0)
 
 	switch r.Intn(10) {
@@ -84,7 +84,7 @@ func RandomDecAmount(r *rand.Rand, max osmomath.Dec) osmomath.Dec {
 		randInt = big.NewInt(0).Rand(r, max.BigInt())
 	}
 
-	return osmomath.NewDecFromBigIntWithPrec(randInt, osmomath.DecPrecision)
+	return oasismath.NewDecFromBigIntWithPrec(randInt, oasismath.DecPrecision)
 }
 
 // RandTimestamp generates a random timestamp

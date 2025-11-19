@@ -12,7 +12,7 @@ import (
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 	transfertypes "github.com/cosmos/ibc-go/v8/modules/apps/transfer/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	ibcratelimittypes "github.com/dubious-tom/oasis/v31/x/ibc-rate-limit/types"
 
@@ -31,10 +31,10 @@ type UpgradeTestSuite struct {
 }
 
 var DefaultAcctFunds sdk.Coins = sdk.NewCoins(
-	sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)),
-	sdk.NewCoin("foo", osmomath.NewInt(10000000)),
-	sdk.NewCoin("bar", osmomath.NewInt(10000000)),
-	sdk.NewCoin("baz", osmomath.NewInt(10000000)),
+	sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)),
+	sdk.NewCoin("foo", oasismath.NewInt(10000000)),
+	sdk.NewCoin("bar", oasismath.NewInt(10000000)),
+	sdk.NewCoin("baz", oasismath.NewInt(10000000)),
 )
 
 func (s *UpgradeTestSuite) SetupTest() {
@@ -99,8 +99,8 @@ func (s *UpgradeTestSuite) TestMigrateBalancerToStablePools() {
 	s.FundAcc(testAccount, DefaultAcctFunds)
 
 	// Create the balancer pool
-	spreadFactor := osmomath.MustNewDecFromStr("0.003")
-	exitFee := osmomath.ZeroDec()
+	spreadFactor := oasismath.MustNewDecFromStr("0.003")
+	exitFee := oasismath.ZeroDec()
 	poolID, err := s.App.PoolManagerKeeper.CreatePool(
 		s.Ctx,
 		balancer.NewMsgCreateBalancerPool(s.TestAccs[0],
@@ -110,12 +110,12 @@ func (s *UpgradeTestSuite) TestMigrateBalancerToStablePools() {
 			},
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			""),
@@ -123,8 +123,8 @@ func (s *UpgradeTestSuite) TestMigrateBalancerToStablePools() {
 	s.Require().NoError(err)
 
 	// join the pool
-	shareOutAmount := osmomath.NewInt(1_000_000_000_000_000)
-	tokenInMaxs := sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(5000000)), sdk.NewCoin("bar", osmomath.NewInt(5000000)))
+	shareOutAmount := oasismath.NewInt(1_000_000_000_000_000)
+	tokenInMaxs := sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(5000000)), sdk.NewCoin("bar", oasismath.NewInt(5000000)))
 	tokenIn, sharesOut, err := s.App.GAMMKeeper.JoinPoolNoSwap(s.Ctx, testAccount, poolID, shareOutAmount, tokenInMaxs)
 	s.Require().NoError(err)
 
@@ -260,6 +260,6 @@ func (s *UpgradeTestSuite) validateCons(coinsA, coinsB sdk.Coins) {
 	for _, coinA := range coinsA {
 		coinBAmount := coinsB.AmountOf(coinA.Denom)
 		// minor tolerance due to fees and rounding
-		osmoassert.DecApproxEq(s.T(), coinBAmount.ToLegacyDec(), coinA.Amount.ToLegacyDec(), osmomath.NewDec(2))
+		osmoassert.DecApproxEq(s.T(), coinBAmount.ToLegacyDec(), coinA.Amount.ToLegacyDec(), oasismath.NewDec(2))
 	}
 }

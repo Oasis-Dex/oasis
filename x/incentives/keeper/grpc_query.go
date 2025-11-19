@@ -14,7 +14,7 @@ import (
 
 	"github.com/cosmos/cosmos-sdk/types/query"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -403,7 +403,7 @@ func (k Keeper) queryWeightSplitGroup(ctx sdk.Context, group types.Group) ([]typ
 		if updatedGroup.InternalGaugeInfo.TotalWeight.IsZero() {
 			gaugeVolumes[i] = types.GaugeWeight{
 				GaugeId:     gaugeRecord.GaugeId,
-				WeightRatio: osmomath.ZeroDec(),
+				WeightRatio: oasismath.ZeroDec(),
 			}
 		} else {
 			gaugeVolumes[i] = types.GaugeWeight{

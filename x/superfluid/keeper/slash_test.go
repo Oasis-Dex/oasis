@@ -1,7 +1,7 @@
 package keeper_test
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
@@ -62,10 +62,10 @@ func (s *KeeperTestSuite) TestBeforeValidatorSlashed() {
 			// setup validators
 			valAddrs := s.SetupValidators(tc.validatorStats)
 
-			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 			locks := []lockuptypes.PeriodLock{}
-			slashFactor := osmomath.NewDecWithPrec(5, 2)
+			slashFactor := oasismath.NewDecWithPrec(5, 2)
 
 			// setup superfluid delegations
 			for _, del := range tc.superDelegations {
@@ -106,7 +106,7 @@ func (s *KeeperTestSuite) TestBeforeValidatorSlashed() {
 				gotLock, err := s.App.LockupKeeper.GetLockByID(s.Ctx, locks[lockIndex].ID)
 				s.Require().NoError(err)
 				s.Require().Equal(
-					osmomath.NewDec(1000000).Mul(osmomath.OneDec().Sub(slashFactor)).TruncateInt().String(),
+					oasismath.NewDec(1000000).Mul(oasismath.OneDec().Sub(slashFactor)).TruncateInt().String(),
 					gotLock.Coins.AmountOf(denoms[0]).String(),
 				)
 			}
@@ -168,7 +168,7 @@ func (s *KeeperTestSuite) TestSlashLockupsForUnbondingDelegationSlash() {
 			// setup validators
 			valAddrs := s.SetupValidators(tc.validatorStats)
 
-			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 			// setup superfluid delegations
 			_, intermediaryAccs, _ := s.setupSuperfluidDelegations(valAddrs, tc.superDelegations, denoms)
@@ -183,7 +183,7 @@ func (s *KeeperTestSuite) TestSlashLockupsForUnbondingDelegationSlash() {
 			}
 
 			// slash unbonding lockups for all intermediary accounts
-			slashFactor := osmomath.NewDecWithPrec(5, 2)
+			slashFactor := oasismath.NewDecWithPrec(5, 2)
 			for i := 0; i < len(valAddrs); i++ {
 				s.App.SuperfluidKeeper.SlashLockupsForValidatorSlash(
 					s.Ctx,
@@ -199,7 +199,7 @@ func (s *KeeperTestSuite) TestSlashLockupsForUnbondingDelegationSlash() {
 			for _, lockId := range tc.superUnbondingLockIds {
 				gotLock, err := s.App.LockupKeeper.GetLockByID(s.Ctx, lockId)
 				s.Require().NoError(err)
-				s.Require().Equal(gotLock.Coins[0].Amount.String(), osmomath.NewInt(950000).String())
+				s.Require().Equal(gotLock.Coins[0].Amount.String(), oasismath.NewInt(950000).String())
 			}
 		})
 	}
@@ -208,29 +208,29 @@ func (s *KeeperTestSuite) TestSlashLockupsForUnbondingDelegationSlash() {
 func (s *KeeperTestSuite) TestPrepareConcentratedLockForSlash() {
 	type prepareConcentratedLockTestCase struct {
 		name         string
-		slashPercent osmomath.Dec
+		slashPercent oasismath.Dec
 		expectedErr  bool
 	}
 
 	testCases := []prepareConcentratedLockTestCase{
 		{
 			name:         "SmallSlash",
-			slashPercent: osmomath.MustNewDecFromStr("0.001"),
+			slashPercent: oasismath.MustNewDecFromStr("0.001"),
 			expectedErr:  false,
 		},
 		{
 			name:         "FullSlash",
-			slashPercent: osmomath.MustNewDecFromStr("1"),
+			slashPercent: oasismath.MustNewDecFromStr("1"),
 			expectedErr:  false,
 		},
 		{
 			name:         "HalfSlash",
-			slashPercent: osmomath.MustNewDecFromStr("0.5"),
+			slashPercent: oasismath.MustNewDecFromStr("0.5"),
 			expectedErr:  false,
 		},
 		{
 			name:         "OverSlash",
-			slashPercent: osmomath.MustNewDecFromStr("1.001"),
+			slashPercent: oasismath.MustNewDecFromStr("1.001"),
 			expectedErr:  true,
 		},
 	}
@@ -273,7 +273,7 @@ func (s *KeeperTestSuite) TestPrepareConcentratedLockForSlash() {
 			uptimeAccums, err := s.App.ConcentratedLiquidityKeeper.GetUptimeAccumulators(s.Ctx, clPoolId)
 			uptimePositionKey := string(cltypes.KeyPositionId(positionId))
 			s.Require().NoError(err)
-			numShares := make([]osmomath.Dec, len(uptimeAccums))
+			numShares := make([]oasismath.Dec, len(uptimeAccums))
 			for i, uptimeAccum := range uptimeAccums {
 				position, err := accum.GetPosition(uptimeAccum, uptimePositionKey)
 				s.Require().NoError(err)
@@ -328,10 +328,10 @@ func (s *KeeperTestSuite) TestPrepareConcentratedLockForSlash() {
 				asset0PostSlash, asset1PostSlash, err := cl.CalculateUnderlyingAssetsFromPosition(s.Ctx, positionPostSlash, clPool)
 				s.Require().NoError(err)
 
-				errTolerance := osmomath.ErrTolerance{
-					AdditiveTolerance: osmomath.NewDec(1),
+				errTolerance := oasismath.ErrTolerance{
+					AdditiveTolerance: oasismath.NewDec(1),
 					// Actual should be greater than expected, so we round up
-					RoundingDir: osmomath.RoundUp,
+					RoundingDir: oasismath.RoundUp,
 				}
 
 				osmoassert.Equal(s.T(), errTolerance, asset0PreSlash.Sub(asset0PostSlash).Amount, underlyingAssetsToSlash[0].Amount)

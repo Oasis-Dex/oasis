@@ -261,7 +261,7 @@ contain valid denominations. Accounts may optionally be supplied with vesting pa
 // 			}
 
 // 			for _, acc := range snapshot.Accounts {
-// 				if !acc.OsmoBalance.Equal(osmomath.ZeroInt()) {
+// 				if !acc.OsmoBalance.Equal(oasismath.ZeroInt()) {
 // 					osmoAddr, err := CosmosToOsmoAddress(acc.AtomAddress)
 // 					if err != nil {
 // 						return err
@@ -368,9 +368,9 @@ contain valid denominations. Accounts may optionally be supplied with vesting pa
 // 				}
 
 // 				if val, ok := nonAirdropAccs[address]; ok {
-// 					nonAirdropAccs[address] = val.Add(sdk.NewCoin("uion", osmomath.NewInt(amt).MulRaw(1_000_000)))
+// 					nonAirdropAccs[address] = val.Add(sdk.NewCoin("uion", oasismath.NewInt(amt).MulRaw(1_000_000)))
 // 				} else {
-// 					nonAirdropAccs[address] = sdk.NewCoins(sdk.NewCoin("uion", osmomath.NewInt(amt).MulRaw(1_000_000)))
+// 					nonAirdropAccs[address] = sdk.NewCoins(sdk.NewCoin("uion", oasismath.NewInt(amt).MulRaw(1_000_000)))
 // 				}
 // 			}
 
@@ -382,7 +382,7 @@ contain valid denominations. Accounts may optionally be supplied with vesting pa
 
 // 			liquidBalances := bankGenState.Balances
 // 			claimRecords := []claimtypes.ClaimRecord{}
-// 			claimModuleAccountBalance := osmomath.NewInt(0)
+// 			claimModuleAccountBalance := oasismath.NewInt(0)
 
 // 			// for each account in the snapshot
 // 			for _, acc := range snapshot.Accounts {
@@ -402,7 +402,7 @@ contain valid denominations. Accounts may optionally be supplied with vesting pa
 
 // 				// initial liquid amounts
 // 				// We consistently round down to the nearest uosmo
-// 				liquidAmount := normalizedOsmoBalance.Mul(osmomath.MustNewDecFromStr("0.2")).TruncateInt() // 20% of airdrop amount
+// 				liquidAmount := normalizedOsmoBalance.Mul(oasismath.MustNewDecFromStr("0.2")).TruncateInt() // 20% of airdrop amount
 // 				liquidCoins := sdk.NewCoins(sdk.NewCoin(genesisParams.NativeCoinMetadatas[0].Base, liquidAmount))
 
 // 				if coins, ok := nonAirdropAccs[address]; ok {
@@ -416,7 +416,7 @@ contain valid denominations. Accounts may optionally be supplied with vesting pa
 // 				})
 
 // 				// claimable balances
-// 				claimableAmount := normalizedOsmoBalance.Mul(osmomath.MustNewDecFromStr("0.8")).TruncateInt()
+// 				claimableAmount := normalizedOsmoBalance.Mul(oasismath.MustNewDecFromStr("0.8")).TruncateInt()
 
 // 				claimRecords = append(claimRecords, claimtypes.ClaimRecord{
 // 					Address:                address,

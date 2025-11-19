@@ -3,7 +3,7 @@ package balancer
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 const (
@@ -22,10 +22,10 @@ var (
 	EnsureDenomInPool    = ensureDenomInPool
 )
 
-func (p *Pool) CalcSingleAssetJoin(tokenIn sdk.Coin, spreadFactor osmomath.Dec, tokenInPoolAsset PoolAsset, totalShares osmomath.Int) (numShares osmomath.Int, err error) {
+func (p *Pool) CalcSingleAssetJoin(tokenIn sdk.Coin, spreadFactor oasismath.Dec, tokenInPoolAsset PoolAsset, totalShares oasismath.Int) (numShares oasismath.Int, err error) {
 	return p.calcSingleAssetJoin(tokenIn, spreadFactor, tokenInPoolAsset, totalShares)
 }
 
-func (p *Pool) CalcJoinSingleAssetTokensIn(tokensIn sdk.Coins, totalSharesSoFar osmomath.Int, poolAssetsByDenom map[string]PoolAsset, spreadFactor osmomath.Dec) (osmomath.Int, sdk.Coins, error) {
+func (p *Pool) CalcJoinSingleAssetTokensIn(tokensIn sdk.Coins, totalSharesSoFar oasismath.Int, poolAssetsByDenom map[string]PoolAsset, spreadFactor oasismath.Dec) (oasismath.Int, sdk.Coins, error) {
 	return p.calcJoinSingleAssetTokensIn(tokensIn, totalSharesSoFar, poolAssetsByDenom, spreadFactor)
 }

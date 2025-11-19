@@ -8,7 +8,7 @@ import (
 
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/tokenfactory/types"
 )
 
@@ -130,7 +130,7 @@ func (s *KeeperTestSuite) TestBeforeSendHook() {
 				// to check this, we try triggering bank hooks via token factory keeper
 				for _, coin := range sendTc.msg(denom).Amount {
 					_, err = s.msgServer.Mint(s.Ctx, types.NewMsgMint(s.TestAccs[0].String(), sdk.NewInt64Coin(coin.Denom, coin.Amount.Int64())))
-					if coin.Denom == denom && coin.Amount.Equal(osmomath.NewInt(100)) {
+					if coin.Denom == denom && coin.Amount.Equal(oasismath.NewInt(100)) {
 						s.Require().NoError(err, "test: %v", sendTc.desc)
 					}
 				}

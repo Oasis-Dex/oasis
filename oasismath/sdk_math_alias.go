@@ -3,7 +3,7 @@
 //
 // For consistency, we also alias Int and Uint so that sdkmath does not have
 // to be directly imported in files where both decimal and integer types are used.
-package osmomath
+package oasismath
 
 import (
 	sdkmath "cosmossdk.io/math"

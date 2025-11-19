@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -16,13 +16,13 @@ import (
 var (
 	defaultAddr       sdk.AccAddress = sdk.AccAddress([]byte("addr1---------------"))
 	defaultCoins      sdk.Coins      = sdk.Coins{}
-	minShareOutAmount osmomath.Int   = types.OneShare.MulRaw(50)
+	minShareOutAmount oasismath.Int   = types.OneShare.MulRaw(50)
 )
 
 func (s *KeeperTestSuite) measureJoinPoolGas(
 	addr sdk.AccAddress,
 	poolID uint64,
-	shareOutAmountMax osmomath.Int, maxCoins sdk.Coins,
+	shareOutAmountMax oasismath.Int, maxCoins sdk.Coins,
 ) uint64 {
 	alreadySpent := s.Ctx.GasMeter().GasConsumed()
 	_, _, err := s.App.GAMMKeeper.JoinPoolNoSwap(s.Ctx, addr, poolID, shareOutAmountMax, maxCoins)
@@ -38,7 +38,7 @@ func (s *KeeperTestSuite) measureAvgAndMaxJoinPoolGas(
 	numIterations int,
 	addr sdk.AccAddress,
 	poolIDFn func(int) uint64,
-	shareOutAmountMaxFn func(int) osmomath.Int,
+	shareOutAmountMaxFn func(int) oasismath.Int,
 	maxCoinsFn func(int) sdk.Coins,
 ) (avg uint64, maxGas uint64) {
 	runningTotal := uint64(0)
@@ -60,17 +60,17 @@ func (s *KeeperTestSuite) TestJoinPoolGas() {
 	poolId := s.PrepareBalancerPool()
 
 	poolIDFn := func(int) uint64 { return poolId }
-	minShareOutAmountFn := func(int) osmomath.Int { return minShareOutAmount }
+	minShareOutAmountFn := func(int) oasismath.Int { return minShareOutAmount }
 	maxCoinsFn := func(int) sdk.Coins { return defaultCoins }
 	startAveragingAt := 1000
 	totalNumJoins := 5000
 
 	// mint some assets to the accounts
 	s.FundAcc(defaultAddr, sdk.NewCoins(
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000000)),
-		sdk.NewCoin("foo", osmomath.NewInt(10000000000000000)),
-		sdk.NewCoin("bar", osmomath.NewInt(10000000000000000)),
-		sdk.NewCoin("baz", osmomath.NewInt(10000000000000000)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000000)),
+		sdk.NewCoin("foo", oasismath.NewInt(10000000000000000)),
+		sdk.NewCoin("bar", oasismath.NewInt(10000000000000000)),
+		sdk.NewCoin("baz", oasismath.NewInt(10000000000000000)),
 	))
 
 	firstJoinGas := s.measureJoinPoolGas(defaultAddr, poolId, minShareOutAmount, defaultCoins)
@@ -87,13 +87,13 @@ func (s *KeeperTestSuite) TestJoinPoolGas() {
 	s.Assert().LessOrEqual(int(maxGas), 150000, "max gas / join pool")
 }
 
-var hundredInt = osmomath.NewInt(100)
-var tenInt = osmomath.NewInt(10)
+var hundredInt = oasismath.NewInt(100)
+var tenInt = oasismath.NewInt(10)
 
 func (s *KeeperTestSuite) TestRepeatedJoinPoolDistinctDenom() {
 	// mint some usomo to account
 	s.FundAcc(defaultAddr, sdk.NewCoins(
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000000000000000)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000000000000000)),
 	))
 
 	// number of distinct denom to test
@@ -101,12 +101,12 @@ func (s *KeeperTestSuite) TestRepeatedJoinPoolDistinctDenom() {
 
 	// create pools prior to testing JoinPool using distinct denom
 	coins := sdk.NewCoins(
-		sdk.NewCoin("randToken1", osmomath.NewInt(100)),
+		sdk.NewCoin("randToken1", oasismath.NewInt(100)),
 	)
 	s.FundAcc(defaultAddr, coins)
 	defaultPoolParams := balancer.PoolParams{
-		SwapFee: osmomath.NewDec(0),
-		ExitFee: osmomath.NewDec(0),
+		SwapFee: oasismath.NewDec(0),
+		ExitFee: oasismath.NewDec(0),
 	}
 	for i := 1; i <= denomNumber; i++ {
 		randToken := "randToken" + strconv.Itoa(i+1)

@@ -1,14 +1,14 @@
 package swapstrategy
 
-import "github.com/osmosis-labs/osmosis/osmomath"
+import "github.com/osmosis-labs/osmosis/oasismath"
 
-func ComputeSpreadRewardChargePerSwapStepOutGivenIn(hasReachedTarget bool, amountIn, amountSpecifiedRemaining, spreadFactor osmomath.Dec) osmomath.Dec {
-	spreadFactorOverOneMinusSpreadFactorGetter := func() osmomath.Dec {
+func ComputeSpreadRewardChargePerSwapStepOutGivenIn(hasReachedTarget bool, amountIn, amountSpecifiedRemaining, spreadFactor oasismath.Dec) oasismath.Dec {
+	spreadFactorOverOneMinusSpreadFactorGetter := func() oasismath.Dec {
 		return spreadFactor.QuoRoundUp(oneDec.Sub(spreadFactor))
 	}
 	return computeSpreadRewardChargePerSwapStepOutGivenIn(hasReachedTarget, amountIn, amountSpecifiedRemaining, spreadFactor, spreadFactorOverOneMinusSpreadFactorGetter)
 }
 
-func ComputeSpreadRewardChargeFromAmountIn(amountIn, spreadFactor osmomath.Dec) osmomath.Dec {
+func ComputeSpreadRewardChargeFromAmountIn(amountIn, spreadFactor oasismath.Dec) oasismath.Dec {
 	return computeSpreadRewardChargeFromAmountIn(amountIn, spreadFactor.QuoRoundUp(oneDec.Sub(spreadFactor)))
 }

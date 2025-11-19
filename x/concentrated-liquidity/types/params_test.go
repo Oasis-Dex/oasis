@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
@@ -74,22 +74,22 @@ func TestValidateBalancerSharesDiscount(t *testing.T) {
 			i: types.DefaultBalancerSharesDiscount,
 		},
 		"zero discount rate": {
-			i: osmomath.NewDec(0),
+			i: oasismath.NewDec(0),
 		},
 		"error: negative discount rate": {
-			i:           osmomath.NewDec(-1),
+			i:           oasismath.NewDec(-1),
 			expectError: true,
 		},
 		"error: negative discount rate on boundary": {
-			i:           osmomath.NewDecWithPrec(-1, 18),
+			i:           oasismath.NewDecWithPrec(-1, 18),
 			expectError: true,
 		},
 		"error: discount rate > 1": {
-			i:           osmomath.NewDec(2),
+			i:           oasismath.NewDec(2),
 			expectError: true,
 		},
 		"error: discount rate > 1 on boundary": {
-			i:           osmomath.NewDec(1).Add(osmomath.NewDecWithPrec(1, 18)),
+			i:           oasismath.NewDec(1).Add(oasismath.NewDecWithPrec(1, 18)),
 			expectError: true,
 		},
 	}

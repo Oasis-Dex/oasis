@@ -9,7 +9,7 @@ import (
 	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/cosmwasm"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/transmuter"
@@ -48,13 +48,13 @@ type InstantiateMsg struct {
 
 type AssetConfig struct {
 	Denom               string       `json:"denom"`
-	NormalizationFactor osmomath.Int `json:"normalization_factor"`
+	NormalizationFactor oasismath.Int `json:"normalization_factor"`
 }
 
 type AlloyTransmuterInstantiateMsg struct {
 	PoolAssetConfigs                []AssetConfig `json:"pool_asset_configs"`
 	AlloyedAssetSubdenom            string        `json:"alloyed_asset_subdenom"`
-	AlloyedAssetNormalizationFactor osmomath.Int  `json:"alloyed_asset_normalization_factor"`
+	AlloyedAssetNormalizationFactor oasismath.Int  `json:"alloyed_asset_normalization_factor"`
 	Admin                           string        `json:"admin"`
 	Moderator                       string        `json:"moderator"`
 }
@@ -122,7 +122,7 @@ func (s *KeeperTestHelper) PrepareTransmuterPool(owner sdk.AccAddress, denoms []
 
 	// Set the supply of the denoms, since the contract fails if the denom doesn't exist on chain.
 	for _, denom := range denoms {
-		err := s.App.BankKeeper.Supply.Set(s.Ctx, denom, osmomath.NewInt(100000000000000))
+		err := s.App.BankKeeper.Supply.Set(s.Ctx, denom, oasismath.NewInt(100000000000000))
 		s.Require().NoError(err)
 	}
 
@@ -173,7 +173,7 @@ func (s *KeeperTestHelper) AddRatioFundsToTransmuterPool(owner sdk.AccAddress, d
 	for i, denom := range denoms {
 		// 1000000000 is chosen randomly, we just want a set of coins that is equal to the ratio,
 		// but not so small that test cases won't have enough tokens to work with.
-		amount := osmomath.NewInt(int64(ratioOfDenoms[i])).Mul(osmomath.NewInt(1000000000))
+		amount := oasismath.NewInt(int64(ratioOfDenoms[i])).Mul(oasismath.NewInt(1000000000))
 		if amount.IsZero() {
 			continue
 		}
@@ -209,7 +209,7 @@ func (s *KeeperTestHelper) GetTransmuterInstantiateMsgBytes(poolAssetDenoms []st
 func (s *KeeperTestHelper) GetTransmuterInstantiateMsgBytesV3(poolAssetDenoms []string, normalizationFactors []string, owner sdk.AccAddress) []byte {
 	var assetConfigs []AssetConfig
 	for i, denom := range poolAssetDenoms {
-		normalizationFactor, ok := osmomath.NewIntFromString(normalizationFactors[i])
+		normalizationFactor, ok := oasismath.NewIntFromString(normalizationFactors[i])
 		s.Require().True(ok)
 
 		assetConfigs = append(assetConfigs, AssetConfig{

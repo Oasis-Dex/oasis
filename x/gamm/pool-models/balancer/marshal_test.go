@@ -8,7 +8,7 @@ import (
 	"github.com/cosmos/gogoproto/proto"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -19,12 +19,12 @@ func TestPoolJson(t *testing.T) {
 
 	jsonAssetTest := []balancer.PoolAsset{
 		{
-			Weight: osmomath.NewInt(200),
-			Token:  sdk.NewCoin("test2", osmomath.NewInt(50000)),
+			Weight: oasismath.NewInt(200),
+			Token:  sdk.NewCoin("test2", oasismath.NewInt(50000)),
 		},
 		{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin("test1", osmomath.NewInt(10000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin("test1", oasismath.NewInt(10000)),
 		},
 	}
 	pacc, err := balancer.NewBalancerPool(poolId, balancer.PoolParams{
@@ -56,23 +56,23 @@ func TestPoolProtoMarshal(t *testing.T) {
 
 	require.Equal(t, pool2.Id, uint64(10))
 	require.Equal(t, pool2.PoolParams.SwapFee, defaultSpreadFactor)
-	require.Equal(t, pool2.PoolParams.ExitFee, osmomath.MustNewDecFromStr("0.025"))
+	require.Equal(t, pool2.PoolParams.ExitFee, oasismath.MustNewDecFromStr("0.025"))
 	require.Equal(t, pool2.FuturePoolGovernor, "")
-	require.Equal(t, pool2.TotalShares, sdk.Coin{Denom: "gamm/pool/10", Amount: osmomath.ZeroInt()})
+	require.Equal(t, pool2.TotalShares, sdk.Coin{Denom: "gamm/pool/10", Amount: oasismath.ZeroInt()})
 	require.Equal(t, pool2.PoolAssets, []balancer.PoolAsset{
 		{
 			Token: sdk.Coin{
 				Denom:  "test1",
-				Amount: osmomath.NewInt(10000),
+				Amount: oasismath.NewInt(10000),
 			},
-			Weight: osmomath.NewInt(107374182400),
+			Weight: oasismath.NewInt(107374182400),
 		},
 		{
 			Token: sdk.Coin{
 				Denom:  "test2",
-				Amount: osmomath.NewInt(50000),
+				Amount: oasismath.NewInt(50000),
 			},
-			Weight: osmomath.NewInt(214748364800),
+			Weight: oasismath.NewInt(214748364800),
 		},
 	})
 }

@@ -7,7 +7,7 @@ import (
 
 	"github.com/cosmos/gogoproto/proto"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 
 	errorsmod "cosmossdk.io/errors"
@@ -221,7 +221,7 @@ func (k Keeper) GetLocksDenom(ctx sdk.Context, denom string) []types.PeriodLock 
 }
 
 // GetLockedDenom Returns the total amount of denom that are locked.
-func (k Keeper) GetLockedDenom(ctx sdk.Context, denom string, duration time.Duration) osmomath.Int {
+func (k Keeper) GetLockedDenom(ctx sdk.Context, denom string, duration time.Duration) oasismath.Int {
 	totalAmtLocked := k.GetPeriodLocksAccumulation(ctx, types.QueryCondition{
 		LockQueryType: types.ByDuration,
 		Denom:         denom,

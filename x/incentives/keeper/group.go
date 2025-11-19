@@ -7,7 +7,7 @@ import (
 
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -158,13 +158,13 @@ func (k Keeper) initGaugeInfo(ctx sdk.Context, poolIds []uint64) (types.Internal
 
 		gaugeRecords = append(gaugeRecords, types.InternalGaugeRecord{
 			GaugeId:          gaugeID,
-			CurrentWeight:    osmomath.ZeroInt(),
-			CumulativeWeight: osmomath.ZeroInt(),
+			CurrentWeight:    oasismath.ZeroInt(),
+			CumulativeWeight: oasismath.ZeroInt(),
 		})
 	}
 
 	return types.InternalGaugeInfo{
-		TotalWeight:  osmomath.ZeroInt(),
+		TotalWeight:  oasismath.ZeroInt(),
 		GaugeRecords: gaugeRecords,
 	}, nil
 }

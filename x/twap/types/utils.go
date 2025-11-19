@@ -5,12 +5,12 @@ import (
 	"sort"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 var (
-	MaxSpotPrice       = osmomath.NewDec(2).Power(128).Sub(osmomath.OneDec())
-	MaxSpotPriceBigDec = osmomath.BigDecFromDec(MaxSpotPrice)
+	MaxSpotPrice       = oasismath.NewDec(2).Power(128).Sub(oasismath.OneDec())
+	MaxSpotPriceBigDec = oasismath.BigDecFromDec(MaxSpotPrice)
 )
 
 // GetAllUniqueDenomPairs returns all unique pairs of denoms, where for every pair
@@ -40,13 +40,13 @@ func GetAllUniqueDenomPairs(denoms []string) []DenomPair {
 // SpotPriceMulDuration returns the spot price multiplied by the time delta,
 // that is the spot price between the current and last TWAP record.
 // A single second accounts for 1_000_000_000 when converted to int64.
-func SpotPriceMulDuration(sp osmomath.Dec, timeDeltaMs int64) osmomath.Dec {
+func SpotPriceMulDuration(sp oasismath.Dec, timeDeltaMs int64) oasismath.Dec {
 	return sp.MulInt64(timeDeltaMs)
 }
 
-// AccumDiffDivDuration returns the osmomath.Decated difference dividosmomath.Deche the
+// AccumDiffDivDuration returns the oasismath.Decated difference dividoasismath.Deche the
 // time delta, that is the spot price between the current and last TWAP record.
-func AccumDiffDivDuration(accumDiff osmomath.Dec, timeDeltaMs int64) osmomath.Dec {
+func AccumDiffDivDuration(accumDiff oasismath.Dec, timeDeltaMs int64) oasismath.Dec {
 	return accumDiff.QuoInt64(timeDeltaMs)
 }
 

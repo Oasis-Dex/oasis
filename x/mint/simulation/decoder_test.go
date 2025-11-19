@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	simapp "github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/x/mint/simulation"
 	"github.com/dubious-tom/oasis/v31/x/mint/types"
@@ -18,7 +18,7 @@ func TestDecodeStore(t *testing.T) {
 	cdc, _ := simapp.MakeCodecs()
 	dec := simulation.NewDecodeStore(cdc)
 
-	minter := types.NewMinter(osmomath.NewDec(15))
+	minter := types.NewMinter(oasismath.NewDec(15))
 
 	kvPairs := kv.Pairs{
 		Pairs: []kv.Pair{

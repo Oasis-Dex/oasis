@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -83,7 +83,7 @@ func TestMsgCreateConcentratedPool(t *testing.T) {
 				Denom0:       ETH,
 				Denom1:       USDC,
 				TickSpacing:  DefaultTickSpacing,
-				SpreadFactor: osmomath.ZeroDec().Sub(osmomath.SmallestDec()),
+				SpreadFactor: oasismath.ZeroDec().Sub(oasismath.SmallestDec()),
 			},
 			expectPass: false,
 		},
@@ -94,7 +94,7 @@ func TestMsgCreateConcentratedPool(t *testing.T) {
 				Denom0:       ETH,
 				Denom1:       USDC,
 				TickSpacing:  DefaultTickSpacing,
-				SpreadFactor: osmomath.OneDec(),
+				SpreadFactor: oasismath.OneDec(),
 			},
 			expectPass: false,
 		},

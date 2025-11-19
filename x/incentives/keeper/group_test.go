@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	incentiveskeeper "github.com/dubious-tom/oasis/v31/x/incentives/keeper"
@@ -24,7 +24,7 @@ type createGroupTestCase struct {
 	creatorAddressIndex int
 	poolIDs             []uint64
 	// corresponds to the pool IDs above
-	poolVolumesToSet []osmomath.Int
+	poolVolumesToSet []oasismath.Int
 
 	expectedGaugeInfo           types.InternalGaugeInfo
 	expectedPerpeutalGroupGauge bool
@@ -50,7 +50,7 @@ var (
 				coins:            defaultCoins,
 				numEpochPaidOver: types.PerpetualNumEpochsPaidOver,
 				poolIDs:          []uint64{poolInfo.ConcentratedPoolID, poolInfo.BalancerPoolID},
-				poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount.Add(defaultVolumeAmount)},
+				poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount.Add(defaultVolumeAmount)},
 
 				expectedPerpeutalGroupGauge: true,
 				expectedGaugeInfo: addGaugeRecords(defaultEmptyGaugeInfo, []types.InternalGaugeRecord{
@@ -63,7 +63,7 @@ var (
 				coins:            defaultCoins,
 				numEpochPaidOver: types.PerpetualNumEpochsPaidOver,
 				poolIDs:          []uint64{poolInfo.ConcentratedPoolID, poolInfo.BalancerPoolID, poolInfo.StableSwapPoolID},
-				poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount, defaultVolumeAmount},
+				poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount, defaultVolumeAmount},
 
 				expectedPerpeutalGroupGauge: true,
 				expectedGaugeInfo: addGaugeRecords(defaultEmptyGaugeInfo, []types.InternalGaugeRecord{
@@ -77,7 +77,7 @@ var (
 				coins:            defaultCoins,
 				numEpochPaidOver: types.PerpetualNumEpochsPaidOver + 1,
 				poolIDs:          []uint64{poolInfo.ConcentratedPoolID, poolInfo.BalancerPoolID},
-				poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount},
+				poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount},
 
 				expectedPerpeutalGroupGauge: false, // explicit for clarity
 				expectedGaugeInfo: addGaugeRecords(defaultEmptyGaugeInfo, []types.InternalGaugeRecord{
@@ -91,7 +91,7 @@ var (
 				coins:            defaultCoins.Add(defaultCoins...).Add(defaultCoins...),
 				numEpochPaidOver: types.PerpetualNumEpochsPaidOver + 4,
 				poolIDs:          []uint64{poolInfo.ConcentratedPoolID, poolInfo.BalancerPoolID, poolInfo.StableSwapPoolID},
-				poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount, defaultVolumeAmount},
+				poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount, defaultVolumeAmount},
 
 				expectedPerpeutalGroupGauge: false, // explicit for clarity
 				expectedGaugeInfo: addGaugeRecords(defaultEmptyGaugeInfo, []types.InternalGaugeRecord{
@@ -110,7 +110,7 @@ var (
 				coins:            defaultCoins,
 				numEpochPaidOver: types.PerpetualNumEpochsPaidOver,
 				poolIDs:          []uint64{poolInfo.BalancerPoolID, poolInfo.CosmWasmPoolID},
-				poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount},
+				poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount},
 
 				expectErr: poolincentivetypes.UnsupportedPoolTypeError{PoolID: poolInfo.CosmWasmPoolID, PoolType: poolmanagertypes.CosmWasm},
 			},
@@ -121,7 +121,7 @@ var (
 				creatorAddressIndex: oneTimeFeeFundedIndex,
 				numEpochPaidOver:    types.PerpetualNumEpochsPaidOver,
 				poolIDs:             []uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID},
-				poolVolumesToSet:    []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount},
+				poolVolumesToSet:    []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount},
 				expectErr:           fmt.Errorf("spendable balance 0%s is smaller than %s: insufficient funds", appparams.BaseCoinUnit, defaultCoins),
 			},
 			{
@@ -130,7 +130,7 @@ var (
 				creatorAddressIndex: noFundingIndex,
 				numEpochPaidOver:    types.PerpetualNumEpochsPaidOver,
 				poolIDs:             []uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID},
-				poolVolumesToSet:    []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount},
+				poolVolumesToSet:    []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount},
 				expectErr:           fmt.Errorf("spendable balance 0%s is smaller than %s: insufficient funds", feeDenom, customGroupCreationFee),
 			},
 			{
@@ -138,7 +138,7 @@ var (
 				coins:            defaultCoins,
 				numEpochPaidOver: types.PerpetualNumEpochsPaidOver,
 				poolIDs:          []uint64{poolInfo.ConcentratedPoolID, poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID},
-				poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount.Add(defaultVolumeAmount)},
+				poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount.Add(defaultVolumeAmount)},
 				expectErr:        types.DuplicatePoolIDError{PoolIDs: []uint64{poolInfo.ConcentratedPoolID, poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID}},
 			},
 		}
@@ -260,7 +260,7 @@ func (s *KeeperTestSuite) runCreateGroupTests(poolInfo apptesting.SupportedPoolA
 			poolIDs:          []uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID},
 
 			// Note that second pool has zero volume
-			poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, osmomath.ZeroInt()},
+			poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, oasismath.ZeroInt()},
 
 			expectErr: types.NoPoolVolumeError{PoolId: poolInfo.ConcentratedPoolID},
 		},
@@ -330,7 +330,7 @@ func (s *KeeperTestSuite) runCreateGroupInternalTests(poolInfo apptesting.Suppor
 			creatorAddressIndex: fullyFundedAddressIndex,
 			poolIDs:             []uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID},
 			// Note that second pool has zero volume
-			poolVolumesToSet:            []osmomath.Int{defaultVolumeAmount, osmomath.ZeroInt()},
+			poolVolumesToSet:            []oasismath.Int{defaultVolumeAmount, oasismath.ZeroInt()},
 			expectedPerpeutalGroupGauge: true,
 			expectedGaugeInfo: addGaugeRecords(defaultEmptyGaugeInfo, []types.InternalGaugeRecord{
 				balancerGaugeRecord,
@@ -400,7 +400,7 @@ func (s *KeeperTestSuite) runCreateGroupAsIncentivesModuleAccTests(poolInfo appt
 			name:             "two pools - created perpetual group gauge",
 			numEpochPaidOver: types.PerpetualNumEpochsPaidOver,
 			poolIDs:          []uint64{poolInfo.ConcentratedPoolID, poolInfo.BalancerPoolID},
-			poolVolumesToSet: []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount.Add(defaultVolumeAmount)},
+			poolVolumesToSet: []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount.Add(defaultVolumeAmount)},
 
 			expectedPerpeutalGroupGauge: true,
 			expectedGaugeInfo: addGaugeRecords(defaultEmptyGaugeInfo, []types.InternalGaugeRecord{
@@ -413,7 +413,7 @@ func (s *KeeperTestSuite) runCreateGroupAsIncentivesModuleAccTests(poolInfo appt
 			numEpochPaidOver: types.PerpetualNumEpochsPaidOver,
 			poolIDs:          []uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID},
 			// Note that second pool has zero volume
-			poolVolumesToSet:            []osmomath.Int{defaultVolumeAmount, osmomath.ZeroInt()},
+			poolVolumesToSet:            []oasismath.Int{defaultVolumeAmount, oasismath.ZeroInt()},
 			expectedPerpeutalGroupGauge: true,
 			expectedGaugeInfo: addGaugeRecords(defaultEmptyGaugeInfo, []types.InternalGaugeRecord{
 				balancerGaugeRecord,
@@ -785,7 +785,7 @@ func (s *KeeperTestSuite) validateGroupNotExists(nonPerpetualGroupGaugeID uint64
 
 // configures expected weights on the test case
 func configureExpectedWeights(tc *createGroupTestCase) {
-	expectedTotalVolume := osmomath.ZeroInt()
+	expectedTotalVolume := oasismath.ZeroInt()
 	for i := range tc.poolIDs {
 
 		if tc.expectedGaugeInfo.GaugeRecords == nil {

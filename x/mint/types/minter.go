@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 var (
@@ -15,7 +15,7 @@ var (
 
 // NewMinter returns a new Minter object with the given epoch
 // provisions values.
-func NewMinter(epochProvisions osmomath.Dec) Minter {
+func NewMinter(epochProvisions oasismath.Dec) Minter {
 	return Minter{
 		EpochProvisions: epochProvisions,
 	}
@@ -23,7 +23,7 @@ func NewMinter(epochProvisions osmomath.Dec) Minter {
 
 // InitialMinter returns an initial Minter object.
 func InitialMinter() Minter {
-	return NewMinter(osmomath.NewDec(0))
+	return NewMinter(oasismath.NewDec(0))
 }
 
 // DefaultInitialMinter returns a default initial Minter object for a new chain.
@@ -44,7 +44,7 @@ func (m Minter) Validate() error {
 }
 
 // NextEpochProvisions returns the epoch provisions.
-func (m Minter) NextEpochProvisions(params Params) osmomath.Dec {
+func (m Minter) NextEpochProvisions(params Params) oasismath.Dec {
 	return m.EpochProvisions.Mul(params.ReductionFactor)
 }
 

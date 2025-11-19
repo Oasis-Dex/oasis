@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	stableswap "github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -15,13 +15,13 @@ import (
 
 func baseCreatePoolMsgGen(sender sdk.AccAddress) *stableswap.MsgCreateStableswapPool {
 	testPoolAsset := sdk.Coins{
-		sdk.NewCoin("atom", osmomath.NewInt(100)),
-		sdk.NewCoin("osmo", osmomath.NewInt(100)),
+		sdk.NewCoin("atom", oasismath.NewInt(100)),
+		sdk.NewCoin("osmo", oasismath.NewInt(100)),
 	}
 
 	poolParams := &stableswap.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}
 
 	msg := &stableswap.MsgCreateStableswapPool{
@@ -94,7 +94,7 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "has one coin in InitialPoolLiquidity",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.InitialPoolLiquidity = sdk.Coins{
-					sdk.NewCoin("osmo", osmomath.NewInt(100)),
+					sdk.NewCoin("osmo", oasismath.NewInt(100)),
 				}
 				return msg
 			}),
@@ -104,15 +104,15 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "have assets in excess of cap",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.InitialPoolLiquidity = sdk.Coins{
-					sdk.NewCoin("akt", osmomath.NewInt(100)),
-					sdk.NewCoin("atom", osmomath.NewInt(100)),
-					sdk.NewCoin("band", osmomath.NewInt(100)),
-					sdk.NewCoin("evmos", osmomath.NewInt(100)),
-					sdk.NewCoin("juno", osmomath.NewInt(100)),
-					sdk.NewCoin("osmo", osmomath.NewInt(100)),
-					sdk.NewCoin("regen", osmomath.NewInt(100)),
-					sdk.NewCoin("usdt", osmomath.NewInt(100)),
-					sdk.NewCoin("usdc", osmomath.NewInt(100)),
+					sdk.NewCoin("akt", oasismath.NewInt(100)),
+					sdk.NewCoin("atom", oasismath.NewInt(100)),
+					sdk.NewCoin("band", oasismath.NewInt(100)),
+					sdk.NewCoin("evmos", oasismath.NewInt(100)),
+					sdk.NewCoin("juno", oasismath.NewInt(100)),
+					sdk.NewCoin("osmo", oasismath.NewInt(100)),
+					sdk.NewCoin("regen", oasismath.NewInt(100)),
+					sdk.NewCoin("usdt", oasismath.NewInt(100)),
+					sdk.NewCoin("usdc", oasismath.NewInt(100)),
 				}
 				return msg
 			}),
@@ -122,8 +122,8 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "negative spread factor with zero exit fee",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.PoolParams = &stableswap.PoolParams{
-					SwapFee: osmomath.NewDecWithPrec(-1, 2),
-					ExitFee: osmomath.NewDecWithPrec(0, 0),
+					SwapFee: oasismath.NewDecWithPrec(-1, 2),
+					ExitFee: oasismath.NewDecWithPrec(0, 0),
 				}
 				return msg
 			}),
@@ -197,8 +197,8 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "zero spread factor, zero exit fee",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.PoolParams = &stableswap.PoolParams{
-					ExitFee: osmomath.NewDecWithPrec(0, 0),
-					SwapFee: osmomath.NewDecWithPrec(0, 0),
+					ExitFee: oasismath.NewDecWithPrec(0, 0),
+					SwapFee: oasismath.NewDecWithPrec(0, 0),
 				}
 				return msg
 			}),
@@ -208,10 +208,10 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "multi assets pool",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.InitialPoolLiquidity = sdk.Coins{
-					sdk.NewCoin("atom", osmomath.NewInt(100)),
-					sdk.NewCoin("osmo", osmomath.NewInt(100)),
-					sdk.NewCoin("usdc", osmomath.NewInt(100)),
-					sdk.NewCoin("usdt", osmomath.NewInt(100)),
+					sdk.NewCoin("atom", oasismath.NewInt(100)),
+					sdk.NewCoin("osmo", oasismath.NewInt(100)),
+					sdk.NewCoin("usdc", oasismath.NewInt(100)),
+					sdk.NewCoin("usdt", oasismath.NewInt(100)),
 				}
 				msg.ScalingFactors = []uint64{1, 1, 1, 1}
 				return msg
@@ -222,10 +222,10 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "post-scaled asset amount less than 1",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.InitialPoolLiquidity = sdk.Coins{
-					sdk.NewCoin("osmo", osmomath.NewInt(100)),
-					sdk.NewCoin("atom", osmomath.NewInt(100)),
-					sdk.NewCoin("usdt", osmomath.NewInt(100)),
-					sdk.NewCoin("usdc", osmomath.NewInt(100)),
+					sdk.NewCoin("osmo", oasismath.NewInt(100)),
+					sdk.NewCoin("atom", oasismath.NewInt(100)),
+					sdk.NewCoin("usdt", oasismath.NewInt(100)),
+					sdk.NewCoin("usdc", oasismath.NewInt(100)),
 				}
 				msg.ScalingFactors = []uint64{1000, 1, 1, 1}
 				return msg
@@ -254,7 +254,7 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "greater than max post-scaled amount with regular scaling factors",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.InitialPoolLiquidity = sdk.Coins{
-					sdk.NewCoin("osmo", types.StableswapMaxScaledAmtPerAsset.Add(osmomath.OneInt())),
+					sdk.NewCoin("osmo", types.StableswapMaxScaledAmtPerAsset.Add(oasismath.OneInt())),
 					sdk.NewCoin("atom", types.StableswapMaxScaledAmtPerAsset),
 					sdk.NewCoin("usdt", types.StableswapMaxScaledAmtPerAsset),
 					sdk.NewCoin("usdc", types.StableswapMaxScaledAmtPerAsset),
@@ -272,14 +272,14 @@ func TestMsgCreateStableswapPoolValidateBasic(t *testing.T) {
 			name: "100B token 8-asset pool using large scaling factors (6 decimal precision per asset)",
 			msg: updateMsg(func(msg stableswap.MsgCreateStableswapPool) stableswap.MsgCreateStableswapPool {
 				msg.InitialPoolLiquidity = sdk.Coins{
-					sdk.NewCoin("akt", osmomath.NewInt(100_000_000_000_000_000)),
-					sdk.NewCoin("atom", osmomath.NewInt(100_000_000_000_000_000)),
-					sdk.NewCoin("band", osmomath.NewInt(100_000_000_000_000_000)),
-					sdk.NewCoin("juno", osmomath.NewInt(100_000_000_000_000_000)),
-					sdk.NewCoin("osmo", osmomath.NewInt(100_000_000_000_000_000)),
-					sdk.NewCoin("regen", osmomath.NewInt(100_000_000_000_000_000)),
-					sdk.NewCoin("usdc", osmomath.NewInt(100_000_000_000_000_000)),
-					sdk.NewCoin("usdt", osmomath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("akt", oasismath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("atom", oasismath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("band", oasismath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("juno", oasismath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("osmo", oasismath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("regen", oasismath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("usdc", oasismath.NewInt(100_000_000_000_000_000)),
+					sdk.NewCoin("usdt", oasismath.NewInt(100_000_000_000_000_000)),
 				}
 				msg.ScalingFactors = []uint64{10000000, 10000000, 10000000, 10000000, 10000000, 10000000, 10000000, 10000000}
 				return msg
@@ -301,8 +301,8 @@ func (suite *TestSuite) TestMsgCreateStableswapPool() {
 	suite.SetupTest()
 
 	var (
-		validParams           = &stableswap.PoolParams{SwapFee: osmomath.NewDecWithPrec(1, 2), ExitFee: osmomath.ZeroDec()}
-		validInitialLiquidity = sdk.NewCoins(sdk.NewCoin("usdc", osmomath.NewInt(1_000_000)), sdk.NewCoin("usdt", osmomath.NewInt(2_000_000)))
+		validParams           = &stableswap.PoolParams{SwapFee: oasismath.NewDecWithPrec(1, 2), ExitFee: oasismath.ZeroDec()}
+		validInitialLiquidity = sdk.NewCoins(sdk.NewCoin("usdc", oasismath.NewInt(1_000_000)), sdk.NewCoin("usdt", oasismath.NewInt(2_000_000)))
 		validScalingFactors   = []uint64{1, 1}
 		invalidScalingFactors = []uint64{1, 1, 1}
 	)

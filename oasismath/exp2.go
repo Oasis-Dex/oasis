@@ -1,4 +1,4 @@
-package osmomath
+package oasismath
 
 import "fmt"
 

@@ -7,7 +7,7 @@ import (
 	dbm "github.com/cosmos/cosmos-db"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 
@@ -21,14 +21,14 @@ import (
 // With this strategy, we are moving to the right of the current
 // tick index and square root price.
 type oneForZeroStrategy struct {
-	sqrtPriceLimit osmomath.BigDec
+	sqrtPriceLimit oasismath.BigDec
 	storeKey       storetypes.StoreKey
-	spreadFactor   osmomath.Dec
+	spreadFactor   oasismath.Dec
 
 	// oneMinusSpreadFactor is 1 - spreadFactor
-	oneMinusSpreadFactor osmomath.Dec
+	oneMinusSpreadFactor oasismath.Dec
 	// spfOverOneMinusSpf is spreadFactor / (1 - spreadFactor)
-	spfOverOneMinusSpf osmomath.Dec
+	spfOverOneMinusSpf oasismath.Dec
 }
 
 var _ SwapStrategy = (*oneForZeroStrategy)(nil)
@@ -38,7 +38,7 @@ func (s oneForZeroStrategy) ZeroForOne() bool { return false }
 // GetSqrtTargetPrice returns the target square root price given the next tick square root price.
 // If the given nextTickSqrtPrice is greater than the sqrt price limit, the sqrt price limit is returned.
 // Otherwise, the input nextTickSqrtPrice is returned.
-func (s oneForZeroStrategy) GetSqrtTargetPrice(nextTickSqrtPrice osmomath.BigDec) osmomath.BigDec {
+func (s oneForZeroStrategy) GetSqrtTargetPrice(nextTickSqrtPrice oasismath.BigDec) oasismath.BigDec {
 	if nextTickSqrtPrice.GT(s.sqrtPriceLimit) {
 		return s.sqrtPriceLimit
 	}
@@ -64,15 +64,15 @@ func (s oneForZeroStrategy) GetSqrtTargetPrice(nextTickSqrtPrice osmomath.BigDec
 //
 // OneForZero details:
 // - oneForZeroStrategy assumes moving to the right of the current square root price.
-func (s oneForZeroStrategy) ComputeSwapWithinBucketOutGivenIn(sqrtPriceCurrent, sqrtPriceTarget osmomath.BigDec, liquidity, amountOneInRemaining osmomath.Dec) (osmomath.BigDec, osmomath.Dec, osmomath.Dec, osmomath.Dec) {
+func (s oneForZeroStrategy) ComputeSwapWithinBucketOutGivenIn(sqrtPriceCurrent, sqrtPriceTarget oasismath.BigDec, liquidity, amountOneInRemaining oasismath.Dec) (oasismath.BigDec, oasismath.Dec, oasismath.Dec, oasismath.Dec) {
 	// Estimate the amount of token one needed until the target sqrt price is reached.
 	amountOneIn := math.CalcAmount1Delta(liquidity, sqrtPriceTarget, sqrtPriceCurrent, true)
 
 	// Calculate sqrtPriceNext on the amount of token remaining after spread reward.
 	oneMinusTakerFee := s.getOneMinusSpreadFactor()
-	amountOneInRemainingLessSpreadReward := osmomath.NewBigDecFromDecMulDec(amountOneInRemaining, oneMinusTakerFee)
+	amountOneInRemainingLessSpreadReward := oasismath.NewBigDecFromDecMulDec(amountOneInRemaining, oneMinusTakerFee)
 
-	var sqrtPriceNext osmomath.BigDec
+	var sqrtPriceNext oasismath.BigDec
 	// If have more of the amount remaining after spread reward than estimated until target,
 	// bound the next sqrtPriceNext by the target sqrt price.
 	if amountOneInRemainingLessSpreadReward.GTE(amountOneIn) {
@@ -125,9 +125,9 @@ func (s oneForZeroStrategy) ComputeSwapWithinBucketOutGivenIn(sqrtPriceCurrent, 
 //
 // OneForZero details:
 // - oneForZeroStrategy assumes moving to the right of the current square root price.
-func (s oneForZeroStrategy) ComputeSwapWithinBucketInGivenOut(sqrtPriceCurrent, sqrtPriceTarget osmomath.BigDec, liquidity, amountZeroRemainingOut osmomath.Dec) (osmomath.BigDec, osmomath.Dec, osmomath.Dec, osmomath.Dec) {
-	liquidityBigDec := osmomath.BigDecFromDec(liquidity)
-	amountZeroRemainingOutBigDec := osmomath.BigDecFromDec(amountZeroRemainingOut)
+func (s oneForZeroStrategy) ComputeSwapWithinBucketInGivenOut(sqrtPriceCurrent, sqrtPriceTarget oasismath.BigDec, liquidity, amountZeroRemainingOut oasismath.Dec) (oasismath.BigDec, oasismath.Dec, oasismath.Dec, oasismath.Dec) {
+	liquidityBigDec := oasismath.BigDecFromDec(liquidity)
+	amountZeroRemainingOutBigDec := oasismath.BigDecFromDec(amountZeroRemainingOut)
 
 	// Estimate the amount of token zero needed until the target sqrt price is reached.
 	// N.B.: contrary to out given in, we do not round up because we do not want to exceed the initial amount out at the end.
@@ -136,7 +136,7 @@ func (s oneForZeroStrategy) ComputeSwapWithinBucketInGivenOut(sqrtPriceCurrent, 
 	// Calculate sqrtPriceNext on the amount of token remaining. Note that the
 	// spread reward is not charged as amountRemaining is amountOut, and we only charge spread reward on
 	// amount in.
-	var sqrtPriceNext osmomath.BigDec
+	var sqrtPriceNext oasismath.BigDec
 	// If have more of the amount remaining after spread reward than estimated until target,
 	// bound the next sqrtPriceNext by the target sqrt price.
 	if amountZeroRemainingOutBigDec.GTE(amountZeroOut) {
@@ -185,14 +185,14 @@ func (s oneForZeroStrategy) ComputeSwapWithinBucketInGivenOut(sqrtPriceCurrent, 
 	return sqrtPriceNext, amountZeroOut.Dec(), amountOneInFinal, spreadRewardChargeTotal
 }
 
-func (s oneForZeroStrategy) getOneMinusSpreadFactor() osmomath.Dec {
+func (s oneForZeroStrategy) getOneMinusSpreadFactor() oasismath.Dec {
 	if s.oneMinusSpreadFactor.IsNil() {
 		s.oneMinusSpreadFactor = oneDec.Sub(s.spreadFactor)
 	}
 	return s.oneMinusSpreadFactor
 }
 
-func (s oneForZeroStrategy) getSpfOverOneMinusSpf() osmomath.Dec {
+func (s oneForZeroStrategy) getSpfOverOneMinusSpf() oasismath.Dec {
 	if s.spfOverOneMinusSpf.IsNil() {
 		s.spfOverOneMinusSpf = s.spreadFactor.QuoRoundUp(s.getOneMinusSpreadFactor())
 	}
@@ -249,7 +249,7 @@ func (s oneForZeroStrategy) InitializeNextTickIterator(ctx sdk.Context, poolId u
 // When we move to the right, we must be crossing lower ticks first where
 // liqudiity delta tracks the amount of liquidity being added. So the sign must be
 // positive.
-func (s oneForZeroStrategy) SetLiquidityDeltaSign(deltaLiquidity osmomath.Dec) osmomath.Dec {
+func (s oneForZeroStrategy) SetLiquidityDeltaSign(deltaLiquidity oasismath.Dec) oasismath.Dec {
 	return deltaLiquidity
 }
 
@@ -271,7 +271,7 @@ func (s oneForZeroStrategy) UpdateTickAfterCrossing(nextTick int64) int64 {
 // oneForZeroStrategy assumes moving to the right of the current square root price.
 // Therefore, the following invariant must hold:
 // current square root price <= sqrtPrice <= types.MaxSqrtRatio
-func (s oneForZeroStrategy) ValidateSqrtPrice(sqrtPrice osmomath.BigDec, currentSqrtPrice osmomath.BigDec) error {
+func (s oneForZeroStrategy) ValidateSqrtPrice(sqrtPrice oasismath.BigDec, currentSqrtPrice oasismath.BigDec) error {
 	// check that the price limit is above the current sqrt price but lower than the maximum sqrt price since we are swapping asset1 for asset0
 	if sqrtPrice.LT(currentSqrtPrice) || sqrtPrice.GT(types.MaxSqrtPriceBigDec) {
 		return types.SqrtPriceValidationError{SqrtPriceLimit: sqrtPrice, LowerBound: currentSqrtPrice, UpperBound: types.MaxSqrtPriceBigDec}

@@ -8,7 +8,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/testutil"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -28,7 +28,7 @@ func withPoolId(tick genesis.FullTick, poolId uint64) genesis.FullTick {
 	return tick
 }
 
-func withLiquidityNetandTickIndex(tick genesis.FullTick, tickIndex int64, liquidityNet osmomath.Dec) genesis.FullTick {
+func withLiquidityNetandTickIndex(tick genesis.FullTick, tickIndex int64, liquidityNet oasismath.Dec) genesis.FullTick {
 	tick.TickIndex = tickIndex
 	tick.Info.LiquidityNet = liquidityNet
 
@@ -89,7 +89,7 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 	type param struct {
 		poolId           uint64
 		tickIndex        int64
-		liquidityIn      osmomath.Dec
+		liquidityIn      oasismath.Dec
 		initLiquidityNet bool
 		upper            bool
 	}
@@ -98,8 +98,8 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 		name                   string
 		param                  param
 		tickExists             bool
-		expectedLiquidityNet   osmomath.Dec
-		expectedLiquidityGross osmomath.Dec
+		expectedLiquidityNet   oasismath.Dec
+		expectedLiquidityGross oasismath.Dec
 		minimumGasConsumed     bool
 		expectedErr            error
 	}{
@@ -126,7 +126,7 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 				initLiquidityNet: true,
 			},
 			tickExists:             false,
-			expectedLiquidityNet:   osmomath.ZeroDec(),
+			expectedLiquidityNet:   oasismath.ZeroDec(),
 			expectedLiquidityGross: DefaultLiquidityAmt,
 			minimumGasConsumed:     false,
 		},
@@ -152,8 +152,8 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 				upper:       true,
 			},
 			tickExists:             true,
-			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(osmomath.NewDec(2)).Neg(),
-			expectedLiquidityGross: DefaultLiquidityAmt.Mul(osmomath.NewDec(2)),
+			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(oasismath.NewDec(2)).Neg(),
+			expectedLiquidityGross: DefaultLiquidityAmt.Mul(oasismath.NewDec(2)),
 			minimumGasConsumed:     false,
 		},
 		{
@@ -165,8 +165,8 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 				upper:       false,
 			},
 			tickExists:             true,
-			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(osmomath.NewDec(2)),
-			expectedLiquidityGross: DefaultLiquidityAmt.Mul(osmomath.NewDec(2)),
+			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(oasismath.NewDec(2)),
+			expectedLiquidityGross: DefaultLiquidityAmt.Mul(oasismath.NewDec(2)),
 			minimumGasConsumed:     false,
 		},
 		{
@@ -204,8 +204,8 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 				upper:       true,
 			},
 			tickExists:             true,
-			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(osmomath.NewDec(2)).Neg(),
-			expectedLiquidityGross: DefaultLiquidityAmt.Mul(osmomath.NewDec(2)),
+			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(oasismath.NewDec(2)).Neg(),
+			expectedLiquidityGross: DefaultLiquidityAmt.Mul(oasismath.NewDec(2)),
 			minimumGasConsumed:     false,
 		},
 		{
@@ -217,8 +217,8 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 				upper:       false,
 			},
 			tickExists:             true,
-			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(osmomath.NewDec(2)),
-			expectedLiquidityGross: DefaultLiquidityAmt.Mul(osmomath.NewDec(2)),
+			expectedLiquidityNet:   DefaultLiquidityAmt.Mul(oasismath.NewDec(2)),
+			expectedLiquidityGross: DefaultLiquidityAmt.Mul(oasismath.NewDec(2)),
 			minimumGasConsumed:     false,
 		},
 		{
@@ -243,8 +243,8 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 				upper:       true,
 			},
 			tickExists:             true,
-			expectedLiquidityNet:   osmomath.ZeroDec(),
-			expectedLiquidityGross: osmomath.ZeroDec(),
+			expectedLiquidityNet:   oasismath.ZeroDec(),
+			expectedLiquidityGross: oasismath.ZeroDec(),
 			minimumGasConsumed:     false,
 		},
 		{
@@ -256,8 +256,8 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 				upper:       false,
 			},
 			tickExists:             true,
-			expectedLiquidityNet:   osmomath.ZeroDec(),
-			expectedLiquidityGross: osmomath.ZeroDec(),
+			expectedLiquidityNet:   oasismath.ZeroDec(),
+			expectedLiquidityGross: oasismath.ZeroDec(),
 			minimumGasConsumed:     false,
 		},
 		{
@@ -287,11 +287,11 @@ func (s *KeeperTestSuite) TestInitOrUpdateTick() {
 			s.Require().NoError(err)
 
 			// manually update accumulator for testing
-			defaultAccumCoins := sdk.NewDecCoins(sdk.NewDecCoin("foo", osmomath.NewInt(50)))
+			defaultAccumCoins := sdk.NewDecCoins(sdk.NewDecCoin("foo", oasismath.NewInt(50)))
 			spreadFactorAccum.AddToAccumulator(defaultAccumCoins)
 
 			// If tickExists set, initialize the specified tick with defaultLiquidityAmt
-			preexistingLiquidity := osmomath.ZeroDec()
+			preexistingLiquidity := oasismath.ZeroDec()
 			if test.tickExists {
 				tickInfoBefore, err := s.App.ConcentratedLiquidityKeeper.GetTickInfo(s.Ctx, 1, test.param.tickIndex)
 				s.Require().NoError(err)
@@ -411,7 +411,7 @@ func (s *KeeperTestSuite) TestGetTickInfo() {
 			preInitUptimeAccumValues: expectedUptimes.varyingTokensMultiDenom,
 			// Note that both SpreadRewardGrowthOutside and UptimeGrowthOutsides are updated.
 			// We expect uptime trackers to be initialized to global accums since tick <= active tick
-			expectedTickInfo: model.TickInfo{LiquidityGross: osmomath.ZeroDec(), LiquidityNet: osmomath.ZeroDec(), SpreadRewardGrowthOppositeDirectionOfLastTraversal: sdk.NewDecCoins(oneEth), UptimeTrackers: scaledVaryingTokensAndDenomsModel},
+			expectedTickInfo: model.TickInfo{LiquidityGross: oasismath.ZeroDec(), LiquidityNet: oasismath.ZeroDec(), SpreadRewardGrowthOppositeDirectionOfLastTraversal: sdk.NewDecCoins(oneEth), UptimeTrackers: scaledVaryingTokensAndDenomsModel},
 		},
 		{
 			name:                     "Get tick info for active tick on existing pool with existing tick",
@@ -419,21 +419,21 @@ func (s *KeeperTestSuite) TestGetTickInfo() {
 			tickToGet:                DefaultCurrTick,
 			preInitUptimeAccumValues: expectedUptimes.varyingTokensMultiDenom,
 			// Both spread reward growth and uptime trackers are set to global since tickToGet <= current tick
-			expectedTickInfo: model.TickInfo{LiquidityGross: osmomath.ZeroDec(), LiquidityNet: osmomath.ZeroDec(), SpreadRewardGrowthOppositeDirectionOfLastTraversal: sdk.NewDecCoins(oneEth), UptimeTrackers: scaledVaryingTokensAndDenomsModel},
+			expectedTickInfo: model.TickInfo{LiquidityGross: oasismath.ZeroDec(), LiquidityNet: oasismath.ZeroDec(), SpreadRewardGrowthOppositeDirectionOfLastTraversal: sdk.NewDecCoins(oneEth), UptimeTrackers: scaledVaryingTokensAndDenomsModel},
 		},
 		{
 			name:      "Get tick info on existing pool with no existing tick (cur pool tick > tick)",
 			poolToGet: validPoolId,
 			tickToGet: DefaultCurrTick + 1,
 			// Note that SpreadRewardGrowthOutside and UptimeGrowthOutside(s) are not initialized.
-			expectedTickInfo: model.TickInfo{LiquidityGross: osmomath.ZeroDec(), LiquidityNet: osmomath.ZeroDec(), UptimeTrackers: emptyUptimeTrackersModel},
+			expectedTickInfo: model.TickInfo{LiquidityGross: oasismath.ZeroDec(), LiquidityNet: oasismath.ZeroDec(), UptimeTrackers: emptyUptimeTrackersModel},
 		},
 		{
 			name:      "Get tick info on existing pool with no existing tick (cur pool tick == tick), initialized spread reward growth outside",
 			poolToGet: validPoolId,
 			tickToGet: DefaultCurrTick,
 			// Note that SpreadRewardGrowthOutside and UptimeGrowthOutside(s) are initialized.
-			expectedTickInfo: model.TickInfo{LiquidityGross: osmomath.ZeroDec(), LiquidityNet: osmomath.ZeroDec(), SpreadRewardGrowthOppositeDirectionOfLastTraversal: sdk.NewDecCoins(oneEth), UptimeTrackers: emptyUptimeTrackersModel},
+			expectedTickInfo: model.TickInfo{LiquidityGross: oasismath.ZeroDec(), LiquidityNet: oasismath.ZeroDec(), SpreadRewardGrowthOppositeDirectionOfLastTraversal: sdk.NewDecCoins(oneEth), UptimeTrackers: emptyUptimeTrackersModel},
 		},
 		{
 			name:        "Get tick info on a non-existing pool with no existing tick",
@@ -492,7 +492,7 @@ func (s *KeeperTestSuite) TestCrossTick() {
 		preInitializedTickIndex     = DefaultCurrTick - 2
 		expectedUptimes             = getExpectedUptimes()
 		emptyUptimeTrackers         = wrapUptimeTrackers(expectedUptimes.emptyExpectedAccumValues)
-		defaultAdditiveSpreadFactor = sdk.NewDecCoinFromDec(USDC, osmomath.NewDec(1000).MulTruncate(cl.PerUnitLiqScalingFactor))
+		defaultAdditiveSpreadFactor = sdk.NewDecCoinFromDec(USDC, oasismath.NewDec(1000).MulTruncate(cl.PerUnitLiqScalingFactor))
 	)
 
 	tests := []struct {
@@ -504,7 +504,7 @@ func (s *KeeperTestSuite) TestCrossTick() {
 		globalUptimeAccumDelta                                         []sdk.DecCoins
 		expectedUptimeTrackers                                         []model.UptimeTracker
 		additiveSpreadFactor                                           sdk.DecCoin
-		expectedLiquidityDelta                                         osmomath.Dec
+		expectedLiquidityDelta                                         oasismath.Dec
 		expectedTickSpreadRewardGrowthOppositeDirectionOfLastTraversal sdk.DecCoins
 		expectedErr                                                    error
 	}{
@@ -569,7 +569,7 @@ func (s *KeeperTestSuite) TestCrossTick() {
 			// Note that initGlobalUptimeAccumValues and globalUptimeAccumDelta get scaled by the addToUptimeAccums(...) helper
 			// As a result, we also need to scale the expectedUptimeTrackers
 			expectedUptimeTrackers: wrapUptimeTrackers(s.scaleUptimeAccumulators(expectedUptimes.threeHundredTokensMultiDenom)),
-			expectedLiquidityDelta: osmomath.ZeroDec(),
+			expectedLiquidityDelta: oasismath.ZeroDec(),
 			expectedTickSpreadRewardGrowthOppositeDirectionOfLastTraversal: DefaultSpreadRewardAccumCoins.Add(defaultAdditiveSpreadFactor).Add(DefaultSpreadRewardAccumCoins...),
 		},
 		{
@@ -621,13 +621,13 @@ func (s *KeeperTestSuite) TestCrossTick() {
 
 			if test.poolToGet == validPoolId {
 				s.FundAcc(s.TestAccs[0], sdk.NewCoins(DefaultCoin0, DefaultCoin1))
-				_, err := s.Clk.CreatePosition(s.Ctx, test.poolToGet, s.TestAccs[0], DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
+				_, err := s.Clk.CreatePosition(s.Ctx, test.poolToGet, s.TestAccs[0], DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
 				s.Require().NoError(err)
 			}
 
 			// Charge spread factor to make sure that the global spread factor accumulator is always updated.
 			// This is to test that the per-tick spread reward growth accumulator gets initialized.
-			defaultAccumCoins := sdk.NewDecCoin("foo", osmomath.NewInt(50))
+			defaultAccumCoins := sdk.NewDecCoin("foo", oasismath.NewInt(50))
 			s.AddToSpreadRewardAccumulator(validPoolId, defaultAccumCoins)
 
 			// Initialize global uptime accums
@@ -691,7 +691,7 @@ func (s *KeeperTestSuite) TestCrossTick() {
 				s.Require().NoError(err)
 
 				// accum value should not have changed
-				s.Require().Equal(accum.GetValue(), sdk.NewDecCoins(defaultAccumCoins).MulDec(osmomath.NewDec(2)).MulDecTruncate(cl.PerUnitLiqScalingFactor))
+				s.Require().Equal(accum.GetValue(), sdk.NewDecCoins(defaultAccumCoins).MulDec(oasismath.NewDec(2)).MulDecTruncate(cl.PerUnitLiqScalingFactor))
 
 				// check if the tick spread reward growth outside has been correctly subtracted
 				tickInfo, err := s.App.ConcentratedLiquidityKeeper.GetTickInfo(s.Ctx, test.poolToGet, test.tickToGet)

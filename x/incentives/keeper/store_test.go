@@ -4,7 +4,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -55,22 +55,22 @@ func (s *KeeperTestSuite) TestGetGroupByGaugeID() {
 			expectedRecord: types.Group{
 				GroupGaugeId: uint64(5),
 				InternalGaugeInfo: types.InternalGaugeInfo{
-					TotalWeight: osmomath.NewInt(150),
+					TotalWeight: oasismath.NewInt(150),
 					GaugeRecords: []types.InternalGaugeRecord{
 						{
 							GaugeId:          2,
-							CurrentWeight:    osmomath.NewInt(50),
-							CumulativeWeight: osmomath.NewInt(50),
+							CurrentWeight:    oasismath.NewInt(50),
+							CumulativeWeight: oasismath.NewInt(50),
 						},
 						{
 							GaugeId:          3,
-							CurrentWeight:    osmomath.NewInt(50),
-							CumulativeWeight: osmomath.NewInt(50),
+							CurrentWeight:    oasismath.NewInt(50),
+							CumulativeWeight: oasismath.NewInt(50),
 						},
 						{
 							GaugeId:          4,
-							CurrentWeight:    osmomath.NewInt(50),
-							CumulativeWeight: osmomath.NewInt(50),
+							CurrentWeight:    oasismath.NewInt(50),
+							CumulativeWeight: oasismath.NewInt(50),
 						},
 					},
 				},
@@ -86,7 +86,7 @@ func (s *KeeperTestSuite) TestGetGroupByGaugeID() {
 
 	for name, test := range tests {
 		s.Run(name, func() {
-			s.FundAcc(s.TestAccs[1], sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100_000_000)))) // 1,000 osmo
+			s.FundAcc(s.TestAccs[1], sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100_000_000)))) // 1,000 osmo
 			clPool := s.PrepareConcentratedPool()                                                                     // gaugeid = 1
 
 			// create 3 internal Gauge
@@ -96,7 +96,7 @@ func (s *KeeperTestSuite) TestGetGroupByGaugeID() {
 				internalGauges = append(internalGauges, internalGauge)
 			}
 
-			_, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100_000_000))), 1, s.TestAccs[1], internalGauges) // gauge id = 5
+			_, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100_000_000))), 1, s.TestAccs[1], internalGauges) // gauge id = 5
 			s.Require().NoError(err)
 
 			record, err := s.App.IncentivesKeeper.GetGroupByGaugeID(s.Ctx, test.groupGaugeId)
@@ -111,9 +111,9 @@ func (s *KeeperTestSuite) TestGetAllGroupsWithGauge() {
 	groupPools := s.PrepareAllSupportedPools()
 	groupPoolIds := []uint64{groupPools.ConcentratedPoolID, groupPools.BalancerPoolID, groupPools.StableSwapPoolID}
 
-	s.overwriteVolumes(groupPoolIds, []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount, defaultVolumeAmount})
+	s.overwriteVolumes(groupPoolIds, []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount, defaultVolumeAmount})
 	expectedStartTime := s.Ctx.BlockTime().UTC()
-	_, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100_000_000))), 1, s.TestAccs[0], groupPoolIds)
+	_, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100_000_000))), 1, s.TestAccs[0], groupPoolIds)
 	s.Require().NoError(err)
 
 	// Call GetAllGroupsWithGauge
@@ -128,25 +128,25 @@ func (s *KeeperTestSuite) TestGetAllGroupsWithGauge() {
 		Group: types.Group{
 			GroupGaugeId: uint64(8),
 			InternalGaugeInfo: types.InternalGaugeInfo{
-				TotalWeight: osmomath.NewInt(900),
+				TotalWeight: oasismath.NewInt(900),
 				GaugeRecords: []types.InternalGaugeRecord{
 					// Concentrated Pool (1)
 					{
 						GaugeId:          1,
-						CurrentWeight:    osmomath.NewInt(300),
-						CumulativeWeight: osmomath.NewInt(300),
+						CurrentWeight:    oasismath.NewInt(300),
+						CumulativeWeight: oasismath.NewInt(300),
 					},
 					// Balancer Pool (2-4)
 					{
 						GaugeId:          4,
-						CurrentWeight:    osmomath.NewInt(300),
-						CumulativeWeight: osmomath.NewInt(300),
+						CurrentWeight:    oasismath.NewInt(300),
+						CumulativeWeight: oasismath.NewInt(300),
 					},
 					// Stable Pool (5-7)
 					{
 						GaugeId:          7,
-						CurrentWeight:    osmomath.NewInt(300),
-						CumulativeWeight: osmomath.NewInt(300),
+						CurrentWeight:    oasismath.NewInt(300),
+						CumulativeWeight: oasismath.NewInt(300),
 					},
 				},
 			},
@@ -155,7 +155,7 @@ func (s *KeeperTestSuite) TestGetAllGroupsWithGauge() {
 		Gauge: types.Gauge{
 			Id:                uint64(8),
 			DistributeTo:      lockuptypes.QueryCondition{LockQueryType: lockuptypes.ByGroup},
-			Coins:             sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100_000_000))),
+			Coins:             sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100_000_000))),
 			StartTime:         expectedStartTime,
 			NumEpochsPaidOver: 1,
 		},

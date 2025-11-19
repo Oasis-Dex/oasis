@@ -14,7 +14,7 @@ import (
 
 	"github.com/cosmos/gogoproto/proto"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/sumtree"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -42,7 +42,7 @@ func (k Keeper) GetModuleLockedCoins(ctx sdk.Context) sdk.Coins {
 
 // GetPeriodLocksByDuration returns the total amount of query.Denom tokens locked for longer than
 // query.Duration.
-func (k Keeper) GetPeriodLocksAccumulation(ctx sdk.Context, query types.QueryCondition) osmomath.Int {
+func (k Keeper) GetPeriodLocksAccumulation(ctx sdk.Context, query types.QueryCondition) oasismath.Int {
 	beginKey := accumulationKey(query.Duration)
 	return k.accumulationStore(ctx, query.Denom).SubsetAccumulation(beginKey, nil)
 }
@@ -301,7 +301,7 @@ func (k Keeper) RebuildAccumulationStoreForDenom(ctx sdk.Context, denom string) 
 	prefix := accumulationStorePrefix(denom)
 	k.clearKeysByPrefix(ctx, prefix)
 	locks := k.GetLocksDenom(ctx, denom)
-	mapDurationToAmount := make(map[time.Duration]osmomath.Int)
+	mapDurationToAmount := make(map[time.Duration]oasismath.Int)
 	for _, lock := range locks {
 		if v, ok := mapDurationToAmount[lock.Duration]; ok {
 			mapDurationToAmount[lock.Duration] = v.Add(lock.Coins.AmountOf(denom))
@@ -320,7 +320,7 @@ func (k Keeper) RebuildSuperfluidAccumulationStoresForDenom(ctx sdk.Context, den
 	superfluidStorePrefix = superfluidStorePrefix[0 : len(superfluidStorePrefix)-1]
 	k.clearKeysByPrefix(ctx, superfluidStorePrefix)
 
-	accumulationStoreEntries := make(map[string]map[time.Duration]osmomath.Int)
+	accumulationStoreEntries := make(map[string]map[time.Duration]oasismath.Int)
 	locks := k.GetLocksDenom(ctx, denom)
 	for _, lock := range locks {
 		synthLock, found, err := k.GetSyntheticLockupByUnderlyingLockId(ctx, lock.ID)
@@ -328,11 +328,11 @@ func (k Keeper) RebuildSuperfluidAccumulationStoresForDenom(ctx sdk.Context, den
 			continue
 		}
 
-		var curDurationMap map[time.Duration]osmomath.Int
+		var curDurationMap map[time.Duration]oasismath.Int
 		if durationMap, ok := accumulationStoreEntries[synthLock.SynthDenom]; ok {
 			curDurationMap = durationMap
 		} else {
-			curDurationMap = make(map[time.Duration]osmomath.Int)
+			curDurationMap = make(map[time.Duration]oasismath.Int)
 		}
 		newAmt := lock.Coins.AmountOf(denom)
 		if curAmt, ok := curDurationMap[synthLock.Duration]; ok {
@@ -615,7 +615,7 @@ func (k Keeper) InitializeAllLocks(ctx sdk.Context, locks []types.PeriodLock) er
 	// We accumulate the accumulation store entries separately,
 	// to avoid hitting the myriad of slowdowns in the SDK iterator creation process.
 	// We then save these once to the accumulation store at the end.
-	accumulationStoreEntries := make(map[string]map[time.Duration]osmomath.Int)
+	accumulationStoreEntries := make(map[string]map[time.Duration]oasismath.Int)
 	denoms := []string{}
 	for i, lock := range locks {
 		if i%25000 == 0 {
@@ -630,7 +630,7 @@ func (k Keeper) InitializeAllLocks(ctx sdk.Context, locks []types.PeriodLock) er
 		// Add to the accumulation store cache
 		for _, coin := range lock.Coins {
 			// update or create the new map from duration -> Int for this denom.
-			var curDurationMap map[time.Duration]osmomath.Int
+			var curDurationMap map[time.Duration]oasismath.Int
 			if durationMap, ok := accumulationStoreEntries[coin.Denom]; ok {
 				curDurationMap = durationMap
 				// update or create new amount in the duration map
@@ -641,7 +641,7 @@ func (k Keeper) InitializeAllLocks(ctx sdk.Context, locks []types.PeriodLock) er
 				curDurationMap[lock.Duration] = newAmt
 			} else {
 				denoms = append(denoms, coin.Denom)
-				curDurationMap = map[time.Duration]osmomath.Int{lock.Duration: coin.Amount}
+				curDurationMap = map[time.Duration]oasismath.Int{lock.Duration: coin.Amount}
 			}
 			accumulationStoreEntries[coin.Denom] = curDurationMap
 		}
@@ -657,7 +657,7 @@ func (k Keeper) InitializeAllLocks(ctx sdk.Context, locks []types.PeriodLock) er
 	return nil
 }
 
-func (k Keeper) writeDurationValuesToAccumTree(ctx sdk.Context, denom string, durationValueMap map[time.Duration]osmomath.Int) {
+func (k Keeper) writeDurationValuesToAccumTree(ctx sdk.Context, denom string, durationValueMap map[time.Duration]oasismath.Int) {
 	durations := make([]time.Duration, 0, len(durationValueMap))
 	for duration := range durationValueMap {
 		durations = append(durations, duration)
@@ -679,7 +679,7 @@ func (k Keeper) InitializeAllSyntheticLocks(ctx sdk.Context, syntheticLocks []ty
 	// We accumulate the accumulation store entries separately,
 	// to avoid hitting the myriad of slowdowns in the SDK iterator creation process.
 	// We then save these once to the accumulation store at the end.
-	accumulationStoreEntries := make(map[string]map[time.Duration]osmomath.Int)
+	accumulationStoreEntries := make(map[string]map[time.Duration]oasismath.Int)
 	denoms := []string{}
 	for i, synthLock := range syntheticLocks {
 		if i%25000 == 0 {
@@ -703,7 +703,7 @@ func (k Keeper) InitializeAllSyntheticLocks(ctx sdk.Context, syntheticLocks []ty
 			return err
 		}
 
-		var curDurationMap map[time.Duration]osmomath.Int
+		var curDurationMap map[time.Duration]oasismath.Int
 		if durationMap, ok := accumulationStoreEntries[synthLock.SynthDenom]; ok {
 			curDurationMap = durationMap
 			newAmt := coin.Amount
@@ -713,7 +713,7 @@ func (k Keeper) InitializeAllSyntheticLocks(ctx sdk.Context, syntheticLocks []ty
 			curDurationMap[synthLock.Duration] = newAmt
 		} else {
 			denoms = append(denoms, synthLock.SynthDenom)
-			curDurationMap = map[time.Duration]osmomath.Int{synthLock.Duration: coin.Amount}
+			curDurationMap = map[time.Duration]oasismath.Int{synthLock.Duration: coin.Amount}
 		}
 		accumulationStoreEntries[synthLock.SynthDenom] = curDurationMap
 	}

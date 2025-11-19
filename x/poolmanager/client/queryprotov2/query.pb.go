@@ -11,7 +11,7 @@ import (
 	_ "github.com/cosmos/gogoproto/gogoproto"
 	grpc1 "github.com/cosmos/gogoproto/grpc"
 	proto "github.com/cosmos/gogoproto/proto"
-	github_com_osmosis_labs_osmosis_osmomath "github.com/osmosis-labs/osmosis/osmomath"
+	github_com_osmosis_labs_osmosis_oasismath "github.com/osmosis-labs/osmosis/oasismath"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
@@ -99,7 +99,7 @@ func (m *SpotPriceRequest) GetQuoteAssetDenom() string {
 // query.
 type SpotPriceResponse struct {
 	// String of the BigDec. Ex) 10.203uatom
-	SpotPrice github_com_osmosis_labs_osmosis_osmomath.BigDec `protobuf:"bytes,1,opt,name=spot_price,json=spotPrice,proto3,customtype=github.com/osmosis-labs/osmosis/osmomath.BigDec" json:"spot_price" yaml:"spot_price"`
+	SpotPrice github_com_osmosis_labs_osmosis_oasismath.BigDec `protobuf:"bytes,1,opt,name=spot_price,json=spotPrice,proto3,customtype=github.com/osmosis-labs/osmosis/oasismath.BigDec" json:"spot_price" yaml:"spot_price"`
 }
 
 func (m *SpotPriceResponse) Reset()         { *m = SpotPriceResponse{} }

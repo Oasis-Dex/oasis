@@ -1,6 +1,6 @@
 # This workflow is manually triggered to update go.mod of:
 # * osmoutils
-# * osmomath
+# * oasismath
 # * x/ibc-hooks
 # * x/epochs
 # It is triggerred by a manual workflow:

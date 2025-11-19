@@ -3,7 +3,7 @@ package keeper_test
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
@@ -25,8 +25,8 @@ var (
 
 func (s *KeeperTestSuite) TestInitGenesis() {
 	s.SetupTest(false)
-	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000000000000000)), sdk.NewCoin("uion", osmomath.NewInt(1000000000000000000)))...)
-	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000000000000000)), sdk.NewCoin("wbtc", osmomath.NewInt(1000000000000000000)))...)
+	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000000000000000)), sdk.NewCoin("uion", oasismath.NewInt(1000000000000000000)))...)
+	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000000000000000)), sdk.NewCoin("wbtc", oasismath.NewInt(1000000000000000000)))...)
 
 	s.App.TxFeesKeeper.InitGenesis(s.Ctx, types.GenesisState{
 		Basedenom: testBaseDenom,
@@ -47,8 +47,8 @@ func (s *KeeperTestSuite) TestInitGenesis() {
 
 func (s *KeeperTestSuite) TestExportGenesis() {
 	s.SetupTest(false)
-	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000000000000000)), sdk.NewCoin("uion", osmomath.NewInt(1000000000000000000)))...)
-	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000000000000000)), sdk.NewCoin("wbtc", osmomath.NewInt(1000000000000000000)))...)
+	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000000000000000)), sdk.NewCoin("uion", oasismath.NewInt(1000000000000000000)))...)
+	s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000000000000000)), sdk.NewCoin("wbtc", oasismath.NewInt(1000000000000000000)))...)
 
 	s.App.TxFeesKeeper.InitGenesis(s.Ctx, types.GenesisState{
 		Basedenom: testBaseDenom,

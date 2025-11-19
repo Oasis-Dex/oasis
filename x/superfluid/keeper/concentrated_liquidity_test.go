@@ -7,7 +7,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/bank/testutil"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -25,8 +25,8 @@ func (s *KeeperTestSuite) TestAddToConcentratedLiquiditySuperfluidPosition() {
 		superfluidUndelegating bool
 		unlocking              bool
 		overwritePositionId    bool
-		amount0Added           osmomath.Int
-		amount1Added           osmomath.Int
+		amount0Added           oasismath.Int
+		amount1Added           oasismath.Int
 		doNotFundAcc           bool
 		isLastPositionInPool   bool
 		overwriteExecutionAcc  bool
@@ -35,74 +35,74 @@ func (s *KeeperTestSuite) TestAddToConcentratedLiquiditySuperfluidPosition() {
 	testCases := map[string]sendTest{
 		"add to position that is superfluid delegated, not unlocking": {
 			superfluidDelegated: true,
-			amount0Added:        osmomath.NewInt(100000000),
-			amount1Added:        osmomath.NewInt(100000000),
+			amount0Added:        oasismath.NewInt(100000000),
+			amount1Added:        oasismath.NewInt(100000000),
 		},
 		"error: negative amount 0": {
 			superfluidDelegated: true,
 			doNotFundAcc:        true,
-			amount0Added:        osmomath.NewInt(-100000000),
-			amount1Added:        osmomath.NewInt(100000000),
-			expectedError:       cltypes.NegativeAmountAddedError{PositionId: 1, Asset0Amount: osmomath.NewInt(-100000000), Asset1Amount: osmomath.NewInt(100000000)},
+			amount0Added:        oasismath.NewInt(-100000000),
+			amount1Added:        oasismath.NewInt(100000000),
+			expectedError:       cltypes.NegativeAmountAddedError{PositionId: 1, Asset0Amount: oasismath.NewInt(-100000000), Asset1Amount: oasismath.NewInt(100000000)},
 		},
 		"error: negative amount 1": {
 			superfluidDelegated: true,
 			doNotFundAcc:        true,
-			amount0Added:        osmomath.NewInt(100000000),
-			amount1Added:        osmomath.NewInt(-100000000),
-			expectedError:       cltypes.NegativeAmountAddedError{PositionId: 1, Asset0Amount: osmomath.NewInt(100000000), Asset1Amount: osmomath.NewInt(-100000000)},
+			amount0Added:        oasismath.NewInt(100000000),
+			amount1Added:        oasismath.NewInt(-100000000),
+			expectedError:       cltypes.NegativeAmountAddedError{PositionId: 1, Asset0Amount: oasismath.NewInt(100000000), Asset1Amount: oasismath.NewInt(-100000000)},
 		},
 		"error: not underlying lock owner of the position": {
 			superfluidDelegated:   true,
 			overwriteExecutionAcc: true,
-			amount0Added:          osmomath.NewInt(100000000),
-			amount1Added:          osmomath.NewInt(100000000),
+			amount0Added:          oasismath.NewInt(100000000),
+			amount1Added:          oasismath.NewInt(100000000),
 			expectedError:         types.LockOwnerMismatchError{LockId: 1, LockOwner: owner.String(), ProvidedOwner: nonOwner.String()},
 		},
 		"error: not enough funds to add": {
 			doNotFundAcc:        true,
 			superfluidDelegated: true,
-			amount0Added:        osmomath.NewInt(100000000),
-			amount1Added:        osmomath.NewInt(100000000),
+			amount0Added:        oasismath.NewInt(100000000),
+			amount1Added:        oasismath.NewInt(100000000),
 			expectedError:       errors.New("insufficient funds"),
 		},
 		"error: last position in pool": {
 			superfluidDelegated:  true,
 			isLastPositionInPool: true,
-			amount0Added:         osmomath.NewInt(100000000),
-			amount1Added:         osmomath.NewInt(100000000),
+			amount0Added:         oasismath.NewInt(100000000),
+			amount1Added:         oasismath.NewInt(100000000),
 			expectedError:        cltypes.AddToLastPositionInPoolError{PoolId: 1, PositionId: 1},
 		},
 		"error: lock that is not superfluid delegated, not unlocking": {
-			amount0Added:  osmomath.NewInt(100000000),
-			amount1Added:  osmomath.NewInt(100000000),
+			amount0Added:  oasismath.NewInt(100000000),
+			amount1Added:  oasismath.NewInt(100000000),
 			expectedError: types.ErrNotSuperfluidUsedLockup,
 		},
 		"error: lock that is not superfluid delegated, unlocking": {
 			unlocking:     true,
-			amount0Added:  osmomath.NewInt(100000000),
-			amount1Added:  osmomath.NewInt(100000000),
+			amount0Added:  oasismath.NewInt(100000000),
+			amount1Added:  oasismath.NewInt(100000000),
 			expectedError: types.LockImproperStateError{LockId: 1, UnbondingDuration: unbondingTime.String()},
 		},
 		"error: lock that is superfluid undelegating, not unlocking": {
 			superfluidDelegated:    true,
 			superfluidUndelegating: true,
-			amount0Added:           osmomath.NewInt(100000000),
-			amount1Added:           osmomath.NewInt(100000000),
+			amount0Added:           oasismath.NewInt(100000000),
+			amount1Added:           oasismath.NewInt(100000000),
 			expectedError:          types.ErrNotSuperfluidUsedLockup,
 		},
 		"error: lock that is superfluid undelegating, unlocking": {
 			superfluidDelegated:    true,
 			superfluidUndelegating: true,
 			unlocking:              true,
-			amount0Added:           osmomath.NewInt(100000000),
-			amount1Added:           osmomath.NewInt(100000000),
+			amount0Added:           oasismath.NewInt(100000000),
+			amount1Added:           oasismath.NewInt(100000000),
 			expectedError:          types.LockImproperStateError{LockId: 1, UnbondingDuration: unbondingTime.String()},
 		},
 		"error: non-existent position ID": {
 			overwritePositionId: true,
-			amount0Added:        osmomath.NewInt(100000000),
-			amount1Added:        osmomath.NewInt(100000000),
+			amount0Added:        oasismath.NewInt(100000000),
+			amount1Added:        oasismath.NewInt(100000000),
 			expectedError:       cltypes.PositionIdNotFoundError{PositionId: 5},
 		},
 	}
@@ -137,7 +137,7 @@ func (s *KeeperTestSuite) TestAddToConcentratedLiquiditySuperfluidPosition() {
 			}
 
 			if !tc.isLastPositionInPool {
-				fundCoins := sdk.NewCoins(sdk.NewCoin(clPool.GetToken0(), osmomath.NewInt(100000000)), sdk.NewCoin(clPool.GetToken1(), osmomath.NewInt(100000000)))
+				fundCoins := sdk.NewCoins(sdk.NewCoin(clPool.GetToken0(), oasismath.NewInt(100000000)), sdk.NewCoin(clPool.GetToken1(), oasismath.NewInt(100000000)))
 				s.FundAcc(nonOwner, fundCoins)
 				_, err := concentratedLiquidityKeeper.CreateFullRangePosition(ctx, clPool.GetId(), nonOwner, fundCoins)
 				s.Require().NoError(err)
@@ -167,9 +167,9 @@ func (s *KeeperTestSuite) TestAddToConcentratedLiquiditySuperfluidPosition() {
 			// expectedAsset1 = floor(liquidityDelta * (curSqrtPrice - minSqrtPrice)) =  99999899.000000000000000000
 			//
 			// Note that the expected difference valid additive difference of 101 on asset 1.
-			var errTolerance osmomath.ErrTolerance
-			errTolerance.AdditiveTolerance = osmomath.NewDec(101)
-			errTolerance.RoundingDir = osmomath.RoundDown
+			var errTolerance oasismath.ErrTolerance
+			errTolerance.AdditiveTolerance = oasismath.NewDec(101)
+			errTolerance.RoundingDir = oasismath.RoundDown
 
 			postAddToPositionStakeSupply := bankKeeper.GetSupply(ctx, bondDenom)
 			postAddToPositionPoolFunds := bankKeeper.GetAllBalances(ctx, clPoolAddress)
@@ -237,7 +237,7 @@ func (s *KeeperTestSuite) TestAddToConcentratedLiquiditySuperfluidPosition() {
 	}
 }
 
-func (s *KeeperTestSuite) SetupSuperfluidConcentratedPosition(ctx sdk.Context, superfluidDelegated, superfluidUndelegating, unlocking bool, owner sdk.AccAddress) (positionId, lockId uint64, amount0, amount1 osmomath.Int, valAddr sdk.ValAddress, poolJoinAcc sdk.AccAddress) { //nolint:revive // TODO: refactor this function
+func (s *KeeperTestSuite) SetupSuperfluidConcentratedPosition(ctx sdk.Context, superfluidDelegated, superfluidUndelegating, unlocking bool, owner sdk.AccAddress) (positionId, lockId uint64, amount0, amount1 oasismath.Int, valAddr sdk.ValAddress, poolJoinAcc sdk.AccAddress) { //nolint:revive // TODO: refactor this function
 	bankKeeper := s.App.BankKeeper
 	superfluidKeeper := s.App.SuperfluidKeeper
 	lockupKeeper := s.App.LockupKeeper
@@ -261,7 +261,7 @@ func (s *KeeperTestSuite) SetupSuperfluidConcentratedPosition(ctx sdk.Context, s
 	valAddr = s.SetupValidator(stakingtypes.Bonded)
 
 	// Create a cl pool.
-	clPool := s.PrepareCustomConcentratedPool(poolCreateAcc, defaultPoolAssets[0].Token.Denom, defaultPoolAssets[1].Token.Denom, 1, osmomath.ZeroDec())
+	clPool := s.PrepareCustomConcentratedPool(poolCreateAcc, defaultPoolAssets[0].Token.Denom, defaultPoolAssets[1].Token.Denom, 1, oasismath.ZeroDec())
 	clPoolId := clPool.GetId()
 
 	// The lock duration is the same as the staking module's unbonding duration.

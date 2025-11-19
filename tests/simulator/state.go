@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app"
 	osmosim "github.com/dubious-tom/oasis/v31/simulation/executor"
 	osmosimtypes "github.com/dubious-tom/oasis/v31/simulation/simtypes"
@@ -79,7 +79,7 @@ func updateStakingAndBankState(appState json.RawMessage, cdc codec.JSONCodec) js
 		panic(err)
 	}
 	// compute not bonded balance
-	notBondedTokens := osmomath.ZeroInt()
+	notBondedTokens := oasismath.ZeroInt()
 	for _, val := range stakingState.Validators {
 		if val.Status != stakingtypes.Unbonded {
 			continue
@@ -136,7 +136,7 @@ func AppStateRandomizedFn(
 
 	// generate a random amount of initial stake coins and a random initial
 	// number of bonded accounts
-	initialStake := osmomath.NewInt(r.Int63n(1e12))
+	initialStake := oasismath.NewInt(r.Int63n(1e12))
 	// Don't allow 0 validators to start off with
 	numInitiallyBonded := int64(r.Intn(299)) + 1
 

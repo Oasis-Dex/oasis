@@ -1,7 +1,7 @@
 package twap
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/twap/types"
 
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -12,7 +12,7 @@ import (
 // We expose a common TWAP API to reduce duplication and avoid complexity.
 type twapStrategy interface {
 	// computeTwap calculates the TWAP with specific startRecord and endRecord.
-	computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) osmomath.Dec
+	computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) oasismath.Dec
 }
 
 type arithmetic struct {
@@ -25,8 +25,8 @@ type geometric struct {
 
 // computeTwap computes and returns an arithmetic TWAP between
 // two records given the quote asset.
-func (s *arithmetic) computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) osmomath.Dec {
-	var accumDiff osmomath.Dec
+func (s *arithmetic) computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) oasismath.Dec {
+	var accumDiff oasismath.Dec
 	if quoteAsset == startRecord.Asset0Denom {
 		accumDiff = endRecord.P0ArithmeticTwapAccumulator.Sub(startRecord.P0ArithmeticTwapAccumulator)
 	} else {
@@ -38,11 +38,11 @@ func (s *arithmetic) computeTwap(startRecord types.TwapRecord, endRecord types.T
 
 // computeTwap computes and returns a geometric TWAP between
 // two records given the quote asset.
-func (s *geometric) computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) osmomath.Dec {
+func (s *geometric) computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string) oasismath.Dec {
 	accumDiff := endRecord.GeometricTwapAccumulator.Sub(startRecord.GeometricTwapAccumulator)
 
 	if accumDiff.IsZero() {
-		return osmomath.ZeroDec()
+		return oasismath.ZeroDec()
 	}
 
 	timeDelta := types.CanonicalTimeMs(endRecord.Time) - types.CanonicalTimeMs(startRecord.Time)
@@ -50,7 +50,7 @@ func (s *geometric) computeTwap(startRecord types.TwapRecord, endRecord types.Tw
 
 	exponent := arithmeticMeanOfLogPrices
 	// result = 2^exponent = 2^arithmeticMeanOfLogPrices
-	result := osmomath.Exp2(osmomath.BigDecFromDec(exponent.Abs()))
+	result := oasismath.Exp2(oasismath.BigDecFromDec(exponent.Abs()))
 
 	isExponentNegative := exponent.IsNegative()
 	isQuoteAsset0 := quoteAsset == startRecord.Asset0Denom
@@ -63,10 +63,10 @@ func (s *geometric) computeTwap(startRecord types.TwapRecord, endRecord types.Tw
 	// https://proofwiki.org/wiki/Geometric_Mean_of_Reciprocals_is_Reciprocal_of_Geometric_Mean
 	invertCase2 := !isExponentNegative && !isQuoteAsset0
 	if invertCase1 || invertCase2 {
-		result = osmomath.OneBigDec().Quo(result)
+		result = oasismath.OneBigDec().Quo(result)
 	}
 
 	// N.B. we round because this is the max number of significant figures supported
 	// by the underlying spot price function.
-	return osmomath.SigFigRound(result.Dec(), gammtypes.SpotPriceSigFigs)
+	return oasismath.SigFigRound(result.Dec(), gammtypes.SpotPriceSigFigs)
 }

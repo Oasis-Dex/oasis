@@ -10,7 +10,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 )
 
@@ -106,7 +106,7 @@ func ParseTwapFromBz(bz []byte) (twap TwapRecord, err error) {
 	}
 	err = proto.Unmarshal(bz, &twap)
 	if twap.GeometricTwapAccumulator.IsNil() {
-		twap.GeometricTwapAccumulator = osmomath.ZeroDec()
+		twap.GeometricTwapAccumulator = oasismath.ZeroDec()
 	}
 	return twap, err
 }

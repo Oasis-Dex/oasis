@@ -9,7 +9,7 @@ import (
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	cosmwasmutils "github.com/osmosis-labs/osmosis/osmoutils/cosmwasm"
 )
 
@@ -72,7 +72,7 @@ func (p Pool) String() string {
 }
 
 // GetSpreadFactor returns the swap fee of the pool.
-func (p Pool) GetSpreadFactor(ctx sdk.Context) osmomath.Dec {
+func (p Pool) GetSpreadFactor(ctx sdk.Context) oasismath.Dec {
 	request := msg.GetSwapFeeQueryMsg{}
 	response := cosmwasmutils.MustQuery[msg.GetSwapFeeQueryMsg, msg.GetSwapFeeQueryMsgResponse](ctx, p.WasmKeeper, p.ContractAddress, request)
 	return response.SwapFee
@@ -84,7 +84,7 @@ func (p Pool) IsActive(ctx sdk.Context) bool {
 }
 
 // SpotPrice returns the spot price of the pool.
-func (p Pool) SpotPrice(ctx sdk.Context, quoteAssetDenom string, baseAssetDenom string) (osmomath.BigDec, error) {
+func (p Pool) SpotPrice(ctx sdk.Context, quoteAssetDenom string, baseAssetDenom string) (oasismath.BigDec, error) {
 	request := msg.SpotPriceQueryMsg{
 		SpotPrice: msg.SpotPrice{
 			QuoteAssetDenom: quoteAssetDenom,
@@ -93,9 +93,9 @@ func (p Pool) SpotPrice(ctx sdk.Context, quoteAssetDenom string, baseAssetDenom 
 	}
 	response, err := cosmwasmutils.Query[msg.SpotPriceQueryMsg, msg.SpotPriceQueryMsgResponse](ctx, p.WasmKeeper, p.ContractAddress, request)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
-	return osmomath.MustNewBigDecFromStr(response.SpotPrice), nil
+	return oasismath.MustNewBigDecFromStr(response.SpotPrice), nil
 }
 
 // GetType returns the type of the pool.

@@ -20,7 +20,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/util"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -36,19 +36,19 @@ import (
 
 // PropTallyResult is the result of a proposal tally.
 type PropTallyResult struct {
-	Yes        osmomath.Int
-	No         osmomath.Int
-	Abstain    osmomath.Int
-	NoWithVeto osmomath.Int
+	Yes        oasismath.Int
+	No         oasismath.Int
+	Abstain    oasismath.Int
+	NoWithVeto oasismath.Int
 }
 
 // QueryProtoRevNumberOfTrades gets the number of trades the protorev module has executed.
-func (n *NodeConfig) QueryProtoRevNumberOfTrades() (osmomath.Int, error) {
+func (n *NodeConfig) QueryProtoRevNumberOfTrades() (oasismath.Int, error) {
 	path := "/osmosis/protorev/number_of_trades"
 
 	bz, err := n.QueryGRPCGateway(path)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// nolint: staticcheck
@@ -361,14 +361,14 @@ func (n *NodeConfig) QueryBalance(address, denom string) (sdk.Coin, error) {
 	return *balancesResp.GetBalance(), nil
 }
 
-func (n *NodeConfig) QuerySupplyOf(denom string) (osmomath.Int, error) {
+func (n *NodeConfig) QuerySupplyOf(denom string) (oasismath.Int, error) {
 	path := fmt.Sprintf("cosmos/bank/v1beta1/supply/%s", denom)
 	bz, err := n.QueryGRPCGateway(path)
 	require.NoError(n.t, err)
 
 	var supplyResp banktypes.QuerySupplyOfResponse
 	if err := util.Cdc.UnmarshalJSON(bz, &supplyResp); err != nil {
-		return osmomath.NewInt(0), err
+		return oasismath.NewInt(0), err
 	}
 	return supplyResp.Amount.Amount, nil
 }
@@ -461,10 +461,10 @@ func (n *NodeConfig) QueryPropTally(proposalNumber int) (PropTallyResult, error)
 	var balancesResp govtypesv1.QueryTallyResultResponse
 	if err := util.Cdc.UnmarshalJSON(bz, &balancesResp); err != nil {
 		return PropTallyResult{
-			Yes:        osmomath.ZeroInt(),
-			No:         osmomath.ZeroInt(),
-			Abstain:    osmomath.ZeroInt(),
-			NoWithVeto: osmomath.ZeroInt(),
+			Yes:        oasismath.ZeroInt(),
+			No:         oasismath.ZeroInt(),
+			Abstain:    oasismath.ZeroInt(),
+			NoWithVeto: oasismath.ZeroInt(),
 		}, err
 	}
 	noTotal := balancesResp.Tally.No
@@ -540,7 +540,7 @@ func (n *NodeConfig) QueryConcentratedPooIdLinkFromCFMM(cfmmPoolId uint64) uint6
 	return response.ConcentratedPoolId
 }
 
-func (n *NodeConfig) QueryArithmeticTwapToNow(poolId uint64, baseAsset, quoteAsset string, startTime time.Time) (osmomath.Dec, error) {
+func (n *NodeConfig) QueryArithmeticTwapToNow(poolId uint64, baseAsset, quoteAsset string, startTime time.Time) (oasismath.Dec, error) {
 	path := "osmosis/twap/v1beta1/ArithmeticTwapToNow"
 
 	bz, err := n.QueryGRPCGateway(
@@ -551,7 +551,7 @@ func (n *NodeConfig) QueryArithmeticTwapToNow(poolId uint64, baseAsset, quoteAss
 		"start_time", startTime.Format(time.RFC3339Nano),
 	)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	var response twapqueryproto.ArithmeticTwapToNowResponse
@@ -560,7 +560,7 @@ func (n *NodeConfig) QueryArithmeticTwapToNow(poolId uint64, baseAsset, quoteAss
 	return response.ArithmeticTwap, nil
 }
 
-func (n *NodeConfig) QueryArithmeticTwap(poolId uint64, baseAsset, quoteAsset string, startTime time.Time, endTime time.Time) (osmomath.Dec, error) {
+func (n *NodeConfig) QueryArithmeticTwap(poolId uint64, baseAsset, quoteAsset string, startTime time.Time, endTime time.Time) (oasismath.Dec, error) {
 	path := "osmosis/twap/v1beta1/ArithmeticTwap"
 
 	bz, err := n.QueryGRPCGateway(
@@ -572,7 +572,7 @@ func (n *NodeConfig) QueryArithmeticTwap(poolId uint64, baseAsset, quoteAsset st
 		"end_time", endTime.Format(time.RFC3339Nano),
 	)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	var response twapqueryproto.ArithmeticTwapResponse
@@ -581,7 +581,7 @@ func (n *NodeConfig) QueryArithmeticTwap(poolId uint64, baseAsset, quoteAsset st
 	return response.ArithmeticTwap, nil
 }
 
-func (n *NodeConfig) QueryGeometricTwapToNow(poolId uint64, baseAsset, quoteAsset string, startTime time.Time) (osmomath.Dec, error) {
+func (n *NodeConfig) QueryGeometricTwapToNow(poolId uint64, baseAsset, quoteAsset string, startTime time.Time) (oasismath.Dec, error) {
 	path := "osmosis/twap/v1beta1/GeometricTwapToNow"
 
 	bz, err := n.QueryGRPCGateway(
@@ -592,7 +592,7 @@ func (n *NodeConfig) QueryGeometricTwapToNow(poolId uint64, baseAsset, quoteAsse
 		"start_time", startTime.Format(time.RFC3339Nano),
 	)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	var response twapqueryproto.GeometricTwapToNowResponse
@@ -601,7 +601,7 @@ func (n *NodeConfig) QueryGeometricTwapToNow(poolId uint64, baseAsset, quoteAsse
 	return response.GeometricTwap, nil
 }
 
-func (n *NodeConfig) QueryGeometricTwap(poolId uint64, baseAsset, quoteAsset string, startTime time.Time, endTime time.Time) (osmomath.Dec, error) {
+func (n *NodeConfig) QueryGeometricTwap(poolId uint64, baseAsset, quoteAsset string, startTime time.Time, endTime time.Time) (oasismath.Dec, error) {
 	path := "osmosis/twap/v1beta1/GeometricTwap"
 
 	bz, err := n.QueryGRPCGateway(
@@ -613,7 +613,7 @@ func (n *NodeConfig) QueryGeometricTwap(poolId uint64, baseAsset, quoteAsset str
 		"end_time", endTime.Format(time.RFC3339Nano),
 	)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	var response twapqueryproto.GeometricTwapResponse

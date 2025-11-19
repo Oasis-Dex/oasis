@@ -10,7 +10,7 @@ import (
 
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
@@ -32,7 +32,7 @@ import (
 type poolSetup struct {
 	poolType         types.PoolType
 	initialLiquidity sdk.Coins
-	takerFee         osmomath.Dec
+	takerFee         oasismath.Dec
 }
 
 type expectedTakerFees struct {
@@ -53,13 +53,13 @@ const (
 )
 
 var (
-	defaultInitPoolAmount   = osmomath.NewInt(1000000000000)
-	defaultPoolSpreadFactor = osmomath.NewDecWithPrec(1, 3) // 0.1% pool spread factor default
-	pointOneFivePercent     = osmomath.MustNewDecFromStr("0.0015")
-	pointThreePercent       = osmomath.MustNewDecFromStr("0.003")
-	pointThreeFivePercent   = osmomath.MustNewDecFromStr("0.0035")
-	defaultTakerFee         = osmomath.ZeroDec()
-	defaultSwapAmount       = osmomath.NewInt(1000000)
+	defaultInitPoolAmount   = oasismath.NewInt(1000000000000)
+	defaultPoolSpreadFactor = oasismath.NewDecWithPrec(1, 3) // 0.1% pool spread factor default
+	pointOneFivePercent     = oasismath.MustNewDecFromStr("0.0015")
+	pointThreePercent       = oasismath.MustNewDecFromStr("0.003")
+	pointThreeFivePercent   = oasismath.MustNewDecFromStr("0.0035")
+	defaultTakerFee         = oasismath.ZeroDec()
+	defaultSwapAmount       = oasismath.NewInt(1000000)
 	gammKeeperType          = reflect.TypeOf(&gamm.Keeper{})
 	concentratedKeeperType  = reflect.TypeOf(&cl.Keeper{})
 	cosmwasmKeeperType      = reflect.TypeOf(&cwpool.Keeper{})
@@ -73,8 +73,8 @@ var (
 	nonQuoteCommAddrName  = txfeestypes.TakerFeeCommunityPoolName
 	takerFeeAddrName      = txfeestypes.TakerFeeCollectorName
 
-	defaultPoolInitAmount     = osmomath.NewInt(10_000_000_000)
-	twentyFiveBaseUnitsAmount = osmomath.NewInt(25_000_000)
+	defaultPoolInitAmount     = oasismath.NewInt(10_000_000_000)
+	twentyFiveBaseUnitsAmount = oasismath.NewInt(25_000_000)
 
 	fooCoin   = sdk.NewCoin(FOO, defaultPoolInitAmount)
 	barCoin   = sdk.NewCoin(BAR, defaultPoolInitAmount)
@@ -156,7 +156,7 @@ var (
 )
 
 // withTakerFees overrides the taker fees for the given pool setup info at the given indices and returns the full set of updated pool setup info.
-func (s *KeeperTestSuite) withTakerFees(pools []poolSetup, indicesToUpdate []uint64, updatedFees []osmomath.Dec) []poolSetup {
+func (s *KeeperTestSuite) withTakerFees(pools []poolSetup, indicesToUpdate []uint64, updatedFees []oasismath.Dec) []poolSetup {
 	s.Require().Equal(len(indicesToUpdate), len(updatedFees))
 
 	// Deep copy pools
@@ -353,7 +353,7 @@ func (s *KeeperTestSuite) TestRouteCalculateSpotPrice() {
 		setPositionForCLPool bool
 
 		routesOverwrite   map[types.PoolType]types.PoolModuleI
-		expectedSpotPrice osmomath.BigDec
+		expectedSpotPrice oasismath.BigDec
 
 		expectError error
 	}{
@@ -362,14 +362,14 @@ func (s *KeeperTestSuite) TestRouteCalculateSpotPrice() {
 			poolId:            1,
 			quoteAssetDenom:   "bar",
 			baseAssetDenom:    "baz",
-			expectedSpotPrice: osmomath.MustNewBigDecFromStr("1.5"),
+			expectedSpotPrice: oasismath.MustNewBigDecFromStr("1.5"),
 		},
 		"valid stableswap pool": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            1,
 			quoteAssetDenom:   "bar",
 			baseAssetDenom:    "baz",
-			expectedSpotPrice: osmomath.MustNewBigDecFromStr("0.99999998"),
+			expectedSpotPrice: oasismath.MustNewBigDecFromStr("0.99999998"),
 		},
 		"valid concentrated liquidity pool with position": {
 			preCreatePoolType:    types.Concentrated,
@@ -380,7 +380,7 @@ func (s *KeeperTestSuite) TestRouteCalculateSpotPrice() {
 			// We generate this value using the scripts in x/concentrated-liquidity/python
 			// Exact output: 5000.000000000000000129480272834995458481
 			// SDK Bankers rounded output: 5000.000000000000000129
-			expectedSpotPrice: osmomath.MustNewBigDecFromStr("5000.000000000000000129"),
+			expectedSpotPrice: oasismath.MustNewBigDecFromStr("5000.000000000000000129"),
 		},
 		"valid concentrated liquidity pool without position": {
 			preCreatePoolType: types.Concentrated,
@@ -398,7 +398,7 @@ func (s *KeeperTestSuite) TestRouteCalculateSpotPrice() {
 			quoteAssetDenom:   apptesting.DefaultTransmuterDenomA,
 			baseAssetDenom:    apptesting.DefaultTransmuterDenomB,
 			// For transmuter, the spot price is always 1. (hard-coded even if no liquidity)
-			expectedSpotPrice: osmomath.OneBigDec(),
+			expectedSpotPrice: oasismath.OneBigDec(),
 		},
 		"non-existent pool": {
 			preCreatePoolType: types.Balancer,
@@ -427,7 +427,7 @@ func (s *KeeperTestSuite) TestRouteCalculateSpotPrice() {
 
 			// we manually set position for CL to set spot price to correct value
 			if tc.setPositionForCLPool {
-				coins := sdk.NewCoins(sdk.NewCoin("eth", osmomath.NewInt(1000000)), sdk.NewCoin("usdc", osmomath.NewInt(5000000000)))
+				coins := sdk.NewCoins(sdk.NewCoin("eth", oasismath.NewInt(1000000)), sdk.NewCoin("usdc", oasismath.NewInt(5000000000)))
 				s.FundAcc(s.TestAccs[0], coins)
 
 				clMsgServer := cl.NewMsgServerImpl(s.App.ConcentratedLiquidityKeeper)
@@ -437,8 +437,8 @@ func (s *KeeperTestSuite) TestRouteCalculateSpotPrice() {
 					LowerTick:       int64(30545000),
 					UpperTick:       int64(31500000),
 					TokensProvided:  coins,
-					TokenMinAmount0: osmomath.ZeroInt(),
-					TokenMinAmount1: osmomath.ZeroInt(),
+					TokenMinAmount0: oasismath.ZeroInt(),
+					TokenMinAmount1: oasismath.ZeroInt(),
 				})
 				s.Require().NoError(err)
 			}
@@ -467,19 +467,19 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 	tests := []struct {
 		name               string
 		poolCoins          []sdk.Coins
-		poolSpreadFactor   []osmomath.Dec
+		poolSpreadFactor   []oasismath.Dec
 		poolType           []types.PoolType
 		routes             []types.SwapAmountInRoute
 		incentivizedGauges []uint64
 		tokenIn            sdk.Coin
-		tokenOutMinAmount  osmomath.Int
-		spreadFactor       osmomath.Dec
+		tokenOutMinAmount  oasismath.Int
+		spreadFactor       oasismath.Dec
 		expectError        bool
 	}{
 		{
 			name:             "One route: Swap - [foo -> bar], 1 percent fee",
 			poolCoins:        []sdk.Coins{sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount))},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor},
 			poolType:         []types.PoolType{types.Balancer},
 			routes: []types.SwapAmountInRoute{
 				{
@@ -487,8 +487,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 					TokenOutDenom: BAR,
 				},
 			},
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 		},
 		{
 			name: "Two routes: Swap - [foo -> bar](pool 1) - [bar -> baz](pool 2), both pools 1 percent fee",
@@ -497,7 +497,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				sdk.NewCoins(sdk.NewCoin(BAR, defaultInitPoolAmount), sdk.NewCoin(BAZ, defaultInitPoolAmount)), // pool 2.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
@@ -509,8 +509,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				},
 			},
 			incentivizedGauges: []uint64{},
-			tokenIn:            sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:  osmomath.NewInt(1),
+			tokenIn:            sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:  oasismath.NewInt(1),
 		},
 		{
 			name: "Two routes: Swap - [foo -> uosmo](pool 1) - [uosmo -> baz](pool 2), both pools 1 percent fee, sanity check no more half fee applied",
@@ -519,7 +519,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				sdk.NewCoins(sdk.NewCoin(BAZ, defaultInitPoolAmount), sdk.NewCoin(UOSMO, defaultInitPoolAmount)), // pool 2.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
@@ -531,8 +531,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6},
-			tokenIn:            sdk.NewCoin("foo", osmomath.NewInt(100000)),
-			tokenOutMinAmount:  osmomath.NewInt(1),
+			tokenIn:            sdk.NewCoin("foo", oasismath.NewInt(100000)),
+			tokenOutMinAmount:  oasismath.NewInt(1),
 		},
 		{
 			name: "Three routes: Swap - [foo -> uosmo](pool 1) - [uosmo -> baz](pool 2) - [baz -> bar](pool 3), all pools 1 percent fee",
@@ -542,7 +542,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				sdk.NewCoins(sdk.NewCoin(BAR, defaultInitPoolAmount), sdk.NewCoin(BAZ, defaultInitPoolAmount)),   // pool 3.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
@@ -558,8 +558,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6},
-			tokenIn:            sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:  osmomath.NewInt(1),
+			tokenIn:            sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:  oasismath.NewInt(1),
 		},
 		{
 			name: "Two routes: Swap between four asset pools - [foo -> bar](pool 1) - [bar -> baz](pool 2), all pools 1 percent fee",
@@ -570,7 +570,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 					sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(UOSMO, defaultInitPoolAmount)), // pool 2.                                                                                     // pool 3.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
@@ -582,8 +582,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6},
-			tokenIn:            sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:  osmomath.NewInt(1),
+			tokenIn:            sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:  oasismath.NewInt(1),
 		},
 		{
 			name: "Three routes: Swap between four asset pools - [foo -> uosmo](pool 1) - [uosmo -> baz](pool 2) - [baz -> bar](pool 3), all pools 1 percent fee",
@@ -596,7 +596,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 					sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(UOSMO, defaultInitPoolAmount)), // pool 3.                                                                                      // pool 3.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
@@ -612,8 +612,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6, 7, 8, 9},
-			tokenIn:            sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:  osmomath.NewInt(1),
+			tokenIn:            sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:  oasismath.NewInt(1),
 		},
 		{
 			name: "[Concentrated] One route: Swap - [foo -> bar], 1 percent fee",
@@ -621,15 +621,15 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				sdk.NewCoins(sdk.NewCoin(FOO, apptesting.DefaultCoinAmount), sdk.NewCoin(BAR, apptesting.DefaultCoinAmount)),
 			},
 			poolType:         []types.PoolType{types.Concentrated},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
 					TokenOutDenom: BAR,
 				},
 			},
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 		},
 		{
 			name: "[Concentrated[ Three routes: Swap - [foo -> uosmo](pool 1) - [uosmo -> baz](pool 2) - [baz -> bar](pool 3), all pools 1 percent fee",
@@ -639,7 +639,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				sdk.NewCoins(sdk.NewCoin(BAR, apptesting.DefaultCoinAmount), sdk.NewCoin(BAZ, apptesting.DefaultCoinAmount)),
 			},
 			poolType:         []types.PoolType{types.Concentrated, types.Concentrated, types.Concentrated},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
@@ -655,8 +655,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6},
-			tokenIn:            sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:  osmomath.NewInt(1),
+			tokenIn:            sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:  oasismath.NewInt(1),
 		},
 		{
 			name: "[Cosmwasm] One route: Swap - [foo -> bar], 1 percent fee",
@@ -664,15 +664,15 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				sdk.NewCoins(sdk.NewCoin(FOO, apptesting.DefaultCoinAmount), sdk.NewCoin(BAR, apptesting.DefaultCoinAmount)),
 			},
 			poolType:         []types.PoolType{types.CosmWasm},
-			poolSpreadFactor: []osmomath.Dec{osmomath.OneDec()},
+			poolSpreadFactor: []oasismath.Dec{oasismath.OneDec()},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
 					TokenOutDenom: BAR,
 				},
 			},
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 		},
 		{
 			name: "[Cosmwasm -> Concentrated] One route: Swap - [foo -> bar] -> [bar -> baz], 1 percent fee",
@@ -681,7 +681,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 				sdk.NewCoins(sdk.NewCoin(BAR, defaultInitPoolAmount), sdk.NewCoin(BAZ, defaultInitPoolAmount)),
 			},
 			poolType:         []types.PoolType{types.CosmWasm, types.Concentrated},
-			poolSpreadFactor: []osmomath.Dec{osmomath.OneDec(), defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{oasismath.OneDec(), defaultPoolSpreadFactor},
 			routes: []types.SwapAmountInRoute{
 				{
 					PoolId:        1,
@@ -692,8 +692,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountIn() {
 					TokenOutDenom: BAZ,
 				},
 			},
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 		},
 		//TODO:
 		//change values in and out to be different with each swap module type
@@ -745,27 +745,27 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 	tests := []struct {
 		name               string
 		poolCoins          []sdk.Coins
-		poolSpreadFactor   []osmomath.Dec
+		poolSpreadFactor   []oasismath.Dec
 		poolType           []types.PoolType
 		routes             []types.SwapAmountOutRoute
 		incentivizedGauges []uint64
 		tokenOut           sdk.Coin
-		tokenInMaxAmount   osmomath.Int
-		spreadFactor       osmomath.Dec
+		tokenInMaxAmount   oasismath.Int
+		spreadFactor       oasismath.Dec
 		expectError        bool
 	}{
 		{
 			name:             "One route: Swap - [foo -> bar], 1 percent fee",
 			poolCoins:        []sdk.Coins{sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount))},
 			poolType:         []types.PoolType{types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
 					TokenInDenom: BAR,
 				},
 			},
-			tokenInMaxAmount: osmomath.NewInt(90000000),
+			tokenInMaxAmount: oasismath.NewInt(90000000),
 			tokenOut:         sdk.NewCoin(FOO, defaultSwapAmount),
 		},
 		{
@@ -775,7 +775,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				sdk.NewCoins(sdk.NewCoin(BAR, defaultInitPoolAmount), sdk.NewCoin(BAZ, defaultInitPoolAmount)), // pool 2.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
@@ -788,8 +788,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 			},
 			incentivizedGauges: []uint64{},
 
-			tokenInMaxAmount: osmomath.NewInt(90000000),
-			tokenOut:         sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
+			tokenInMaxAmount: oasismath.NewInt(90000000),
+			tokenOut:         sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
 		},
 		{
 			name: "Two routes: Swap - [foo -> uosmo](pool 1) - [uosmo -> baz](pool 2), both pools 1 percent fee, sanity check no more half fee applied",
@@ -798,7 +798,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				sdk.NewCoins(sdk.NewCoin(BAZ, defaultInitPoolAmount), sdk.NewCoin(UOSMO, defaultInitPoolAmount)), // pool 2.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
@@ -810,8 +810,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6},
-			tokenInMaxAmount:   osmomath.NewInt(90000000),
-			tokenOut:           sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
+			tokenInMaxAmount:   oasismath.NewInt(90000000),
+			tokenOut:           sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
 		},
 		{
 			name: "Three routes: Swap - [foo -> uosmo](pool 1) - [uosmo -> baz](pool 2) - [baz -> bar](pool 3), all pools 1 percent fee",
@@ -821,7 +821,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				sdk.NewCoins(sdk.NewCoin(BAR, defaultInitPoolAmount), sdk.NewCoin(BAZ, defaultInitPoolAmount)),   // pool 3.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
@@ -837,8 +837,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6},
-			tokenInMaxAmount:   osmomath.NewInt(90000000),
-			tokenOut:           sdk.NewCoin(BAR, osmomath.NewInt(100000)),
+			tokenInMaxAmount:   oasismath.NewInt(90000000),
+			tokenOut:           sdk.NewCoin(BAR, oasismath.NewInt(100000)),
 		},
 		{
 			name: "Two routes: Swap between four asset pools - [foo -> bar](pool 1) - [bar -> baz](pool 2), all pools 1 percent fee",
@@ -849,7 +849,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 					sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(UOSMO, defaultInitPoolAmount)), // pool 2.                                                                                     // pool 3.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
@@ -861,8 +861,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6},
-			tokenOut:           sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
-			tokenInMaxAmount:   osmomath.NewInt(90000000),
+			tokenOut:           sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
+			tokenInMaxAmount:   oasismath.NewInt(90000000),
 		},
 		{
 			name: "Three routes: Swap between four asset pools - [foo -> uosmo](pool 1) - [uosmo -> baz](pool 2) - [baz -> bar](pool 3), all pools 1 percent fee",
@@ -875,7 +875,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 					sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(UOSMO, defaultInitPoolAmount)), // pool 3.                                                                                    // pool 3.
 			},
 			poolType:         []types.PoolType{types.Balancer, types.Balancer, types.Balancer},
-			poolSpreadFactor: []osmomath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{defaultPoolSpreadFactor, defaultPoolSpreadFactor, defaultPoolSpreadFactor},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
@@ -891,8 +891,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				},
 			},
 			incentivizedGauges: []uint64{1, 2, 3, 4, 5, 6, 7, 8, 9},
-			tokenOut:           sdk.NewCoin(BAR, osmomath.NewInt(100000)),
-			tokenInMaxAmount:   osmomath.NewInt(90000000),
+			tokenOut:           sdk.NewCoin(BAR, oasismath.NewInt(100000)),
+			tokenInMaxAmount:   oasismath.NewInt(90000000),
 		},
 		{
 			name: "[Cosmwasm] One route: Swap - [foo -> bar], 1 percent fee",
@@ -900,15 +900,15 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				sdk.NewCoins(sdk.NewCoin(FOO, apptesting.DefaultCoinAmount), sdk.NewCoin(BAR, apptesting.DefaultCoinAmount)),
 			},
 			poolType:         []types.PoolType{types.CosmWasm},
-			poolSpreadFactor: []osmomath.Dec{osmomath.OneDec()},
+			poolSpreadFactor: []oasismath.Dec{oasismath.OneDec()},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
 					TokenInDenom: FOO,
 				},
 			},
-			tokenOut:         sdk.NewCoin(BAR, osmomath.NewInt(100000)),
-			tokenInMaxAmount: osmomath.NewInt(90000000),
+			tokenOut:         sdk.NewCoin(BAR, oasismath.NewInt(100000)),
+			tokenInMaxAmount: oasismath.NewInt(90000000),
 		},
 		{
 			name: "[Cosmwasm -> Concentrated] One route: Swap - [foo -> bar] -> [bar -> baz], 1 percent fee",
@@ -917,7 +917,7 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 				sdk.NewCoins(sdk.NewCoin(BAR, defaultInitPoolAmount), sdk.NewCoin(BAZ, defaultInitPoolAmount)),
 			},
 			poolType:         []types.PoolType{types.CosmWasm, types.Concentrated},
-			poolSpreadFactor: []osmomath.Dec{osmomath.OneDec(), defaultPoolSpreadFactor},
+			poolSpreadFactor: []oasismath.Dec{oasismath.OneDec(), defaultPoolSpreadFactor},
 			routes: []types.SwapAmountOutRoute{
 				{
 					PoolId:       1,
@@ -928,8 +928,8 @@ func (s *KeeperTestSuite) TestMultihopSwapExactAmountOut() {
 					TokenInDenom: BAR,
 				},
 			},
-			tokenOut:         sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
-			tokenInMaxAmount: osmomath.NewInt(90000000),
+			tokenOut:         sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
+			tokenInMaxAmount: oasismath.NewInt(90000000),
 		},
 		// TODO:
 		// tests for concentrated liquidity
@@ -981,7 +981,7 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountIn() {
 		routes            []types.SwapAmountInRoute
 		estimateRoutes    []types.SwapAmountInRoute
 		tokenIn           sdk.Coin
-		tokenOutMinAmount osmomath.Int
+		tokenOutMinAmount oasismath.Int
 	}
 
 	tests := []struct {
@@ -1014,8 +1014,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountIn() {
 						TokenOutDenom: BAZ,
 					},
 				},
-				tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-				tokenOutMinAmount: osmomath.NewInt(1),
+				tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+				tokenOutMinAmount: oasismath.NewInt(1),
 			},
 			expectPass: true,
 		},
@@ -1042,8 +1042,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountIn() {
 						TokenOutDenom: BAZ,
 					},
 				},
-				tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-				tokenOutMinAmount: osmomath.NewInt(1),
+				tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+				tokenOutMinAmount: oasismath.NewInt(1),
 			},
 			reducedFeeApplied: true,
 			expectPass:        true,
@@ -1071,8 +1071,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountIn() {
 						TokenOutDenom: BAZ,
 					},
 				},
-				tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-				tokenOutMinAmount: osmomath.NewInt(1),
+				tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+				tokenOutMinAmount: oasismath.NewInt(1),
 			},
 			expectPass: true,
 			poolType:   types.Stableswap,
@@ -1100,8 +1100,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountIn() {
 						TokenOutDenom: BAZ,
 					},
 				},
-				tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(9000000000000000000)),
-				tokenOutMinAmount: osmomath.NewInt(1),
+				tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(9000000000000000000)),
+				tokenOutMinAmount: oasismath.NewInt(1),
 			},
 			expectPass: false,
 			poolType:   types.Stableswap,
@@ -1162,7 +1162,7 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountOut() {
 	type param struct {
 		routes           []types.SwapAmountOutRoute
 		estimateRoutes   []types.SwapAmountOutRoute
-		tokenInMaxAmount osmomath.Int
+		tokenInMaxAmount oasismath.Int
 		tokenOut         sdk.Coin
 	}
 
@@ -1196,8 +1196,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountOut() {
 						TokenInDenom: BAR,
 					},
 				},
-				tokenInMaxAmount: osmomath.NewInt(90000000),
-				tokenOut:         sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
+				tokenInMaxAmount: oasismath.NewInt(90000000),
+				tokenOut:         sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
 			},
 			expectPass: true,
 		},
@@ -1224,8 +1224,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountOut() {
 						TokenInDenom: UOSMO,
 					},
 				},
-				tokenInMaxAmount: osmomath.NewInt(90000000),
-				tokenOut:         sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
+				tokenInMaxAmount: oasismath.NewInt(90000000),
+				tokenOut:         sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
 			},
 			expectPass:        true,
 			reducedFeeApplied: true,
@@ -1253,8 +1253,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountOut() {
 						TokenInDenom: BAR,
 					},
 				},
-				tokenInMaxAmount: osmomath.NewInt(90000000),
-				tokenOut:         sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
+				tokenInMaxAmount: oasismath.NewInt(90000000),
+				tokenOut:         sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
 			},
 			expectPass: true,
 			poolType:   types.Stableswap,
@@ -1282,8 +1282,8 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountOut() {
 						TokenInDenom: BAR,
 					},
 				},
-				tokenInMaxAmount: osmomath.NewInt(90000000),
-				tokenOut:         sdk.NewCoin(BAZ, osmomath.NewInt(9000000000000000000)),
+				tokenInMaxAmount: oasismath.NewInt(90000000),
+				tokenOut:         sdk.NewCoin(BAZ, oasismath.NewInt(9000000000000000000)),
 			},
 			expectPass: false,
 			poolType:   types.Stableswap,
@@ -1339,9 +1339,9 @@ func (s *KeeperTestSuite) TestEstimateMultihopSwapExactAmountOut() {
 
 func (s *KeeperTestSuite) makeGaugesIncentivized(incentivizedGauges []uint64) {
 	var records []poolincentivestypes.DistrRecord
-	totalWeight := osmomath.NewInt(int64(len(incentivizedGauges)))
+	totalWeight := oasismath.NewInt(int64(len(incentivizedGauges)))
 	for _, gauge := range incentivizedGauges {
-		records = append(records, poolincentivestypes.DistrRecord{GaugeId: gauge, Weight: osmomath.OneInt()})
+		records = append(records, poolincentivestypes.DistrRecord{GaugeId: gauge, Weight: oasismath.OneInt()})
 	}
 	distInfo := poolincentivestypes.DistrInfo{
 		TotalWeight: totalWeight,
@@ -1365,7 +1365,7 @@ func (s *KeeperTestSuite) calcInGivenOutAmountAsSeparateSwaps(routes []types.Swa
 		swapModule, err := s.App.PoolManagerKeeper.GetPoolModule(cacheCtx, hop.PoolId)
 		s.Require().NoError(err)
 
-		tokenInAmt, err := swapModule.SwapExactAmountOut(cacheCtx, s.TestAccs[0], hopPool, hop.TokenInDenom, osmomath.NewInt(100000000), nextTokenOut, updatedPoolSpreadFactor)
+		tokenInAmt, err := swapModule.SwapExactAmountOut(cacheCtx, s.TestAccs[0], hopPool, hop.TokenInDenom, oasismath.NewInt(100000000), nextTokenOut, updatedPoolSpreadFactor)
 		s.Require().NoError(err)
 
 		tokenInCoin := sdk.NewCoin(hop.TokenInDenom, tokenInAmt)
@@ -1397,7 +1397,7 @@ func (s *KeeperTestSuite) calcOutGivenInAmountAsSeparatePoolSwaps(routes []types
 		nextTokenInAfterSubTakerFee, _ := poolmanager.CalcTakerFeeExactIn(nextTokenIn, takerFee)
 
 		// we then do individual swaps until we reach the end of the swap route
-		tokenOut, err := swapModule.SwapExactAmountIn(cacheCtx, s.TestAccs[0], pool, nextTokenInAfterSubTakerFee, hop.TokenOutDenom, osmomath.OneInt(), spreadFactor)
+		tokenOut, err := swapModule.SwapExactAmountIn(cacheCtx, s.TestAccs[0], pool, nextTokenInAfterSubTakerFee, hop.TokenOutDenom, oasismath.OneInt(), spreadFactor)
 		s.Require().NoError(err)
 
 		nextTokenIn = sdk.NewCoin(hop.TokenOutDenom, tokenOut)
@@ -1412,12 +1412,12 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 		name                   string
 		poolId                 uint64
 		poolCoins              sdk.Coins
-		poolFee                osmomath.Dec
-		takerFee               osmomath.Dec
+		poolFee                oasismath.Dec
+		takerFee               oasismath.Dec
 		tokenIn                sdk.Coin
 		tokenOutDenom          string
-		tokenOutMinAmount      osmomath.Int
-		expectedTokenOutAmount osmomath.Int
+		tokenOutMinAmount      oasismath.Int
+		expectedTokenOutAmount oasismath.Int
 		swapWithNoTakerFee     bool
 		expectError            bool
 	}{
@@ -1434,11 +1434,11 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 			poolId:                 1,
 			poolCoins:              sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount)),
 			poolFee:                defaultPoolSpreadFactor,
-			takerFee:               osmomath.MustNewDecFromStr("0.0025"), // 0.25%
-			tokenIn:                sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:      osmomath.NewInt(1),
+			takerFee:               oasismath.MustNewDecFromStr("0.0025"), // 0.25%
+			tokenIn:                sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:      oasismath.NewInt(1),
 			tokenOutDenom:          BAR,
-			expectedTokenOutAmount: osmomath.NewInt(99650), // 10000 - 0.35%
+			expectedTokenOutAmount: oasismath.NewInt(99650), // 10000 - 0.35%
 		},
 		// Swap with taker fee:
 		//  - foo: 1000000000000
@@ -1452,50 +1452,50 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 			poolId:                 1,
 			poolCoins:              sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount)),
 			poolFee:                defaultPoolSpreadFactor,
-			takerFee:               osmomath.MustNewDecFromStr("0.0025"), // 0.25%
-			tokenIn:                sdk.NewCoin(BAR, osmomath.NewInt(100000)),
-			tokenOutMinAmount:      osmomath.NewInt(1),
+			takerFee:               oasismath.MustNewDecFromStr("0.0025"), // 0.25%
+			tokenIn:                sdk.NewCoin(BAR, oasismath.NewInt(100000)),
+			tokenOutMinAmount:      oasismath.NewInt(1),
 			tokenOutDenom:          FOO,
-			expectedTokenOutAmount: osmomath.NewInt(99650), // 100000 - 0.35%
+			expectedTokenOutAmount: oasismath.NewInt(99650), // 100000 - 0.35%
 		},
 		{
 			name:      "Swap - [foo -> bar], 0.1 percent swap fee, 0.33 percent taker fee",
 			poolId:    1,
-			poolCoins: sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(2000000000000)), sdk.NewCoin(BAR, osmomath.NewInt(1000000000000))),
+			poolCoins: sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(2000000000000)), sdk.NewCoin(BAR, oasismath.NewInt(1000000000000))),
 			poolFee:   defaultPoolSpreadFactor,
-			takerFee:  osmomath.MustNewDecFromStr("0.0033"), // 0.33%
+			takerFee:  oasismath.MustNewDecFromStr("0.0033"), // 0.33%
 			// We capture the expected fees in the input token to simplify the process for calculating output.
 			// 100000 / (1 - 0.0043) = 100432
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100432)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100432)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 			tokenOutDenom:     BAR,
 			// Since spot price is 2 and the input after fees is 100000, the output should be 50000
 			// minus one due to truncation on rounding error.
-			expectedTokenOutAmount: osmomath.NewInt(50000 - 1),
+			expectedTokenOutAmount: oasismath.NewInt(50000 - 1),
 		},
 		{
 			name:                   "Swap - [foo -> bar], 0 percent swap fee, 0 percent taker fee",
 			poolId:                 1,
-			poolCoins:              sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(1000000000000)), sdk.NewCoin(BAR, osmomath.NewInt(1000000000000))),
-			poolFee:                osmomath.ZeroDec(),
-			takerFee:               osmomath.ZeroDec(),
-			tokenIn:                sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:      osmomath.NewInt(1),
+			poolCoins:              sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(1000000000000)), sdk.NewCoin(BAR, oasismath.NewInt(1000000000000))),
+			poolFee:                oasismath.ZeroDec(),
+			takerFee:               oasismath.ZeroDec(),
+			tokenIn:                sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:      oasismath.NewInt(1),
 			tokenOutDenom:          BAR,
-			expectedTokenOutAmount: osmomath.NewInt(100000 - 1),
+			expectedTokenOutAmount: oasismath.NewInt(100000 - 1),
 		},
 		// 99% taker fee 99% swap fee
 		{
 			name:              "Swap - [foo -> bar], 99 percent swap fee, 99 percent taker fee",
 			poolId:            1,
-			poolCoins:         sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(1000000000000)), sdk.NewCoin(BAR, osmomath.NewInt(1000000000000))),
-			poolFee:           osmomath.MustNewDecFromStr("0.99"),
-			takerFee:          osmomath.MustNewDecFromStr("0.99"),
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(10000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			poolCoins:         sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(1000000000000)), sdk.NewCoin(BAR, oasismath.NewInt(1000000000000))),
+			poolFee:           oasismath.MustNewDecFromStr("0.99"),
+			takerFee:          oasismath.MustNewDecFromStr("0.99"),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(10000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 			tokenOutDenom:     BAR,
 			// 10000 * 0.01 * 0.01 = 1 swapped at a spot price of 1
-			expectedTokenOutAmount: osmomath.NewInt(1),
+			expectedTokenOutAmount: oasismath.NewInt(1),
 		},
 		// Swap with no taker fee:
 		//  - foo: 1000000000000
@@ -1509,19 +1509,19 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 			poolId:                 1,
 			poolCoins:              sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount)),
 			poolFee:                defaultPoolSpreadFactor,
-			tokenIn:                sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount:      osmomath.NewInt(1),
+			tokenIn:                sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount:      oasismath.NewInt(1),
 			tokenOutDenom:          BAR,
 			swapWithNoTakerFee:     true,
-			expectedTokenOutAmount: osmomath.NewInt(99899),
+			expectedTokenOutAmount: oasismath.NewInt(99899),
 		},
 		{
 			name:              "Wrong pool id",
 			poolId:            2,
 			poolCoins:         sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount)),
 			poolFee:           defaultPoolSpreadFactor,
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 			tokenOutDenom:     BAR,
 			expectError:       true,
 		},
@@ -1530,8 +1530,8 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 			poolId:            1,
 			poolCoins:         sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount)),
 			poolFee:           defaultPoolSpreadFactor,
-			tokenIn:           sdk.NewCoin(BAZ, osmomath.NewInt(100000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(BAZ, oasismath.NewInt(100000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 			tokenOutDenom:     BAR,
 			expectError:       true,
 		},
@@ -1540,8 +1540,8 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 			poolId:            1,
 			poolCoins:         sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount), sdk.NewCoin(BAR, defaultInitPoolAmount)),
 			poolFee:           defaultPoolSpreadFactor,
-			tokenIn:           sdk.NewCoin(FOO, osmomath.NewInt(100000)),
-			tokenOutMinAmount: osmomath.NewInt(1),
+			tokenIn:           sdk.NewCoin(FOO, oasismath.NewInt(100000)),
+			tokenOutMinAmount: oasismath.NewInt(1),
 			tokenOutDenom:     BAZ,
 			expectError:       true,
 		},
@@ -1555,7 +1555,7 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 			s.FundAcc(s.TestAccs[0], tc.poolCoins)
 			s.PrepareCustomBalancerPoolFromCoins(tc.poolCoins, balancer.PoolParams{
 				SwapFee: tc.poolFee,
-				ExitFee: osmomath.ZeroDec(),
+				ExitFee: oasismath.ZeroDec(),
 			})
 
 			var expectedTakerFeeCharged sdk.Coin
@@ -1564,12 +1564,12 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 			}
 
 			// execute the swap
-			var multihopTokenOutAmount osmomath.Int
+			var multihopTokenOutAmount oasismath.Int
 			var takerFeeCharged sdk.Coin
 			var err error
 			// TODO: move the denom pair set out and only run SwapExactAmountIn.
 			// SwapExactAmountInNoTakerFee should be in a different test.
-			if (tc.takerFee != osmomath.Dec{}) {
+			if (tc.takerFee != oasismath.Dec{}) {
 				// If applicable, set taker fee. Note that denoms are reordered lexicographically before being stored.
 				poolmanagerKeeper.SetDenomPairTakerFee(s.Ctx, tc.poolCoins[0].Denom, tc.poolCoins[1].Denom, tc.takerFee)
 				poolmanagerKeeper.SetDenomPairTakerFee(s.Ctx, tc.poolCoins[1].Denom, tc.poolCoins[0].Denom, tc.takerFee)
@@ -1592,23 +1592,23 @@ func (s *KeeperTestSuite) TestSingleSwapExactAmountIn() {
 
 func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 	poolId := uint64(1)
-	maxPriceImpact := osmomath.MustNewDecFromStr("0.01")        // 1%
-	maxPriceImpactHalved := osmomath.MustNewDecFromStr("0.005") // 0.5%
-	maxPriceImpactTiny := osmomath.MustNewDecFromStr("0.0005")  // 0.05%
+	maxPriceImpact := oasismath.MustNewDecFromStr("0.01")        // 1%
+	maxPriceImpactHalved := oasismath.MustNewDecFromStr("0.005") // 0.5%
+	maxPriceImpactTiny := oasismath.MustNewDecFromStr("0.0005")  // 0.05%
 
-	externalPriceOneBalancer := osmomath.MustNewDecFromStr("0.666666667")            // Spot Price
+	externalPriceOneBalancer := oasismath.MustNewDecFromStr("0.666666667")            // Spot Price
 	externalPriceOneBalancerInv := math.LegacyOneDec().Quo(externalPriceOneBalancer) // Inverse of externalPriceOneBalancer
-	externalPriceTwoBalancer := osmomath.MustNewDecFromStr("0.622222222")            // Cheaper than spot price
-	externalPriceThreeBalancer := osmomath.MustNewDecFromStr("0.663349917")          // Transform adjusted max price impact by 50%
+	externalPriceTwoBalancer := oasismath.MustNewDecFromStr("0.622222222")            // Cheaper than spot price
+	externalPriceThreeBalancer := oasismath.MustNewDecFromStr("0.663349917")          // Transform adjusted max price impact by 50%
 
-	externalPriceOneStableSwap := osmomath.MustNewDecFromStr("1.00000002")             // Spot Price
-	externalPriceTwoStableSwap := osmomath.MustNewDecFromStr("0.98989903")             // Cheaper than spot price
-	externalPriceThreeStableSwap := osmomath.MustNewDecFromStr("0.990589420505200594") // Transform adjusted max price impact by a %
+	externalPriceOneStableSwap := oasismath.MustNewDecFromStr("1.00000002")             // Spot Price
+	externalPriceTwoStableSwap := oasismath.MustNewDecFromStr("0.98989903")             // Cheaper than spot price
+	externalPriceThreeStableSwap := oasismath.MustNewDecFromStr("0.990589420505200594") // Transform adjusted max price impact by a %
 
-	externalPriceOneConcentrated := osmomath.MustNewDecFromStr("0.0002")                     // Same as spot price 1/5000.000000000000000129
-	externalPriceOneConcentratedInv := osmomath.MustNewDecFromStr("5000.000000000000000129") // Inverse of externalPriceOneConcentrated
-	externalPriceTwoConcentrated := osmomath.MustNewDecFromStr("0.000198")                   // Cheaper than spot price
-	externalPriceThreeConcentrated := osmomath.MustNewDecFromStr("0.000198118")
+	externalPriceOneConcentrated := oasismath.MustNewDecFromStr("0.0002")                     // Same as spot price 1/5000.000000000000000129
+	externalPriceOneConcentratedInv := oasismath.MustNewDecFromStr("5000.000000000000000129") // Inverse of externalPriceOneConcentrated
+	externalPriceTwoConcentrated := oasismath.MustNewDecFromStr("0.000198")                   // Cheaper than spot price
+	externalPriceThreeConcentrated := oasismath.MustNewDecFromStr("0.000198118")
 
 	assetBaz := "baz"
 	assetBar := "bar"
@@ -1616,12 +1616,12 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 	assetEth := "eth"
 
 	clCoinsLiquid := sdk.NewCoins(
-		sdk.NewCoin("eth", osmomath.NewInt(1000000)),
-		sdk.NewCoin("usdc", osmomath.NewInt(5000000000)),
+		sdk.NewCoin("eth", oasismath.NewInt(1000000)),
+		sdk.NewCoin("usdc", oasismath.NewInt(5000000000)),
 	)
 	clCoinsNotLiquid := sdk.NewCoins(
-		sdk.NewCoin("eth", osmomath.NewInt(1)),
-		sdk.NewCoin("usdc", osmomath.NewInt(1)),
+		sdk.NewCoin("eth", oasismath.NewInt(1)),
+		sdk.NewCoin("usdc", oasismath.NewInt(1)),
 	)
 
 	// The below values have been tested and hard coded by using the `CalcOutAmtGivenIn` as it is quite hard to
@@ -1640,306 +1640,306 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneBalancer,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(44_664)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(44_664)),
 		},
 		"valid balancer pool - multiple estimates work as first exceeds price impact": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(1_000_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(1_000_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneBalancer,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(39_947)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(59_327)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(39_947)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(59_327)),
 		},
 		"valid balancer pool - estimate trying to trade 1 token": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBar, osmomath.NewInt(1)),
+				FromCoin:       sdk.NewCoin(assetBar, oasismath.NewInt(1)),
 				ToCoinDenom:    assetBaz,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneBalancerInv,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBar, osmomath.NewInt(0)),
-			expectedOutputCoin: sdk.NewCoin(assetBaz, osmomath.NewInt(0)),
+			expectedInputCoin:  sdk.NewCoin(assetBar, oasismath.NewInt(0)),
+			expectedOutputCoin: sdk.NewCoin(assetBaz, oasismath.NewInt(0)),
 		},
 		"valid balancer pool - estimate trying to trade dust": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(20)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(20)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneBalancer,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(0)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(0)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(0)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(0)),
 		},
 		"valid balancer pool - external price much greater than spot price do not trade": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceTwoBalancer,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(0)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(0)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(0)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(0)),
 		},
 		"valid balancer pool - adjusted price impact halved": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpactHalved,
 				ExternalPrice:  externalPriceOneBalancer,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(19_936)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(29_755)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(19_936)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(29_755)),
 		},
 		"valid balancer pool - external price halves adjusted price impact": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceThreeBalancer,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(19_936)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(29_755)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(19_936)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(29_755)),
 		},
 		"valid balancer pool - adjusted price impact halved - external price not given": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpactHalved,
-				ExternalPrice:  osmomath.ZeroDec(),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(19_936)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(29_755)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(19_936)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(29_755)),
 		},
 		"valid balancer pool - adjusted price impact zero - external price not given": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.ZeroDec(),
-				ExternalPrice:  osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.ZeroDec(),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.ZeroInt()),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.ZeroInt()),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.ZeroInt()),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.ZeroInt()),
 		},
 		"valid balancer pool - adjusted price impact negative - external price not given": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.NewDec(-1),
-				ExternalPrice:  osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.NewDec(-1),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.ZeroInt()),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.ZeroInt()),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.ZeroInt()),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.ZeroInt()),
 		},
 		"valid balancer pool - adjusted price impact zero - external price given - price impact is negative": {
 			preCreatePoolType: types.Balancer,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.ZeroDec(),
 				ExternalPrice:  externalPriceThreeBalancer,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.ZeroInt()),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.ZeroInt()),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.ZeroInt()),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.ZeroInt()),
 		},
 		"valid stableswap pool - first estimate works": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(29_982)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(29_982)),
 		},
 		"valid stableswap pool - multiple estimates work as first exceeds price impact": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(1_000_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(1_000_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(497_617)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(492_690)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(497_617)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(492_690)),
 		},
 		"valid stableswap pool - multiple estimates work as first exceeds price impact - panics too large": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(1_000_000_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(1_000_000_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(497_666)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(492_739)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(497_666)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(492_739)),
 		},
 		"valid stableswap pool - estimate trying to trade 1 token": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(1)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(1)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(0)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(0)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(0)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(0)),
 		},
 		"valid stableswap pool - estimate trying to trade dust": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(20)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(20)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceOneStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(0)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(0)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(0)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(0)),
 		},
 		"valid stableswap pool - external price value much greater than spot price do not trade": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceTwoStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(0)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(0)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(0)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(0)),
 		},
 		"valid stableswap pool - adjusted price impact tiny": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpactTiny,
 				ExternalPrice:  externalPriceOneStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(24_501)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(24_488)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(24_501)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(24_488)),
 		},
 		"valid stableswap pool - external price changes adjusted price impact": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
 				ExternalPrice:  externalPriceThreeStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(24_501)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(24_488)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(24_501)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(24_488)),
 		},
 		"valid stableswap pool - adjusted price impact tiny - external price not given": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpactTiny,
-				ExternalPrice:  osmomath.ZeroDec(),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.NewInt(24_501)),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.NewInt(24_488)),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.NewInt(24_501)),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.NewInt(24_488)),
 		},
 		"valid stableswap pool - adjusted price impact zero - external price not given": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.ZeroDec(),
-				ExternalPrice:  osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.ZeroDec(),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.ZeroInt()),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.ZeroInt()),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.ZeroInt()),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.ZeroInt()),
 		},
 		"valid stableswap pool - adjusted price impact negative - external price not given": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.NewDec(-1),
-				ExternalPrice:  osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.NewDec(-1),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.ZeroInt()),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.ZeroInt()),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.ZeroInt()),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.ZeroInt()),
 		},
 		"valid stableswap pool - adjusted price impact zero - external price given - price impact is negative": {
 			preCreatePoolType: types.Stableswap,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetBar,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.ZeroDec(),
 				ExternalPrice:  externalPriceThreeStableSwap,
 			},
-			expectedInputCoin:  sdk.NewCoin(assetBaz, osmomath.ZeroInt()),
-			expectedOutputCoin: sdk.NewCoin(assetBar, osmomath.ZeroInt()),
+			expectedInputCoin:  sdk.NewCoin(assetBaz, oasismath.ZeroInt()),
+			expectedOutputCoin: sdk.NewCoin(assetBar, oasismath.ZeroInt()),
 		},
 		"valid concentrated pool - first estimate works": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(10)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(10)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -1947,14 +1947,14 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(10)),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.NewInt(49_999)),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(10)),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.NewInt(49_999)),
 		},
 		"valid concentrated pool - multiple estimates work as first exceeds price impact": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(1_000_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(1_000_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -1962,14 +1962,14 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(214_661)),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.NewInt(1_062_678_216)),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(214_661)),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.NewInt(1_062_678_216)),
 		},
 		"valid concentrated pool - estimate trying to trade 1 token": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetUsdc, osmomath.NewInt(1)),
+				FromCoin:       sdk.NewCoin(assetUsdc, oasismath.NewInt(1)),
 				ToCoinDenom:    assetEth,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -1977,14 +1977,14 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetUsdc, osmomath.NewInt(0)),
-			expectedOutputCoin:   sdk.NewCoin(assetEth, osmomath.NewInt(0)),
+			expectedInputCoin:    sdk.NewCoin(assetUsdc, oasismath.NewInt(0)),
+			expectedOutputCoin:   sdk.NewCoin(assetEth, oasismath.NewInt(0)),
 		},
 		"valid concentrated pool - estimate trying to trade dust": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetUsdc, osmomath.NewInt(20)),
+				FromCoin:       sdk.NewCoin(assetUsdc, oasismath.NewInt(20)),
 				ToCoinDenom:    assetEth,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -1992,8 +1992,8 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetUsdc, osmomath.NewInt(0)),
-			expectedOutputCoin:   sdk.NewCoin(assetEth, osmomath.NewInt(0)),
+			expectedInputCoin:    sdk.NewCoin(assetUsdc, oasismath.NewInt(0)),
+			expectedOutputCoin:   sdk.NewCoin(assetEth, oasismath.NewInt(0)),
 		},
 		"valid concentrated pool - estimate trying to trade one unit": {
 			preCreatePoolType: types.Concentrated,
@@ -2007,14 +2007,14 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetUsdc, osmomath.NewInt(0)),
-			expectedOutputCoin:   sdk.NewCoin(assetEth, osmomath.NewInt(0)),
+			expectedInputCoin:    sdk.NewCoin(assetUsdc, oasismath.NewInt(0)),
+			expectedOutputCoin:   sdk.NewCoin(assetEth, oasismath.NewInt(0)),
 		},
 		"valid concentrated pool - external price much greater than spot price do not trade": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -2022,14 +2022,14 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(0)),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.NewInt(0)),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(0)),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.NewInt(0)),
 		},
 		"valid concentrated pool - adjusted price impact halved": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpactTiny,
@@ -2037,14 +2037,14 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(10_733)),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.NewInt(53_638_181)),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(10_733)),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.NewInt(53_638_181)),
 		},
 		"valid concentrated pool - external price halves adjusted price impact": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -2052,74 +2052,74 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(10_746)),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.NewInt(53_703_116)),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(10_746)),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.NewInt(53_703_116)),
 		},
 		"valid concentrated pool - adjusted price impact halved - external price not given": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpactTiny,
-				ExternalPrice:  osmomath.ZeroDec(),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(10_733)),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.NewInt(53_638_181)),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(10_733)),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.NewInt(53_638_181)),
 		},
 		"valid concentrated pool - adjusted price impact zero - external price not given": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.ZeroDec(),
-				ExternalPrice:  osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.ZeroDec(),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.ZeroInt()),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.ZeroInt()),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.ZeroInt()),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.ZeroInt()),
 		},
 		"valid concentrated pool - adjusted price impact negative - external price not given": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.NewDec(-1),
-				ExternalPrice:  osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.NewDec(-1),
+				ExternalPrice:  oasismath.ZeroDec(),
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.ZeroInt()),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.ZeroInt()),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.ZeroInt()),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.ZeroInt()),
 		},
 		"valid concentrated pool - adjusted price impact zero - external price given - price impact negative": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
-				MaxPriceImpact: osmomath.ZeroDec(),
+				MaxPriceImpact: oasismath.ZeroDec(),
 				ExternalPrice:  externalPriceThreeConcentrated,
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.ZeroInt()),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.ZeroInt()),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.ZeroInt()),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.ZeroInt()),
 		},
 		"valid concentrated pool - liquidity too low token out estimation is 0": {
 			preCreatePoolType: types.Concentrated,
 			poolId:            poolId,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -2127,8 +2127,8 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			},
 			setPositionForCLPool: true,
 			setClTokens:          clCoinsNotLiquid,
-			expectedInputCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(0)),
-			expectedOutputCoin:   sdk.NewCoin(assetUsdc, osmomath.NewInt(0)),
+			expectedInputCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(0)),
+			expectedOutputCoin:   sdk.NewCoin(assetUsdc, oasismath.NewInt(0)),
 		},
 		"Invalid Pool ID": {
 			preCreatePoolType: types.Balancer,
@@ -2141,7 +2141,7 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			preCreatePoolType: types.Balancer,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
 				PoolId:      2,
-				FromCoin:    sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:    sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom: assetUsdc,
 			},
 			expectError: "failed to find route for pool id (2)",
@@ -2157,7 +2157,7 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			preCreatePoolType: types.Balancer,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
 				PoolId:   1,
-				FromCoin: sdk.NewCoin(assetBaz, osmomath.NewInt(100)),
+				FromCoin: sdk.NewCoin(assetBaz, oasismath.NewInt(100)),
 			},
 			expectError: "invalid to coin denom",
 		},
@@ -2165,7 +2165,7 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			preCreatePoolType: types.Concentrated,
 			poolId:            1,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
-				FromCoin:       sdk.NewCoin(assetEth, osmomath.NewInt(30_000)),
+				FromCoin:       sdk.NewCoin(assetEth, oasismath.NewInt(30_000)),
 				ToCoinDenom:    assetUsdc,
 				PoolId:         poolId,
 				MaxPriceImpact: maxPriceImpact,
@@ -2177,7 +2177,7 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			preCreatePoolType: types.Balancer,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
 				PoolId:      1,
-				FromCoin:    sdk.NewCoin("random", osmomath.NewInt(30_000)),
+				FromCoin:    sdk.NewCoin("random", oasismath.NewInt(30_000)),
 				ToCoinDenom: assetBar,
 			},
 			expectError: "(random) does not exist in the pool",
@@ -2186,7 +2186,7 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 			preCreatePoolType: types.Balancer,
 			req: queryproto.EstimateTradeBasedOnPriceImpactRequest{
 				PoolId:      1,
-				FromCoin:    sdk.NewCoin(assetBaz, osmomath.NewInt(30_000)),
+				FromCoin:    sdk.NewCoin(assetBaz, oasismath.NewInt(30_000)),
 				ToCoinDenom: "random",
 			},
 			expectError: "(random) does not exist in the pool",
@@ -2213,8 +2213,8 @@ func (s *KeeperTestSuite) TestEstimateTradeBasedOnPriceImpact() {
 					LowerTick:       int64(30545000),
 					UpperTick:       int64(31500000),
 					TokensProvided:  tc.setClTokens,
-					TokenMinAmount0: osmomath.ZeroInt(),
-					TokenMinAmount1: osmomath.ZeroInt(),
+					TokenMinAmount0: oasismath.ZeroInt(),
+					TokenMinAmount1: oasismath.ZeroInt(),
 				})
 				s.Require().NoError(err)
 			}
@@ -2448,7 +2448,7 @@ func (s *KeeperTestSuite) TestAllPools_RealPools() {
 }
 
 // sets *KeeperTestSuiteof desired type and returns their IDs
-func (s *KeeperTestSuite) setupPools(poolType types.PoolType, poolDefaultSpreadFactor osmomath.Dec) (firstEstimatePoolId, secondEstimatePoolId uint64) {
+func (s *KeeperTestSuite) setupPools(poolType types.PoolType, poolDefaultSpreadFactor oasismath.Dec) (firstEstimatePoolId, secondEstimatePoolId uint64) {
 	switch poolType {
 	case types.Stableswap:
 		// Prepare 4 pools,
@@ -2467,34 +2467,34 @@ func (s *KeeperTestSuite) setupPools(poolType types.PoolType, poolDefaultSpreadF
 		// and two pools for calculating `EstimateMultihopSwapExactAmountOut`
 		s.PrepareBalancerPoolWithPoolParams(balancer.PoolParams{
 			SwapFee: poolDefaultSpreadFactor, // 1%
-			ExitFee: osmomath.NewDec(0),
+			ExitFee: oasismath.NewDec(0),
 		})
 		s.PrepareBalancerPoolWithPoolParams(balancer.PoolParams{
 			SwapFee: poolDefaultSpreadFactor,
-			ExitFee: osmomath.NewDec(0),
+			ExitFee: oasismath.NewDec(0),
 		})
 
 		firstEstimatePoolId = s.PrepareBalancerPoolWithPoolParams(balancer.PoolParams{
 			SwapFee: poolDefaultSpreadFactor, // 1%
-			ExitFee: osmomath.NewDec(0),
+			ExitFee: oasismath.NewDec(0),
 		})
 
 		secondEstimatePoolId = s.PrepareBalancerPoolWithPoolParams(balancer.PoolParams{
 			SwapFee: poolDefaultSpreadFactor,
-			ExitFee: osmomath.NewDec(0),
+			ExitFee: oasismath.NewDec(0),
 		})
 		return
 	}
 }
 
 // withInput takes in a types.SwapAmountInSplitRoute and returns it with the given input amount as TokenInAmount
-func withInputSwapIn(route types.SwapAmountInSplitRoute, input osmomath.Int) types.SwapAmountInSplitRoute {
+func withInputSwapIn(route types.SwapAmountInSplitRoute, input oasismath.Int) types.SwapAmountInSplitRoute {
 	route.TokenInAmount = input
 	return route
 }
 
 // withInput takes in a types.SwapAmountOutSplitRoute and returns it with the given input amount as TokenInAmount
-func withInputSwapOut(route types.SwapAmountOutSplitRoute, input osmomath.Int) types.SwapAmountOutSplitRoute {
+func withInputSwapOut(route types.SwapAmountOutSplitRoute, input oasismath.Int) types.SwapAmountOutSplitRoute {
 	route.TokenOutAmount = input
 	return route
 }
@@ -2561,10 +2561,10 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 					TokenOutDenom: BAZ,
 				},
 			},
-			TokenInAmount: osmomath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
+			TokenInAmount: oasismath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
 		}
 
-		priceImpactThreshold = osmomath.NewInt(97866545)
+		priceImpactThreshold = oasismath.NewInt(97866545)
 	)
 
 	tests := map[string]struct {
@@ -2572,7 +2572,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 		setupPools        []poolSetup
 		routes            []types.SwapAmountInSplitRoute
 		tokenInDenom      string
-		tokenOutMinAmount osmomath.Int
+		tokenOutMinAmount oasismath.Int
 
 		// This value was taken from the actual result
 		// and not manually calculated. This is acceptable
@@ -2581,7 +2581,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 		// The math should be tested per-module.
 		// We keep this assertion to make sure that the
 		// actual result is within a reasonable range.
-		expectedTokenOutEstimate osmomath.Int
+		expectedTokenOutEstimate oasismath.Int
 		expectedTakerFees        expectedTakerFees
 		checkExactOutput         bool
 
@@ -2590,23 +2590,23 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 		"valid solo route one hop": {
 			routes:            defaultSingleRouteOneHop,
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			expectedTokenOutEstimate: twentyFiveBaseUnitsAmount,
 			expectedTakerFees:        zeroTakerFeeDistr,
 		},
 		"valid solo route one hop (exact output check)": {
 			// Set the pool we swap through to have a 0.3% taker fee
-			setupPools: s.withTakerFees(defaultValidPools, []uint64{0}, []osmomath.Dec{pointThreePercent}),
+			setupPools: s.withTakerFees(defaultValidPools, []uint64{0}, []oasismath.Dec{pointThreePercent}),
 
 			routes: []types.SwapAmountInSplitRoute{
-				withInputSwapIn(defaultSingleRouteOneHop[0], osmomath.NewInt(1000)),
+				withInputSwapIn(defaultSingleRouteOneHop[0], oasismath.NewInt(1000)),
 			},
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			// We expect the output to truncate
-			expectedTokenOutEstimate: osmomath.NewInt(996),
+			expectedTokenOutEstimate: oasismath.NewInt(996),
 			checkExactOutput:         true,
 
 			// We expect total taker fees to be 3foo (0.3% of 1000foo)
@@ -2620,13 +2620,13 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 				// staking rewards.
 				communityPoolQuoteAssets:    sdk.NewCoins(),
 				communityPoolNonQuoteAssets: sdk.NewCoins(),
-				stakingRewardAssets:         sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(3))),
+				stakingRewardAssets:         sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(3))),
 			},
 		},
 		"valid solo route multi hop": {
 			routes:            []types.SwapAmountInSplitRoute{defaultSingleRouteTwoHops},
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			expectedTokenOutEstimate: twentyFiveBaseUnitsAmount,
 			expectedTakerFees:        zeroTakerFeeDistr,
@@ -2637,7 +2637,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 				defaultSingleRouteThreeHops,
 			},
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			// 1x from single route two hops and 3x from single route three hops
 			expectedTokenOutEstimate: twentyFiveBaseUnitsAmount.MulRaw(4),
@@ -2648,21 +2648,21 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 			setupPools: s.withTakerFees(
 				defaultValidPools,
 				[]uint64{0, 3, 6, 7},
-				[]osmomath.Dec{pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent},
+				[]oasismath.Dec{pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent},
 			),
 			routes: []types.SwapAmountInSplitRoute{
-				withInputSwapIn(defaultSingleRouteTwoHops, osmomath.NewInt(1000)),
-				withInputSwapIn(fooAbcBazTwoHops, osmomath.NewInt(1000)),
+				withInputSwapIn(defaultSingleRouteTwoHops, oasismath.NewInt(1000)),
+				withInputSwapIn(fooAbcBazTwoHops, oasismath.NewInt(1000)),
 			},
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			// We charge taker fee on each hop and expect the output to truncate
 			// The output of first hop: (1 - 0.0035) * 1000 = 996.5, truncated to 996 (4foo taker fee)
 			// which has an additional truncation after the swap executes, leaving 995.
 			// The second hop is similar: (1 - 0.0035) * 995 = 991.5, truncated to 991 (4bar taker fee)
 			// which has an additional truncation after the swap executes, leaving 990.
-			expectedTokenOutEstimate: osmomath.NewInt(990 + 990),
+			expectedTokenOutEstimate: oasismath.NewInt(990 + 990),
 			checkExactOutput:         true,
 
 			// Expected taker fees from calculation above are:
@@ -2673,13 +2673,13 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 			expectedTakerFees: expectedTakerFees{
 				// 1foo & 1bar from first route, 1foo from second route
 				// Total: 2foo, 1bar
-				communityPoolQuoteAssets: sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(2)), sdk.NewCoin(BAR, osmomath.NewInt(1))),
+				communityPoolQuoteAssets: sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(2)), sdk.NewCoin(BAR, oasismath.NewInt(1))),
 				// 1abc from second route
 				// Total: 1abc
-				communityPoolNonQuoteAssets: sdk.NewCoins(sdk.NewCoin(abc, osmomath.NewInt(1))),
+				communityPoolNonQuoteAssets: sdk.NewCoins(sdk.NewCoin(abc, oasismath.NewInt(1))),
 				// 3foo & 3bar from first route, 3foo & 3abc from second route
 				// Total: 6foo, 3bar, 3abc
-				stakingRewardAssets: sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(6)), sdk.NewCoin(BAR, osmomath.NewInt(3)), sdk.NewCoin(abc, osmomath.NewInt(3))),
+				stakingRewardAssets: sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(6)), sdk.NewCoin(BAR, oasismath.NewInt(3)), sdk.NewCoin(abc, oasismath.NewInt(3))),
 			},
 		},
 		"split route multi hop with different taker fees (exact output check)": {
@@ -2687,14 +2687,14 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 			setupPools: s.withTakerFees(
 				defaultValidPools,
 				[]uint64{0, 3, 6, 7},
-				[]osmomath.Dec{pointThreeFivePercent, osmomath.ZeroDec(), pointOneFivePercent, pointThreePercent},
+				[]oasismath.Dec{pointThreeFivePercent, oasismath.ZeroDec(), pointOneFivePercent, pointThreePercent},
 			),
 			routes: []types.SwapAmountInSplitRoute{
-				withInputSwapIn(defaultSingleRouteTwoHops, osmomath.NewInt(1000)),
-				withInputSwapIn(fooAbcBazTwoHops, osmomath.NewInt(1000)),
+				withInputSwapIn(defaultSingleRouteTwoHops, oasismath.NewInt(1000)),
+				withInputSwapIn(fooAbcBazTwoHops, oasismath.NewInt(1000)),
 			},
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			// Route 1:
 			// 	Hop 1: (1 - 0.0035) * 1000 = 996.5, truncated to 996. Post swap truncated to 995.
@@ -2708,7 +2708,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 			// 	Hop 2: (1 - 0.003) * 997 = 994.009, truncated to 994. Post swap truncated to 993.
 			//    * 3abc taker fee
 			//  Route 2 output: 993 (Taker fees: 2foo, 3abc)
-			expectedTokenOutEstimate: osmomath.NewInt(994 + 993),
+			expectedTokenOutEstimate: oasismath.NewInt(994 + 993),
 			checkExactOutput:         true,
 
 			// Expected taker fees from calculation above are:
@@ -2719,11 +2719,11 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 			// Recall that foo and bar are quote assets, while abc is not.
 			expectedTakerFees: expectedTakerFees{
 				// 1foo from first route, everything from second route is truncated
-				communityPoolQuoteAssets:    sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(1))),
+				communityPoolQuoteAssets:    sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(1))),
 				communityPoolNonQuoteAssets: sdk.NewCoins(),
 				// 3foo from first route, 2foo & 3abc from second route
 				// Total: 5foo, 3abc
-				stakingRewardAssets: sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(5)), sdk.NewCoin(abc, osmomath.NewInt(3))),
+				stakingRewardAssets: sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(5)), sdk.NewCoin(abc, oasismath.NewInt(3))),
 			},
 		},
 		"valid split route multi hop with price impact protection that would fail individual route if given per multihop": {
@@ -2747,9 +2747,9 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 			},
 			tokenInDenom: FOO,
 			// one greater than expected amount
-			tokenOutMinAmount: priceImpactThreshold.Add(osmomath.OneInt()),
+			tokenOutMinAmount: priceImpactThreshold.Add(oasismath.OneInt()),
 
-			expectError: types.PriceImpactProtectionExactInError{Actual: priceImpactThreshold, MinAmount: priceImpactThreshold.Add(osmomath.OneInt())},
+			expectError: types.PriceImpactProtectionExactInError{Actual: priceImpactThreshold, MinAmount: priceImpactThreshold.Add(oasismath.OneInt())},
 		},
 		"error: duplicate split routes": {
 			routes: []types.SwapAmountInSplitRoute{
@@ -2762,7 +2762,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 				},
 			},
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			expectError: types.ErrDuplicateRoutesNotAllowed,
 		},
@@ -2780,7 +2780,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 				},
 			},
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			expectError: types.FailedToFindRouteError{PoolId: uint64(len(defaultValidPools) + 1)},
 		},
@@ -2833,14 +2833,14 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountIn() {
 			// As a result, we roughly expect the amount out to be the same
 			// as the amount in given in another token. However, the actual
 			// amount must be strictly less than the given due to price impact.
-			multiplicativeTolerance := osmomath.OneDec()
+			multiplicativeTolerance := oasismath.OneDec()
 			if tc.checkExactOutput {
 				// We set to a small value instead of zero since zero is a special case
 				// where multiplicative tolerance is skipped/not considered
-				multiplicativeTolerance = osmomath.NewDecWithPrec(1, 8)
+				multiplicativeTolerance = oasismath.NewDecWithPrec(1, 8)
 			}
-			errTolerance := osmomath.ErrTolerance{
-				RoundingDir:             osmomath.RoundDown,
+			errTolerance := oasismath.ErrTolerance{
+				RoundingDir:             oasismath.RoundDown,
 				MultiplicativeTolerance: multiplicativeTolerance,
 			}
 
@@ -2916,10 +2916,10 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 					TokenInDenom: UOSMO,
 				},
 			},
-			TokenOutAmount: osmomath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
+			TokenOutAmount: oasismath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
 		}
 
-		priceImpactThreshold = osmomath.NewInt(102239504)
+		priceImpactThreshold = oasismath.NewInt(102239504)
 	)
 
 	tests := map[string]struct {
@@ -2927,7 +2927,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 		isInvalidSender  bool
 		routes           []types.SwapAmountOutSplitRoute
 		tokenOutDenom    string
-		tokenInMaxAmount osmomath.Int
+		tokenInMaxAmount oasismath.Int
 
 		// This value was taken from the actual result
 		// and not manually calculated. This is acceptable
@@ -2936,7 +2936,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 		// The math should be tested per-module.
 		// We keep this assertion to make sure that the
 		// actual result is within a reasonable range.
-		expectedTokenInEstimate osmomath.Int
+		expectedTokenInEstimate oasismath.Int
 		checkExactOutput        bool
 
 		expectError error
@@ -2950,16 +2950,16 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 		},
 		"valid solo route one hop (exact output check)": {
 			// Set the pool we swap through to have a 0.3% taker fee
-			setupPools: s.withTakerFees(defaultValidPools, []uint64{0}, []osmomath.Dec{pointThreePercent}),
+			setupPools: s.withTakerFees(defaultValidPools, []uint64{0}, []oasismath.Dec{pointThreePercent}),
 
 			routes: []types.SwapAmountOutSplitRoute{
-				withInputSwapOut(defaultSingleRouteOneHop[0], osmomath.NewInt(1000)),
+				withInputSwapOut(defaultSingleRouteOneHop[0], oasismath.NewInt(1000)),
 			},
 			tokenOutDenom:    BAR,
 			tokenInMaxAmount: poolmanager.IntMaxValue,
 
 			// (1000 / (1 - 0.003)) = 1003.009, rounded up = 1004. Post swap rounded up to 1005.
-			expectedTokenInEstimate: osmomath.NewInt(1005),
+			expectedTokenInEstimate: oasismath.NewInt(1005),
 			checkExactOutput:        true,
 		},
 		"valid solo route multi hop": {
@@ -2985,11 +2985,11 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 			setupPools: s.withTakerFees(
 				defaultValidPools,
 				[]uint64{0, 2, 3, 5},
-				[]osmomath.Dec{pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent},
+				[]oasismath.Dec{pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent, pointThreeFivePercent},
 			),
 			routes: []types.SwapAmountOutSplitRoute{
-				withInputSwapOut(defaultSingleRouteTwoHops, osmomath.NewInt(1000)),
-				withInputSwapOut(fooUosmoBazTwoHops, osmomath.NewInt(1000)),
+				withInputSwapOut(defaultSingleRouteTwoHops, oasismath.NewInt(1000)),
+				withInputSwapOut(fooUosmoBazTwoHops, oasismath.NewInt(1000)),
 			},
 			tokenOutDenom:    BAZ,
 			tokenInMaxAmount: poolmanager.IntMaxValue,
@@ -2999,7 +2999,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 			// which has an additional rounding up after the swap executes, leaving 1005.
 			// The second hop is similar: (1005 / (1 - 0.0035)) = 1008.52, rounded up = 1009
 			// which has an additional rounding up after the swap executes, leaving 1010.
-			expectedTokenInEstimate: osmomath.NewInt(1010 + 1010),
+			expectedTokenInEstimate: oasismath.NewInt(1010 + 1010),
 			checkExactOutput:        true,
 		},
 		"split route multi hop with different taker fees (exact output check)": {
@@ -3009,11 +3009,11 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 			setupPools: s.withTakerFees(
 				defaultValidPools,
 				[]uint64{0, 2, 3, 5},
-				[]osmomath.Dec{pointThreeFivePercent, osmomath.ZeroDec(), pointOneFivePercent, pointThreePercent},
+				[]oasismath.Dec{pointThreeFivePercent, oasismath.ZeroDec(), pointOneFivePercent, pointThreePercent},
 			),
 			routes: []types.SwapAmountOutSplitRoute{
-				withInputSwapOut(defaultSingleRouteTwoHops, osmomath.NewInt(1000)),
-				withInputSwapOut(fooUosmoBazTwoHops, osmomath.NewInt(1000)),
+				withInputSwapOut(defaultSingleRouteTwoHops, oasismath.NewInt(1000)),
+				withInputSwapOut(fooUosmoBazTwoHops, oasismath.NewInt(1000)),
 			},
 			tokenOutDenom:    BAZ,
 			tokenInMaxAmount: poolmanager.IntMaxValue,
@@ -3026,7 +3026,7 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 			// 	Hop 1: 1000 / (1 - 0.0015) = 1001.5, rounded up to 1002. Post swap rounded up to 1003.
 			// 	Hop 2: 1003 / (1 - 0.003) = 1006.01, rounded up to 1007. Post swap rounded up to 1008.
 			//  Route 2 expected input: 1008
-			expectedTokenInEstimate: osmomath.NewInt(1006 + 1008),
+			expectedTokenInEstimate: oasismath.NewInt(1006 + 1008),
 			checkExactOutput:        true,
 		},
 
@@ -3051,9 +3051,9 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 			tokenOutDenom: BAZ,
 			// one less than expected amount
 			// every route individually would fail, but the split route should succeed
-			tokenInMaxAmount: priceImpactThreshold.Sub(osmomath.OneInt()),
+			tokenInMaxAmount: priceImpactThreshold.Sub(oasismath.OneInt()),
 
-			expectError: types.PriceImpactProtectionExactOutError{Actual: priceImpactThreshold, MaxAmount: priceImpactThreshold.Sub(osmomath.OneInt())},
+			expectError: types.PriceImpactProtectionExactOutError{Actual: priceImpactThreshold, MaxAmount: priceImpactThreshold.Sub(oasismath.OneInt())},
 		},
 
 		"error: duplicate split routes": {
@@ -3136,14 +3136,14 @@ func (s *KeeperTestSuite) TestSplitRouteExactAmountOut() {
 			// As a result, we roughly expect the amount in to be the same
 			// as the amount out given of another token. However, the actual
 			// amount must be strictly greater than the given due to price impact.
-			multiplicativeTolerance := osmomath.OneDec()
+			multiplicativeTolerance := oasismath.OneDec()
 			if tc.checkExactOutput {
 				// We set to a small value instead of zero since zero is a special case
 				// where multiplicative tolerance is skipped/not considered
-				multiplicativeTolerance = osmomath.NewDecWithPrec(1, 8)
+				multiplicativeTolerance = oasismath.NewDecWithPrec(1, 8)
 			}
-			errTolerance := osmomath.ErrTolerance{
-				RoundingDir:             osmomath.RoundUp,
+			errTolerance := oasismath.ErrTolerance{
+				RoundingDir:             oasismath.RoundUp,
 				MultiplicativeTolerance: multiplicativeTolerance,
 			}
 
@@ -3157,9 +3157,9 @@ func (s *KeeperTestSuite) TestGetTotalPoolLiquidity() {
 		cosmWasmPoolId = uint64(3)
 	)
 	var (
-		defaultPoolCoinOne = sdk.NewCoin("usdc", osmomath.OneInt())
-		defaultPoolCoinTwo = sdk.NewCoin("eth", osmomath.NewInt(2))
-		nonPoolCool        = sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(3))
+		defaultPoolCoinOne = sdk.NewCoin("usdc", oasismath.OneInt())
+		defaultPoolCoinTwo = sdk.NewCoin("eth", oasismath.NewInt(2))
+		nonPoolCool        = sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(3))
 
 		defaultCoins = sdk.NewCoins(defaultPoolCoinOne, defaultPoolCoinTwo)
 	)
@@ -3229,7 +3229,7 @@ func (s *KeeperTestSuite) TestGetTotalPoolLiquidity() {
 			s.PrepareBalancerPool()
 			if tc.poolLiquidity.Len() == 2 {
 				s.FundAcc(s.TestAccs[0], tc.poolLiquidity)
-				s.CreatePoolFromTypeWithCoinsAndSpreadFactor(types.CosmWasm, tc.poolLiquidity, osmomath.ZeroDec())
+				s.CreatePoolFromTypeWithCoinsAndSpreadFactor(types.CosmWasm, tc.poolLiquidity, oasismath.ZeroDec())
 			}
 
 			// Get pool defined in test case
@@ -3255,7 +3255,7 @@ func (suite *KeeperTestSuite) TestCreateMultihopExpectedSwapOuts() {
 		concentratedPoolDenoms [][]string
 		poolCoins              []sdk.Coins
 
-		expectedSwapIns []osmomath.Int
+		expectedSwapIns []oasismath.Int
 		expectedError   bool
 	}{
 		"happy path: one route": {
@@ -3265,12 +3265,12 @@ func (suite *KeeperTestSuite) TestCreateMultihopExpectedSwapOuts() {
 					TokenInDenom: BAR,
 				},
 			},
-			poolCoins: []sdk.Coins{sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(100)), sdk.NewCoin(BAR, osmomath.NewInt(100)))},
+			poolCoins: []sdk.Coins{sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(100)), sdk.NewCoin(BAR, oasismath.NewInt(100)))},
 
-			tokenOut: sdk.NewCoin(FOO, osmomath.NewInt(10)),
+			tokenOut: sdk.NewCoin(FOO, oasismath.NewInt(10)),
 			// expectedSwapIns = (tokenOut * (poolTokenOutBalance / poolPostSwapOutBalance)).ceil()
 			// foo token = 10 * (100 / 90) ~ 12
-			expectedSwapIns: []osmomath.Int{osmomath.NewInt(12)},
+			expectedSwapIns: []oasismath.Int{oasismath.NewInt(12)},
 		},
 		"happy path: two route": {
 			route: []types.SwapAmountOutRoute{
@@ -3285,14 +3285,14 @@ func (suite *KeeperTestSuite) TestCreateMultihopExpectedSwapOuts() {
 			},
 
 			poolCoins: []sdk.Coins{
-				sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(100)), sdk.NewCoin(BAR, osmomath.NewInt(100))), // pool 1.
-				sdk.NewCoins(sdk.NewCoin(BAR, osmomath.NewInt(100)), sdk.NewCoin(BAZ, osmomath.NewInt(100))), // pool 2.
+				sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(100)), sdk.NewCoin(BAR, oasismath.NewInt(100))), // pool 1.
+				sdk.NewCoins(sdk.NewCoin(BAR, oasismath.NewInt(100)), sdk.NewCoin(BAZ, oasismath.NewInt(100))), // pool 2.
 			},
-			tokenOut: sdk.NewCoin(BAZ, osmomath.NewInt(10)),
+			tokenOut: sdk.NewCoin(BAZ, oasismath.NewInt(10)),
 			// expectedSwapIns = (tokenOut * (poolTokenOutBalance / poolPostSwapOutBalance)).ceil()
 			// foo token = 10 * (100 / 90) ~ 12
 			// bar token = 12 * (100 / 88) ~ 14
-			expectedSwapIns: []osmomath.Int{osmomath.NewInt(14), osmomath.NewInt(12)},
+			expectedSwapIns: []oasismath.Int{oasismath.NewInt(14), oasismath.NewInt(12)},
 		},
 		"error: Invalid Pool": {
 			route: []types.SwapAmountOutRoute{
@@ -3302,9 +3302,9 @@ func (suite *KeeperTestSuite) TestCreateMultihopExpectedSwapOuts() {
 				},
 			},
 			poolCoins: []sdk.Coins{
-				sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(100)), sdk.NewCoin(BAR, osmomath.NewInt(100))), // pool 1.
+				sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(100)), sdk.NewCoin(BAR, oasismath.NewInt(100))), // pool 1.
 			},
-			tokenOut:      sdk.NewCoin(BAZ, osmomath.NewInt(10)),
+			tokenOut:      sdk.NewCoin(BAZ, oasismath.NewInt(10)),
 			expectedError: true,
 		},
 		"error: calculating in given out": {
@@ -3316,10 +3316,10 @@ func (suite *KeeperTestSuite) TestCreateMultihopExpectedSwapOuts() {
 			},
 
 			poolCoins: []sdk.Coins{
-				sdk.NewCoins(sdk.NewCoin(FOO, osmomath.NewInt(100)), sdk.NewCoin(BAR, osmomath.NewInt(100))), // pool 1.
+				sdk.NewCoins(sdk.NewCoin(FOO, oasismath.NewInt(100)), sdk.NewCoin(BAR, oasismath.NewInt(100))), // pool 1.
 			},
-			tokenOut:        sdk.NewCoin(BAZ, osmomath.NewInt(10)),
-			expectedSwapIns: []osmomath.Int{},
+			tokenOut:        sdk.NewCoin(BAZ, oasismath.NewInt(10)),
+			expectedSwapIns: []oasismath.Int{},
 
 			expectedError: true,
 		},
@@ -3331,7 +3331,7 @@ func (suite *KeeperTestSuite) TestCreateMultihopExpectedSwapOuts() {
 
 			suite.createBalancerPoolsFromCoins(tc.poolCoins)
 
-			var actualSwapOuts []osmomath.Int
+			var actualSwapOuts []oasismath.Int
 			var err error
 
 			actualSwapOuts, err = suite.App.PoolManagerKeeper.CreateMultihopExpectedSwapOuts(suite.Ctx, tc.route, tc.tokenOut)
@@ -3358,7 +3358,7 @@ func (s *KeeperTestSuite) runMultipleTrackVolumes(poolId uint64, volume sdk.Coin
 // 3. Run `trackVolume` on test input amount (cases include both OSMO and non-OSMO volumes)
 // 4. Assert correct amount was added to pool volume
 func (s *KeeperTestSuite) TestTrackVolume() {
-	hundred := osmomath.NewInt(100)
+	hundred := oasismath.NewInt(100)
 	hundredFoo := sdk.NewCoin(FOO, hundred)
 	hundredUosmo := sdk.NewCoin(UOSMO, hundred)
 	oneRun := int64(1)
@@ -3370,7 +3370,7 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 		osmoPairedPoolType  types.PoolType
 		osmoPairedPoolCoins sdk.Coins
 
-		expectedVolume osmomath.Int
+		expectedVolume oasismath.Int
 	}{
 		"Happy path: volume denominated in OSMO": {
 			generatedVolume: hundredUosmo,
@@ -3405,11 +3405,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Balancer,
 			// 100 foo corresponds to 1000 osmo (spot price = 10)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(1000)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(1000)),
 			),
 
-			expectedVolume: osmomath.NewInt(10).Mul(hundred).MulRaw(oneRun),
+			expectedVolume: oasismath.NewInt(10).Mul(hundred).MulRaw(oneRun),
 		},
 		"Non-OSMO volume priced with balancer pool, small spot price": {
 			generatedVolume:    hundredFoo,
@@ -3417,11 +3417,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Balancer,
 			// 100 foo corresponds to 10 osmo (spot price = 0.1)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(10)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(10)),
 			),
 
-			expectedVolume: hundred.MulRaw(oneRun).Quo(osmomath.NewInt(10)),
+			expectedVolume: hundred.MulRaw(oneRun).Quo(oasismath.NewInt(10)),
 		},
 		"Non-OSMO volume priced with balancer pool, large spot price, multiple runs": {
 			generatedVolume:    hundredFoo,
@@ -3429,11 +3429,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Balancer,
 			// 100 foo corresponds to 1000 osmo (spot price = 10)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(1000)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(1000)),
 			),
 
-			expectedVolume: osmomath.NewInt(10).Mul(hundred).MulRaw(threeRuns),
+			expectedVolume: oasismath.NewInt(10).Mul(hundred).MulRaw(threeRuns),
 		},
 		"Non-OSMO volume priced with balancer pool, small spot price, multiple runs": {
 			generatedVolume:    hundredFoo,
@@ -3441,11 +3441,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Balancer,
 			// 100 foo corresponds to 10 osmo (spot price = 0.1)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(10)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(10)),
 			),
 
-			expectedVolume: hundred.MulRaw(threeRuns).Quo(osmomath.NewInt(10)),
+			expectedVolume: hundred.MulRaw(threeRuns).Quo(oasismath.NewInt(10)),
 		},
 
 		// --- Pricing against CL pool ---
@@ -3465,11 +3465,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Concentrated,
 			// 100 foo corresponds to 1000 osmo (spot price = 10)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(1000)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(1000)),
 			),
 
-			expectedVolume: osmomath.NewInt(10).Mul(hundred).MulRaw(oneRun),
+			expectedVolume: oasismath.NewInt(10).Mul(hundred).MulRaw(oneRun),
 		},
 		"Non-OSMO volume priced with concentrated pool, small spot price": {
 			generatedVolume:    hundredFoo,
@@ -3477,11 +3477,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Concentrated,
 			// 100 foo corresponds to 10 osmo (spot price = 0.1)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(10)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(10)),
 			),
 
-			expectedVolume: hundred.MulRaw(oneRun).Quo(osmomath.NewInt(10)),
+			expectedVolume: hundred.MulRaw(oneRun).Quo(oasismath.NewInt(10)),
 		},
 		"Non-OSMO volume priced with concentrated pool, large spot price, multiple runs": {
 			generatedVolume:    hundredFoo,
@@ -3489,11 +3489,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Concentrated,
 			// 100 foo corresponds to 1000 osmo (spot price = 10)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(1000)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(1000)),
 			),
 
-			expectedVolume: osmomath.NewInt(10).Mul(hundred).MulRaw(threeRuns),
+			expectedVolume: oasismath.NewInt(10).Mul(hundred).MulRaw(threeRuns),
 		},
 		"Non-OSMO volume priced with concentrated pool, small spot price, multiple runs": {
 			generatedVolume:    hundredFoo,
@@ -3501,11 +3501,11 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 			osmoPairedPoolType: types.Concentrated,
 			// 100 foo corresponds to 10 osmo (spot price = 0.1)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(10)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(10)),
 			),
 
-			expectedVolume: hundred.MulRaw(threeRuns).Quo(osmomath.NewInt(10)),
+			expectedVolume: hundred.MulRaw(threeRuns).Quo(oasismath.NewInt(10)),
 		},
 
 		// --- Pricing against cosmwasm pool ---
@@ -3523,32 +3523,32 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 		// --- Edge cases ---
 
 		"OSMO denominated volume, no volume added": {
-			generatedVolume:     sdk.NewCoin(UOSMO, osmomath.NewInt(0)),
+			generatedVolume:     sdk.NewCoin(UOSMO, oasismath.NewInt(0)),
 			timesRun:            oneRun,
 			osmoPairedPoolType:  types.Balancer,
 			osmoPairedPoolCoins: fooUosmoCoins,
 
-			expectedVolume: osmomath.NewInt(0),
+			expectedVolume: oasismath.NewInt(0),
 		},
 		"Non-OSMO volume priced with balancer pool, no volume added": {
-			generatedVolume:     sdk.NewCoin(FOO, osmomath.NewInt(0)),
+			generatedVolume:     sdk.NewCoin(FOO, oasismath.NewInt(0)),
 			timesRun:            oneRun,
 			osmoPairedPoolType:  types.Balancer,
 			osmoPairedPoolCoins: fooUosmoCoins,
 
-			expectedVolume: osmomath.NewInt(0),
+			expectedVolume: oasismath.NewInt(0),
 		},
 		"Added volume truncated to zero (no volume added)": {
-			generatedVolume:    sdk.NewCoin(FOO, osmomath.NewInt(1)),
+			generatedVolume:    sdk.NewCoin(FOO, oasismath.NewInt(1)),
 			timesRun:           oneRun,
 			osmoPairedPoolType: types.Balancer,
 			// 100 foo corresponds to 10 osmo (spot price = 0.1)
 			osmoPairedPoolCoins: sdk.NewCoins(
-				sdk.NewCoin(FOO, osmomath.NewInt(100)),
-				sdk.NewCoin(UOSMO, osmomath.NewInt(10)),
+				sdk.NewCoin(FOO, oasismath.NewInt(100)),
+				sdk.NewCoin(UOSMO, oasismath.NewInt(10)),
 			),
 
-			expectedVolume: osmomath.NewInt(0),
+			expectedVolume: oasismath.NewInt(0),
 		},
 		"Non-OSMO denominated volume, no OSMO-paired pool": {
 			generatedVolume: hundredFoo,
@@ -3556,7 +3556,7 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 
 			// Note that we expect this to fail quietly and track zero volume,
 			// as described in the function spec/comments.
-			expectedVolume: osmomath.NewInt(0),
+			expectedVolume: oasismath.NewInt(0),
 		},
 	}
 
@@ -3598,7 +3598,7 @@ func (s *KeeperTestSuite) TestTrackVolume() {
 // ensuring the resulting values are swapped as intended and sent to the correct destinations.
 func (s *KeeperTestSuite) TestTakerFee() {
 	var (
-		nonZeroTakerFee = osmomath.MustNewDecFromStr("0.0015")
+		nonZeroTakerFee = oasismath.MustNewDecFromStr("0.0015")
 		// Note: all pools have the default amount of 10_000_000_000 in each asset,
 		// meaning in their initial state they have a spot price of 1.
 		quoteNativeDenomRoute = []types.SwapAmountInSplitRoute{
@@ -3634,7 +3634,7 @@ func (s *KeeperTestSuite) TestTakerFee() {
 				TokenInAmount: twentyFiveBaseUnitsAmount,
 			},
 		}
-		totalExpectedTakerFee = osmomath.NewDecFromInt(twentyFiveBaseUnitsAmount).Mul(nonZeroTakerFee)
+		totalExpectedTakerFee = oasismath.NewDecFromInt(twentyFiveBaseUnitsAmount).Mul(nonZeroTakerFee)
 		osmoTakerFeeDistr     = s.App.PoolManagerKeeper.GetParams(s.Ctx).TakerFeeParams.OsmoTakerFeeDistribution
 		nonOsmoTakerFeeDistr  = s.App.PoolManagerKeeper.GetParams(s.Ctx).TakerFeeParams.NonOsmoTakerFeeDistribution
 	)
@@ -3642,9 +3642,9 @@ func (s *KeeperTestSuite) TestTakerFee() {
 	tests := map[string]struct {
 		routes            []types.SwapAmountInSplitRoute
 		tokenInDenom      string
-		tokenOutMinAmount osmomath.Int
+		tokenOutMinAmount oasismath.Int
 
-		expectedTokenOutEstimate                          osmomath.Int
+		expectedTokenOutEstimate                          oasismath.Int
 		expectedTakerFees                                 expectedTakerFees
 		expectedCommunityPoolBalancesDelta                sdk.Coins // actual community pool
 		expectedStakingRewardFeeCollectorMainBalanceDelta sdk.Coins // where fees are staged prior to being distributed to stakers
@@ -3654,7 +3654,7 @@ func (s *KeeperTestSuite) TestTakerFee() {
 		"native denom taker fee": {
 			routes:            quoteNativeDenomRoute,
 			tokenInDenom:      UOSMO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			expectedTokenOutEstimate: twentyFiveBaseUnitsAmount,
 			expectedTakerFees: expectedTakerFees{
@@ -3669,7 +3669,7 @@ func (s *KeeperTestSuite) TestTakerFee() {
 		"quote denom taker fee": {
 			routes:            quoteQuoteDenomRoute,
 			tokenInDenom:      FOO,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			expectedTokenOutEstimate: twentyFiveBaseUnitsAmount,
 			expectedTakerFees: expectedTakerFees{
@@ -3680,12 +3680,12 @@ func (s *KeeperTestSuite) TestTakerFee() {
 			// since foo is whitelisted token, it is sent directly to community pool
 			expectedCommunityPoolBalancesDelta: sdk.NewCoins(sdk.NewCoin(FOO, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.CommunityPool).TruncateInt())),
 			// foo swapped for uosmo, uosmo sent to main fee collector, 1 uosmo diff due to slippage from swap
-			expectedStakingRewardFeeCollectorMainBalanceDelta: sdk.NewCoins(sdk.NewCoin(UOSMO, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.StakingRewards).Sub(osmomath.OneDec()).TruncateInt())),
+			expectedStakingRewardFeeCollectorMainBalanceDelta: sdk.NewCoins(sdk.NewCoin(UOSMO, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.StakingRewards).Sub(oasismath.OneDec()).TruncateInt())),
 		},
 		"non quote denom taker fee": {
 			routes:            quoteNonquoteDenomRoute,
 			tokenInDenom:      abc,
-			tokenOutMinAmount: osmomath.OneInt(),
+			tokenOutMinAmount: oasismath.OneInt(),
 
 			expectedTokenOutEstimate: twentyFiveBaseUnitsAmount,
 			expectedTakerFees: expectedTakerFees{
@@ -3694,9 +3694,9 @@ func (s *KeeperTestSuite) TestTakerFee() {
 				stakingRewardAssets:         sdk.NewCoins(sdk.NewCoin(abc, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.StakingRewards).TruncateInt())),
 			},
 			// since abc is not whitelisted token, it gets swapped for `CommunityPoolDenomToSwapNonWhitelistedAssetsTo`, which is set to baz, 1 baz diff due to slippage from swap
-			expectedCommunityPoolBalancesDelta: sdk.NewCoins(sdk.NewCoin(BAZ, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.CommunityPool).Sub(osmomath.OneDec()).TruncateInt())),
+			expectedCommunityPoolBalancesDelta: sdk.NewCoins(sdk.NewCoin(BAZ, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.CommunityPool).Sub(oasismath.OneDec()).TruncateInt())),
 			// abc swapped for uosmo, uosmo sent to main fee collector, 1 uosmo diff due to slippage from swap
-			expectedStakingRewardFeeCollectorMainBalanceDelta: sdk.NewCoins(sdk.NewCoin(UOSMO, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.StakingRewards).Sub(osmomath.OneDec()).TruncateInt())),
+			expectedStakingRewardFeeCollectorMainBalanceDelta: sdk.NewCoins(sdk.NewCoin(UOSMO, totalExpectedTakerFee.Mul(nonOsmoTakerFeeDistr.StakingRewards).Sub(oasismath.OneDec()).TruncateInt())),
 		},
 	}
 
@@ -3749,9 +3749,9 @@ func (s *KeeperTestSuite) TestTakerFee() {
 			// As a result, we roughly expect the amount out to be the same
 			// as the amount in given in another token. However, the actual
 			// amount must be strictly less than the given due to price impact.
-			multiplicativeTolerance := osmomath.OneDec()
-			errTolerance := osmomath.ErrTolerance{
-				RoundingDir:             osmomath.RoundDown,
+			multiplicativeTolerance := oasismath.OneDec()
+			errTolerance := oasismath.ErrTolerance{
+				RoundingDir:             oasismath.RoundDown,
 				MultiplicativeTolerance: multiplicativeTolerance,
 			}
 
@@ -3813,23 +3813,23 @@ func (s *KeeperTestSuite) testSwapExactAmountInVolumeTracked(noTakerFeeVariant b
 	s.App.StakingKeeper.SetParams(s.Ctx, stakingParams)
 
 	// Prepare pool with liquidity
-	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], UOSMO, FOO, 1, osmomath.ZeroDec())
-	s.CreateFullRangePosition(concentratedPool, sdk.NewCoins(sdk.NewCoin(UOSMO, osmomath.NewInt(1_000_000_000)), sdk.NewCoin(FOO, osmomath.NewInt(5_000_000_000))))
+	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], UOSMO, FOO, 1, oasismath.ZeroDec())
+	s.CreateFullRangePosition(concentratedPool, sdk.NewCoins(sdk.NewCoin(UOSMO, oasismath.NewInt(1_000_000_000)), sdk.NewCoin(FOO, oasismath.NewInt(5_000_000_000))))
 
 	// Validate that volume is zero
 	totalVolume := s.App.PoolManagerKeeper.GetTotalVolumeForPool(s.Ctx, concentratedPool.GetId())
 	s.Require().Equal(emptyCoins.String(), totalVolume.String())
 
 	// Fund sender
-	tokenIn := sdk.NewCoin(UOSMO, osmomath.NewInt(1000))
+	tokenIn := sdk.NewCoin(UOSMO, oasismath.NewInt(1000))
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(tokenIn))
 
 	// System under test
 	if noTakerFeeVariant {
-		_, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(s.Ctx, s.TestAccs[0], concentratedPool.GetId(), tokenIn, FOO, osmomath.ZeroInt())
+		_, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(s.Ctx, s.TestAccs[0], concentratedPool.GetId(), tokenIn, FOO, oasismath.ZeroInt())
 		s.Require().NoError(err)
 	} else {
-		_, _, err := s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], concentratedPool.GetId(), tokenIn, FOO, osmomath.ZeroInt())
+		_, _, err := s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], concentratedPool.GetId(), tokenIn, FOO, oasismath.ZeroInt())
 		s.Require().NoError(err)
 	}
 

@@ -1,7 +1,7 @@
 package types
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 const (
@@ -22,26 +22,26 @@ const (
 
 var (
 	// OneShare represents the amount of subshares in a single pool share.
-	OneShare = osmomath.NewIntWithDecimal(1, OneShareExponent)
+	OneShare = oasismath.NewIntWithDecimal(1, OneShareExponent)
 
 	// InitPoolSharesSupply is the amount of new shares to initialize a pool with.
 	InitPoolSharesSupply = OneShare.MulRaw(100)
 
 	// SpotPriceSigFigs is the amount of significant figures used in return value of calculate SpotPrice
-	SpotPriceSigFigs = osmomath.NewDec(10).Power(SigFigsExponent).TruncateInt()
+	SpotPriceSigFigs = oasismath.NewDec(10).Power(SigFigsExponent).TruncateInt()
 	// MaxSpotPrice is the maximum supported spot price. Anything greater than this will error.
 	// Internal note: Ctrl+F for MaxSpotPrice in code if ever changed.
 	// Other tests depend on being equal to MaxSpotPrice,
 	// but don't directly import it due to import issues.
-	MaxSpotPrice       = osmomath.NewDec(2).Power(128).Sub(osmomath.OneDec())
-	MaxSpotPriceBigDec = osmomath.BigDecFromDec(MaxSpotPrice)
+	MaxSpotPrice       = oasismath.NewDec(2).Power(128).Sub(oasismath.OneDec())
+	MaxSpotPriceBigDec = oasismath.BigDecFromDec(MaxSpotPrice)
 	// MinSpotPrice is the minimum supported spot price. Anything less than this will error.
-	// It is limited by osmomath.Dec's precision.
-	MinSpotPrice = osmomath.SmallestDec()
+	// It is limited by oasismath.Dec's precision.
+	MinSpotPrice = oasismath.SmallestDec()
 
 	// MultihopSpreadFactorMultiplierForOsmoPools if a spread factor multiplier for trades consists of just two OSMO pools during a single transaction.
-	MultihopSpreadFactorMultiplierForOsmoPools = osmomath.NewDecWithPrec(5, 1) // 0.5
+	MultihopSpreadFactorMultiplierForOsmoPools = oasismath.NewDecWithPrec(5, 1) // 0.5
 
 	// Maximum amount per asset after the application of scaling factors should be 10e34.
-	StableswapMaxScaledAmtPerAsset = osmomath.NewDec(10).Power(34).TruncateInt()
+	StableswapMaxScaledAmtPerAsset = oasismath.NewDec(10).Power(34).TruncateInt()
 )

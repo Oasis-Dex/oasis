@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
@@ -45,7 +45,7 @@ func (k Keeper) GetSpreadRewardAccumulator(ctx sdk.Context, poolId uint64) (*acc
 // - fails to create a new position.
 // - fails to prepare the accumulator for update.
 // - fails to update the position's accumulator.
-func (k Keeper) initOrUpdatePositionSpreadRewardAccumulator(ctx sdk.Context, poolId uint64, lowerTick, upperTick int64, positionId uint64, liquidityDelta osmomath.Dec) error {
+func (k Keeper) initOrUpdatePositionSpreadRewardAccumulator(ctx sdk.Context, poolId uint64, lowerTick, upperTick int64, positionId uint64, liquidityDelta oasismath.Dec) error {
 	// Get the spread reward accumulator for the position's pool.
 	spreadRewardAccumulator, err := k.GetSpreadRewardAccumulator(ctx, poolId)
 	if err != nil {
@@ -345,17 +345,17 @@ func updatePositionToInitValuePlusGrowthOutside(accumulator *accum.AccumulatorOb
 }
 
 // scaleDownSpreadRewardAmount scales down the spread reward amount by the scaling factor.
-func scaleDownSpreadRewardAmount(incentiveAmount osmomath.Int, scalingFactor osmomath.Dec) (scaledTotalEmittedAmount osmomath.Int) {
+func scaleDownSpreadRewardAmount(incentiveAmount oasismath.Int, scalingFactor oasismath.Dec) (scaledTotalEmittedAmount oasismath.Int) {
 	return incentiveAmount.ToLegacyDec().QuoTruncateMut(scalingFactor).TruncateInt()
 }
 
 // getSpreadFactorScalingFactorForPool returns the spread factor scaling factor for the given pool.
 // It returns perUnitLiqScalingFactor if the pool is migrated or if the pool ID is greater than the migration threshold.
 // It returns oneDecScalingFactor otherwise.
-func (k Keeper) getSpreadFactorScalingFactorForPool(ctx sdk.Context, poolID uint64) (osmomath.Dec, error) {
+func (k Keeper) getSpreadFactorScalingFactorForPool(ctx sdk.Context, poolID uint64) (oasismath.Dec, error) {
 	migrationThreshold, err := k.GetSpreadFactorPoolIDMigrationThreshold(ctx)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	// If the given pool ID is greater than the migration threshold, we return the perUnitLiqScalingFactor.

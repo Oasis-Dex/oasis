@@ -11,7 +11,7 @@ import (
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
@@ -66,10 +66,10 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	}
 
 	// Allow 0.01% margin of error.
-	multiplicativeTolerance := osmomath.ErrTolerance{
-		MultiplicativeTolerance: osmomath.MustNewDecFromStr("0.0001"),
+	multiplicativeTolerance := oasismath.ErrTolerance{
+		MultiplicativeTolerance: oasismath.MustNewDecFromStr("0.0001"),
 	}
-	defaultDaiAmount, _ := osmomath.NewIntFromString("73000000000000000000000")
+	defaultDaiAmount, _ := oasismath.NewIntFromString("73000000000000000000000")
 	testCases := []struct {
 		name         string
 		pre_upgrade  func()
@@ -83,11 +83,11 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 
 				// Create earlier pools
 				for i := uint64(1); i < v16.DaiOsmoPoolId; i++ {
-					s.PrepareBalancerPoolWithCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)), sdk.NewCoin("ibc/0CD3A0285E1341859B5E86B6AB7682F023D03E97607CCC1DC95706411D866DF7", defaultDaiAmount))
+					s.PrepareBalancerPoolWithCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)), sdk.NewCoin("ibc/0CD3A0285E1341859B5E86B6AB7682F023D03E97607CCC1DC95706411D866DF7", defaultDaiAmount))
 				}
 
 				// Create DAI / OSMO pool
-				s.PrepareBalancerPoolWithCoins(sdk.NewCoin("ibc/0CD3A0285E1341859B5E86B6AB7682F023D03E97607CCC1DC95706411D866DF7", defaultDaiAmount), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)))
+				s.PrepareBalancerPoolWithCoins(sdk.NewCoin("ibc/0CD3A0285E1341859B5E86B6AB7682F023D03E97607CCC1DC95706411D866DF7", defaultDaiAmount), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)))
 			},
 			func() {
 				stakingParams, err := s.App.StakingKeeper.GetParams(s.Ctx)
@@ -95,7 +95,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 				stakingParams.BondDenom = appparams.BaseCoinUnit
 				s.App.StakingKeeper.SetParams(s.Ctx, stakingParams)
 
-				oneDai := sdk.NewCoins(sdk.NewCoin(v16.DAIIBCDenom, osmomath.NewInt(1000000000000000000)))
+				oneDai := sdk.NewCoins(sdk.NewCoin(v16.DAIIBCDenom, oasismath.NewInt(1000000000000000000)))
 
 				// Send one dai to the community pool (this is true in current mainnet)
 				s.FundAcc(s.TestAccs[0], oneDai)
@@ -106,7 +106,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 				// Determine approx how much OSMO will be used from community pool when 1 DAI used.
 				daiOsmoGammPool, err := s.App.PoolManagerKeeper.GetPool(s.Ctx, v16.DaiOsmoPoolId)
 				s.Require().NoError(err)
-				respectiveOsmo, err := s.App.GAMMKeeper.CalcOutAmtGivenIn(s.Ctx, daiOsmoGammPool, oneDai[0], v16.DesiredDenom0, osmomath.ZeroDec())
+				respectiveOsmo, err := s.App.GAMMKeeper.CalcOutAmtGivenIn(s.Ctx, daiOsmoGammPool, oneDai[0], v16.DesiredDenom0, oasismath.ZeroDec())
 				s.Require().NoError(err)
 
 				// Retrieve the community pool balance before the upgrade
@@ -182,7 +182,7 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 
 				// GetTallyParams no longer exists, keeping commented for historical purposes
 				// expQuorum := s.App.GovKeeper.GetTallyParams(s.Ctx).ExpeditedQuorum
-				// s.Require().Equal(osmomath.NewDec(2).Quo(osmomath.NewDec(3)), expQuorum)
+				// s.Require().Equal(oasismath.NewDec(2).Quo(oasismath.NewDec(3)), expQuorum)
 
 				// Validate that cw pool module address is allowed to upload contract code
 				allowedAddresses := s.App.WasmKeeper.GetParams(s.Ctx).CodeUploadAccess.Addresses
@@ -233,12 +233,12 @@ func upgradeProtorevSetup(s *UpgradeTestSuite) error {
 	account := apptesting.CreateRandomAccounts(1)[0]
 	s.App.ProtoRevKeeper.SetDeveloperAccount(s.Ctx, account)
 
-	devFee := sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000))
+	devFee := sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000))
 	if err := s.App.ProtoRevKeeper.SetDeveloperFees(s.Ctx, devFee); err != nil {
 		return err
 	}
 
-	fundCoin := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000)))
+	fundCoin := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000)))
 
 	if err := s.App.AppKeepers.BankKeeper.MintCoins(s.Ctx, protorevtypes.ModuleName, fundCoin); err != nil {
 		return err
@@ -251,7 +251,7 @@ func upgradeProtorevSetup(s *UpgradeTestSuite) error {
 // 	// Ensure balance was transferred to the developer account
 // 	devAcc, err := s.App.ProtoRevKeeper.GetDeveloperAccount(s.Ctx)
 // 	s.Require().NoError(err)
-// 	s.Require().Equal(s.App.BankKeeper.GetBalance(s.Ctx, devAcc, appparams.BaseCoinUnit), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000)))
+// 	s.Require().Equal(s.App.BankKeeper.GetBalance(s.Ctx, devAcc, appparams.BaseCoinUnit), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000)))
 
 // 	// Ensure developer fees are empty
 // 	coins, err := s.App.ProtoRevKeeper.GetAllDeveloperFees(s.Ctx)

@@ -10,7 +10,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
@@ -20,8 +20,8 @@ import (
 )
 
 var (
-	defaultSpreadFactor       = osmomath.MustNewDecFromStr("0.025")
-	defaultZeroExitFee        = osmomath.ZeroDec()
+	defaultSpreadFactor       = oasismath.MustNewDecFromStr("0.025")
+	defaultZeroExitFee        = oasismath.ZeroDec()
 	defaultPoolId             = uint64(10)
 	defaultBalancerPoolParams = balancer.PoolParams{
 		SwapFee: defaultSpreadFactor,
@@ -62,15 +62,15 @@ func TestUpdateIntermediaryPoolAssetsLiquidity(t *testing.T) {
 			poolAssets: map[string]balancer.PoolAsset{
 				appparams.BaseCoinUnit: {
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, uosmoValueOriginal),
-					Weight: osmomath.NewInt(weight),
+					Weight: oasismath.NewInt(weight),
 				},
 				"atom": {
 					Token:  sdk.NewInt64Coin("atom", atomValueOriginal),
-					Weight: osmomath.NewInt(weight),
+					Weight: oasismath.NewInt(weight),
 				},
 				"ion": {
 					Token:  sdk.NewInt64Coin("ion", ionValueOriginal),
-					Weight: osmomath.NewInt(weight),
+					Weight: oasismath.NewInt(weight),
 				},
 			},
 			expectPass: true,
@@ -81,15 +81,15 @@ func TestUpdateIntermediaryPoolAssetsLiquidity(t *testing.T) {
 			poolAssets: map[string]balancer.PoolAsset{
 				appparams.BaseCoinUnit: {
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, uosmoValueOriginal),
-					Weight: osmomath.NewInt(weight),
+					Weight: oasismath.NewInt(weight),
 				},
 				"atom": {
 					Token:  sdk.NewInt64Coin("atom", atomValueOriginal),
-					Weight: osmomath.NewInt(weight),
+					Weight: oasismath.NewInt(weight),
 				},
 				"ion": {
 					Token:  sdk.NewInt64Coin("ion", ionValueOriginal),
-					Weight: osmomath.NewInt(weight),
+					Weight: oasismath.NewInt(weight),
 				},
 			},
 			expectPass: true,
@@ -101,7 +101,7 @@ func TestUpdateIntermediaryPoolAssetsLiquidity(t *testing.T) {
 			poolAssets: map[string]balancer.PoolAsset{
 				appparams.BaseCoinUnit: {
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, uosmoValueOriginal),
-					Weight: osmomath.NewInt(weight),
+					Weight: oasismath.NewInt(weight),
 				},
 			},
 			expectPass: false,
@@ -138,7 +138,7 @@ func TestCalcSingleAssetJoin(t *testing.T) {
 	for _, tc := range calcSingleAssetJoinTestCases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
-			pool := createTestPool(t, tc.spreadFactor, osmomath.MustNewDecFromStr("0"), tc.poolAssets...)
+			pool := createTestPool(t, tc.spreadFactor, oasismath.MustNewDecFromStr("0"), tc.poolAssets...)
 
 			tokenIn := tc.tokensIn[0]
 
@@ -162,7 +162,7 @@ func TestCalcSingleAssetJoin(t *testing.T) {
 				if tc.expErr != nil {
 					require.Error(t, err)
 					require.ErrorAs(t, tc.expErr, &err)
-					require.Equal(t, osmomath.ZeroInt(), shares)
+					require.Equal(t, oasismath.ZeroInt(), shares)
 					return
 				}
 
@@ -180,10 +180,10 @@ func TestCalcSingleAssetJoin(t *testing.T) {
 func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 	testCases := []struct {
 		name           string
-		spreadFactor   osmomath.Dec
+		spreadFactor   oasismath.Dec
 		poolAssets     []balancer.PoolAsset
 		tokensIn       sdk.Coins
-		expectShares   osmomath.Int
+		expectShares   oasismath.Int
 		expectLiqudity sdk.Coins
 		expErr         error
 	}{
@@ -202,10 +202,10 @@ func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 			// 	Full solution: https://www.wolframalpha.com/input?i=100000000000000000000*%28%281+%2B+%2850000%2F1000000000000%29%29%5E0.5+-+1%29
 			// 	Simplified:  P_issued = 2,499,999,968,750
 			name:         "one token in - equal weights with zero spread factor",
-			spreadFactor: osmomath.MustNewDecFromStr("0"),
+			spreadFactor: oasismath.MustNewDecFromStr("0"),
 			poolAssets:   oneTrillionEvenPoolAssets,
 			tokensIn:     sdk.NewCoins(sdk.NewInt64Coin(appparams.BaseCoinUnit, 50_000)),
-			expectShares: osmomath.NewInt(2_499_999_968_750),
+			expectShares: oasismath.NewInt(2_499_999_968_750),
 		},
 		{
 			// Expected output from Balancer paper (https://balancer.fi/whitepaper.pdf) using equation (25) on page 10:
@@ -222,10 +222,10 @@ func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 			// 	Full solution: https://www.wolframalpha.com/input?i=100000000000000000000*%28%281+%2B+%2850000%2F1000000000000%29%29%5E0.5+-+1%29
 			// 	Simplified:  P_issued = 2,499,999,968,750
 			name:         "two tokens in - equal weights with zero spread factor",
-			spreadFactor: osmomath.MustNewDecFromStr("0"),
+			spreadFactor: oasismath.MustNewDecFromStr("0"),
 			poolAssets:   oneTrillionEvenPoolAssets,
 			tokensIn:     sdk.NewCoins(sdk.NewInt64Coin(appparams.BaseCoinUnit, 50_000), sdk.NewInt64Coin("uatom", 50_000)),
-			expectShares: osmomath.NewInt(2_499_999_968_750 * 2),
+			expectShares: oasismath.NewInt(2_499_999_968_750 * 2),
 		},
 		{
 			// Expected output from Balancer paper (https://balancer.fi/whitepaper.pdf) using equation (25) with on page 10
@@ -244,10 +244,10 @@ func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 			// 	Full solution: https://www.wolframalpha.com/input?i=100+*10%5E18*%28%281+%2B+%2850000*%281+-+%281-0.5%29+*+0.01%29%2F1000000000000%29%29%5E0.5+-+1%29
 			// 	Simplified:  P_issued = 2_487_500_000_000
 			name:         "one token in - equal weights with spread factor of 0.01",
-			spreadFactor: osmomath.MustNewDecFromStr("0.01"),
+			spreadFactor: oasismath.MustNewDecFromStr("0.01"),
 			poolAssets:   oneTrillionEvenPoolAssets,
 			tokensIn:     sdk.NewCoins(sdk.NewInt64Coin(appparams.BaseCoinUnit, 50_000)),
-			expectShares: osmomath.NewInt(2_487_500_000_000),
+			expectShares: oasismath.NewInt(2_487_500_000_000),
 		},
 		{
 			// Expected output from Balancer paper (https://balancer.fi/whitepaper.pdf) using equation (25) with on page 10
@@ -266,10 +266,10 @@ func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 			// 	Full solution: https://www.wolframalpha.com/input?i=100+*10%5E18*%28%281+%2B+%2850000*%281+-+%281-0.5%29+*+0.01%29%2F1000000000000%29%29%5E0.5+-+1%29
 			// 	Simplified:  P_issued = 2_487_500_000_000
 			name:         "two tokens in - equal weights with spread factor of 0.01",
-			spreadFactor: osmomath.MustNewDecFromStr("0.01"),
+			spreadFactor: oasismath.MustNewDecFromStr("0.01"),
 			poolAssets:   oneTrillionEvenPoolAssets,
 			tokensIn:     sdk.NewCoins(sdk.NewInt64Coin(appparams.BaseCoinUnit, 50_000), sdk.NewInt64Coin("uatom", 50_000)),
-			expectShares: osmomath.NewInt(2_487_500_000_000 * 2),
+			expectShares: oasismath.NewInt(2_487_500_000_000 * 2),
 		},
 		{
 			// For uosmo:
@@ -309,34 +309,34 @@ func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 			// 	Full solution: https://www.wolframalpha.com/input?i=100+*10%5E18*%28%281+%2B+%28100000*%281+-+%281-%28100+%2F+%28500+%2B+100%29%29%29+*+0.03%29%2F1000000000000%29%29%5E%28100+%2F+%28500+%2B+100%29%29+-+1%29
 			// 	Simplified:  P_issued = 1_624_999_900_000
 			name:         "two varying tokens in, varying weights, with spread factor of 0.03",
-			spreadFactor: osmomath.MustNewDecFromStr("0.03"),
+			spreadFactor: oasismath.MustNewDecFromStr("0.03"),
 			poolAssets: []balancer.PoolAsset{
 				{
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, 2_000_000_000),
-					Weight: osmomath.NewInt(500),
+					Weight: oasismath.NewInt(500),
 				},
 				{
 					Token:  sdk.NewInt64Coin("uatom", 1e12),
-					Weight: osmomath.NewInt(100),
+					Weight: oasismath.NewInt(100),
 				},
 			},
 			tokensIn:     sdk.NewCoins(sdk.NewInt64Coin(appparams.BaseCoinUnit, 50_000), sdk.NewInt64Coin("uatom", 100_000)),
-			expectShares: osmomath.NewInt(2_072_912_400_000_000 + 1_624_999_900_000),
+			expectShares: oasismath.NewInt(2_072_912_400_000_000 + 1_624_999_900_000),
 		},
 		{
 			name:         "no tokens in",
-			spreadFactor: osmomath.MustNewDecFromStr("0.03"),
+			spreadFactor: oasismath.MustNewDecFromStr("0.03"),
 			poolAssets:   oneTrillionEvenPoolAssets,
 			tokensIn:     sdk.NewCoins(),
-			expectShares: osmomath.NewInt(0),
+			expectShares: oasismath.NewInt(0),
 		},
 		{
 			name:         "one of the tokensIn asset does not exist in pool",
-			spreadFactor: osmomath.ZeroDec(),
+			spreadFactor: oasismath.ZeroDec(),
 			poolAssets:   oneTrillionEvenPoolAssets,
 			// Second tokenIn does not exist.
 			tokensIn:     sdk.NewCoins(sdk.NewInt64Coin(appparams.BaseCoinUnit, 50_000), sdk.NewInt64Coin(doesNotExistDenom, 50_000)),
-			expectShares: osmomath.ZeroInt(),
+			expectShares: oasismath.ZeroInt(),
 			expErr:       fmt.Errorf(balancer.ErrMsgFormatNoPoolAssetFound, doesNotExistDenom),
 		},
 	}
@@ -345,7 +345,7 @@ func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 		tc := tc
 
 		t.Run(tc.name, func(t *testing.T) {
-			pool := createTestPool(t, tc.spreadFactor, osmomath.ZeroDec(), tc.poolAssets...)
+			pool := createTestPool(t, tc.spreadFactor, oasismath.ZeroDec(), tc.poolAssets...)
 
 			poolAssetsByDenom, err := balancer.GetPoolAssetsByDenom(pool.GetAllPoolAssets())
 			require.NoError(t, err)
@@ -362,7 +362,7 @@ func TestCalcJoinSingleAssetTokensIn(t *testing.T) {
 				if tc.expErr != nil {
 					require.Error(t, err)
 					require.ErrorAs(t, tc.expErr, &err)
-					require.Equal(t, osmomath.ZeroInt(), totalNumShares)
+					require.Equal(t, oasismath.ZeroInt(), totalNumShares)
 					require.Equal(t, sdk.Coins{}, totalNewLiquidity)
 					return
 				}
@@ -404,13 +404,13 @@ func TestGetPoolAssetsByDenom(t *testing.T) {
 			poolAssets: []balancer.PoolAsset{
 				{
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, 1e12),
-					Weight: osmomath.NewInt(100),
+					Weight: oasismath.NewInt(100),
 				},
 			},
 			expectedPoolAssetsByDenom: map[string]balancer.PoolAsset{
 				appparams.BaseCoinUnit: {
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, 1e12),
-					Weight: osmomath.NewInt(100),
+					Weight: oasismath.NewInt(100),
 				},
 			},
 		},
@@ -419,21 +419,21 @@ func TestGetPoolAssetsByDenom(t *testing.T) {
 			poolAssets: []balancer.PoolAsset{
 				{
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, 1e12),
-					Weight: osmomath.NewInt(100),
+					Weight: oasismath.NewInt(100),
 				},
 				{
 					Token:  sdk.NewInt64Coin("atom", 123),
-					Weight: osmomath.NewInt(400),
+					Weight: oasismath.NewInt(400),
 				},
 			},
 			expectedPoolAssetsByDenom: map[string]balancer.PoolAsset{
 				appparams.BaseCoinUnit: {
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, 1e12),
-					Weight: osmomath.NewInt(100),
+					Weight: oasismath.NewInt(100),
 				},
 				"atom": {
 					Token:  sdk.NewInt64Coin("atom", 123),
-					Weight: osmomath.NewInt(400),
+					Weight: oasismath.NewInt(400),
 				},
 			},
 		},
@@ -442,11 +442,11 @@ func TestGetPoolAssetsByDenom(t *testing.T) {
 			poolAssets: []balancer.PoolAsset{
 				{
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, 1e12),
-					Weight: osmomath.NewInt(100),
+					Weight: oasismath.NewInt(100),
 				},
 				{
 					Token:  sdk.NewInt64Coin(appparams.BaseCoinUnit, 123),
-					Weight: osmomath.NewInt(400),
+					Weight: oasismath.NewInt(400),
 				},
 			},
 			err: fmt.Errorf(balancer.ErrMsgFormatRepeatingPoolAssetsNotAllowed, appparams.BaseCoinUnit),
@@ -554,25 +554,25 @@ func (suite *BalancerTestSuite) TestBalancerCalculateAmountOutAndIn_InverseRelat
 
 				poolAssetOut := balancer.PoolAsset{
 					Token:  sdk.NewInt64Coin(tc.denomOut, tc.initialPoolOut),
-					Weight: osmomath.NewInt(tc.initialWeightOut),
+					Weight: oasismath.NewInt(tc.initialWeightOut),
 				}
 
 				poolAssetIn := balancer.PoolAsset{
 					Token:  sdk.NewInt64Coin(tc.denomIn, tc.initialPoolIn),
-					Weight: osmomath.NewInt(tc.initialWeightIn),
+					Weight: oasismath.NewInt(tc.initialWeightIn),
 				}
 
-				spreadFactorDec, err := osmomath.NewDecFromStr(spreadFactor)
+				spreadFactorDec, err := oasismath.NewDecFromStr(spreadFactor)
 				suite.Require().NoError(err)
 
-				exitFeeDec, err := osmomath.NewDecFromStr("0")
+				exitFeeDec, err := oasismath.NewDecFromStr("0")
 				suite.Require().NoError(err)
 
 				pool := createTestPool(suite.T(), spreadFactorDec, exitFeeDec, poolAssetOut, poolAssetIn)
 				suite.Require().NotNil(pool)
 
-				errTolerance := osmomath.ErrTolerance{
-					AdditiveTolerance: osmomath.OneDec(), MultiplicativeTolerance: osmomath.Dec{},
+				errTolerance := oasismath.ErrTolerance{
+					AdditiveTolerance: oasismath.OneDec(), MultiplicativeTolerance: oasismath.Dec{},
 				}
 				sut := func() {
 					test_helpers.TestCalculateAmountOutAndIn_InverseRelationship(suite.T(), ctx, pool, poolAssetIn.Token.Denom, poolAssetOut.Token.Denom, tc.initialCalcOut, spreadFactorDec, errTolerance)
@@ -659,16 +659,16 @@ func TestCalcSingleAssetInAndOut_InverseRelationship(t *testing.T) {
 	for _, tc := range testcases {
 		for _, spreadFactor := range spreadFactorCases {
 			t.Run(getTestCaseName(tc, spreadFactor), func(t *testing.T) {
-				spreadFactorDec, err := osmomath.NewDecFromStr(spreadFactor)
+				spreadFactorDec, err := oasismath.NewDecFromStr(spreadFactor)
 				require.NoError(t, err)
 
-				initialPoolBalanceOut := osmomath.NewInt(tc.initialPoolOut)
+				initialPoolBalanceOut := oasismath.NewInt(tc.initialPoolOut)
 
-				initialWeightOut := osmomath.NewInt(tc.initialWeightOut)
-				initialWeightIn := osmomath.NewInt(tc.initialWeightIn)
+				initialWeightOut := oasismath.NewInt(tc.initialWeightOut)
+				initialWeightIn := oasismath.NewInt(tc.initialWeightIn)
 
 				initialTotalShares := types.InitPoolSharesSupply.ToLegacyDec()
-				initialCalcTokenOut := osmomath.NewInt(tc.tokenOut)
+				initialCalcTokenOut := oasismath.NewInt(tc.tokenOut)
 
 				actualSharesOut := balancer.CalcPoolSharesOutGivenSingleAssetIn(
 					initialPoolBalanceOut.ToLegacyDec(),
@@ -686,7 +686,7 @@ func TestCalcSingleAssetInAndOut_InverseRelationship(t *testing.T) {
 					spreadFactorDec,
 				)
 
-				tol := osmomath.NewDec(1)
+				tol := oasismath.NewDec(1)
 				osmoassert.DecApproxEq(t, initialCalcTokenOut.ToLegacyDec(), inverseCalcTokenOut, tol)
 			})
 		}
@@ -694,7 +694,7 @@ func TestCalcSingleAssetInAndOut_InverseRelationship(t *testing.T) {
 }
 
 // Expected is un-scaled
-func testTotalWeight(t *testing.T, expected osmomath.Int, pool balancer.Pool) {
+func testTotalWeight(t *testing.T, expected oasismath.Int, pool balancer.Pool) {
 	t.Helper()
 	scaledExpected := expected.MulRaw(balancer.GuaranteedWeightPrecision)
 	require.Equal(t,
@@ -708,12 +708,12 @@ func TestBalancerPoolUpdatePoolAssetBalance(t *testing.T) {
 
 	initialAssets := []balancer.PoolAsset{
 		{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin("test1", osmomath.NewInt(50000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin("test1", oasismath.NewInt(50000)),
 		},
 		{
-			Weight: osmomath.NewInt(200),
-			Token:  sdk.NewCoin("test2", osmomath.NewInt(50000)),
+			Weight: oasismath.NewInt(200),
+			Token:  sdk.NewCoin("test2", oasismath.NewInt(50000)),
 		},
 	}
 
@@ -725,43 +725,43 @@ func TestBalancerPoolUpdatePoolAssetBalance(t *testing.T) {
 	_, err = pacc.GetPoolAsset("")
 	require.Error(t, err)
 
-	testTotalWeight(t, osmomath.NewInt(300), pacc)
+	testTotalWeight(t, oasismath.NewInt(300), pacc)
 
 	// Break abstractions and start reasoning about the underlying internal representation's APIs.
 	// TODO: This test actually just needs to be refactored to not be doing this, and just
 	// create a different pool each time.
 
 	err = pacc.SetInitialPoolAssets([]balancer.PoolAsset{{
-		Weight: osmomath.NewInt(-1),
-		Token:  sdk.NewCoin("negativeWeight", osmomath.NewInt(50000)),
+		Weight: oasismath.NewInt(-1),
+		Token:  sdk.NewCoin("negativeWeight", oasismath.NewInt(50000)),
 	}})
 
 	require.Error(t, err)
 
 	err = pacc.SetInitialPoolAssets([]balancer.PoolAsset{{
-		Weight: osmomath.NewInt(0),
-		Token:  sdk.NewCoin("zeroWeight", osmomath.NewInt(50000)),
+		Weight: oasismath.NewInt(0),
+		Token:  sdk.NewCoin("zeroWeight", oasismath.NewInt(50000)),
 	}})
 	require.Error(t, err)
 
 	err = pacc.UpdatePoolAssetBalance(
-		sdk.NewCoin("test1", osmomath.NewInt(0)))
+		sdk.NewCoin("test1", oasismath.NewInt(0)))
 	require.Error(t, err)
 
 	err = pacc.UpdatePoolAssetBalance(
-		sdk.Coin{Denom: "test1", Amount: osmomath.NewInt(-1)},
+		sdk.Coin{Denom: "test1", Amount: oasismath.NewInt(-1)},
 	)
 	require.Error(t, err)
 
 	err = pacc.UpdatePoolAssetBalance(
-		sdk.NewCoin("test1", osmomath.NewInt(1)))
+		sdk.NewCoin("test1", oasismath.NewInt(1)))
 	require.NoError(t, err)
 
-	testTotalWeight(t, osmomath.NewInt(300), pacc)
+	testTotalWeight(t, oasismath.NewInt(300), pacc)
 
 	PoolAsset, err := pacc.GetPoolAsset("test1")
 	require.NoError(t, err)
-	require.Equal(t, osmomath.NewInt(1).String(), PoolAsset.Token.Amount.String())
+	require.Equal(t, oasismath.NewInt(1).String(), PoolAsset.Token.Amount.String())
 }
 
 func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
@@ -775,8 +775,8 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 		{
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(0),
-					Token:  sdk.NewCoin("test1", osmomath.NewInt(50000)),
+					Weight: oasismath.NewInt(0),
+					Token:  sdk.NewCoin("test1", oasismath.NewInt(50000)),
 				},
 			},
 			wantErr,
@@ -785,8 +785,8 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 		{
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(-1),
-					Token:  sdk.NewCoin("test1", osmomath.NewInt(50000)),
+					Weight: oasismath.NewInt(-1),
+					Token:  sdk.NewCoin("test1", oasismath.NewInt(50000)),
 				},
 			},
 			wantErr,
@@ -795,8 +795,8 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 		{
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("test1", osmomath.NewInt(0)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("test1", oasismath.NewInt(0)),
 				},
 			},
 			wantErr,
@@ -805,10 +805,10 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 		{
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
+					Weight: oasismath.NewInt(100),
 					Token: sdk.Coin{
 						Denom:  "test1",
-						Amount: osmomath.NewInt(-1),
+						Amount: oasismath.NewInt(-1),
 					},
 				},
 			},
@@ -818,12 +818,12 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 		{
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("test2", osmomath.NewInt(50000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("test2", oasismath.NewInt(50000)),
 				},
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("test1", osmomath.NewInt(10000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("test1", oasismath.NewInt(10000)),
 				},
 			},
 			noErr,
@@ -832,16 +832,16 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 		{
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("test2", osmomath.NewInt(50000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("test2", oasismath.NewInt(50000)),
 				},
 				{
-					Weight: osmomath.NewInt(300),
-					Token:  sdk.NewCoin("test1", osmomath.NewInt(10000)),
+					Weight: oasismath.NewInt(300),
+					Token:  sdk.NewCoin("test1", oasismath.NewInt(10000)),
 				},
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("test2", osmomath.NewInt(10000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("test2", oasismath.NewInt(10000)),
 				},
 			},
 			wantErr,
@@ -850,16 +850,16 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 		{
 			[]balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("test2", osmomath.NewInt(50000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("test2", oasismath.NewInt(50000)),
 				},
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("test1", osmomath.NewInt(10000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("test1", oasismath.NewInt(10000)),
 				},
 				{
-					Weight: osmomath.NewInt(7000),
-					Token:  sdk.NewCoin("test3", osmomath.NewInt(10000)),
+					Weight: oasismath.NewInt(7000),
+					Token:  sdk.NewCoin("test3", oasismath.NewInt(10000)),
 				},
 			},
 			noErr,
@@ -874,7 +874,7 @@ func TestBalancerPoolAssetsWeightAndTokenBalance(t *testing.T) {
 			require.Error(t, err, "unexpected lack of error, tc %v", i)
 		} else {
 			require.NoError(t, err, "unexpected error, tc %v", i)
-			expectedTotalWeight := osmomath.ZeroInt()
+			expectedTotalWeight := oasismath.ZeroInt()
 			for i, asset := range tc.assets {
 				expectedTotalWeight = expectedTotalWeight.Add(asset.Weight)
 
@@ -898,20 +898,20 @@ func TestGetBalancerPoolAssets(t *testing.T) {
 
 	assets := []balancer.PoolAsset{
 		{
-			Weight: osmomath.NewInt(200),
-			Token:  sdk.NewCoin("test2", osmomath.NewInt(50000)),
+			Weight: oasismath.NewInt(200),
+			Token:  sdk.NewCoin("test2", oasismath.NewInt(50000)),
 		},
 		{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin("test1", osmomath.NewInt(10000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin("test1", oasismath.NewInt(10000)),
 		},
 		{
-			Weight: osmomath.NewInt(200),
-			Token:  sdk.NewCoin("test3", osmomath.NewInt(50000)),
+			Weight: oasismath.NewInt(200),
+			Token:  sdk.NewCoin("test3", oasismath.NewInt(50000)),
 		},
 		{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin("test4", osmomath.NewInt(10000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin("test4", oasismath.NewInt(10000)),
 		},
 	}
 
@@ -945,12 +945,12 @@ func TestLBPParamsEmptyStartTime(t *testing.T) {
 
 	initialPoolAssets := []balancer.PoolAsset{
 		{
-			Weight: osmomath.NewInt(1),
-			Token:  sdk.NewCoin("asset1", osmomath.NewInt(1000)),
+			Weight: oasismath.NewInt(1),
+			Token:  sdk.NewCoin("asset1", oasismath.NewInt(1000)),
 		},
 		{
-			Weight: osmomath.NewInt(1),
-			Token:  sdk.NewCoin("asset2", osmomath.NewInt(1000)),
+			Weight: oasismath.NewInt(1),
+			Token:  sdk.NewCoin("asset2", oasismath.NewInt(1000)),
 		},
 	}
 
@@ -958,12 +958,12 @@ func TestLBPParamsEmptyStartTime(t *testing.T) {
 		Duration: defaultDuration,
 		TargetPoolWeights: []balancer.PoolAsset{
 			{
-				Weight: osmomath.NewInt(1),
-				Token:  sdk.NewCoin("asset1", osmomath.NewInt(0)),
+				Weight: oasismath.NewInt(1),
+				Token:  sdk.NewCoin("asset1", oasismath.NewInt(0)),
 			},
 			{
-				Weight: osmomath.NewInt(2),
-				Token:  sdk.NewCoin("asset2", osmomath.NewInt(0)),
+				Weight: oasismath.NewInt(2),
+				Token:  sdk.NewCoin("asset2", oasismath.NewInt(0)),
 			},
 		},
 	}
@@ -993,7 +993,7 @@ func TestBalancerPoolPokeTokenWeights(t *testing.T) {
 	// is already handled.
 	type testCase struct {
 		blockTime       time.Time
-		expectedWeights []osmomath.Int
+		expectedWeights []oasismath.Int
 	}
 
 	// Tests how the pool weights get updated via PokeTokenWeights at different block times.
@@ -1013,22 +1013,22 @@ func TestBalancerPoolPokeTokenWeights(t *testing.T) {
 				Duration:  defaultDuration,
 				InitialPoolWeights: []balancer.PoolAsset{
 					{
-						Weight: osmomath.NewInt(1),
-						Token:  sdk.NewCoin("asset1", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(1),
+						Token:  sdk.NewCoin("asset1", oasismath.NewInt(0)),
 					},
 					{
-						Weight: osmomath.NewInt(1),
-						Token:  sdk.NewCoin("asset2", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(1),
+						Token:  sdk.NewCoin("asset2", oasismath.NewInt(0)),
 					},
 				},
 				TargetPoolWeights: []balancer.PoolAsset{
 					{
-						Weight: osmomath.NewInt(1),
-						Token:  sdk.NewCoin("asset1", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(1),
+						Token:  sdk.NewCoin("asset1", oasismath.NewInt(0)),
 					},
 					{
-						Weight: osmomath.NewInt(2),
-						Token:  sdk.NewCoin("asset2", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(2),
+						Token:  sdk.NewCoin("asset2", oasismath.NewInt(0)),
 					},
 				},
 			},
@@ -1036,19 +1036,19 @@ func TestBalancerPoolPokeTokenWeights(t *testing.T) {
 				{
 					// Halfway through at 50 seconds elapsed
 					blockTime: time.Unix(defaultStartTimeUnix+50, 0),
-					expectedWeights: []osmomath.Int{
-						osmomath.NewInt(1 * balancer.GuaranteedWeightPrecision),
+					expectedWeights: []oasismath.Int{
+						oasismath.NewInt(1 * balancer.GuaranteedWeightPrecision),
 						// Halfway between 1 & 2
-						osmomath.NewInt(3 * balancer.GuaranteedWeightPrecision / 2),
+						oasismath.NewInt(3 * balancer.GuaranteedWeightPrecision / 2),
 					},
 				},
 				{
 					// Quarter way through at 25 seconds elapsed
 					blockTime: time.Unix(defaultStartTimeUnix+25, 0),
-					expectedWeights: []osmomath.Int{
-						osmomath.NewInt(1 * balancer.GuaranteedWeightPrecision),
+					expectedWeights: []oasismath.Int{
+						oasismath.NewInt(1 * balancer.GuaranteedWeightPrecision),
 						// Quarter way between 1 & 2 = 1.25
-						osmomath.NewInt(int64(1.25 * floatGuaranteedPrecision)),
+						oasismath.NewInt(int64(1.25 * floatGuaranteedPrecision)),
 					},
 				},
 			},
@@ -1061,22 +1061,22 @@ func TestBalancerPoolPokeTokenWeights(t *testing.T) {
 				Duration:  defaultDuration,
 				InitialPoolWeights: []balancer.PoolAsset{
 					{
-						Weight: osmomath.NewInt(2),
-						Token:  sdk.NewCoin("asset1", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(2),
+						Token:  sdk.NewCoin("asset1", oasismath.NewInt(0)),
 					},
 					{
-						Weight: osmomath.NewInt(2),
-						Token:  sdk.NewCoin("asset2", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(2),
+						Token:  sdk.NewCoin("asset2", oasismath.NewInt(0)),
 					},
 				},
 				TargetPoolWeights: []balancer.PoolAsset{
 					{
-						Weight: osmomath.NewInt(4),
-						Token:  sdk.NewCoin("asset1", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(4),
+						Token:  sdk.NewCoin("asset1", oasismath.NewInt(0)),
 					},
 					{
-						Weight: osmomath.NewInt(1),
-						Token:  sdk.NewCoin("asset2", osmomath.NewInt(0)),
+						Weight: oasismath.NewInt(1),
+						Token:  sdk.NewCoin("asset2", oasismath.NewInt(0)),
 					},
 				},
 			},
@@ -1084,21 +1084,21 @@ func TestBalancerPoolPokeTokenWeights(t *testing.T) {
 				{
 					// Halfway through at 50 seconds elapsed
 					blockTime: time.Unix(defaultStartTimeUnix+50, 0),
-					expectedWeights: []osmomath.Int{
+					expectedWeights: []oasismath.Int{
 						// Halfway between 2 & 4
-						osmomath.NewInt(6 * balancer.GuaranteedWeightPrecision / 2),
+						oasismath.NewInt(6 * balancer.GuaranteedWeightPrecision / 2),
 						// Halfway between 1 & 2
-						osmomath.NewInt(3 * balancer.GuaranteedWeightPrecision / 2),
+						oasismath.NewInt(3 * balancer.GuaranteedWeightPrecision / 2),
 					},
 				},
 				{
 					// Quarter way through at 25 seconds elapsed
 					blockTime: time.Unix(defaultStartTimeUnix+25, 0),
-					expectedWeights: []osmomath.Int{
+					expectedWeights: []oasismath.Int{
 						// Quarter way between 2 & 4 = 2.5
-						osmomath.NewInt(int64(2.5 * floatGuaranteedPrecision)),
+						oasismath.NewInt(int64(2.5 * floatGuaranteedPrecision)),
 						// Quarter way between 2 & 1 = 1.75
-						osmomath.NewInt(int64(1.75 * floatGuaranteedPrecision)),
+						oasismath.NewInt(int64(1.75 * floatGuaranteedPrecision)),
 					},
 				},
 			},
@@ -1111,8 +1111,8 @@ func TestBalancerPoolPokeTokenWeights(t *testing.T) {
 		timeBeforeWeightChangeStart := time.Unix(params.StartTime.Unix()-1, 0)
 		timeAtWeightChangeEnd := params.StartTime.Add(params.Duration)
 		timeAfterWeightChangeEnd := time.Unix(timeAtWeightChangeEnd.Unix()+1, 0)
-		initialWeights := make([]osmomath.Int, len(params.InitialPoolWeights))
-		finalWeights := make([]osmomath.Int, len(params.TargetPoolWeights))
+		initialWeights := make([]oasismath.Int, len(params.InitialPoolWeights))
+		finalWeights := make([]oasismath.Int, len(params.TargetPoolWeights))
 		for i, v := range params.InitialPoolWeights {
 			initialWeights[i] = v.Weight.MulRaw(balancer.GuaranteedWeightPrecision)
 		}
@@ -1175,7 +1175,7 @@ func TestBalancerPoolPokeTokenWeights(t *testing.T) {
 		for caseNum, testCase := range testCases {
 			pacc.PokePool(testCase.blockTime)
 
-			totalWeight := osmomath.ZeroInt()
+			totalWeight := oasismath.ZeroInt()
 
 			for assetNum, asset := range pacc.GetAllPoolAssets() {
 				require.Equal(t, testCase.expectedWeights[assetNum], asset.Weight,
@@ -1219,118 +1219,118 @@ func TestIsActive(t *testing.T) {
 
 func TestCalcJoinPoolNoSwapShares(t *testing.T) {
 	balancerPoolAssets := []balancer.PoolAsset{
-		{Token: sdk.NewInt64Coin("foo", 100), Weight: osmomath.NewIntFromUint64(5)},
-		{Token: sdk.NewInt64Coin("bar", 100), Weight: osmomath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("foo", 100), Weight: oasismath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("bar", 100), Weight: oasismath.NewIntFromUint64(5)},
 	}
 
 	balancerThreePoolAssets := []balancer.PoolAsset{
-		{Token: sdk.NewInt64Coin("foo", 100), Weight: osmomath.NewIntFromUint64(5)},
-		{Token: sdk.NewInt64Coin("bar", 100), Weight: osmomath.NewIntFromUint64(5)},
-		{Token: sdk.NewInt64Coin("baz", 100), Weight: osmomath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("foo", 100), Weight: oasismath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("bar", 100), Weight: oasismath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("baz", 100), Weight: oasismath.NewIntFromUint64(5)},
 	}
 
 	tests := map[string]struct {
 		tokensIn        sdk.Coins
 		poolAssets      []balancer.PoolAsset
-		expNumShare     osmomath.Int
+		expNumShare     oasismath.Int
 		expTokensJoined sdk.Coins
 		expPoolAssets   []balancer.PoolAsset
 		expectPass      bool
 	}{
 		"two asset pool, same tokenIn ratio": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10))),
 			poolAssets:      balancerPoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10))),
 			expPoolAssets:   balancerPoolAssets,
 			expectPass:      true,
 		},
 		"two asset pool, different tokenIn ratio with pool": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(11))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(11))),
 			poolAssets:      balancerPoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10))),
 			expPoolAssets:   balancerPoolAssets,
 			expectPass:      true,
 		},
 		"three asset pool, same tokenIn ratio": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10)), sdk.NewCoin("baz", osmomath.NewInt(10))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10)), sdk.NewCoin("baz", oasismath.NewInt(10))),
 			poolAssets:      balancerThreePoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10)), sdk.NewCoin("baz", osmomath.NewInt(10))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10)), sdk.NewCoin("baz", oasismath.NewInt(10))),
 			expPoolAssets:   balancerThreePoolAssets,
 			expectPass:      true,
 		},
 		"three asset pool, different tokenIn ratio with pool": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10)), sdk.NewCoin("baz", osmomath.NewInt(11))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10)), sdk.NewCoin("baz", oasismath.NewInt(11))),
 			poolAssets:      balancerThreePoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(10000000000000000000),
-			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10)), sdk.NewCoin("baz", osmomath.NewInt(10))),
+			expNumShare:     oasismath.NewIntFromUint64(10000000000000000000),
+			expTokensJoined: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10)), sdk.NewCoin("baz", oasismath.NewInt(10))),
 			expPoolAssets:   balancerThreePoolAssets,
 			expectPass:      true,
 		},
 		"two asset pool, no-swap join attempt with one asset": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10))),
 			poolAssets:      balancerPoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   balancerPoolAssets,
 			expectPass:      false,
 		},
 		"two asset pool, no-swap join attempt with one valid and one invalid asset": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("baz", osmomath.NewInt(10))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("baz", oasismath.NewInt(10))),
 			poolAssets:      balancerPoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   balancerPoolAssets,
 			expectPass:      false,
 		},
 		"two asset pool, no-swap join attempt with two invalid assets": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("baz", osmomath.NewInt(10)), sdk.NewCoin("qux", osmomath.NewInt(10))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("baz", oasismath.NewInt(10)), sdk.NewCoin("qux", oasismath.NewInt(10))),
 			poolAssets:      balancerPoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   balancerPoolAssets,
 			expectPass:      false,
 		},
 		"three asset pool, no-swap join attempt with an invalid asset": {
-			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10)), sdk.NewCoin("qux", osmomath.NewInt(10))),
+			tokensIn:        sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10)), sdk.NewCoin("qux", oasismath.NewInt(10))),
 			poolAssets:      balancerThreePoolAssets,
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   balancerThreePoolAssets,
 			expectPass:      false,
 		},
 		"single asset pool, no-swap join attempt with one asset": {
-			tokensIn: sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(math.LegacyMaxSortableDec.TruncateInt64()))),
+			tokensIn: sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(math.LegacyMaxSortableDec.TruncateInt64()))),
 			poolAssets: []balancer.PoolAsset{
-				{Token: sdk.NewCoin("foo", osmomath.NewInt(1)), Weight: osmomath.NewIntFromUint64(1)},
+				{Token: sdk.NewCoin("foo", oasismath.NewInt(1)), Weight: oasismath.NewIntFromUint64(1)},
 			},
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets: []balancer.PoolAsset{
-				{Token: sdk.NewCoin("foo", osmomath.NewInt(1)), Weight: osmomath.NewIntFromUint64(1)},
+				{Token: sdk.NewCoin("foo", oasismath.NewInt(1)), Weight: oasismath.NewIntFromUint64(1)},
 			},
 			expectPass: false,
 		},
 		"duplicate asset pool, no-swap join attempt with duplicate assets": {
-			tokensIn: sdk.Coins{sdk.NewCoin("foo", osmomath.NewInt(1)), sdk.NewCoin("foo", osmomath.NewInt(1))},
+			tokensIn: sdk.Coins{sdk.NewCoin("foo", oasismath.NewInt(1)), sdk.NewCoin("foo", oasismath.NewInt(1))},
 			poolAssets: []balancer.PoolAsset{
-				{Token: sdk.NewCoin("foo", osmomath.NewInt(100)), Weight: osmomath.NewIntFromUint64(1)},
-				{Token: sdk.NewCoin("foo", osmomath.NewInt(100)), Weight: osmomath.NewIntFromUint64(1)},
+				{Token: sdk.NewCoin("foo", oasismath.NewInt(100)), Weight: oasismath.NewIntFromUint64(1)},
+				{Token: sdk.NewCoin("foo", oasismath.NewInt(100)), Weight: oasismath.NewIntFromUint64(1)},
 			},
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets: []balancer.PoolAsset{
-				{Token: sdk.NewCoin("foo", osmomath.NewInt(100)), Weight: osmomath.NewIntFromUint64(1)},
-				{Token: sdk.NewCoin("foo", osmomath.NewInt(100)), Weight: osmomath.NewIntFromUint64(1)},
+				{Token: sdk.NewCoin("foo", oasismath.NewInt(100)), Weight: oasismath.NewIntFromUint64(1)},
+				{Token: sdk.NewCoin("foo", oasismath.NewInt(100)), Weight: oasismath.NewIntFromUint64(1)},
 			},
 			expectPass: false,
 		},
 		"attempt joining pool with no assets in it": {
-			tokensIn:        sdk.Coins{sdk.NewCoin("foo", osmomath.NewInt(1)), sdk.NewCoin("foo", osmomath.NewInt(1))},
+			tokensIn:        sdk.Coins{sdk.NewCoin("foo", oasismath.NewInt(1)), sdk.NewCoin("foo", oasismath.NewInt(1))},
 			poolAssets:      []balancer.PoolAsset{},
-			expNumShare:     osmomath.NewIntFromUint64(0),
+			expNumShare:     oasismath.NewIntFromUint64(0),
 			expTokensJoined: sdk.Coins{},
 			expPoolAssets:   []balancer.PoolAsset{},
 			expectPass:      false,
@@ -1373,7 +1373,7 @@ func (s *KeeperTestSuite) TestGetPoolDenoms() {
 		expectedDenom2 = "foo"
 	)
 
-	poolID := s.PrepareBalancerPoolWithCoins(sdk.NewCoin(expectedDenom1, osmomath.NewInt(100)), sdk.NewCoin(expectedDenom2, osmomath.NewInt(100)))
+	poolID := s.PrepareBalancerPoolWithCoins(sdk.NewCoin(expectedDenom1, oasismath.NewInt(100)), sdk.NewCoin(expectedDenom2, oasismath.NewInt(100)))
 
 	pool, err := s.App.PoolManagerKeeper.GetPool(s.Ctx, poolID)
 	s.Require().NoError(err)

@@ -10,7 +10,7 @@ import (
 
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -28,41 +28,41 @@ func (k Keeper) CalculateSpotPrice(
 	poolID uint64,
 	quoteAssetDenom string,
 	baseAssetDenom string,
-) (spotPrice osmomath.BigDec, err error) {
+) (spotPrice oasismath.BigDec, err error) {
 	pool, err := k.GetPoolAndPoke(ctx, poolID)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 
 	// defer to catch panics, in case something internal overflows.
 	defer func() {
 		if r := recover(); r != nil {
-			spotPrice = osmomath.BigDec{}
+			spotPrice = oasismath.BigDec{}
 			err = types.ErrSpotPriceInternal
 		}
 	}()
 
 	spotPrice, err = pool.SpotPrice(ctx, quoteAssetDenom, baseAssetDenom)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 
 	// TODO: this is done to maintain state-compatibility with v19.x
 	// Remove after https://github.com/osmosis-labs/osmosis/issues/6064 is complete.
-	spotPrice.ChopPrecisionMut(osmomath.DecPrecision)
+	spotPrice.ChopPrecisionMut(oasismath.DecPrecision)
 
 	// if spotPrice greater than max spot price, return an error
 	if spotPrice.GT(types.MaxSpotPriceBigDec) {
 		return types.MaxSpotPriceBigDec, types.ErrSpotPriceOverflow
 	} else if !spotPrice.IsPositive() {
-		return osmomath.BigDec{}, types.ErrSpotPriceInternal
+		return oasismath.BigDec{}, types.ErrSpotPriceInternal
 	}
 
 	// we want to round this to `SpotPriceSigFigs` of precision
 	// Truncation is acceptable here because both stableswap and balancer
 	// only support 18 decimal places and wrap around the 36 BigDec for
 	// compatibility with the `PoolI.SpotPrice` API
-	spotPrice = osmomath.BigDecFromDec(osmomath.SigFigRound(spotPrice.Dec(), types.SpotPriceSigFigs))
+	spotPrice = oasismath.BigDecFromDec(oasismath.SigFigRound(spotPrice.Dec(), types.SpotPriceSigFigs))
 	return spotPrice, err
 }
 
@@ -136,14 +136,14 @@ func (k Keeper) JoinPoolNoSwap(
 	ctx sdk.Context,
 	sender sdk.AccAddress,
 	poolId uint64,
-	shareOutAmount osmomath.Int,
+	shareOutAmount oasismath.Int,
 	tokenInMaxs sdk.Coins,
-) (tokenIn sdk.Coins, sharesOut osmomath.Int, err error) {
+) (tokenIn sdk.Coins, sharesOut oasismath.Int, err error) {
 	// defer to catch panics, in case something internal overflows.
 	defer func() {
 		if r := recover(); r != nil {
 			tokenIn = sdk.Coins{}
-			sharesOut = osmomath.Int{}
+			sharesOut = oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function JoinPoolNoSwap failed due to lack of gas: %v", d)
 			} else {
@@ -154,35 +154,35 @@ func (k Keeper) JoinPoolNoSwap(
 	// all pools handled within this method are pointer references, `JoinPool` directly updates the pools
 	pool, err := k.GetPoolAndPoke(ctx, poolId)
 	if err != nil {
-		return nil, osmomath.ZeroInt(), err
+		return nil, oasismath.ZeroInt(), err
 	}
 
 	// we do an abstract calculation on the lp liquidity coins needed to have
 	// the designated amount of given shares of the pool without performing swap
 	neededLpLiquidity, err := getMaximalNoSwapLPAmount(ctx, pool, shareOutAmount)
 	if err != nil {
-		return nil, osmomath.ZeroInt(), err
+		return nil, oasismath.ZeroInt(), err
 	}
 
 	// check that needed lp liquidity does not exceed the given `tokenInMaxs` parameter. Return error if so.
 	// if tokenInMaxs == 0, don't do this check.
 	if tokenInMaxs.Len() != 0 {
 		if !(neededLpLiquidity.DenomsSubsetOf(tokenInMaxs)) {
-			return nil, osmomath.ZeroInt(), errorsmod.Wrapf(types.ErrLimitMaxAmount, "TokenInMaxs does not include all the tokens that are part of the target pool,"+
+			return nil, oasismath.ZeroInt(), errorsmod.Wrapf(types.ErrLimitMaxAmount, "TokenInMaxs does not include all the tokens that are part of the target pool,"+
 				" upperbound: %v, needed %v", tokenInMaxs, neededLpLiquidity)
 		} else if !(tokenInMaxs.DenomsSubsetOf(neededLpLiquidity)) {
-			return nil, osmomath.ZeroInt(), errorsmod.Wrapf(types.ErrDenomNotFoundInPool, "TokenInMaxs includes tokens that are not part of the target pool,"+
+			return nil, oasismath.ZeroInt(), errorsmod.Wrapf(types.ErrDenomNotFoundInPool, "TokenInMaxs includes tokens that are not part of the target pool,"+
 				" input tokens: %v, pool tokens %v", tokenInMaxs, neededLpLiquidity)
 		}
 		if !(tokenInMaxs.IsAllGTE(neededLpLiquidity)) {
-			return nil, osmomath.ZeroInt(), errorsmod.Wrapf(types.ErrLimitMaxAmount, "TokenInMaxs is less than the needed LP liquidity to this JoinPoolNoSwap,"+
+			return nil, oasismath.ZeroInt(), errorsmod.Wrapf(types.ErrLimitMaxAmount, "TokenInMaxs is less than the needed LP liquidity to this JoinPoolNoSwap,"+
 				" upperbound: %v, needed %v", tokenInMaxs, neededLpLiquidity)
 		}
 	}
 
 	sharesOut, err = pool.JoinPoolNoSwap(ctx, neededLpLiquidity, pool.GetSpreadFactor(ctx))
 	if err != nil {
-		return nil, osmomath.ZeroInt(), err
+		return nil, oasismath.ZeroInt(), err
 	}
 	// sanity check, don't return error as not worth halting the LP. We know its not too much.
 	if sharesOut.LT(shareOutAmount) {
@@ -199,12 +199,12 @@ func (k Keeper) JoinPoolNoSwap(
 // 1. calculate how much percent of the pool does given share account for(# of input shares / # of current total shares)
 // 2. since we know how much % of the pool we want, iterate through all pool liquidity to calculate how much coins we need for
 // each pool asset.
-func getMaximalNoSwapLPAmount(ctx sdk.Context, pool types.CFMMPoolI, shareOutAmount osmomath.Int) (neededLpLiquidity sdk.Coins, err error) {
+func getMaximalNoSwapLPAmount(ctx sdk.Context, pool types.CFMMPoolI, shareOutAmount oasismath.Int) (neededLpLiquidity sdk.Coins, err error) {
 	totalSharesAmount := pool.GetTotalShares()
 	// shareRatio is the desired number of shares, divided by the total number of
 	// shares currently in the pool. It is intended to be used in scenarios where you want
 	shareRatio := shareOutAmount.ToLegacyDec().QuoInt(totalSharesAmount)
-	if shareRatio.LTE(osmomath.ZeroDec()) {
+	if shareRatio.LTE(oasismath.ZeroDec()) {
 		return sdk.Coins{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "Too few shares out wanted. "+
 			"(debug: getMaximalNoSwapLPAmount share ratio is zero or negative)")
 	}
@@ -215,7 +215,7 @@ func getMaximalNoSwapLPAmount(ctx sdk.Context, pool types.CFMMPoolI, shareOutAmo
 	for _, coin := range poolLiquidity {
 		// (coin.Amt * shareRatio).Ceil()
 		neededAmt := coin.Amount.ToLegacyDec().Mul(shareRatio).Ceil().RoundInt()
-		if neededAmt.LTE(osmomath.ZeroInt()) {
+		if neededAmt.LTE(oasismath.ZeroInt()) {
 			return sdk.Coins{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "Too few shares out wanted")
 		}
 		neededCoin := sdk.Coin{Denom: coin.Denom, Amount: neededAmt}
@@ -234,12 +234,12 @@ func (k Keeper) JoinSwapExactAmountIn(
 	sender sdk.AccAddress,
 	poolId uint64,
 	tokensIn sdk.Coins,
-	shareOutMinAmount osmomath.Int,
-) (sharesOut osmomath.Int, err error) {
+	shareOutMinAmount oasismath.Int,
+) (sharesOut oasismath.Int, err error) {
 	// defer to catch panics, in case something internal overflows.
 	defer func() {
 		if r := recover(); r != nil {
-			sharesOut = osmomath.Int{}
+			sharesOut = oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function JoinSwapExactAmountIn failed due to lack of gas: %v", d)
 			} else {
@@ -250,27 +250,27 @@ func (k Keeper) JoinSwapExactAmountIn(
 
 	pool, err := k.GetCFMMPool(ctx, poolId)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	sharesOut, err = pool.JoinPool(ctx, tokensIn, pool.GetSpreadFactor(ctx))
 	switch {
 	case err != nil:
-		return osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), err
 
 	case sharesOut.LT(shareOutMinAmount):
-		return osmomath.ZeroInt(), errorsmod.Wrapf(
+		return oasismath.ZeroInt(), errorsmod.Wrapf(
 			types.ErrLimitMinAmount,
 			"too much slippage; needed a minimum of %s shares to pass, got %s",
 			shareOutMinAmount, sharesOut,
 		)
 
-	case sharesOut.LTE(osmomath.ZeroInt()):
-		return osmomath.ZeroInt(), errorsmod.Wrapf(types.ErrInvalidMathApprox, "share amount is zero or negative")
+	case sharesOut.LTE(oasismath.ZeroInt()):
+		return oasismath.ZeroInt(), errorsmod.Wrapf(types.ErrInvalidMathApprox, "share amount is zero or negative")
 	}
 
 	if err := k.applyJoinPoolStateChange(ctx, pool, sender, sharesOut, tokensIn); err != nil {
-		return osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), err
 	}
 
 	return sharesOut, nil
@@ -281,13 +281,13 @@ func (k Keeper) JoinSwapShareAmountOut(
 	sender sdk.AccAddress,
 	poolId uint64,
 	tokenInDenom string,
-	shareOutAmount osmomath.Int,
-	tokenInMaxAmount osmomath.Int,
-) (tokenInAmount osmomath.Int, err error) {
+	shareOutAmount oasismath.Int,
+	tokenInMaxAmount oasismath.Int,
+) (tokenInAmount oasismath.Int, err error) {
 	// defer to catch panics, in case something internal overflows.
 	defer func() {
 		if r := recover(); r != nil {
-			tokenInAmount = osmomath.Int{}
+			tokenInAmount = oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function JoinSwapShareAmountOut failed due to lack of gas: %v", d)
 			} else {
@@ -298,21 +298,21 @@ func (k Keeper) JoinSwapShareAmountOut(
 
 	pool, err := k.GetCFMMPool(ctx, poolId)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	extendedPool, ok := pool.(types.PoolAmountOutExtension)
 	if !ok {
-		return osmomath.Int{}, fmt.Errorf("pool with id %d does not support this kind of join", poolId)
+		return oasismath.Int{}, fmt.Errorf("pool with id %d does not support this kind of join", poolId)
 	}
 
 	tokenInAmount, err = extendedPool.CalcTokenInShareAmountOut(ctx, tokenInDenom, shareOutAmount, pool.GetSpreadFactor(ctx))
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	if tokenInAmount.GT(tokenInMaxAmount) {
-		return osmomath.Int{}, errorsmod.Wrapf(types.ErrLimitMaxAmount, "%s resulted tokens is larger than the max amount of %s", tokenInAmount, tokenInMaxAmount)
+		return oasismath.Int{}, errorsmod.Wrapf(types.ErrLimitMaxAmount, "%s resulted tokens is larger than the max amount of %s", tokenInAmount, tokenInMaxAmount)
 	}
 
 	tokenIn := sdk.NewCoins(sdk.NewCoin(tokenInDenom, tokenInAmount))
@@ -321,7 +321,7 @@ func (k Keeper) JoinSwapShareAmountOut(
 
 	err = k.applyJoinPoolStateChange(ctx, pool, sender, shareOutAmount, tokenIn)
 	if err != nil {
-		return osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), err
 	}
 	return tokenInAmount, nil
 }
@@ -330,7 +330,7 @@ func (k Keeper) ExitPool(
 	ctx sdk.Context,
 	sender sdk.AccAddress,
 	poolId uint64,
-	shareInAmount osmomath.Int,
+	shareInAmount oasismath.Int,
 	tokenOutMins sdk.Coins,
 ) (exitCoins sdk.Coins, err error) {
 	pool, err := k.GetPoolAndPoke(ctx, poolId)
@@ -341,7 +341,7 @@ func (k Keeper) ExitPool(
 	totalSharesAmount := pool.GetTotalShares()
 	if shareInAmount.GTE(totalSharesAmount) {
 		return sdk.Coins{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "Trying to exit >= the number of shares contained in the pool.")
-	} else if shareInAmount.LTE(osmomath.ZeroInt()) {
+	} else if shareInAmount.LTE(oasismath.ZeroInt()) {
 		return sdk.Coins{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "Trying to exit a negative amount of shares")
 	}
 	exitFee := pool.GetExitFee(ctx)
@@ -371,17 +371,17 @@ func (k Keeper) ExitSwapShareAmountIn(
 	sender sdk.AccAddress,
 	poolId uint64,
 	tokenOutDenom string,
-	shareInAmount osmomath.Int,
-	tokenOutMinAmount osmomath.Int,
-) (tokenOutAmount osmomath.Int, err error) {
+	shareInAmount oasismath.Int,
+	tokenOutMinAmount oasismath.Int,
+) (tokenOutAmount oasismath.Int, err error) {
 	exitCoins, err := k.ExitPool(ctx, sender, poolId, shareInAmount, sdk.Coins{})
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	pool, err := k.GetPool(ctx, poolId)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	spreadFactor := pool.GetSpreadFactor(ctx)
 
@@ -390,15 +390,15 @@ func (k Keeper) ExitSwapShareAmountIn(
 		if coin.Denom == tokenOutDenom {
 			continue
 		}
-		swapOut, err := k.SwapExactAmountIn(ctx, sender, pool, coin, tokenOutDenom, osmomath.ZeroInt(), spreadFactor)
+		swapOut, err := k.SwapExactAmountIn(ctx, sender, pool, coin, tokenOutDenom, oasismath.ZeroInt(), spreadFactor)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 		tokenOutAmount = tokenOutAmount.Add(swapOut)
 	}
 
 	if tokenOutAmount.LT(tokenOutMinAmount) {
-		return osmomath.Int{}, errorsmod.Wrapf(types.ErrLimitMinAmount,
+		return oasismath.Int{}, errorsmod.Wrapf(types.ErrLimitMinAmount,
 			"Provided LP shares yield %s tokens out, wanted a minimum of %s for it to work",
 			tokenOutAmount, tokenOutMinAmount)
 	}
@@ -410,25 +410,25 @@ func (k Keeper) ExitSwapExactAmountOut(
 	sender sdk.AccAddress,
 	poolId uint64,
 	tokenOut sdk.Coin,
-	shareInMaxAmount osmomath.Int,
-) (shareInAmount osmomath.Int, err error) {
+	shareInMaxAmount oasismath.Int,
+) (shareInAmount oasismath.Int, err error) {
 	pool, err := k.GetCFMMPool(ctx, poolId)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	extendedPool, ok := pool.(types.PoolAmountOutExtension)
 	if !ok {
-		return osmomath.Int{}, fmt.Errorf("pool with id %d does not support this kind of exit", poolId)
+		return oasismath.Int{}, fmt.Errorf("pool with id %d does not support this kind of exit", poolId)
 	}
 
 	shareInAmount, err = extendedPool.ExitSwapExactAmountOut(ctx, tokenOut, shareInMaxAmount)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	if err := k.applyExitPoolStateChange(ctx, pool, sender, shareInAmount, sdk.Coins{tokenOut}); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return shareInAmount, nil

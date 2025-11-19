@@ -3,14 +3,14 @@ package coinutil
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // Mutative helpers that mutate the input coins
 
 // MulIntMut multiplies the coins by the given integer
 // Mutates the input coins
-func MulIntMut(coins sdk.Coins, num osmomath.Int) {
+func MulIntMut(coins sdk.Coins, num oasismath.Int) {
 	for i := range coins {
 		coins[i].Amount = coins[i].Amount.Mul(num)
 	}
@@ -27,7 +27,7 @@ func MulRawMut(coins sdk.Coins, num int64) sdk.Coins {
 
 // MulDecMut multiplies the coins by the given decimal
 // Mutates the input coins
-func MulDecMut(coins sdk.Coins, num osmomath.Dec) {
+func MulDecMut(coins sdk.Coins, num oasismath.Dec) {
 	for i := range coins {
 		coins[i].Amount = coins[i].Amount.ToLegacyDec().Mul(num).TruncateInt()
 	}
@@ -35,7 +35,7 @@ func MulDecMut(coins sdk.Coins, num osmomath.Dec) {
 
 // QuoIntMut divides the coins by the given integer
 // Mutates the input coins
-func QuoIntMut(coins sdk.Coins, num osmomath.Int) {
+func QuoIntMut(coins sdk.Coins, num oasismath.Int) {
 	for i := range coins {
 		coins[i].Amount = coins[i].Amount.Quo(num)
 	}
@@ -51,7 +51,7 @@ func QuoRawMut(coins sdk.Coins, num int64) {
 
 // QuoIntMut divides the coins by the given decimal
 // Mutates the input coins
-func QuoDecMut(coins sdk.Coins, num osmomath.Dec) {
+func QuoDecMut(coins sdk.Coins, num oasismath.Dec) {
 	for i := range coins {
 		coins[i].Amount = coins[i].Amount.ToLegacyDec().Quo(num).TruncateInt()
 	}
@@ -61,7 +61,7 @@ func QuoDecMut(coins sdk.Coins, num osmomath.Dec) {
 
 // MulInt multiplies the coins by the given integer
 // Does not mutate the input coins and returns new coins.
-func MulInt(coins sdk.Coins, num osmomath.Int) sdk.Coins {
+func MulInt(coins sdk.Coins, num oasismath.Int) sdk.Coins {
 	newCoins := make(sdk.Coins, len(coins))
 
 	for i := range coins {
@@ -87,7 +87,7 @@ func MulRaw(coins sdk.Coins, num int64) sdk.Coins {
 
 // MulDec multiplies the coins by the given decimal
 // Does not mutate the input coins and returns new coins.
-func MulDec(coins sdk.Coins, num osmomath.Dec) sdk.Coins {
+func MulDec(coins sdk.Coins, num oasismath.Dec) sdk.Coins {
 	newCoins := make(sdk.Coins, len(coins))
 
 	for i := range coins {
@@ -100,7 +100,7 @@ func MulDec(coins sdk.Coins, num osmomath.Dec) sdk.Coins {
 
 // QuoInt divides the coins by the given integer
 // Does not mutate the input coins and returns new coins.
-func QuoInt(coins sdk.Coins, num osmomath.Int) sdk.Coins {
+func QuoInt(coins sdk.Coins, num oasismath.Int) sdk.Coins {
 	newCoins := make(sdk.Coins, len(coins))
 
 	for i := range coins {
@@ -126,7 +126,7 @@ func QuoRaw(coins sdk.Coins, num int64) sdk.Coins {
 
 // QuoDec divides the coins by the given integer
 // Does not mutate the input coins and returns new coins.
-func QuoDec(coins sdk.Coins, num osmomath.Dec) sdk.Coins {
+func QuoDec(coins sdk.Coins, num oasismath.Dec) sdk.Coins {
 	newCoins := make(sdk.Coins, len(coins))
 
 	for i := range coins {

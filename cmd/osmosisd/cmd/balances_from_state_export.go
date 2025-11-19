@@ -12,7 +12,7 @@ import (
 	tmtypes "github.com/cometbft/cometbft/types"
 	"github.com/spf13/cobra"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -41,8 +41,8 @@ type DerivedAccount struct {
 	// TODO: Consider removing this, since duplicated
 	Address             string               `json:"address"`
 	LiquidBalances      sdk.Coins            `json:"liquid_balance"`
-	Staked              osmomath.Int         `json:"staked"`
-	UnbondingStake      osmomath.Int         `json:"unbonding_stake"`
+	Staked              oasismath.Int         `json:"staked"`
+	UnbondingStake      oasismath.Int         `json:"unbonding_stake"`
 	Bonded              sdk.Coins            `json:"bonded"`
 	BondedBySelectPools map[uint64]sdk.Coins `json:"bonded_by_select_pools"`
 	TotalBalances       sdk.Coins            `json:"total_balances"`
@@ -53,8 +53,8 @@ func newDerivedAccount(address string) DerivedAccount {
 	return DerivedAccount{
 		Address:        address,
 		LiquidBalances: sdk.Coins{},
-		Staked:         osmomath.ZeroInt(),
-		UnbondingStake: osmomath.ZeroInt(),
+		Staked:         oasismath.ZeroInt(),
+		UnbondingStake: oasismath.ZeroInt(),
 		Bonded:         sdk.Coins{},
 	}
 }
@@ -212,7 +212,7 @@ Example:
 					acc = newDerivedAccount(address)
 				}
 
-				unbondingOsmos := osmomath.NewInt(0)
+				unbondingOsmos := oasismath.NewInt(0)
 				for _, entry := range unbonding.Entries {
 					unbondingOsmos = unbondingOsmos.Add(entry.Balance)
 				}
@@ -372,7 +372,7 @@ Example:
 			// iterate through all accounts, leave out accounts that do not meet the user provided min stake amount
 			for _, r := range deriveSnapshot.Accounts {
 				var csvRow []string
-				if r.Staked.GT(osmomath.NewInt(minStakeAmount)) {
+				if r.Staked.GT(oasismath.NewInt(minStakeAmount)) {
 					csvRow = append(csvRow, r.Address, r.Staked.String())
 					if err := writer.Write(csvRow); err != nil {
 						return err

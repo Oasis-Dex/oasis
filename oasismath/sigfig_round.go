@@ -1,4 +1,4 @@
-package osmomath
+package oasismath
 
 var pointOne = OneDec().QuoInt64(10)
 

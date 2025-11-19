@@ -9,7 +9,7 @@ import (
 	errorsmod "cosmossdk.io/errors"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/events"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -27,21 +27,21 @@ func (k Keeper) SwapExactAmountIn(
 	pool poolmanagertypes.PoolI,
 	tokenIn sdk.Coin,
 	tokenOutDenom string,
-	tokenOutMinAmount osmomath.Int,
-	spreadFactor osmomath.Dec,
-) (tokenOutAmount osmomath.Int, err error) {
+	tokenOutMinAmount oasismath.Int,
+	spreadFactor oasismath.Dec,
+) (tokenOutAmount oasismath.Int, err error) {
 	if tokenIn.Denom == tokenOutDenom {
-		return osmomath.Int{}, errors.New("cannot trade same denomination in and out")
+		return oasismath.Int{}, errors.New("cannot trade same denomination in and out")
 	}
 	poolSpreadFactor := pool.GetSpreadFactor(ctx)
 	if spreadFactor.LT(poolSpreadFactor.QuoInt64(2)) {
-		return osmomath.Int{}, fmt.Errorf("given spread factor (%s) must be greater than or equal to half of the pool's spread factor (%s)", spreadFactor, poolSpreadFactor)
+		return oasismath.Int{}, fmt.Errorf("given spread factor (%s) must be greater than or equal to half of the pool's spread factor (%s)", spreadFactor, poolSpreadFactor)
 	}
 	tokensIn := sdk.Coins{tokenIn}
 
 	defer func() {
 		if r := recover(); r != nil {
-			tokenOutAmount = osmomath.Int{}
+			tokenOutAmount = oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function swapExactAmountIn failed due to lack of gas: %v", d)
 			} else {
@@ -52,30 +52,30 @@ func (k Keeper) SwapExactAmountIn(
 
 	cfmmPool, err := asCFMMPool(pool)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Executes the swap in the pool and stores the output. Updates pool assets but
 	// does not actually transfer any tokens to or from the pool.
 	tokenOutCoin, err := cfmmPool.SwapOutAmtGivenIn(ctx, tokensIn, tokenOutDenom, spreadFactor)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	tokenOutAmount = tokenOutCoin.Amount
 
 	if !tokenOutAmount.IsPositive() {
-		return osmomath.Int{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "token amount must be positive")
+		return oasismath.Int{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "token amount must be positive")
 	}
 
 	if tokenOutAmount.LT(tokenOutMinAmount) {
-		return osmomath.Int{}, errorsmod.Wrapf(types.ErrLimitMinAmount, "%s token is lesser than min amount", tokenOutDenom)
+		return oasismath.Int{}, errorsmod.Wrapf(types.ErrLimitMinAmount, "%s token is lesser than min amount", tokenOutDenom)
 	}
 
 	// Settles balances between the tx sender and the pool to match the swap that was executed earlier.
 	// Also emits swap event and updates related liquidity metrics
 	if err := k.updatePoolForSwap(ctx, pool, sender, tokenIn, tokenOutCoin); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return tokenOutAmount, nil
@@ -90,16 +90,16 @@ func (k Keeper) SwapExactAmountOut(
 	sender sdk.AccAddress,
 	pool poolmanagertypes.PoolI,
 	tokenInDenom string,
-	tokenInMaxAmount osmomath.Int,
+	tokenInMaxAmount oasismath.Int,
 	tokenOut sdk.Coin,
-	spreadFactor osmomath.Dec,
-) (tokenInAmount osmomath.Int, err error) {
+	spreadFactor oasismath.Dec,
+) (tokenInAmount oasismath.Int, err error) {
 	if tokenInDenom == tokenOut.Denom {
-		return osmomath.Int{}, errors.New("cannot trade same denomination in and out")
+		return oasismath.Int{}, errors.New("cannot trade same denomination in and out")
 	}
 	defer func() {
 		if r := recover(); r != nil {
-			tokenInAmount = osmomath.Int{}
+			tokenInAmount = oasismath.Int{}
 			if isErr, d := osmoutils.IsOutOfGasError(r); isErr {
 				err = fmt.Errorf("function swapExactAmountOut failed due to lack of gas: %v", d)
 			} else {
@@ -110,37 +110,37 @@ func (k Keeper) SwapExactAmountOut(
 
 	liquidity, err := k.GetTotalPoolLiquidity(ctx, pool.GetId())
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	poolOutBal := liquidity.AmountOf(tokenOut.Denom)
 	if tokenOut.Amount.GTE(poolOutBal) {
-		return osmomath.Int{}, errorsmod.Wrapf(types.ErrTooManyTokensOut,
+		return oasismath.Int{}, errorsmod.Wrapf(types.ErrTooManyTokensOut,
 			"can't get more tokens out than there are tokens in the pool")
 	}
 
 	cfmmPool, err := asCFMMPool(pool)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	tokenIn, err := cfmmPool.SwapInAmtGivenOut(ctx, sdk.Coins{tokenOut}, tokenInDenom, spreadFactor)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	tokenInAmount = tokenIn.Amount
 
-	if tokenInAmount.LTE(osmomath.ZeroInt()) {
-		return osmomath.Int{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "token amount is zero or negative")
+	if tokenInAmount.LTE(oasismath.ZeroInt()) {
+		return oasismath.Int{}, errorsmod.Wrapf(types.ErrInvalidMathApprox, "token amount is zero or negative")
 	}
 
 	if tokenInAmount.GT(tokenInMaxAmount) {
-		return osmomath.Int{}, errorsmod.Wrapf(types.ErrLimitMaxAmount, "Swap requires %s, which is greater than the amount %s", tokenIn, tokenInMaxAmount)
+		return oasismath.Int{}, errorsmod.Wrapf(types.ErrLimitMaxAmount, "Swap requires %s, which is greater than the amount %s", tokenIn, tokenInMaxAmount)
 	}
 
 	err = k.updatePoolForSwap(ctx, pool, sender, tokenIn, tokenOut)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	return tokenInAmount, nil
 }
@@ -152,7 +152,7 @@ func (k Keeper) CalcOutAmtGivenIn(
 	poolI poolmanagertypes.PoolI,
 	tokenIn sdk.Coin,
 	tokenOutDenom string,
-	spreadFactor osmomath.Dec,
+	spreadFactor oasismath.Dec,
 ) (tokenOut sdk.Coin, err error) {
 	cfmmPool, err := asCFMMPool(poolI)
 	if err != nil {
@@ -168,7 +168,7 @@ func (k Keeper) CalcInAmtGivenOut(
 	poolI poolmanagertypes.PoolI,
 	tokenOut sdk.Coin,
 	tokenInDenom string,
-	spreadFactor osmomath.Dec,
+	spreadFactor oasismath.Dec,
 ) (tokenIn sdk.Coin, err error) {
 	cfmmPool, err := asCFMMPool(poolI)
 	if err != nil {

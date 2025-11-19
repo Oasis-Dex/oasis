@@ -20,7 +20,7 @@ import (
 
 	authsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/txfees/keeper"
 	"github.com/dubious-tom/oasis/v31/x/txfees/types"
@@ -33,7 +33,7 @@ func (s *KeeperTestSuite) TestFeeDecorator() {
 	baseDenom, _ := s.App.TxFeesKeeper.GetBaseDenom(s.Ctx)
 	consensusMinFeeAmt := int64(300)
 	point1BaseDenomMinGasPrices := sdk.NewDecCoins(sdk.NewDecCoinFromDec(baseDenom,
-		osmomath.MustNewDecFromStr("0.1")))
+		oasismath.MustNewDecFromStr("0.1")))
 
 	// uion is setup with a relative price of 1:1
 	uion := "uion"
@@ -200,7 +200,7 @@ func (s *KeeperTestSuite) TestMempoolFeeDecorator_AnteHandle_MsgTransfer() {
 			msg: &ibctransfertypes.MsgTransfer{
 				SourcePort:       "transfer",
 				SourceChannel:    "channel-0",
-				Token:            sdk.NewCoin("uosmo", osmomath.NewInt(1000)),
+				Token:            sdk.NewCoin("uosmo", oasismath.NewInt(1000)),
 				Sender:           "osmo1sender",
 				Receiver:         "osmo1receiver",
 				TimeoutHeight:    clienttypes.Height{},
@@ -214,7 +214,7 @@ func (s *KeeperTestSuite) TestMempoolFeeDecorator_AnteHandle_MsgTransfer() {
 			msg: &ibctransfertypes.MsgTransfer{
 				SourcePort:       "transfer",
 				SourceChannel:    "channel-0",
-				Token:            sdk.NewCoin("uosmo", osmomath.NewInt(1000)),
+				Token:            sdk.NewCoin("uosmo", oasismath.NewInt(1000)),
 				Sender:           string(make([]byte, 35001)),
 				Receiver:         string(make([]byte, 65000)),
 				TimeoutHeight:    clienttypes.Height{},
@@ -229,7 +229,7 @@ func (s *KeeperTestSuite) TestMempoolFeeDecorator_AnteHandle_MsgTransfer() {
 			msg: &ibctransfertypes.MsgTransfer{
 				SourcePort:       "transfer",
 				SourceChannel:    "channel-0",
-				Token:            sdk.NewCoin("uosmo", osmomath.NewInt(1000)),
+				Token:            sdk.NewCoin("uosmo", oasismath.NewInt(1000)),
 				Sender:           "osmo1sender",
 				Receiver:         "osmo1receiver",
 				TimeoutHeight:    clienttypes.Height{},
@@ -244,7 +244,7 @@ func (s *KeeperTestSuite) TestMempoolFeeDecorator_AnteHandle_MsgTransfer() {
 			msg: &ibctransfertypes.MsgTransfer{
 				SourcePort:       "transfer",
 				SourceChannel:    "channel-0",
-				Token:            sdk.NewCoin("uosmo", osmomath.NewInt(1000)),
+				Token:            sdk.NewCoin("uosmo", oasismath.NewInt(1000)),
 				Sender:           "osmo1sender",
 				Receiver:         string(make([]byte, 65001)), // 65KB + 1
 				TimeoutHeight:    clienttypes.Height{},
@@ -314,7 +314,7 @@ func (s *KeeperTestSuite) TestMempoolFeeDecorator_AnteHandle_MsgTransfer() {
 		s.Run(tc.name, func() {
 			s.Ctx = s.Ctx.WithBlockHeight(1_000_000_000).WithIsCheckTx(tc.isCheckTx)
 			baseDenom, _ := s.App.TxFeesKeeper.GetBaseDenom(s.Ctx)
-			txFee := sdk.NewCoins(sdk.NewCoin(baseDenom, osmomath.NewInt(1000000)))
+			txFee := sdk.NewCoins(sdk.NewCoin(baseDenom, oasismath.NewInt(1000000)))
 			tx, err := s.prepareTx(tc.msg, txFee)
 			s.Require().NoError(err)
 

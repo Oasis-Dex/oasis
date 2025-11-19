@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
@@ -17,7 +17,7 @@ type RouteMetaData struct {
 	// The number of pool points that were consumed to build the route
 	PoolPoints uint64
 	// The step size that should be used in the binary search for the optimal swap amount
-	StepSize osmomath.Int
+	StepSize oasismath.Int
 }
 
 // BuildRoutes builds all of the possible arbitrage routes given the tokenIn, tokenOut and poolId that were used in the swap.

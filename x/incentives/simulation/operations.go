@@ -4,7 +4,7 @@ import (
 	"math/rand"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	osmosimtypes "github.com/dubious-tom/oasis/v31/simulation/simtypes"
 
 	"github.com/cosmos/cosmos-sdk/baseapp"
@@ -73,12 +73,12 @@ func WeightedOperations(
 }
 
 // genRewardCoins generates a random number of coin denoms with a respective random value for each coin.
-func genRewardCoins(r *rand.Rand, coins sdk.Coins, fee osmomath.Int) (res sdk.Coins) {
+func genRewardCoins(r *rand.Rand, coins sdk.Coins, fee oasismath.Int) (res sdk.Coins) {
 	numCoins := 1 + r.Intn(Min(coins.Len(), 1))
 	denomIndices := r.Perm(numCoins)
 	for i := 0; i < numCoins; i++ {
 		var (
-			amt osmomath.Int
+			amt oasismath.Int
 			err error
 		)
 		denom := coins[denomIndices[i]].Denom

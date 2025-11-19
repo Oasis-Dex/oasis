@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	simapp "github.com/dubious-tom/oasis/v31/app"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -32,11 +32,11 @@ var (
 			time.Hour,
 		},
 		DistrInfo: &types.DistrInfo{
-			TotalWeight: osmomath.NewInt(1),
+			TotalWeight: oasismath.NewInt(1),
 			Records: []types.DistrRecord{
 				{
 					GaugeId: 1,
-					Weight:  osmomath.NewInt(1),
+					Weight:  oasismath.NewInt(1),
 				},
 			},
 		},

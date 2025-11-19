@@ -160,8 +160,8 @@ Pools have the following parameters:
 
 |  Key                       | Type                        |
 |  --------------------------| ----------------------------|
-|  SpreadFactor                   | osmomath.Dec                     |
-|  ExitFee                   | osmomath.Dec                     |
+|  SpreadFactor                   | oasismath.Dec                     |
+|  ExitFee                   | oasismath.Dec                     |
 |  FutureGovernor            | \*FutureGovernor            |
 |  Weights                   | \*Weights                   |
 |  SmoothWeightChangeParams  | \*SmoothWeightChangeParams  |

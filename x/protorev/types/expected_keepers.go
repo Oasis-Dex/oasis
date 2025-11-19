@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	epochtypes "github.com/osmosis-labs/osmosis/x/epochs/types"
@@ -41,18 +41,18 @@ type PoolManagerKeeper interface {
 		sender sdk.AccAddress,
 		routes []poolmanagertypes.SwapAmountInRoute,
 		tokenIn sdk.Coin,
-		tokenOutMinAmount osmomath.Int) (tokenOutAmount osmomath.Int, err error)
+		tokenOutMinAmount oasismath.Int) (tokenOutAmount oasismath.Int, err error)
 
 	MultihopEstimateOutGivenExactAmountInNoTakerFee(
 		ctx sdk.Context,
 		routes []poolmanagertypes.SwapAmountInRoute,
 		tokenIn sdk.Coin,
-	) (tokenOutAmount osmomath.Int, err error)
+	) (tokenOutAmount oasismath.Int, err error)
 
 	MultihopEstimateInGivenExactAmountOut(
 		ctx sdk.Context,
 		routes []poolmanagertypes.SwapAmountOutRoute,
-		tokenOut sdk.Coin) (tokenInAmount osmomath.Int, err error)
+		tokenOut sdk.Coin) (tokenInAmount oasismath.Int, err error)
 
 	AllPools(
 		ctx sdk.Context,

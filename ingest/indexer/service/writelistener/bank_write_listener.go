@@ -8,7 +8,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	indexerdomain "github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 )
@@ -72,7 +72,7 @@ func (s *bankWriteListener) OnWrite(storeKey storetypes.StoreKey, key []byte, va
 // publishSupply publishes the updated supply to the pubsub client.
 func (s *bankWriteListener) publishSupply(denom string, updatedSupplyBytes []byte) error {
 	// Track updated supplies.
-	var updatedSupply osmomath.Int
+	var updatedSupply oasismath.Int
 	err := updatedSupply.Unmarshal(updatedSupplyBytes)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal supply value %v", err)
@@ -95,7 +95,7 @@ func (s *bankWriteListener) publishSupply(denom string, updatedSupplyBytes []byt
 // publishSupplyOffset publishes the updated supply offset to the pubsub client.
 func (s *bankWriteListener) publishSupplyOffset(denom string, updatedSupplyOffsetBytes []byte) error {
 	// Track updated supplies.
-	var updatedSupplyOffset osmomath.Int
+	var updatedSupplyOffset oasismath.Int
 	err := updatedSupplyOffset.Unmarshal(updatedSupplyOffsetBytes)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal supply value %v", err)

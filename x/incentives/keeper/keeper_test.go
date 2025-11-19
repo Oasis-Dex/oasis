@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/incentives/keeper"
@@ -28,7 +28,7 @@ func (s *KeeperTestSuite) SetupTest() {
 	lockableDurations := s.App.IncentivesKeeper.GetLockableDurations(s.Ctx)
 	lockableDurations = append(lockableDurations, 2*time.Second)
 	s.App.IncentivesKeeper.SetLockableDurations(s.Ctx, lockableDurations)
-	s.App.IncentivesKeeper.SetParam(s.Ctx, incentivetypes.KeyMinValueForDistr, sdk.NewCoin("stake", osmomath.NewInt(1)))
+	s.App.IncentivesKeeper.SetParam(s.Ctx, incentivetypes.KeyMinValueForDistr, sdk.NewCoin("stake", oasismath.NewInt(1)))
 }
 
 func TestKeeperTestSuite(t *testing.T) {
@@ -80,7 +80,7 @@ func (s *KeeperTestSuite) ValidateNotDistributedGauge(gaugeID uint64) {
 func (s *KeeperTestSuite) ValidateIncentiveRecord(poolId uint64, remainingCoin sdk.Coin, incentiveRecord cltypes.IncentiveRecord) {
 	epochInfo := s.App.IncentivesKeeper.GetEpochInfo(s.Ctx)
 	distributedDecCoin := sdk.NewDecCoinFromCoin(remainingCoin)
-	emissionRateForPoolClPool := distributedDecCoin.Amount.QuoTruncate(osmomath.NewDec(epochInfo.Duration.Milliseconds()).QuoInt(osmomath.NewInt(1000)))
+	emissionRateForPoolClPool := distributedDecCoin.Amount.QuoTruncate(oasismath.NewDec(epochInfo.Duration.Milliseconds()).QuoInt(oasismath.NewInt(1000)))
 
 	s.Require().Equal(poolId, incentiveRecord.PoolId)
 	s.Require().Equal(emissionRateForPoolClPool, incentiveRecord.GetIncentiveRecordBody().EmissionRate)

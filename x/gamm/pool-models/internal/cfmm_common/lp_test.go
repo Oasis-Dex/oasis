@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/internal/cfmm_common"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
@@ -17,7 +17,7 @@ import (
 )
 
 // a helper function used to multiply coins
-func mulCoins(coins sdk.Coins, multiplier osmomath.Dec) sdk.Coins {
+func mulCoins(coins sdk.Coins, multiplier oasismath.Dec) sdk.Coins {
 	outCoins := sdk.Coins{}
 	for _, coin := range coins {
 		outCoin := sdk.NewCoin(coin.Denom, multiplier.MulInt(coin.Amount).TruncateInt())
@@ -37,15 +37,15 @@ func TestCalcExitPool(t *testing.T) {
 	)
 
 	threeBalancerPoolAssets := []balancer.PoolAsset{
-		{Token: sdk.NewInt64Coin("foo", 2000000000), Weight: osmomath.NewIntFromUint64(5)},
-		{Token: sdk.NewInt64Coin("bar", 3000000000), Weight: osmomath.NewIntFromUint64(5)},
-		{Token: sdk.NewInt64Coin("baz", 4000000000), Weight: osmomath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("foo", 2000000000), Weight: oasismath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("bar", 3000000000), Weight: oasismath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("baz", 4000000000), Weight: oasismath.NewIntFromUint64(5)},
 	}
 
 	// create these pools used for testing
 	twoAssetPool, err := stableswap.NewStableswapPool(
 		1,
-		stableswap.PoolParams{ExitFee: osmomath.ZeroDec()},
+		stableswap.PoolParams{ExitFee: oasismath.ZeroDec()},
 		twoStablePoolAssets,
 		[]uint64{1, 1},
 		"",
@@ -55,7 +55,7 @@ func TestCalcExitPool(t *testing.T) {
 
 	threeAssetPool, err := balancer.NewBalancerPool(
 		1,
-		balancer.PoolParams{SwapFee: osmomath.ZeroDec(), ExitFee: osmomath.ZeroDec()},
+		balancer.PoolParams{SwapFee: oasismath.ZeroDec(), ExitFee: oasismath.ZeroDec()},
 		threeBalancerPoolAssets,
 		"",
 		time.Now(),
@@ -64,7 +64,7 @@ func TestCalcExitPool(t *testing.T) {
 
 	twoAssetPoolWithExitFee, err := stableswap.NewStableswapPool(
 		1,
-		stableswap.PoolParams{ExitFee: osmomath.MustNewDecFromStr("0.0001")},
+		stableswap.PoolParams{ExitFee: oasismath.MustNewDecFromStr("0.0001")},
 		twoStablePoolAssets,
 		[]uint64{1, 1},
 		"",
@@ -74,7 +74,7 @@ func TestCalcExitPool(t *testing.T) {
 
 	threeAssetPoolWithExitFee, err := balancer.NewBalancerPool(
 		1,
-		balancer.PoolParams{SwapFee: osmomath.ZeroDec(), ExitFee: osmomath.MustNewDecFromStr("0.0002")},
+		balancer.PoolParams{SwapFee: oasismath.ZeroDec(), ExitFee: oasismath.MustNewDecFromStr("0.0002")},
 		threeBalancerPoolAssets,
 		"",
 		time.Now(),
@@ -84,7 +84,7 @@ func TestCalcExitPool(t *testing.T) {
 	tests := []struct {
 		name          string
 		pool          gammtypes.CFMMPoolI
-		exitingShares osmomath.Int
+		exitingShares oasismath.Int
 		expError      bool
 	}{
 		{
@@ -108,7 +108,7 @@ func TestCalcExitPool(t *testing.T) {
 		{
 			name:          "three-asset pool, valid exiting shares",
 			pool:          &threeAssetPool,
-			exitingShares: osmomath.NewIntFromUint64(3000000000000),
+			exitingShares: oasismath.NewIntFromUint64(3000000000000),
 			expError:      false,
 		},
 		{
@@ -120,7 +120,7 @@ func TestCalcExitPool(t *testing.T) {
 		{
 			name:          "three-asset pool with exit fee, valid exiting shares",
 			pool:          &threeAssetPoolWithExitFee,
-			exitingShares: osmomath.NewIntFromUint64(7000000000000),
+			exitingShares: oasismath.NewIntFromUint64(7000000000000),
 			expError:      false,
 		},
 	}
@@ -135,7 +135,7 @@ func TestCalcExitPool(t *testing.T) {
 			require.NoError(t, err, "test: %v", test.name)
 
 			// exitCoins = ( (1 - exitFee) * exitingShares / poolTotalShares ) * poolTotalLiquidity
-			expExitCoins := mulCoins(test.pool.GetTotalPoolLiquidity(emptyContext), (osmomath.OneDec().Sub(exitFee)).MulInt(test.exitingShares).QuoInt(test.pool.GetTotalShares()))
+			expExitCoins := mulCoins(test.pool.GetTotalPoolLiquidity(emptyContext), (oasismath.OneDec().Sub(exitFee)).MulInt(test.exitingShares).QuoInt(test.pool.GetTotalShares()))
 			require.Equal(t, expExitCoins.Sort().String(), exitCoins.Sort().String(), "test: %v", test.name)
 		}
 	}
@@ -145,15 +145,15 @@ func TestMaximalExactRatioJoin(t *testing.T) {
 	emptyContext := sdk.Context{}
 
 	balancerPoolAsset := []balancer.PoolAsset{
-		{Token: sdk.NewInt64Coin("foo", 100), Weight: osmomath.NewIntFromUint64(5)},
-		{Token: sdk.NewInt64Coin("bar", 100), Weight: osmomath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("foo", 100), Weight: oasismath.NewIntFromUint64(5)},
+		{Token: sdk.NewInt64Coin("bar", 100), Weight: oasismath.NewIntFromUint64(5)},
 	}
 
 	tests := []struct {
 		name        string
 		pool        func() poolmanagertypes.PoolI
 		tokensIn    sdk.Coins
-		expNumShare osmomath.Int
+		expNumShare oasismath.Int
 		expRemCoin  sdk.Coins
 	}{
 		{
@@ -161,7 +161,7 @@ func TestMaximalExactRatioJoin(t *testing.T) {
 			pool: func() poolmanagertypes.PoolI {
 				balancerPool, err := balancer.NewBalancerPool(
 					1,
-					balancer.PoolParams{SwapFee: osmomath.ZeroDec(), ExitFee: osmomath.ZeroDec()},
+					balancer.PoolParams{SwapFee: oasismath.ZeroDec(), ExitFee: oasismath.ZeroDec()},
 					balancerPoolAsset,
 					"",
 					time.Now(),
@@ -169,8 +169,8 @@ func TestMaximalExactRatioJoin(t *testing.T) {
 				require.NoError(t, err)
 				return &balancerPool
 			},
-			tokensIn:    sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(10))),
-			expNumShare: osmomath.NewIntFromUint64(10000000000000000000),
+			tokensIn:    sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(10))),
+			expNumShare: oasismath.NewIntFromUint64(10000000000000000000),
 			expRemCoin:  sdk.Coins{},
 		},
 		{
@@ -178,7 +178,7 @@ func TestMaximalExactRatioJoin(t *testing.T) {
 			pool: func() poolmanagertypes.PoolI {
 				balancerPool, err := balancer.NewBalancerPool(
 					1,
-					balancer.PoolParams{SwapFee: osmomath.ZeroDec(), ExitFee: osmomath.ZeroDec()},
+					balancer.PoolParams{SwapFee: oasismath.ZeroDec(), ExitFee: oasismath.ZeroDec()},
 					balancerPoolAsset,
 					"",
 					time.Now(),
@@ -186,16 +186,16 @@ func TestMaximalExactRatioJoin(t *testing.T) {
 				require.NoError(t, err)
 				return &balancerPool
 			},
-			tokensIn:    sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(10)), sdk.NewCoin("bar", osmomath.NewInt(11))),
-			expNumShare: osmomath.NewIntFromUint64(10000000000000000000),
-			expRemCoin:  sdk.NewCoins(sdk.NewCoin("bar", osmomath.NewIntFromUint64(1))),
+			tokensIn:    sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(10)), sdk.NewCoin("bar", oasismath.NewInt(11))),
+			expNumShare: oasismath.NewIntFromUint64(10000000000000000000),
+			expRemCoin:  sdk.NewCoins(sdk.NewCoin("bar", oasismath.NewIntFromUint64(1))),
 		},
 	}
 
 	for _, test := range tests {
 		balancerPool, err := balancer.NewBalancerPool(
 			1,
-			balancer.PoolParams{SwapFee: osmomath.ZeroDec(), ExitFee: osmomath.ZeroDec()},
+			balancer.PoolParams{SwapFee: oasismath.ZeroDec(), ExitFee: oasismath.ZeroDec()},
 			balancerPoolAsset,
 			"",
 			time.Now(),

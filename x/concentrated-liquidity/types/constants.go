@@ -3,7 +3,7 @@ package types
 import (
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 const (
@@ -31,31 +31,31 @@ const (
 )
 
 var (
-	MaxSpotPrice       = osmomath.MustNewDecFromStr("100000000000000000000000000000000000000")
-	MaxSpotPriceBigDec = osmomath.BigDecFromDec(MaxSpotPrice)
+	MaxSpotPrice       = oasismath.MustNewDecFromStr("100000000000000000000000000000000000000")
+	MaxSpotPriceBigDec = oasismath.BigDecFromDec(MaxSpotPrice)
 	// TODO: remove when https://github.com/osmosis-labs/osmosis/issues/5726 is complete.
-	MinSpotPrice = osmomath.MustNewDecFromStr("0.000000000001") // 10^-12
+	MinSpotPrice = oasismath.MustNewDecFromStr("0.000000000001") // 10^-12
 	// Note: this is the at launch min spot price that is getting lowered to 10^-30
-	MinSpotPriceBigDec = osmomath.BigDecFromDec(MinSpotPrice)
-	MinSpotPriceV2     = osmomath.NewBigDecWithPrec(1, 30)
-	MaxSqrtPrice       = osmomath.MustMonotonicSqrt(MaxSpotPrice)
-	MinSqrtPrice       = osmomath.MustMonotonicSqrt(MinSpotPrice)
-	MaxSqrtPriceBigDec = osmomath.BigDecFromDec(MaxSqrtPrice)
-	MinSqrtPriceBigDec = osmomath.BigDecFromDec(MinSqrtPrice)
+	MinSpotPriceBigDec = oasismath.BigDecFromDec(MinSpotPrice)
+	MinSpotPriceV2     = oasismath.NewBigDecWithPrec(1, 30)
+	MaxSqrtPrice       = oasismath.MustMonotonicSqrt(MaxSpotPrice)
+	MinSqrtPrice       = oasismath.MustMonotonicSqrt(MinSpotPrice)
+	MaxSqrtPriceBigDec = oasismath.BigDecFromDec(MaxSqrtPrice)
+	MinSqrtPriceBigDec = oasismath.BigDecFromDec(MinSqrtPrice)
 
 	// Supported uptimes preset to 1 ns, 1 min, 1 hr, 1D, 1W, 2W
 	SupportedUptimes        = []time.Duration{time.Nanosecond, time.Minute, time.Hour, time.Hour * 24, time.Hour * 24 * 7, time.Hour * 24 * 7 * 2}
 	AuthorizedTickSpacing   = []uint64{1, 10, 100, 1000}
-	AuthorizedSpreadFactors = []osmomath.Dec{
-		osmomath.ZeroDec(),
-		osmomath.MustNewDecFromStr("0.0001"), // 0.01%
-		osmomath.MustNewDecFromStr("0.0005"), // 0.05%
-		osmomath.MustNewDecFromStr("0.001"),  // 0.1%
-		osmomath.MustNewDecFromStr("0.002"),  // 0.2%
-		osmomath.MustNewDecFromStr("0.003"),  // 0.3%
-		osmomath.MustNewDecFromStr("0.005"),  // 0.5%
+	AuthorizedSpreadFactors = []oasismath.Dec{
+		oasismath.ZeroDec(),
+		oasismath.MustNewDecFromStr("0.0001"), // 0.01%
+		oasismath.MustNewDecFromStr("0.0005"), // 0.05%
+		oasismath.MustNewDecFromStr("0.001"),  // 0.1%
+		oasismath.MustNewDecFromStr("0.002"),  // 0.2%
+		oasismath.MustNewDecFromStr("0.003"),  // 0.3%
+		oasismath.MustNewDecFromStr("0.005"),  // 0.5%
 	}
-	DefaultBalancerSharesDiscount = osmomath.MustNewDecFromStr("0.05")
+	DefaultBalancerSharesDiscount = oasismath.MustNewDecFromStr("0.05")
 	// By default, we only authorize one nanosecond (one block) uptime as an option
 	DefaultAuthorizedUptimes                = []time.Duration{time.Nanosecond}
 	DefaultUnrestrictedPoolCreatorWhitelist = []string{}

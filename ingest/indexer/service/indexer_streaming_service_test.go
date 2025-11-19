@@ -14,7 +14,7 @@ import (
 
 	ingesttypes "github.com/dubious-tom/oasis/v31/ingest/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	indexerdomain "github.com/dubious-tom/oasis/v31/ingest/indexer/domain"
 	indexermocks "github.com/dubious-tom/oasis/v31/ingest/indexer/domain/mocks"
@@ -160,7 +160,7 @@ func (s *IndexerServiceTestSuite) TestAdjustTokenInAmountBySpreadFactor() {
 			blockProcessStrategyManager := commondomain.NewBlockProcessStrategyManager()
 
 			// Initialize a concentrated pool with spread factor
-			sf, _ := osmomath.NewDecFromStr(defaultSpreadFactor)
+			sf, _ := oasismath.NewDecFromStr(defaultSpreadFactor)
 			s.CreateConcentratedPoolsAndFullRangePositionWithSpreadFactor(defaultPoolDenoms, []math.LegacyDec{sf})
 			pools, err := s.App.ConcentratedLiquidityKeeper.GetPools(s.Ctx)
 			s.Require().NoError(err)

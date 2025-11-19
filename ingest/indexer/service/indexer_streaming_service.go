@@ -18,7 +18,7 @@ import (
 	"github.com/cometbft/cometbft/crypto/tmhash"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	concentratedliquiditytypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -32,7 +32,7 @@ import (
 
 var (
 	_      storetypes.ABCIListener = (*indexerStreamingService)(nil)
-	oneDec                         = osmomath.OneDec()
+	oneDec                         = oasismath.OneDec()
 )
 
 // ind is a streaming service that processes block data and ingests it into the indexer

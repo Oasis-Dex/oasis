@@ -12,7 +12,7 @@ import (
 	authsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	"github.com/cosmos/cosmos-sdk/x/bank/testutil"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -33,8 +33,8 @@ func BenchmarkBalancerSwapHighestLiquidityArb(b *testing.B) {
 					TokenOutDenom: "ibc/BE1BB42D4BE3C30D50B68D7C41DB4DFCE9678E8EF8C539F6E6A9345048894FCC",
 				},
 			},
-			TokenIn:           sdk.NewCoin("ibc/0EF15DF2F02480ADE0BB6E85D9EBB5DAEA2836D3860E9F97F9AADE4F57A31AA0", osmomath.NewInt(10000)),
-			TokenOutMinAmount: osmomath.NewInt(10000),
+			TokenIn:           sdk.NewCoin("ibc/0EF15DF2F02480ADE0BB6E85D9EBB5DAEA2836D3860E9F97F9AADE4F57A31AA0", oasismath.NewInt(10000)),
+			TokenOutMinAmount: oasismath.NewInt(10000),
 		},
 	}
 	benchmarkWrapper(b, msgs, 1)
@@ -51,8 +51,8 @@ func BenchmarkStableSwapHotRouteArb(b *testing.B) {
 					TokenOutDenom: types.OsmosisDenomination,
 				},
 			},
-			TokenIn:           sdk.NewCoin("usdc", osmomath.NewInt(10000)),
-			TokenOutMinAmount: osmomath.NewInt(100),
+			TokenIn:           sdk.NewCoin("usdc", oasismath.NewInt(10000)),
+			TokenOutMinAmount: oasismath.NewInt(100),
 		},
 	}
 	benchmarkWrapper(b, msgs, 1)
@@ -69,8 +69,8 @@ func BenchmarkFourHopHotRouteArb(b *testing.B) {
 					TokenOutDenom: "test/2",
 				},
 			},
-			TokenIn:           sdk.NewCoin("Atom", osmomath.NewInt(10000)),
-			TokenOutMinAmount: osmomath.NewInt(100),
+			TokenIn:           sdk.NewCoin("Atom", oasismath.NewInt(10000)),
+			TokenOutMinAmount: oasismath.NewInt(100),
 		},
 	}
 	benchmarkWrapper(b, msgs, 1)
@@ -80,7 +80,7 @@ func (s *KeeperTestSuite) TestPostHandle() {
 	s.SetupPoolsTest()
 	type param struct {
 		trades              []types.Trade
-		expectedNumOfTrades osmomath.Int
+		expectedNumOfTrades oasismath.Int
 		expectedProfits     []sdk.Coin
 		expectedPoolPoints  uint64
 	}
@@ -106,7 +106,7 @@ func (s *KeeperTestSuite) TestPostHandle() {
 			name: "Random Msg - Expect Nothing to Happen",
 			params: param{
 				trades:              []types.Trade{},
-				expectedNumOfTrades: osmomath.ZeroInt(),
+				expectedNumOfTrades: oasismath.ZeroInt(),
 				expectedProfits:     []sdk.Coin{},
 				expectedPoolPoints:  0,
 			},
@@ -122,7 +122,7 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "juno",
 					},
 				},
-				expectedNumOfTrades: osmomath.ZeroInt(),
+				expectedNumOfTrades: oasismath.ZeroInt(),
 				expectedProfits:     []sdk.Coin{},
 				expectedPoolPoints:  0,
 			},
@@ -138,11 +138,11 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "ibc/0EF15DF2F02480ADE0BB6E85D9EBB5DAEA2836D3860E9F97F9AADE4F57A31AA0",
 					},
 				},
-				expectedNumOfTrades: osmomath.OneInt(),
+				expectedNumOfTrades: oasismath.OneInt(),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(24848),
+						Amount: oasismath.NewInt(24848),
 					},
 				},
 				expectedPoolPoints: 6,
@@ -159,15 +159,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "Atom",
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(2),
+				expectedNumOfTrades: oasismath.NewInt(2),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(5826),
+						Amount: oasismath.NewInt(5826),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(24848),
+						Amount: oasismath.NewInt(24848),
 					},
 				},
 				expectedPoolPoints: 12,
@@ -184,15 +184,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "usdc",
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(3),
+				expectedNumOfTrades: oasismath.NewInt(3),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(5826),
+						Amount: oasismath.NewInt(5826),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(56609900),
+						Amount: oasismath.NewInt(56609900),
 					},
 				},
 				expectedPoolPoints: 21,
@@ -209,15 +209,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "Atom",
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(4),
+				expectedNumOfTrades: oasismath.NewInt(4),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(19_988_248),
+						Amount: oasismath.NewInt(19_988_248),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(56_609_900),
+						Amount: oasismath.NewInt(56_609_900),
 					},
 				},
 				expectedPoolPoints: 29,
@@ -234,15 +234,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  types.OsmosisDenomination,
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(5),
+				expectedNumOfTrades: oasismath.NewInt(5),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(19_988_248),
+						Amount: oasismath.NewInt(19_988_248),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(256_086_256),
+						Amount: oasismath.NewInt(256_086_256),
 					},
 				},
 				expectedPoolPoints: 41,
@@ -259,15 +259,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "busd",
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(5),
+				expectedNumOfTrades: oasismath.NewInt(5),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(19_988_248),
+						Amount: oasismath.NewInt(19_988_248),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(256_086_256),
+						Amount: oasismath.NewInt(256_086_256),
 					},
 				},
 				expectedPoolPoints: 41,
@@ -284,15 +284,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "busd",
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(5),
+				expectedNumOfTrades: oasismath.NewInt(5),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(19_988_248),
+						Amount: oasismath.NewInt(19_988_248),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(256_086_256),
+						Amount: oasismath.NewInt(256_086_256),
 					},
 				},
 				expectedPoolPoints: 41,
@@ -309,15 +309,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "busd",
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(5),
+				expectedNumOfTrades: oasismath.NewInt(5),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(19_988_248),
+						Amount: oasismath.NewInt(19_988_248),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(256_086_256),
+						Amount: oasismath.NewInt(256_086_256),
 					},
 				},
 				expectedPoolPoints: 41,
@@ -334,15 +334,15 @@ func (s *KeeperTestSuite) TestPostHandle() {
 						TokenIn:  "test/2",
 					},
 				},
-				expectedNumOfTrades: osmomath.NewInt(6),
+				expectedNumOfTrades: oasismath.NewInt(6),
 				expectedProfits: []sdk.Coin{
 					{
 						Denom:  "Atom",
-						Amount: osmomath.NewInt(19_988_248),
+						Amount: oasismath.NewInt(19_988_248),
 					},
 					{
 						Denom:  types.OsmosisDenomination,
-						Amount: osmomath.NewInt(216_132_910_493),
+						Amount: oasismath.NewInt(216_132_910_493),
 					},
 				},
 				expectedPoolPoints: 49,
@@ -364,7 +364,7 @@ func (s *KeeperTestSuite) TestPostHandle() {
 			s.Ctx = s.Ctx.WithMinGasPrices(sdk.NewDecCoins())
 
 			gasLimit := uint64(500000)
-			txFee := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000)))
+			txFee := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000)))
 
 			privs, accNums, accSeqs := []cryptotypes.PrivKey{priv0}, []uint64{0}, []uint64{0}
 			signerData := authsigning.SignerData{
@@ -699,7 +699,7 @@ func benchmarkWrapper(b *testing.B, msgs []sdk.Msg, expectedTrades int) {
 				b.Fatal("error getting number of trades")
 			}
 		}
-		if !numberTrades.Equal(osmomath.NewInt(int64(expectedTrades))) {
+		if !numberTrades.Equal(oasismath.NewInt(int64(expectedTrades))) {
 			b.Fatalf("expected %d trades, got %d", expectedTrades, numberTrades)
 		}
 	}
@@ -722,7 +722,7 @@ func setUpBenchmarkSuite(msgs []sdk.Msg) (*KeeperTestSuite, authsigning.Tx, sdk.
 	priv0, _, addr0 := testdata.KeyTestPubAddr()
 	acc1 := s.App.AccountKeeper.NewAccountWithAddress(s.Ctx, addr0)
 	s.App.AccountKeeper.SetAccount(s.Ctx, acc1)
-	err = testutil.FundAccount(s.Ctx, s.App.BankKeeper, addr0, sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(10000))))
+	err = testutil.FundAccount(s.Ctx, s.App.BankKeeper, addr0, sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(10000))))
 	s.Require().NoError(err)
 
 	// Build the tx
@@ -742,7 +742,7 @@ func setUpBenchmarkSuite(msgs []sdk.Msg) (*KeeperTestSuite, authsigning.Tx, sdk.
 		s.clientCtx.TxConfig,
 		accSeqs[0],
 	)
-	tx := s.BuildTx(txBuilder, msgs, sigV2, "", sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(10000))), 500000)
+	tx := s.BuildTx(txBuilder, msgs, sigV2, "", sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(10000))), 500000)
 
 	// Set up the post handler
 	protoRevDecorator := keeper.NewProtoRevDecorator(*s.App.ProtoRevKeeper)

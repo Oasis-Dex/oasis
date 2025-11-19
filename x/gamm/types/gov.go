@@ -8,7 +8,7 @@ import (
 
 	govtypesv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	gammmigration "github.com/dubious-tom/oasis/v31/x/gamm/types/migration"
 )
 
@@ -190,7 +190,7 @@ func (p *CreateConcentratedLiquidityPoolsAndLinktoCFMMProposal) ValidateBasic() 
 		}
 
 		spreadFactor := record.SpreadFactor
-		if spreadFactor.IsNegative() || spreadFactor.GTE(osmomath.OneDec()) {
+		if spreadFactor.IsNegative() || spreadFactor.GTE(oasismath.OneDec()) {
 			return fmt.Errorf("Invalid Spread factor")
 		}
 

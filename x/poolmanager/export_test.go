@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	alloyedpooltypes "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/v3"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -46,7 +46,7 @@ func (k Keeper) CreateMultihopExpectedSwapOuts(
 	ctx sdk.Context,
 	route []types.SwapAmountOutRoute,
 	tokenOut sdk.Coin,
-) ([]osmomath.Int, error) {
+) ([]oasismath.Int, error) {
 	return k.createMultihopExpectedSwapOuts(ctx, route, tokenOut)
 }
 
@@ -82,15 +82,15 @@ func (k Keeper) ProcessShareAgreements(ctx sdk.Context, shareAgreements []types.
 	return k.processShareAgreements(ctx, shareAgreements, totalTakerFees)
 }
 
-func (k Keeper) ValidatePercentage(percentage osmomath.Dec) error {
+func (k Keeper) ValidatePercentage(percentage oasismath.Dec) error {
 	return k.validatePercentage(percentage)
 }
 
-func (k Keeper) CreateNormalizationFactorsMap(assetConfigs []alloyedpooltypes.AssetConfig) (map[string]osmomath.Dec, error) {
+func (k Keeper) CreateNormalizationFactorsMap(assetConfigs []alloyedpooltypes.AssetConfig) (map[string]oasismath.Dec, error) {
 	return k.createNormalizationFactorsMap(assetConfigs)
 }
 
-func (k Keeper) CalculateTakerFeeShareAgreements(ctx sdk.Context, totalPoolLiquidity []sdk.Coin, normalizationFactors map[string]osmomath.Dec) ([]types.TakerFeeShareAgreement, error) {
+func (k Keeper) CalculateTakerFeeShareAgreements(ctx sdk.Context, totalPoolLiquidity []sdk.Coin, normalizationFactors map[string]oasismath.Dec) ([]types.TakerFeeShareAgreement, error) {
 	return k.calculateTakerFeeShareAgreements(totalPoolLiquidity, normalizationFactors)
 }
 
@@ -106,7 +106,7 @@ func (k Keeper) GetAllTakerFeeShareAgreementsMap(ctx sdk.Context) (map[string]ty
 	return k.getAllTakerFeeShareAgreementsMap(ctx)
 }
 
-func (k Keeper) IncreaseTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string, additiveValue osmomath.Int) error {
+func (k Keeper) IncreaseTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string, additiveValue oasismath.Int) error {
 	return k.increaseTakerFeeShareDenomsToAccruedValue(ctx, takerFeeShareDenom, takerFeeChargedDenom, additiveValue)
 }
 

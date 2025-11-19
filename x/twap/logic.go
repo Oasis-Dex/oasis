@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/twap/types"
 )
 
@@ -26,9 +26,9 @@ func newTwapRecord(k types.PoolManagerInterface, ctx sdk.Context, poolId uint64,
 		Time:                        ctx.BlockTime(),
 		P0LastSpotPrice:             sp0,
 		P1LastSpotPrice:             sp1,
-		P0ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		P1ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		GeometricTwapAccumulator:    osmomath.ZeroDec(),
+		P0ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		P1ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		GeometricTwapAccumulator:    oasismath.ZeroDec(),
 		LastErrorTime:               lastErrorTime,
 	}, nil
 }
@@ -44,7 +44,7 @@ func getSpotPrices(
 	poolId uint64,
 	denom0, denom1 string,
 	previousErrorTime time.Time,
-) (sp0 osmomath.Dec, sp1 osmomath.Dec, latestErrTime time.Time) {
+) (sp0 oasismath.Dec, sp1 oasismath.Dec, latestErrTime time.Time) {
 	latestErrTime = previousErrorTime
 	// sp0 = denom0 quote, denom1 base.
 	sp0BigDec, err0 := k.RouteCalculateSpotPrice(ctx, poolId, denom0, denom1)
@@ -56,11 +56,11 @@ func getSpotPrices(
 		// In the event of an error, we just sanity replace empty values with zero values
 		// so that the numbers can be still be calculated within TWAPs over error values
 		// TODO: Should we be using the last spot price?
-		if (sp0BigDec == osmomath.BigDec{}) {
-			sp0BigDec = osmomath.ZeroBigDec()
+		if (sp0BigDec == oasismath.BigDec{}) {
+			sp0BigDec = oasismath.ZeroBigDec()
 		}
-		if (sp1BigDec == osmomath.BigDec{}) {
-			sp1BigDec = osmomath.ZeroBigDec()
+		if (sp1BigDec == oasismath.BigDec{}) {
+			sp1BigDec = oasismath.ZeroBigDec()
 		}
 	}
 	if sp0BigDec.GT(types.MaxSpotPriceBigDec) {
@@ -285,7 +285,7 @@ func (k Keeper) getMostRecentRecord(ctx sdk.Context, poolId uint64, assetA, asse
 // if (endRecord.Time == startRecord.Time) returns endRecord.LastSpotPrice
 // else returns
 // (endRecord.Accumulator - startRecord.Accumulator) / (endRecord.Time - startRecord.Time)
-func computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string, strategy twapStrategy) (osmomath.Dec, error) {
+func computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quoteAsset string, strategy twapStrategy) (oasismath.Dec, error) {
 	// see if we need to return an error, due to spot price issues
 	var err error = nil
 	if endRecord.LastErrorTime.After(startRecord.Time) ||
@@ -307,10 +307,10 @@ func computeTwap(startRecord types.TwapRecord, endRecord types.TwapRecord, quote
 
 // twapLog returns the logarithm of the given spot price, base 2.
 // Panics if zero is given.
-func twapLog(price osmomath.Dec) osmomath.Dec {
+func twapLog(price oasismath.Dec) oasismath.Dec {
 	if price.IsZero() {
 		panic("twap: cannot take logarithm of zero")
 	}
 
-	return osmomath.BigDecFromDec(price).LogBase2().Dec()
+	return oasismath.BigDecFromDec(price).LogBase2().Dec()
 }

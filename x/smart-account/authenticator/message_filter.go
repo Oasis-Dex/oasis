@@ -9,7 +9,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 )
 
@@ -191,8 +191,8 @@ func isSuperset(a, b interface{}) error {
 	case string:
 		if bv, ok := b.(string); ok {
 			// Attempt to treat strings as numbers if they look like numbers
-			if decA, err := osmomath.NewDecFromStr(av); err == nil {
-				if decB, err := osmomath.NewDecFromStr(bv); err == nil {
+			if decA, err := oasismath.NewDecFromStr(av); err == nil {
+				if decB, err := oasismath.NewDecFromStr(bv); err == nil {
 					if !decA.Equal(decB) {
 						return fmt.Errorf("numbers do not match: %s != %s", decA, decB)
 					}

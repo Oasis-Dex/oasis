@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 
@@ -67,9 +67,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       1,
 				UpperTick:       10,
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", osmomath.OneInt()), sdk.NewCoin("osmo", osmomath.OneInt())),
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", oasismath.OneInt()), sdk.NewCoin("osmo", oasismath.OneInt())),
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 			expectPass: true,
 		},
@@ -80,9 +80,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          invalidAddr.String(),
 				LowerTick:       1,
 				UpperTick:       10,
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", osmomath.OneInt()), sdk.NewCoin("osmo", osmomath.OneInt())),
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", oasismath.OneInt()), sdk.NewCoin("osmo", oasismath.OneInt())),
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 			expectPass: false,
 		},
@@ -93,9 +93,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       10,
 				UpperTick:       1,
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", osmomath.OneInt()), sdk.NewCoin("osmo", osmomath.OneInt())),
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", oasismath.OneInt()), sdk.NewCoin("osmo", oasismath.OneInt())),
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 			expectPass: false,
 		},
@@ -106,9 +106,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       1,
 				UpperTick:       10,
-				TokensProvided:  sdk.Coins{sdk.Coin{Denom: "stake", Amount: osmomath.NewInt(-10)}, sdk.NewCoin("osmo", osmomath.OneInt())},
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.Coins{sdk.Coin{Denom: "stake", Amount: oasismath.NewInt(-10)}, sdk.NewCoin("osmo", oasismath.OneInt())},
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 			expectPass: false,
 		},
@@ -119,9 +119,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       1,
 				UpperTick:       10,
-				TokensProvided:  sdk.Coins{sdk.NewCoin("stake", osmomath.OneInt()), sdk.Coin{Denom: "osmo", Amount: osmomath.NewInt(-10)}},
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.Coins{sdk.NewCoin("stake", oasismath.OneInt()), sdk.Coin{Denom: "osmo", Amount: oasismath.NewInt(-10)}},
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 			expectPass: false,
 		},
@@ -132,9 +132,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       1,
 				UpperTick:       10,
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", osmomath.ZeroInt()), sdk.NewCoin("osmo", osmomath.ZeroInt())),
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", oasismath.ZeroInt()), sdk.NewCoin("osmo", oasismath.ZeroInt())),
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 			expectPass: false,
 		},
@@ -145,9 +145,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       10,
 				UpperTick:       10,
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", osmomath.ZeroInt()), sdk.NewCoin("osmo", osmomath.ZeroInt())),
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", oasismath.ZeroInt()), sdk.NewCoin("osmo", oasismath.ZeroInt())),
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 			expectPass: false,
 		},
@@ -158,9 +158,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       1,
 				UpperTick:       10,
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", osmomath.OneInt()), sdk.NewCoin("osmo", osmomath.OneInt())),
-				TokenMinAmount0: osmomath.NewInt(-1),
-				TokenMinAmount1: osmomath.NewInt(-1),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", oasismath.OneInt()), sdk.NewCoin("osmo", oasismath.OneInt())),
+				TokenMinAmount0: oasismath.NewInt(-1),
+				TokenMinAmount1: oasismath.NewInt(-1),
 			},
 			expectPass: false,
 		},
@@ -171,9 +171,9 @@ func TestMsgCreatePosition(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       1,
 				UpperTick:       10,
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", osmomath.OneInt()), sdk.NewCoin("osmo", osmomath.OneInt())),
-				TokenMinAmount0: osmomath.ZeroInt(),
-				TokenMinAmount1: osmomath.ZeroInt(),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("stake", oasismath.OneInt()), sdk.NewCoin("osmo", oasismath.OneInt())),
+				TokenMinAmount0: oasismath.ZeroInt(),
+				TokenMinAmount1: oasismath.ZeroInt(),
 			},
 			expectPass: true,
 		},
@@ -188,10 +188,10 @@ func TestMsgAddToPosition(t *testing.T) {
 	baseMsg := types.MsgAddToPosition{
 		PositionId:      1,
 		Sender:          addr1,
-		Amount0:         osmomath.OneInt(),
-		Amount1:         osmomath.OneInt(),
-		TokenMinAmount0: osmomath.OneInt(),
-		TokenMinAmount1: osmomath.OneInt(),
+		Amount0:         oasismath.OneInt(),
+		Amount1:         oasismath.OneInt(),
+		TokenMinAmount0: oasismath.OneInt(),
+		TokenMinAmount1: oasismath.OneInt(),
 	}
 
 	tests := []struct {
@@ -216,19 +216,19 @@ func TestMsgAddToPosition(t *testing.T) {
 		},
 		{
 			name:       "amount0 is negative",
-			msgFn:      func() types.MsgAddToPosition { copy := baseMsg; copy.Amount0 = osmomath.OneInt().Neg(); return copy },
+			msgFn:      func() types.MsgAddToPosition { copy := baseMsg; copy.Amount0 = oasismath.OneInt().Neg(); return copy },
 			expectPass: false,
 		},
 		{
 			name:       "amount1 is negative",
-			msgFn:      func() types.MsgAddToPosition { copy := baseMsg; copy.Amount1 = osmomath.OneInt().Neg(); return copy },
+			msgFn:      func() types.MsgAddToPosition { copy := baseMsg; copy.Amount1 = oasismath.OneInt().Neg(); return copy },
 			expectPass: false,
 		},
 		{
 			name: "token min amount0 is negative",
 			msgFn: func() types.MsgAddToPosition {
 				copy := baseMsg
-				copy.TokenMinAmount0 = osmomath.OneInt().Neg()
+				copy.TokenMinAmount0 = oasismath.OneInt().Neg()
 				return copy
 			},
 			expectPass: false,
@@ -237,7 +237,7 @@ func TestMsgAddToPosition(t *testing.T) {
 			name: "token min amount1 is negative",
 			msgFn: func() types.MsgAddToPosition {
 				copy := baseMsg
-				copy.TokenMinAmount1 = osmomath.OneInt().Neg()
+				copy.TokenMinAmount1 = oasismath.OneInt().Neg()
 				return copy
 			},
 			expectPass: false,
@@ -305,7 +305,7 @@ func TestMsgWithdrawPosition(t *testing.T) {
 			msg: types.MsgWithdrawPosition{
 				PositionId:      1,
 				Sender:          addr1,
-				LiquidityAmount: osmomath.OneDec(),
+				LiquidityAmount: oasismath.OneDec(),
 			},
 			expectPass: true,
 		},
@@ -314,7 +314,7 @@ func TestMsgWithdrawPosition(t *testing.T) {
 			msg: types.MsgWithdrawPosition{
 				PositionId:      1,
 				Sender:          invalidAddr.String(),
-				LiquidityAmount: osmomath.OneDec(),
+				LiquidityAmount: oasismath.OneDec(),
 			},
 			expectPass: false,
 		},
@@ -345,7 +345,7 @@ func TestConcentratedLiquiditySerialization(t *testing.T) {
 			clMsg: &types.MsgWithdrawPosition{
 				PositionId:      1,
 				Sender:          addr1,
-				LiquidityAmount: osmomath.NewDec(100),
+				LiquidityAmount: oasismath.NewDec(100),
 			},
 		},
 		{
@@ -355,9 +355,9 @@ func TestConcentratedLiquiditySerialization(t *testing.T) {
 				Sender:          addr1,
 				LowerTick:       int64(10000),
 				UpperTick:       int64(20000),
-				TokensProvided:  sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(1000)), sdk.NewCoin("bar", osmomath.NewInt(1000))),
-				TokenMinAmount0: osmomath.OneInt(),
-				TokenMinAmount1: osmomath.OneInt(),
+				TokensProvided:  sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(1000)), sdk.NewCoin("bar", oasismath.NewInt(1000))),
+				TokenMinAmount0: oasismath.OneInt(),
+				TokenMinAmount1: oasismath.OneInt(),
 			},
 		},
 		{

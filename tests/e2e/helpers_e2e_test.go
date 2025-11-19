@@ -10,14 +10,14 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/configurer/chain"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/initialization"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/util"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
 
-var defaultFeePerTx = osmomath.NewInt(12000)
+var defaultFeePerTx = oasismath.NewInt(12000)
 
 // Get balances for address
 func (s *IntegrationTestSuite) addrBalance(node *chain.NodeConfig, address string) sdk.Coins {
@@ -64,7 +64,7 @@ func (s *IntegrationTestSuite) getChainCfgs() (*chain.Config, *chain.NodeConfig)
 // spreadRewardGrowthAbove - spread reward growth above upper tick
 // spreadRewardGrowthInsideLast - amount of spread reward growth inside range at the time from which we want to calculate the amount of uncollected spread rewards
 // spreadRewardGrowthGlobal - variable for tracking global spread reward growth
-func calculateUncollectedSpreadRewards(positionLiquidity, spreadRewardGrowthBelow, spreadRewardGrowthAbove, spreadRewardGrowthInsideLast osmomath.Dec, spreadRewardGrowthGlobal osmomath.Dec) osmomath.Dec {
+func calculateUncollectedSpreadRewards(positionLiquidity, spreadRewardGrowthBelow, spreadRewardGrowthAbove, spreadRewardGrowthInsideLast oasismath.Dec, spreadRewardGrowthGlobal oasismath.Dec) oasismath.Dec {
 	// Calculating spread reward growth inside range [-1200; 400]
 	spreadRewardGrowthInside := calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal, spreadRewardGrowthBelow, spreadRewardGrowthAbove)
 

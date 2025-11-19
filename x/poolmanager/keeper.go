@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	gogotypes "github.com/cosmos/gogoproto/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
@@ -46,7 +46,7 @@ type Keeper struct {
 	paramSpace paramtypes.Subspace
 
 	defaultTakerFeeBz  []byte
-	defaultTakerFeeVal osmomath.Dec
+	defaultTakerFeeVal oasismath.Dec
 
 	cachedTakerFeeShareAgreementMap          map[string]types.TakerFeeShareAgreement
 	cachedRegisteredAlloyPoolByAlloyDenomMap map[string]types.AlloyContractTakerFeeShareState

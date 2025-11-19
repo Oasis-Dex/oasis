@@ -20,7 +20,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/noapptest"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
@@ -880,26 +880,26 @@ func (s *TestSuite) TestMustGet() {
 	}{
 		"basic valid test": {
 			preSetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
-				keyB: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
-				keyC: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
+				keyB: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
+				keyC: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 
 			expectedGetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
-				keyB: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
-				keyC: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
+				keyB: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
+				keyC: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 			actualResultProto: &sdk.DecProto{},
 		},
 		"attempt to get non-existent key - panic": {
 			preSetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
-				keyC: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
+				keyC: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 
 			expectedGetKeyValues: map[string]proto.Message{
-				keyB: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyB: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 			actualResultProto: &sdk.DecProto{},
 
@@ -907,11 +907,11 @@ func (s *TestSuite) TestMustGet() {
 		},
 		"invalid proto Dec vs AuthParams- error": {
 			preSetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
 			},
 
 			expectedGetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
 			},
 
 			actualResultProto: &authtypes.Params{},
@@ -964,15 +964,15 @@ func (s *TestSuite) TestGet() {
 	}{
 		"basic valid test": {
 			preSetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
-				keyB: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
-				keyC: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
+				keyB: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
+				keyC: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 
 			expectedGetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
-				keyB: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
-				keyC: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
+				keyB: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
+				keyC: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 			actualResultProto: &sdk.DecProto{},
 
@@ -980,12 +980,12 @@ func (s *TestSuite) TestGet() {
 		},
 		"attempt to get non-existent key - not found & no err return": {
 			preSetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
-				keyC: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
+				keyC: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 
 			expectedGetKeyValues: map[string]proto.Message{
-				keyB: &sdk.DecProto{Dec: osmomath.OneDec().Add(osmomath.OneDec())},
+				keyB: &sdk.DecProto{Dec: oasismath.OneDec().Add(oasismath.OneDec())},
 			},
 			actualResultProto: &sdk.DecProto{},
 
@@ -995,11 +995,11 @@ func (s *TestSuite) TestGet() {
 		},
 		"invalid proto Dec vs AuthParams - found but Unmarshal err": {
 			preSetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
 			},
 
 			expectedGetKeyValues: map[string]proto.Message{
-				keyA: &sdk.DecProto{Dec: osmomath.OneDec()},
+				keyA: &sdk.DecProto{Dec: oasismath.OneDec()},
 			},
 
 			actualResultProto: &authtypes.Params{},
@@ -1055,7 +1055,7 @@ func (s *TestSuite) TestMustSet() {
 		"basic valid Dec test": {
 			setKey: keyA,
 			setValue: &sdk.DecProto{
-				Dec: osmomath.OneDec(),
+				Dec: oasismath.OneDec(),
 			},
 			actualResultProto: &sdk.DecProto{},
 		},
@@ -1095,33 +1095,33 @@ func (s *TestSuite) TestMustSet() {
 // decimal values from the store and panics if an error is encountered.
 func (s *TestSuite) TestMustGetDec() {
 	tests := map[string]struct {
-		// keys and values to preseosmomath.Dec
-		preSetKeyValues map[string]osmomath.Dec
+		// keys and values to preseoasismath.Dec
+		preSetKeyValues map[string]oasismath.Dec
 
-		// keys and values to attempt toosmomath.Decd validate
-		expectedGetKeyValues map[string]osmomath.Dec
+		// keys and values to attempt tooasismath.Decd validate
+		expectedGetKeyValues map[string]oasismath.Dec
 
 		expectPanic bool
 	}{
 		"valid get": {
-			preSetKeyValues: map[string]osmomath.Dec{
-				keyA: osmomath.OneDec(),
-				keyB: osmomath.OneDec().Add(osmomath.OneDec()),
-				keyC: osmomath.OneDec().Add(osmomath.OneDec()).Add(osmomath.OneDec()),
+			preSetKeyValues: map[string]oasismath.Dec{
+				keyA: oasismath.OneDec(),
+				keyB: oasismath.OneDec().Add(oasismath.OneDec()),
+				keyC: oasismath.OneDec().Add(oasismath.OneDec()).Add(oasismath.OneDec()),
 			},
-			expectedGetKeyValues: map[string]osmomath.Dec{
-				keyA: osmomath.OneDec(),
-				keyB: osmomath.OneDec().Add(osmomath.OneDec()),
-				keyC: osmomath.OneDec().Add(osmomath.OneDec()).Add(osmomath.OneDec()),
+			expectedGetKeyValues: map[string]oasismath.Dec{
+				keyA: oasismath.OneDec(),
+				keyB: oasismath.OneDec().Add(oasismath.OneDec()),
+				keyC: oasismath.OneDec().Add(oasismath.OneDec()).Add(oasismath.OneDec()),
 			},
 		},
-		"attempt to get non-existent osmomath.Decanic": {
-			preSetKeyValues: map[string]osmomath.Dec{
-				keyA: osmomath.OneDec(),
-				keyC: osmomath.OneDec().Add(osmomath.OneDec()).Add(osmomath.OneDec()),
+		"attempt to get non-existent oasismath.Decanic": {
+			preSetKeyValues: map[string]oasismath.Dec{
+				keyA: oasismath.OneDec(),
+				keyC: oasismath.OneDec().Add(oasismath.OneDec()).Add(oasismath.OneDec()),
 			},
-			expectedGetKeyValues: map[string]osmomath.Dec{
-				keyA: osmomath.OneDec(),
+			expectedGetKeyValues: map[string]oasismath.Dec{
+				keyA: oasismath.OneDec(),
 				keyB: {}, // this one panics
 			},
 
@@ -1157,7 +1157,7 @@ func (s *TestSuite) TestMustGetDec() {
 // only panic if the proto argument is invalid.
 // Therefore, we only test a success case here.
 func (s *TestSuite) TestMustSetDec() {
-	originalDecValue := osmomath.OneDec()
+	originalDecValue := oasismath.OneDec()
 
 	// System under test.
 	osmoutils.MustSetDec(s.store, []byte(keyA), originalDecValue)
@@ -1254,32 +1254,32 @@ func (s *TestSuite) TestHasAnyAtPrefix() {
 
 func (s *TestSuite) TestGetDec() {
 	tests := map[string]struct {
-		// keys and values to preseosmomath.Dec
-		preSetKeyValues map[string]osmomath.Dec
+		// keys and values to preseoasismath.Dec
+		preSetKeyValues map[string]oasismath.Dec
 
-		// keys and values to attempt toosmomath.Decd validate
-		expectedGetKeyValues map[string]osmomath.Dec
+		// keys and values to attempt tooasismath.Decd validate
+		expectedGetKeyValues map[string]oasismath.Dec
 
 		expectError error
 	}{
 		"valid get": {
-			preSetKeyValues: map[string]osmomath.Dec{
-				keyA: osmomath.OneDec(),
-				keyB: osmomath.OneDec().Add(osmomath.OneDec()),
-				keyC: osmomath.OneDec().Add(osmomath.OneDec()).Add(osmomath.OneDec()),
+			preSetKeyValues: map[string]oasismath.Dec{
+				keyA: oasismath.OneDec(),
+				keyB: oasismath.OneDec().Add(oasismath.OneDec()),
+				keyC: oasismath.OneDec().Add(oasismath.OneDec()).Add(oasismath.OneDec()),
 			},
-			expectedGetKeyValues: map[string]osmomath.Dec{
-				keyA: osmomath.OneDec(),
-				keyB: osmomath.OneDec().Add(osmomath.OneDec()),
-				keyC: osmomath.OneDec().Add(osmomath.OneDec()).Add(osmomath.OneDec()),
+			expectedGetKeyValues: map[string]oasismath.Dec{
+				keyA: oasismath.OneDec(),
+				keyB: oasismath.OneDec().Add(oasismath.OneDec()),
+				keyC: oasismath.OneDec().Add(oasismath.OneDec()).Add(oasismath.OneDec()),
 			},
 		},
-		"error: attempt to get non-exosmomath.Deckey": {
-			preSetKeyValues: map[string]osmomath.Dec{
-				keyA: osmomath.OneDec(),
-				keyC: osmomath.OneDec().Add(osmomath.OneDec()).Add(osmomath.OneDec()),
+		"error: attempt to get non-exoasismath.Deckey": {
+			preSetKeyValues: map[string]oasismath.Dec{
+				keyA: oasismath.OneDec(),
+				keyC: oasismath.OneDec().Add(oasismath.OneDec()).Add(oasismath.OneDec()),
 			},
-			expectedGetKeyValues: map[string]osmomath.Dec{
+			expectedGetKeyValues: map[string]oasismath.Dec{
 				keyB: {},
 			},
 

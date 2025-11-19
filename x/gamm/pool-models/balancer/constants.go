@@ -1,7 +1,7 @@
 package balancer
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 var (
@@ -11,7 +11,7 @@ var (
 	// The weight used in the balancer equation is then creator-specified-weight * GuaranteedWeightPrecision.
 	// This is done so that LBP's / smooth weight changes can actually happen smoothly,
 	// without complex precision loss / edge effects.
-	MaxUserSpecifiedWeight osmomath.Int = osmomath.NewIntFromUint64(1 << 20)
+	MaxUserSpecifiedWeight oasismath.Int = oasismath.NewIntFromUint64(1 << 20)
 	// Scaling factor for every weight. The pool weight is:
 	// weight_in_MsgCreateBalancerPool * GuaranteedWeightPrecision
 	//
@@ -19,5 +19,5 @@ var (
 	GuaranteedWeightPrecision int64 = 1 << 30
 
 	PoolTypeName string = "Balancer"
-	oneDec              = osmomath.OneDec()
+	oneDec              = oasismath.OneDec()
 )

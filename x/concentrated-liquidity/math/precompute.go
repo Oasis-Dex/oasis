@@ -1,24 +1,24 @@
 package math
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
 var (
-	sdkOneDec      = osmomath.OneDec()
-	sdkTenDec      = osmomath.NewDec(10)
-	powersOfTen    []osmomath.Dec
-	negPowersOfTen []osmomath.Dec
+	sdkOneDec      = oasismath.OneDec()
+	sdkTenDec      = oasismath.NewDec(10)
+	powersOfTen    []oasismath.Dec
+	negPowersOfTen []oasismath.Dec
 
-	osmomathBigOneDec = osmomath.NewBigDec(1)
-	osmomathBigTenDec = osmomath.NewBigDec(10)
-	bigPowersOfTen    []osmomath.BigDec
-	bigNegPowersOfTen []osmomath.BigDec
+	oasismathBigOneDec = oasismath.NewBigDec(1)
+	oasismathBigTenDec = oasismath.NewBigDec(10)
+	bigPowersOfTen    []oasismath.BigDec
+	bigNegPowersOfTen []oasismath.BigDec
 
 	// 9 * 10^(-types.ExponentAtPriceOne), where types.ExponentAtPriceOne is non-positive and is s.t.
 	// this answer fits well within an int64.
-	geometricExponentIncrementDistanceInTicks = 9 * osmomath.NewDec(10).PowerMut(uint64(-types.ExponentAtPriceOne)).TruncateInt64()
+	geometricExponentIncrementDistanceInTicks = 9 * oasismath.NewDec(10).PowerMut(uint64(-types.ExponentAtPriceOne)).TruncateInt64()
 )
 
 // Builds metadata for every additive tickspacing exponent, namely:
@@ -33,12 +33,12 @@ var (
 // -1 => (0.1, 10^(types.ExponentAtPriceOne - 1), 9 * (types.ExponentAtPriceOne - 1))
 type tickExpIndexData struct {
 	// if price < initialPrice, we are not in this exponent range.
-	initialPrice osmomath.BigDec
+	initialPrice oasismath.BigDec
 	// if price >= maxPrice, we are not in this exponent range.
-	maxPrice osmomath.BigDec
+	maxPrice oasismath.BigDec
 	// TODO: Change to normal Dec, if min spot price increases.
 	// additive increment per tick here.
-	additiveIncrementPerTick osmomath.BigDec
+	additiveIncrementPerTick oasismath.BigDec
 	// the tick that corresponds to initial price
 	initialTick int64
 }
@@ -47,13 +47,13 @@ var tickExpCache map[int64]*tickExpIndexData = make(map[int64]*tickExpIndexData)
 
 func buildTickExpCache() {
 	// build positive indices first
-	maxPrice := osmomathBigOneDec
+	maxPrice := oasismathBigOneDec
 	curExpIndex := int64(0)
-	for maxPrice.LT(osmomath.BigDecFromDec(types.MaxSpotPrice)) {
+	for maxPrice.LT(oasismath.BigDecFromDec(types.MaxSpotPrice)) {
 		tickExpCache[curExpIndex] = &tickExpIndexData{
 			// price range 10^curExpIndex to 10^(curExpIndex + 1). (10, 100)
-			initialPrice:             osmomathBigTenDec.PowerInteger(uint64(curExpIndex)),
-			maxPrice:                 osmomathBigTenDec.PowerInteger(uint64(curExpIndex + 1)),
+			initialPrice:             oasismathBigTenDec.PowerInteger(uint64(curExpIndex)),
+			maxPrice:                 oasismathBigTenDec.PowerInteger(uint64(curExpIndex + 1)),
 			additiveIncrementPerTick: powTenBigDec(types.ExponentAtPriceOne + curExpIndex),
 			initialTick:              geometricExponentIncrementDistanceInTicks * curExpIndex,
 		}
@@ -61,9 +61,9 @@ func buildTickExpCache() {
 		curExpIndex += 1
 	}
 
-	minPrice := osmomathBigOneDec
+	minPrice := oasismathBigOneDec
 	curExpIndex = -1
-	for minPrice.GT(osmomath.NewBigDecWithPrec(1, 30)) {
+	for minPrice.GT(oasismath.NewBigDecWithPrec(1, 30)) {
 		tickExpCache[curExpIndex] = &tickExpIndexData{
 			// price range 10^curExpIndex to 10^(curExpIndex + 1). (0.001, 0.01)
 			initialPrice:             powTenBigDec(curExpIndex),
@@ -78,24 +78,24 @@ func buildTickExpCache() {
 
 // Set precision multipliers
 func init() {
-	negPowersOfTen = make([]osmomath.Dec, osmomath.DecPrecision+1)
-	for i := 0; i <= osmomath.DecPrecision; i++ {
+	negPowersOfTen = make([]oasismath.Dec, oasismath.DecPrecision+1)
+	for i := 0; i <= oasismath.DecPrecision; i++ {
 		negPowersOfTen[i] = sdkOneDec.Quo(sdkTenDec.Power(uint64(i)))
 	}
-	// 10^77 < osmomath.MaxInt < 10^78
-	powersOfTen = make([]osmomath.Dec, 77)
+	// 10^77 < oasismath.MaxInt < 10^78
+	powersOfTen = make([]oasismath.Dec, 77)
 	for i := 0; i <= 76; i++ {
 		powersOfTen[i] = sdkTenDec.Power(uint64(i))
 	}
 
-	bigNegPowersOfTen = make([]osmomath.BigDec, osmomath.BigDecPrecision+1)
-	for i := 0; i <= osmomath.BigDecPrecision; i++ {
-		bigNegPowersOfTen[i] = osmomathBigOneDec.Quo(osmomathBigTenDec.PowerInteger(uint64(i)))
+	bigNegPowersOfTen = make([]oasismath.BigDec, oasismath.BigDecPrecision+1)
+	for i := 0; i <= oasismath.BigDecPrecision; i++ {
+		bigNegPowersOfTen[i] = oasismathBigOneDec.Quo(oasismathBigTenDec.PowerInteger(uint64(i)))
 	}
-	// 10^308 < osmomath.MaxInt < 10^309
-	bigPowersOfTen = make([]osmomath.BigDec, 309)
+	// 10^308 < oasismath.MaxInt < 10^309
+	bigPowersOfTen = make([]oasismath.BigDec, 309)
 	for i := 0; i <= 308; i++ {
-		bigPowersOfTen[i] = osmomathBigTenDec.PowerInteger(uint64(i))
+		bigPowersOfTen[i] = oasismathBigTenDec.PowerInteger(uint64(i))
 	}
 
 	buildTickExpCache()

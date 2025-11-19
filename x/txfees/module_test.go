@@ -15,7 +15,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	osmosisapp "github.com/dubious-tom/oasis/v31/app"
 
 	simapp "github.com/dubious-tom/oasis/v31/app"
@@ -75,7 +75,7 @@ func TestBeginBlock(t *testing.T) {
 	ctx = RunFinalizeBlock(ctx, app)
 
 	// Target gas should be updated to the value set in InitChain
-	defaultBlockTargetGas := mempool1559.TargetBlockSpacePercent.Mul(osmomath.NewDec(sims.DefaultConsensusParams.Block.MaxGas)).TruncateInt().Int64()
+	defaultBlockTargetGas := mempool1559.TargetBlockSpacePercent.Mul(oasismath.NewDec(sims.DefaultConsensusParams.Block.MaxGas)).TruncateInt().Int64()
 	require.Equal(t, defaultBlockTargetGas, mempool1559.TargetGas)
 
 	// Run begin block again, should not update target gas
@@ -96,7 +96,7 @@ func TestBeginBlock(t *testing.T) {
 
 	// Run begin block again, should update target gas
 	RunFinalizeBlock(ctx, app)
-	expectedNewBlockTargetGas := mempool1559.TargetBlockSpacePercent.Mul(osmomath.NewDec(newDefaultBlockMaxGas)).TruncateInt().Int64()
+	expectedNewBlockTargetGas := mempool1559.TargetBlockSpacePercent.Mul(oasismath.NewDec(newDefaultBlockMaxGas)).TruncateInt().Int64()
 	require.Equal(t, expectedNewBlockTargetGas, mempool1559.TargetGas)
 
 	os.RemoveAll(dirName)

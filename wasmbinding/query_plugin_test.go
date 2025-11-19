@@ -20,7 +20,7 @@ import (
 	proto "github.com/golang/protobuf/proto" //nolint:staticcheck // we're intentionally using this deprecated package to be compatible with cosmos protos
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	gammv2types "github.com/dubious-tom/oasis/v31/x/gamm/v2types"
@@ -87,7 +87,7 @@ func (suite *StargateTestSuite) TestStargateQuerier() {
 				err := testutil.FundAccount(suite.ctx, suite.app.BankKeeper, sender, apptesting.DefaultAcctFunds)
 				suite.Require().NoError(err)
 				msg := balancer.NewMsgCreateBalancerPool(sender,
-					balancer.NewPoolParams(osmomath.ZeroDec(), osmomath.ZeroDec(), nil),
+					balancer.NewPoolParams(oasismath.ZeroDec(), oasismath.ZeroDec(), nil),
 					apptesting.DefaultPoolAssets, "")
 				_, err = suite.app.PoolManagerKeeper.CreatePool(suite.ctx, msg)
 				suite.NoError(err)
@@ -104,7 +104,7 @@ func (suite *StargateTestSuite) TestStargateQuerier() {
 			},
 			checkResponseStruct: true,
 			responseProtoStruct: &gammv2types.QuerySpotPriceResponse{ //nolint:staticcheck // we're intentionally using this deprecated package for testing
-				SpotPrice: osmomath.NewDecWithPrec(5, 1).String(),
+				SpotPrice: oasismath.NewDecWithPrec(5, 1).String(),
 			},
 		},
 		{
@@ -116,7 +116,7 @@ func (suite *StargateTestSuite) TestStargateQuerier() {
 				err := testutil.FundAccount(suite.ctx, suite.app.BankKeeper, sender, apptesting.DefaultAcctFunds)
 				suite.Require().NoError(err)
 				msg := balancer.NewMsgCreateBalancerPool(sender,
-					balancer.NewPoolParams(osmomath.ZeroDec(), osmomath.ZeroDec(), nil),
+					balancer.NewPoolParams(oasismath.ZeroDec(), oasismath.ZeroDec(), nil),
 					apptesting.DefaultPoolAssets, "")
 				_, err = suite.app.PoolManagerKeeper.CreatePool(suite.ctx, msg)
 				suite.NoError(err)
@@ -133,7 +133,7 @@ func (suite *StargateTestSuite) TestStargateQuerier() {
 			},
 			checkResponseStruct: true,
 			responseProtoStruct: &gammv2types.QuerySpotPriceResponse{ //nolint:staticcheck // we're intentionally using this deprecated package for testing
-				SpotPrice: osmomath.NewDecWithPrec(5, 1).String(),
+				SpotPrice: oasismath.NewDecWithPrec(5, 1).String(),
 			},
 		},
 		{
@@ -154,7 +154,7 @@ func (suite *StargateTestSuite) TestStargateQuerier() {
 				suite.Require().NoError(err)
 
 				// fund account to receive non-empty response
-				err = testutil.FundAccount(suite.ctx, suite.app.BankKeeper, accAddr, sdk.Coins{sdk.NewCoin("stake", osmomath.NewInt(10))})
+				err = testutil.FundAccount(suite.ctx, suite.app.BankKeeper, accAddr, sdk.Coins{sdk.NewCoin("stake", oasismath.NewInt(10))})
 				suite.Require().NoError(err)
 
 				wasmbinding.SetWhitelistedQuery("/cosmos.bank.v1beta1.Query/AllBalances", &banktypes.QueryAllBalancesResponse{})
@@ -177,7 +177,7 @@ func (suite *StargateTestSuite) TestStargateQuerier() {
 				suite.Require().NoError(err)
 
 				// fund account to receive non-empty response
-				err = testutil.FundAccount(suite.ctx, suite.app.BankKeeper, accAddr, sdk.Coins{sdk.NewCoin("stake", osmomath.NewInt(10))})
+				err = testutil.FundAccount(suite.ctx, suite.app.BankKeeper, accAddr, sdk.Coins{sdk.NewCoin("stake", oasismath.NewInt(10))})
 				suite.Require().NoError(err)
 
 				wasmbinding.SetWhitelistedQuery("/cosmos.bank.v1beta1.Query/AllBalances", &banktypes.QueryAllBalancesResponse{})
@@ -319,7 +319,7 @@ func (suite *StargateTestSuite) TestConvertProtoToJsonMarshal() {
 			originalResponse:    "0a090a036261721202333012050a03666f6f",
 			protoResponseStruct: &banktypes.QueryAllBalancesResponse{},
 			expectedProtoResponse: &banktypes.QueryAllBalancesResponse{
-				Balances: sdk.NewCoins(sdk.NewCoin("bar", osmomath.NewInt(30))),
+				Balances: sdk.NewCoins(sdk.NewCoin("bar", oasismath.NewInt(30))),
 				Pagination: &query.PageResponse{
 					NextKey: []byte("foo"),
 				},
@@ -409,7 +409,7 @@ func (suite *StargateTestSuite) TestDeterministicJsonMarshal() {
 			&banktypes.QueryAllBalancesResponse{},
 			func() proto.Message {
 				return &banktypes.QueryAllBalancesResponse{
-					Balances: sdk.NewCoins(sdk.NewCoin("bar", osmomath.NewInt(30))),
+					Balances: sdk.NewCoins(sdk.NewCoin("bar", oasismath.NewInt(30))),
 					Pagination: &query.PageResponse{
 						NextKey: []byte("foo"),
 					},

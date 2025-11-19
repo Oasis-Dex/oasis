@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/mint/simulation"
 	"github.com/dubious-tom/oasis/v31/x/mint/types"
 
@@ -34,7 +34,7 @@ func TestRandomizedGenState(t *testing.T) {
 		Rand:         r,
 		NumBonded:    3,
 		Accounts:     simtypes.RandomAccounts(r, 3),
-		InitialStake: osmomath.NewInt(1000),
+		InitialStake: oasismath.NewInt(1000),
 		GenState:     make(map[string]json.RawMessage),
 	}
 
@@ -58,7 +58,7 @@ func TestRandomizedGenState(t *testing.T) {
 	var expectedDenom = sdk.DefaultBondDenom
 
 	// Epoch provisions from Minter.
-	epochProvisionsDec, err := osmomath.NewDecFromStr(expectedEpochProvisionsStr)
+	epochProvisionsDec, err := oasismath.NewDecFromStr(expectedEpochProvisionsStr)
 	require.NoError(t, err)
 	require.Equal(t, epochProvisionsDec, mintGenesis.Minter.EpochProvisions)
 
@@ -66,7 +66,7 @@ func TestRandomizedGenState(t *testing.T) {
 	require.Equal(t, simulation.ExpectedEpochIdentifier, mintGenesis.Params.EpochIdentifier)
 
 	// Reduction factor.
-	reductionFactorDec, err := osmomath.NewDecFromStr(expectedReductionFactorStr)
+	reductionFactorDec, err := oasismath.NewDecFromStr(expectedReductionFactorStr)
 	require.NoError(t, err)
 	require.Equal(t, reductionFactorDec, mintGenesis.Params.ReductionFactor)
 

@@ -3,7 +3,7 @@ package v9
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	gammkeeper "github.com/dubious-tom/oasis/v31/x/gamm/keeper"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 )
@@ -24,7 +24,7 @@ func ExecuteProp214(ctx sdk.Context, gamm *gammkeeper.Keeper) {
 		panic(ok)
 	}
 
-	balancerPool.PoolParams.SwapFee = osmomath.MustNewDecFromStr("0.002")
+	balancerPool.PoolParams.SwapFee = oasismath.MustNewDecFromStr("0.002")
 
 	// Kept as comments for recordkeeping. SetPool is now private:
 	// 		err = gamm.SetPool(ctx, balancerPool)

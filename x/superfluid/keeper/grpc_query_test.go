@@ -6,7 +6,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -50,7 +50,7 @@ func (s *KeeperTestSuite) TestTotalDelegationByValidatorForAsset() {
 	delegation_amount := int64(1000000)
 
 	valAddrs := s.SetupValidators([]stakingtypes.BondStatus{stakingtypes.Bonded, stakingtypes.Bonded})
-	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 	superfluidDelegations := []superfluidDelegation{
 		{0, 0, 0, delegation_amount},
@@ -70,14 +70,14 @@ func (s *KeeperTestSuite) TestTotalDelegationByValidatorForAsset() {
 		for _, result := range res.Assets {
 			// check osmo equivalent is correct
 			actual_response_osmo := result.OsmoEquivalent
-			needed_response_osmo, err := s.App.SuperfluidKeeper.GetSuperfluidOSMOTokens(ctx, denom, osmomath.NewInt(delegation_amount))
+			needed_response_osmo, err := s.App.SuperfluidKeeper.GetSuperfluidOSMOTokens(ctx, denom, oasismath.NewInt(delegation_amount))
 			s.Require().NoError(err)
 
 			s.Require().Equal(actual_response_osmo, needed_response_osmo)
 
 			// check sfs'd asset amount correct
 			actual_response_asset := result.AmountSfsd
-			needed_response_asset := osmomath.NewInt(delegation_amount)
+			needed_response_asset := oasismath.NewInt(delegation_amount)
 			s.Require().Equal(actual_response_asset, needed_response_asset)
 
 			// check validator addresses correct
@@ -124,7 +124,7 @@ func (s *KeeperTestSuite) TestGRPCQuerySuperfluidDelegations() {
 	// setup 2 validators
 	valAddrs := s.SetupValidators([]stakingtypes.BondStatus{stakingtypes.Bonded, stakingtypes.Bonded})
 
-	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 	// create a delegation of 1000000 for every combination of 2 delegations, 2 validators, and 2 superfluid denoms
 	superfluidDelegations := []superfluidDelegation{
@@ -159,8 +159,8 @@ func (s *KeeperTestSuite) TestGRPCQuerySuperfluidDelegations() {
 		multiplier1 := s.querier.Keeper.GetOsmoEquivalentMultiplier(s.Ctx, denoms[1])
 		minRiskFactor := s.querier.Keeper.GetParams(s.Ctx).MinimumRiskFactor
 
-		expectAmount0 := multiplier0.Mul(osmomath.NewDec(1000000)).Sub(multiplier0.Mul(osmomath.NewDec(1000000)).Mul(minRiskFactor))
-		expectAmount1 := multiplier1.Mul(osmomath.NewDec(1000000)).Sub(multiplier1.Mul(osmomath.NewDec(1000000)).Mul(minRiskFactor))
+		expectAmount0 := multiplier0.Mul(oasismath.NewDec(1000000)).Sub(multiplier0.Mul(oasismath.NewDec(1000000)).Mul(minRiskFactor))
+		expectAmount1 := multiplier1.Mul(oasismath.NewDec(1000000)).Sub(multiplier1.Mul(oasismath.NewDec(1000000)).Mul(minRiskFactor))
 
 		s.Require().NoError(err)
 		s.Require().Len(res.SuperfluidDelegationRecords, 2)
@@ -194,7 +194,7 @@ func (s *KeeperTestSuite) TestGRPCQuerySuperfluidDelegations() {
 
 	totalSuperfluidDelegationsRes, err := s.queryClient.TotalSuperfluidDelegations(s.Ctx, &types.TotalSuperfluidDelegationsRequest{})
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewInt(40000000), totalSuperfluidDelegationsRes.TotalDelegations)
+	s.Require().Equal(oasismath.NewInt(40000000), totalSuperfluidDelegationsRes.TotalDelegations)
 
 	for _, lockID := range locks {
 		connectedIntermediaryAccountRes, err := s.queryClient.ConnectedIntermediaryAccount(s.Ctx, &types.ConnectedIntermediaryAccountRequest{LockId: lockID.ID})
@@ -215,7 +215,7 @@ func (s *KeeperTestSuite) TestGRPCQuerySuperfluidDelegationsDontIncludeUnbonding
 
 	// setup 2 validators
 	valAddrs := s.SetupValidators([]stakingtypes.BondStatus{stakingtypes.Bonded, stakingtypes.Bonded})
-	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 	// create a delegation of 1000000 for every combination of 2 delegations, 2 validators, and 2 superfluid denoms
 	superfluidDelegations := []superfluidDelegation{
@@ -270,7 +270,7 @@ func (s *KeeperTestSuite) TestGRPCQuerySuperfluidDelegationsDontIncludeUnbonding
 
 	totalSuperfluidDelegationsRes, err := s.queryClient.TotalSuperfluidDelegations(s.Ctx, &types.TotalSuperfluidDelegationsRequest{})
 	s.Require().NoError(err)
-	s.Require().Equal(totalSuperfluidDelegationsRes.TotalDelegations, osmomath.NewInt(30000000))
+	s.Require().Equal(totalSuperfluidDelegationsRes.TotalDelegations, oasismath.NewInt(30000000))
 }
 
 func (s *KeeperTestSuite) TestUserConcentratedSuperfluidPositionsBondedAndUnbonding() {
@@ -285,7 +285,7 @@ func (s *KeeperTestSuite) TestUserConcentratedSuperfluidPositionsBondedAndUnbond
 	stakingParams.BondDenom = appparams.BaseCoinUnit
 	s.App.StakingKeeper.SetParams(s.Ctx, stakingParams)
 
-	coins := sdk.NewCoins(sdk.NewCoin("token0", osmomath.NewInt(1000000000000)), sdk.NewCoin(stakingParams.BondDenom, osmomath.NewInt(1000000000000)))
+	coins := sdk.NewCoins(sdk.NewCoin("token0", oasismath.NewInt(1000000000000)), sdk.NewCoin(stakingParams.BondDenom, oasismath.NewInt(1000000000000)))
 
 	// Prepare 2 concentrated pools.
 	clPool := s.PrepareConcentratedPoolWithCoinsAndFullRangePosition(coins[0].Denom, coins[1].Denom)
@@ -417,7 +417,7 @@ func (s *KeeperTestSuite) TestGRPCQueryTotalDelegationByDelegator() {
 	// setup 2 validators
 	valAddrs := s.SetupValidators([]stakingtypes.BondStatus{stakingtypes.Bonded, stakingtypes.Bonded})
 
-	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 	// create a delegation of 1000000 for every combination of 2 delegations, 2 validators, and 2 superfluid denoms
 	superfluidDelegations := []superfluidDelegation{
@@ -431,10 +431,10 @@ func (s *KeeperTestSuite) TestGRPCQueryTotalDelegationByDelegator() {
 	delegatorAddresses, _, _ := s.setupSuperfluidDelegations(valAddrs, superfluidDelegations, denoms)
 
 	// setup normal delegations
-	bond0to0 := stakingtypes.NewDelegation(delegatorAddresses[0].String(), valAddrs[0].String(), osmomath.NewDec(9000000))
-	bond0to1 := stakingtypes.NewDelegation(delegatorAddresses[0].String(), valAddrs[1].String(), osmomath.NewDec(9000000))
-	bond1to0 := stakingtypes.NewDelegation(delegatorAddresses[1].String(), valAddrs[0].String(), osmomath.NewDec(9000000))
-	bond1to1 := stakingtypes.NewDelegation(delegatorAddresses[1].String(), valAddrs[1].String(), osmomath.NewDec(9000000))
+	bond0to0 := stakingtypes.NewDelegation(delegatorAddresses[0].String(), valAddrs[0].String(), oasismath.NewDec(9000000))
+	bond0to1 := stakingtypes.NewDelegation(delegatorAddresses[0].String(), valAddrs[1].String(), oasismath.NewDec(9000000))
+	bond1to0 := stakingtypes.NewDelegation(delegatorAddresses[1].String(), valAddrs[0].String(), oasismath.NewDec(9000000))
+	bond1to1 := stakingtypes.NewDelegation(delegatorAddresses[1].String(), valAddrs[1].String(), oasismath.NewDec(9000000))
 
 	s.App.StakingKeeper.SetDelegation(s.Ctx, bond0to0)
 	s.App.StakingKeeper.SetDelegation(s.Ctx, bond0to1)
@@ -445,8 +445,8 @@ func (s *KeeperTestSuite) TestGRPCQueryTotalDelegationByDelegator() {
 	multiplier1 := s.querier.Keeper.GetOsmoEquivalentMultiplier(s.Ctx, denoms[1])
 	minRiskFactor := s.querier.Keeper.GetParams(s.Ctx).MinimumRiskFactor
 
-	expectAmount0 := multiplier0.Mul(osmomath.NewDec(1000000)).Sub(multiplier0.Mul(osmomath.NewDec(1000000)).Mul(minRiskFactor))
-	expectAmount1 := multiplier1.Mul(osmomath.NewDec(1000000)).Sub(multiplier1.Mul(osmomath.NewDec(1000000)).Mul(minRiskFactor))
+	expectAmount0 := multiplier0.Mul(oasismath.NewDec(1000000)).Sub(multiplier0.Mul(oasismath.NewDec(1000000)).Mul(minRiskFactor))
+	expectAmount1 := multiplier1.Mul(oasismath.NewDec(1000000)).Sub(multiplier1.Mul(oasismath.NewDec(1000000)).Mul(minRiskFactor))
 
 	// for each delegator, query all their superfluid delegations and normal delegations. Making sure they have 4 delegations
 	// Making sure TotalEquivalentStakedAmount is equal to converted amount + normal delegations
@@ -466,7 +466,7 @@ func (s *KeeperTestSuite) TestGRPCQueryTotalDelegationByDelegator() {
 			sdk.NewInt64Coin(appparams.BaseCoinUnit, 18000000),
 		)))
 
-		total_osmo_equivalent := sdk.NewCoin(appparams.BaseCoinUnit, expectAmount0.RoundInt().Add(expectAmount1.RoundInt()).Add(osmomath.NewInt(18000000)))
+		total_osmo_equivalent := sdk.NewCoin(appparams.BaseCoinUnit, expectAmount0.RoundInt().Add(expectAmount1.RoundInt()).Add(oasismath.NewInt(18000000)))
 
 		s.Require().True(res.TotalEquivalentStakedAmount.Equal(total_osmo_equivalent))
 	}

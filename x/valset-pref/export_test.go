@@ -4,7 +4,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 	"github.com/dubious-tom/oasis/v31/x/valset-pref/types"
 )
@@ -13,12 +13,12 @@ type (
 	ValSet = valSet
 )
 
-func (k Keeper) ValidateLockForForceUnlock(ctx sdk.Context, lockID uint64, delegatorAddr string) (*lockuptypes.PeriodLock, osmomath.Int, error) {
+func (k Keeper) ValidateLockForForceUnlock(ctx sdk.Context, lockID uint64, delegatorAddr string) (*lockuptypes.PeriodLock, oasismath.Int, error) {
 	return k.validateLockForForceUnlock(ctx, lockID, delegatorAddr)
 }
 
 func (k Keeper) GetValsetRatios(ctx sdk.Context, delegator sdk.AccAddress,
-	prefs []types.ValidatorPreference, undelegateAmt osmomath.Int) ([]ValRatio, map[string]stakingtypes.Validator, osmomath.Dec, error) {
+	prefs []types.ValidatorPreference, undelegateAmt oasismath.Int) ([]ValRatio, map[string]stakingtypes.Validator, oasismath.Dec, error) {
 	return k.getValsetRatios(ctx, delegator, prefs, undelegateAmt)
 }
 

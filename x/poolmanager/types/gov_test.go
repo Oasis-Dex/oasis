@@ -6,7 +6,7 @@ import (
 	proto "github.com/cosmos/gogoproto/proto"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -16,22 +16,22 @@ func TestDenomPairTakerFeeProposalMarshalUnmarshal(t *testing.T) {
 		{
 			TokenInDenom:  "uion",
 			TokenOutDenom: appparams.BaseCoinUnit,
-			TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+			TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 		},
 		{
 			TokenInDenom:  appparams.BaseCoinUnit,
 			TokenOutDenom: "uion",
-			TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+			TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 		},
 		{
 			TokenInDenom:  "stake",
 			TokenOutDenom: appparams.BaseCoinUnit,
-			TakerFee:      osmomath.MustNewDecFromStr("0.0016"),
+			TakerFee:      oasismath.MustNewDecFromStr("0.0016"),
 		},
 		{
 			TokenInDenom:  "ibc/27394FB092D2ECCD56123C74F36E4C1F926001CEADA9CA97EA622B25F41E5EB2",
 			TokenOutDenom: appparams.BaseCoinUnit,
-			TakerFee:      osmomath.MustNewDecFromStr("0.0017"),
+			TakerFee:      oasismath.MustNewDecFromStr("0.0017"),
 		},
 	}
 
@@ -73,7 +73,7 @@ func TestDenomPairTakerFeeProposal_ValidateBasic(t *testing.T) {
 	baseRecord := types.DenomPairTakerFee{
 		TokenInDenom:  "uion",
 		TokenOutDenom: appparams.BaseCoinUnit,
-		TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+		TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 	}
 
 	withSameDenom := func(record types.DenomPairTakerFee) types.DenomPairTakerFee {
@@ -92,7 +92,7 @@ func TestDenomPairTakerFeeProposal_ValidateBasic(t *testing.T) {
 	}
 
 	withInvalidTakerFee := func(record types.DenomPairTakerFee) types.DenomPairTakerFee {
-		record.TakerFee = osmomath.MustNewDecFromStr("1.01")
+		record.TakerFee = oasismath.MustNewDecFromStr("1.01")
 		return record
 	}
 

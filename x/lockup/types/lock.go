@@ -11,7 +11,7 @@ import (
 
 	sdkmath "cosmossdk.io/math"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // defaultOwnerReceiverPlaceholder is used as a place holder for default owner receiver for the
@@ -68,15 +68,15 @@ func (p PeriodLock) SingleCoin() (sdk.Coin, error) {
 
 // TODO: Can we use sumtree instead here?
 // Assumes that caller is passing in locks that contain denom
-func SumLocksByDenom(locks []*PeriodLock, denom string) (osmomath.Int, error) {
+func SumLocksByDenom(locks []*PeriodLock, denom string) (oasismath.Int, error) {
 	sumBi := big.NewInt(0)
 	// validate the denom once, so we can avoid the expensive validate check in the hot loop.
 	err := sdk.ValidateDenom(denom)
 	if err != nil {
-		return osmomath.Int{}, fmt.Errorf("invalid denom used internally: %s, %v", denom, err)
+		return oasismath.Int{}, fmt.Errorf("invalid denom used internally: %s, %v", denom, err)
 	}
 	for _, lock := range locks {
-		var amt osmomath.Int
+		var amt oasismath.Int
 		// skip a 1second cumulative runtimeEq check
 		if len(lock.Coins) == 1 {
 			amt = lock.Coins[0].Amount
@@ -89,9 +89,9 @@ func SumLocksByDenom(locks []*PeriodLock, denom string) (osmomath.Int, error) {
 	// handle overflow check here so we don't panic.
 	err = checkBigInt(sumBi)
 	if err != nil {
-		return osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), err
 	}
-	return osmomath.NewIntFromBigInt(sumBi), nil
+	return oasismath.NewIntFromBigInt(sumBi), nil
 }
 
 // Max number of words a sdk.Int's big.Int can contain.

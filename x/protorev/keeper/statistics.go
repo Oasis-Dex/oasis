@@ -12,7 +12,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
@@ -21,17 +21,17 @@ import (
 // ----------------------- Statistics Stores  ----------------------- //
 
 // GetNumberOfTrades returns the number of trades executed by the ProtoRev module
-func (k Keeper) GetNumberOfTrades(ctx sdk.Context) (osmomath.Int, error) {
+func (k Keeper) GetNumberOfTrades(ctx sdk.Context) (oasismath.Int, error) {
 	store := prefix.NewStore(ctx.KVStore(k.storeKey), types.KeyPrefixNumberOfTrades)
 
 	bz := store.Get(types.KeyPrefixNumberOfTrades)
 	if len(bz) == 0 {
-		return osmomath.ZeroInt(), errors.New("no trades have been executed by the protorev module")
+		return oasismath.ZeroInt(), errors.New("no trades have been executed by the protorev module")
 	}
 
-	trades := osmomath.Int{}
+	trades := oasismath.Int{}
 	if err := trades.Unmarshal(bz); err != nil {
-		return osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), err
 	}
 
 	return trades, nil
@@ -59,12 +59,12 @@ func (k Keeper) GetProfitsByDenom(ctx sdk.Context, denom string) (sdk.Coin, erro
 
 	bz := store.Get(key)
 	if len(bz) == 0 {
-		return sdk.NewCoin(denom, osmomath.ZeroInt()), fmt.Errorf("no profits for denom %s", denom)
+		return sdk.NewCoin(denom, oasismath.ZeroInt()), fmt.Errorf("no profits for denom %s", denom)
 	}
 
 	profits := sdk.Coin{}
 	if err := profits.Unmarshal(bz); err != nil {
-		return sdk.NewCoin(denom, osmomath.ZeroInt()), err
+		return sdk.NewCoin(denom, oasismath.ZeroInt()), err
 	}
 
 	return profits, nil
@@ -130,7 +130,7 @@ func (k Keeper) SetCyclicArbProfitTrackerStartHeight(ctx sdk.Context, startHeigh
 }
 
 // UpdateProfitsByDenom updates the profits made by the ProtoRev module for the given denom
-func (k Keeper) UpdateProfitsByDenom(ctx sdk.Context, denom string, tradeProfit osmomath.Int) error {
+func (k Keeper) UpdateProfitsByDenom(ctx sdk.Context, denom string, tradeProfit oasismath.Int) error {
 	store := prefix.NewStore(ctx.KVStore(k.storeKey), types.KeyPrefixProfitByDenom)
 	key := types.GetKeyPrefixProfitByDenom(denom)
 
@@ -170,18 +170,18 @@ func (k Keeper) GetAllRoutes(ctx sdk.Context) ([][]uint64, error) {
 }
 
 // GetTradesByRoute returns the number of trades executed by the ProtoRev module for the given route
-func (k Keeper) GetTradesByRoute(ctx sdk.Context, route []uint64) (osmomath.Int, error) {
+func (k Keeper) GetTradesByRoute(ctx sdk.Context, route []uint64) (oasismath.Int, error) {
 	store := prefix.NewStore(ctx.KVStore(k.storeKey), types.KeyPrefixTradesByRoute)
 	key := types.GetKeyPrefixTradesByRoute(route)
 
 	bz := store.Get(key)
 	if len(bz) == 0 {
-		return osmomath.ZeroInt(), fmt.Errorf("no trades for route %d", route)
+		return oasismath.ZeroInt(), fmt.Errorf("no trades for route %d", route)
 	}
 
-	trades := osmomath.Int{}
+	trades := oasismath.Int{}
 	if err := trades.Unmarshal(bz); err != nil {
-		return osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), err
 	}
 	return trades, nil
 }
@@ -209,12 +209,12 @@ func (k Keeper) GetProfitsByRoute(ctx sdk.Context, route []uint64, denom string)
 
 	bz := store.Get(key)
 	if len(bz) == 0 {
-		return sdk.NewCoin(denom, osmomath.ZeroInt()), fmt.Errorf("no profits for route %d", route)
+		return sdk.NewCoin(denom, oasismath.ZeroInt()), fmt.Errorf("no profits for route %d", route)
 	}
 
 	profits := sdk.Coin{}
 	if err := profits.Unmarshal(bz); err != nil {
-		return sdk.NewCoin(denom, osmomath.ZeroInt()), err
+		return sdk.NewCoin(denom, oasismath.ZeroInt()), err
 	}
 
 	return profits, nil
@@ -241,7 +241,7 @@ func (k Keeper) GetAllProfitsByRoute(ctx sdk.Context, route []uint64) []sdk.Coin
 }
 
 // UpdateProfitsByRoute updates the profits made by the ProtoRev module for the given route and denom
-func (k Keeper) UpdateProfitsByRoute(ctx sdk.Context, route []uint64, denom string, profit osmomath.Int) error {
+func (k Keeper) UpdateProfitsByRoute(ctx sdk.Context, route []uint64, denom string, profit oasismath.Int) error {
 	store := prefix.NewStore(ctx.KVStore(k.storeKey), types.KeyPrefixProfitsByRoute)
 	key := types.GetKeyPrefixProfitsByRoute(route, denom)
 
@@ -257,7 +257,7 @@ func (k Keeper) UpdateProfitsByRoute(ctx sdk.Context, route []uint64, denom stri
 }
 
 // UpdateStatistics updates the module statistics after each trade is executed
-func (k Keeper) UpdateStatistics(ctx sdk.Context, route poolmanagertypes.SwapAmountInRoutes, denom string, profit osmomath.Int) error {
+func (k Keeper) UpdateStatistics(ctx sdk.Context, route poolmanagertypes.SwapAmountInRoutes, denom string, profit oasismath.Int) error {
 	// Increment the number of trades executed by the ProtoRev module
 	if err := k.IncrementNumberOfTrades(ctx); err != nil {
 		return err

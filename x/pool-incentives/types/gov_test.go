@@ -6,7 +6,7 @@ import (
 	proto "github.com/cosmos/gogoproto/proto"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
 )
 
@@ -42,7 +42,7 @@ func TestUpdatePoolIncentivesProposalMarshalUnmarshal(t *testing.T) {
 				Records: []types.DistrRecord{
 					{
 						GaugeId: 1,
-						Weight:  osmomath.NewInt(1),
+						Weight:  oasismath.NewInt(1),
 					},
 				},
 			},
@@ -54,7 +54,7 @@ func TestUpdatePoolIncentivesProposalMarshalUnmarshal(t *testing.T) {
 				Records: []types.DistrRecord{
 					{
 						GaugeId: 1,
-						Weight:  osmomath.NewInt(0),
+						Weight:  oasismath.NewInt(0),
 					},
 				},
 			},
@@ -66,11 +66,11 @@ func TestUpdatePoolIncentivesProposalMarshalUnmarshal(t *testing.T) {
 				Records: []types.DistrRecord{
 					{
 						GaugeId: 1,
-						Weight:  osmomath.NewInt(1),
+						Weight:  oasismath.NewInt(1),
 					},
 					{
 						GaugeId: 2,
-						Weight:  osmomath.NewInt(1),
+						Weight:  oasismath.NewInt(1),
 					},
 				},
 			},

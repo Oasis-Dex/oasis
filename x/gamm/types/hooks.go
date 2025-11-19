@@ -3,7 +3,7 @@ package types
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 type GammHooks interface {
@@ -11,10 +11,10 @@ type GammHooks interface {
 	AfterCFMMPoolCreated(ctx sdk.Context, sender sdk.AccAddress, poolId uint64)
 
 	// AfterJoinPool is called after JoinPool, JoinSwapExternAmountIn, and JoinSwapShareAmountOut
-	AfterJoinPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, enterCoins sdk.Coins, shareOutAmount osmomath.Int)
+	AfterJoinPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, enterCoins sdk.Coins, shareOutAmount oasismath.Int)
 
 	// AfterExitPool is called after ExitPool, ExitSwapShareAmountIn, and ExitSwapExternAmountOut
-	AfterExitPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, shareInAmount osmomath.Int, exitCoins sdk.Coins)
+	AfterExitPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, shareInAmount oasismath.Int, exitCoins sdk.Coins)
 
 	// AfterSwap is called after SwapExactAmountIn and SwapExactAmountOut in x/gamm.
 	AfterCFMMSwap(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, input sdk.Coins, output sdk.Coins)
@@ -36,13 +36,13 @@ func (h MultiGammHooks) AfterCFMMPoolCreated(ctx sdk.Context, sender sdk.AccAddr
 	}
 }
 
-func (h MultiGammHooks) AfterJoinPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, enterCoins sdk.Coins, shareOutAmount osmomath.Int) {
+func (h MultiGammHooks) AfterJoinPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, enterCoins sdk.Coins, shareOutAmount oasismath.Int) {
 	for i := range h {
 		h[i].AfterJoinPool(ctx, sender, poolId, enterCoins, shareOutAmount)
 	}
 }
 
-func (h MultiGammHooks) AfterExitPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, shareInAmount osmomath.Int, exitCoins sdk.Coins) {
+func (h MultiGammHooks) AfterExitPool(ctx sdk.Context, sender sdk.AccAddress, poolId uint64, shareInAmount oasismath.Int, exitCoins sdk.Coins) {
 	for i := range h {
 		h[i].AfterExitPool(ctx, sender, poolId, shareInAmount, exitCoins)
 	}

@@ -9,7 +9,7 @@ import (
 
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/internal/cfmm_common"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -86,11 +86,11 @@ func (p Pool) GetId() uint64 {
 	return p.Id
 }
 
-func (p Pool) GetSpreadFactor(ctx sdk.Context) osmomath.Dec {
+func (p Pool) GetSpreadFactor(ctx sdk.Context) oasismath.Dec {
 	return p.PoolParams.SwapFee
 }
 
-func (p Pool) GetExitFee(ctx sdk.Context) osmomath.Dec {
+func (p Pool) GetExitFee(ctx sdk.Context) oasismath.Dec {
 	return p.PoolParams.ExitFee
 }
 
@@ -103,7 +103,7 @@ func (p Pool) GetTotalPoolLiquidity(ctx sdk.Context) sdk.Coins {
 	return p.PoolLiquidity
 }
 
-func (p Pool) GetTotalShares() osmomath.Int {
+func (p Pool) GetTotalShares() oasismath.Int {
 	return p.TotalShares.Amount
 }
 
@@ -132,18 +132,18 @@ func (p Pool) NumAssets() int {
 
 // scaleCoin returns the BigDec amount of the
 // input token after scaling it by the token's scaling factor
-func (p Pool) scaleCoin(input sdk.Coin, roundingDirection osmomath.RoundingDirection) (osmomath.BigDec, error) {
+func (p Pool) scaleCoin(input sdk.Coin, roundingDirection oasismath.RoundingDirection) (oasismath.BigDec, error) {
 	scalingFactor := p.GetScalingFactorByDenom(input.Denom)
-	scaledAmount, err := osmomath.DivIntByU64ToBigDec(input.Amount, scalingFactor, roundingDirection)
+	scaledAmount, err := oasismath.DivIntByU64ToBigDec(input.Amount, scalingFactor, roundingDirection)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 	return scaledAmount, nil
 }
 
 // getDescaledPoolAmt descales the passed in amount
 // by the scaling factor of the passed in denom
-func (p Pool) getDescaledPoolAmt(denom string, amount osmomath.BigDec) osmomath.Dec {
+func (p Pool) getDescaledPoolAmt(denom string, amount oasismath.BigDec) oasismath.Dec {
 	scalingFactor := p.GetScalingFactorByDenom(denom)
 
 	return amount.MulInt64(int64(scalingFactor)).Dec()
@@ -155,7 +155,7 @@ func (p Pool) getDescaledPoolAmt(denom string, amount osmomath.BigDec) osmomath.
 // deterministic.
 //
 // Returns reserve amounts as an array of type BigDec.
-func (p Pool) scaledSortedPoolReserves(first string, second string, round osmomath.RoundingDirection) ([]osmomath.BigDec, error) {
+func (p Pool) scaledSortedPoolReserves(first string, second string, round oasismath.RoundingDirection) ([]oasismath.BigDec, error) {
 	reorderedLiquidity, reorderedScalingFactors, err := p.reorderReservesAndScalingFactors(first, second)
 	if err != nil {
 		return nil, err
@@ -165,7 +165,7 @@ func (p Pool) scaledSortedPoolReserves(first string, second string, round osmoma
 		return nil, err
 	}
 
-	return osmomath.DivCoinAmtsByU64ToBigDec(reorderedLiquidity, reorderedScalingFactors, round)
+	return oasismath.DivCoinAmtsByU64ToBigDec(reorderedLiquidity, reorderedScalingFactors, round)
 }
 
 // reorderReservesAndScalingFactors takes the pool liquidity and scaling factors, and reorders them s.t.
@@ -220,7 +220,7 @@ func (p *Pool) updatePoolLiquidityForSwap(tokensIn sdk.Coins, tokensOut sdk.Coin
 // updatePoolLiquidityForExit updates the pool liquidity and total shares after an exit.
 // The function sanity checks that not all tokens of a given denom are removed,
 // and panics if that's the case.
-func (p *Pool) updatePoolLiquidityForExit(tokensOut sdk.Coins, exitingShares osmomath.Int) {
+func (p *Pool) updatePoolLiquidityForExit(tokensOut sdk.Coins, exitingShares oasismath.Int) {
 	p.updatePoolLiquidityForSwap(sdk.Coins{}, tokensOut)
 	p.TotalShares.Amount = p.TotalShares.Amount.Sub(exitingShares)
 }
@@ -228,7 +228,7 @@ func (p *Pool) updatePoolLiquidityForExit(tokensOut sdk.Coins, exitingShares osm
 // updatePoolForJoin updates the pool liquidity and total shares after a join.
 // The function sanity checks that no new denoms were added to the pool
 // and panics if this is the case.
-func (p *Pool) updatePoolForJoin(tokensIn sdk.Coins, newShares osmomath.Int) {
+func (p *Pool) updatePoolForJoin(tokensIn sdk.Coins, newShares oasismath.Int) {
 	numTokens := p.NumAssets()
 	p.PoolLiquidity = p.PoolLiquidity.Add(tokensIn...)
 	if len(p.PoolLiquidity) != numTokens {
@@ -239,7 +239,7 @@ func (p *Pool) updatePoolForJoin(tokensIn sdk.Coins, newShares osmomath.Int) {
 
 // TODO: These should all get moved to amm.go
 // CalcOutAmtGivenIn calculates expected output amount given input token
-func (p Pool) CalcOutAmtGivenIn(ctx sdk.Context, tokenIn sdk.Coins, tokenOutDenom string, spreadFactor osmomath.Dec) (tokenOut sdk.Coin, err error) {
+func (p Pool) CalcOutAmtGivenIn(ctx sdk.Context, tokenIn sdk.Coins, tokenOutDenom string, spreadFactor oasismath.Dec) (tokenOut sdk.Coin, err error) {
 	if tokenIn.Len() != 1 {
 		return sdk.Coin{}, errors.New("stableswap CalcOutAmtGivenIn: tokenIn is of wrong length")
 	}
@@ -258,7 +258,7 @@ func (p Pool) CalcOutAmtGivenIn(ctx sdk.Context, tokenIn sdk.Coins, tokenOutDeno
 }
 
 // SwapOutAmtGivenIn executes a swap given a desired input amount
-func (p *Pool) SwapOutAmtGivenIn(ctx sdk.Context, tokenIn sdk.Coins, tokenOutDenom string, spreadFactor osmomath.Dec) (tokenOut sdk.Coin, err error) {
+func (p *Pool) SwapOutAmtGivenIn(ctx sdk.Context, tokenIn sdk.Coins, tokenOutDenom string, spreadFactor oasismath.Dec) (tokenOut sdk.Coin, err error) {
 	if err = validatePoolLiquidity(p.PoolLiquidity.Add(tokenIn...), p.ScalingFactors); err != nil {
 		return sdk.Coin{}, err
 	}
@@ -274,7 +274,7 @@ func (p *Pool) SwapOutAmtGivenIn(ctx sdk.Context, tokenIn sdk.Coins, tokenOutDen
 }
 
 // CalcInAmtGivenOut calculates input amount needed to receive given output
-func (p Pool) CalcInAmtGivenOut(ctx sdk.Context, tokenOut sdk.Coins, tokenInDenom string, spreadFactor osmomath.Dec) (tokenIn sdk.Coin, err error) {
+func (p Pool) CalcInAmtGivenOut(ctx sdk.Context, tokenOut sdk.Coins, tokenInDenom string, spreadFactor oasismath.Dec) (tokenIn sdk.Coin, err error) {
 	if tokenOut.Len() != 1 {
 		return sdk.Coin{}, errors.New("stableswap CalcInAmtGivenOut: tokenOut is of wrong length")
 	}
@@ -295,7 +295,7 @@ func (p Pool) CalcInAmtGivenOut(ctx sdk.Context, tokenOut sdk.Coins, tokenInDeno
 }
 
 // SwapInAmtGivenOut executes a swap given a desired output amount
-func (p *Pool) SwapInAmtGivenOut(ctx sdk.Context, tokenOut sdk.Coins, tokenInDenom string, spreadFactor osmomath.Dec) (tokenIn sdk.Coin, err error) {
+func (p *Pool) SwapInAmtGivenOut(ctx sdk.Context, tokenOut sdk.Coins, tokenInDenom string, spreadFactor oasismath.Dec) (tokenIn sdk.Coin, err error) {
 	tokenIn, err = p.CalcInAmtGivenOut(ctx, tokenOut, tokenInDenom, spreadFactor)
 	if err != nil {
 		return sdk.Coin{}, err
@@ -312,12 +312,12 @@ func (p *Pool) SwapInAmtGivenOut(ctx sdk.Context, tokenOut sdk.Coins, tokenInDen
 
 // SpotPrice calculates the approximate amount of `baseDenom` one would receive for
 // an input dx of `quoteDenom` (to simplify calculations, we approximate dx = 1)
-func (p Pool) SpotPrice(ctx sdk.Context, quoteAssetDenom string, baseAssetDenom string) (osmomath.BigDec, error) {
+func (p Pool) SpotPrice(ctx sdk.Context, quoteAssetDenom string, baseAssetDenom string) (oasismath.BigDec, error) {
 	spotPriceDec, err := p.spotPrice(quoteAssetDenom, baseAssetDenom)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
-	return osmomath.BigDecFromDecMut(spotPriceDec), nil
+	return oasismath.BigDecFromDecMut(spotPriceDec), nil
 }
 
 func (p Pool) Copy() Pool {
@@ -326,7 +326,7 @@ func (p Pool) Copy() Pool {
 	return p2
 }
 
-func (p *Pool) CalcJoinPoolShares(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor osmomath.Dec) (numShares osmomath.Int, newLiquidity sdk.Coins, err error) {
+func (p *Pool) CalcJoinPoolShares(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor oasismath.Dec) (numShares oasismath.Int, newLiquidity sdk.Coins, err error) {
 	pCopy := p.Copy()
 	return pCopy.joinPoolSharesInternal(ctx, tokensIn, spreadFactor)
 }
@@ -336,10 +336,10 @@ func (p *Pool) CalcJoinPoolShares(ctx sdk.Context, tokensIn sdk.Coins, spreadFac
 //
 // Returns the number of shares created, the amount of coins actually joined into the pool as not all may tokens may be joinable.
 // If an all-asset join is not possible, returns an error.
-func (p Pool) CalcJoinPoolNoSwapShares(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor osmomath.Dec) (numShares osmomath.Int, tokensJoined sdk.Coins, err error) {
+func (p Pool) CalcJoinPoolNoSwapShares(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor oasismath.Dec) (numShares oasismath.Int, tokensJoined sdk.Coins, err error) {
 	// ensure that there aren't too many or too few assets in `tokensIn`
 	if tokensIn.Len() != p.NumAssets() || !tokensIn.DenomsSubsetOf(p.GetTotalPoolLiquidity(ctx)) {
-		return osmomath.ZeroInt(), sdk.NewCoins(), errors.New("no-swap joins require LP'ing with all assets in pool")
+		return oasismath.ZeroInt(), sdk.NewCoins(), errors.New("no-swap joins require LP'ing with all assets in pool")
 	}
 
 	// execute a no-swap join with as many tokens as possible given a perfect ratio:
@@ -347,27 +347,27 @@ func (p Pool) CalcJoinPoolNoSwapShares(ctx sdk.Context, tokensIn sdk.Coins, spre
 	// * remainingTokensIn is how many coins we have left to join that have not already been used.
 	numShares, remainingTokensIn, err := cfmm_common.MaximalExactRatioJoin(&p, ctx, tokensIn)
 	if err != nil {
-		return osmomath.ZeroInt(), sdk.NewCoins(), err
+		return oasismath.ZeroInt(), sdk.NewCoins(), err
 	}
 
 	// ensure that no more tokens have been joined than is possible with the given `tokensIn`
 	tokensJoined = tokensIn.Sub(remainingTokensIn...)
 	if tokensJoined.IsAnyGT(tokensIn) {
-		return osmomath.ZeroInt(), sdk.NewCoins(), errors.New("an error has occurred, more coins joined than token In")
+		return oasismath.ZeroInt(), sdk.NewCoins(), errors.New("an error has occurred, more coins joined than token In")
 	}
 
 	return numShares, tokensJoined, nil
 }
 
-func (p *Pool) JoinPool(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor osmomath.Dec) (osmomath.Int, error) {
+func (p *Pool) JoinPool(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor oasismath.Dec) (oasismath.Int, error) {
 	numShares, _, err := p.joinPoolSharesInternal(ctx, tokensIn, spreadFactor)
 	return numShares, err
 }
 
-func (p *Pool) JoinPoolNoSwap(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor osmomath.Dec) (osmomath.Int, error) {
+func (p *Pool) JoinPoolNoSwap(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor oasismath.Dec) (oasismath.Int, error) {
 	newShares, tokensJoined, err := p.CalcJoinPoolNoSwapShares(ctx, tokensIn, spreadFactor)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// update pool with the calculated share and liquidity needed to join pool
@@ -375,7 +375,7 @@ func (p *Pool) JoinPoolNoSwap(ctx sdk.Context, tokensIn sdk.Coins, spreadFactor 
 	return newShares, nil
 }
 
-func (p *Pool) ExitPool(ctx sdk.Context, exitingShares osmomath.Int, exitFee osmomath.Dec) (exitingCoins sdk.Coins, err error) {
+func (p *Pool) ExitPool(ctx sdk.Context, exitingShares oasismath.Int, exitFee oasismath.Dec) (exitingCoins sdk.Coins, err error) {
 	exitingCoins, err = p.CalcExitPoolCoinsFromShares(ctx, exitingShares, exitFee)
 	if err != nil {
 		return sdk.Coins{}, err
@@ -391,7 +391,7 @@ func (p *Pool) ExitPool(ctx sdk.Context, exitingShares osmomath.Int, exitFee osm
 	return exitingCoins, nil
 }
 
-func (p Pool) CalcExitPoolCoinsFromShares(ctx sdk.Context, exitingShares osmomath.Int, exitFee osmomath.Dec) (exitingCoins sdk.Coins, err error) {
+func (p Pool) CalcExitPoolCoinsFromShares(ctx sdk.Context, exitingShares oasismath.Int, exitFee oasismath.Dec) (exitingCoins sdk.Coins, err error) {
 	return cfmm_common.CalcExitPool(ctx, &p, exitingShares, exitFee)
 }
 
@@ -465,10 +465,10 @@ func validatePoolLiquidity(liquidity sdk.Coins, scalingFactors []uint64) error {
 			return types.UnsortedPoolLiqError{ActualLiquidity: liquidity}
 		}
 
-		scaledAmount := asset.Amount.Quo(osmomath.NewInt(int64(scalingFactors[i])))
+		scaledAmount := asset.Amount.Quo(oasismath.NewInt(int64(scalingFactors[i])))
 		if scaledAmount.GT(types.StableswapMaxScaledAmtPerAsset) {
 			return types.ErrHitMaxScaledAssets
-		} else if scaledAmount.LT(osmomath.NewInt(types.StableswapMinScaledAmtPerAsset)) {
+		} else if scaledAmount.LT(oasismath.NewInt(types.StableswapMinScaledAmtPerAsset)) {
 			return types.ErrHitMinScaledAssets
 		}
 	}

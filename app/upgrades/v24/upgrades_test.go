@@ -17,7 +17,7 @@ import (
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 
@@ -64,11 +64,11 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 		Asset1Denom:                 "bar",
 		Height:                      1,
 		Time:                        time.Date(2023, 0o2, 1, 0, 0, 0, 0, time.UTC),
-		P0LastSpotPrice:             osmomath.OneDec(),
-		P1LastSpotPrice:             osmomath.OneDec(),
-		P0ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		P1ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		GeometricTwapAccumulator:    osmomath.ZeroDec(),
+		P0LastSpotPrice:             oasismath.OneDec(),
+		P1LastSpotPrice:             oasismath.OneDec(),
+		P0ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		P1ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		GeometricTwapAccumulator:    oasismath.ZeroDec(),
 		LastErrorTime:               time.Time{}, // no previous error
 	}
 	twapRecord2 := twapRecord1
@@ -136,12 +136,12 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 	lastPoolPositionID := s.App.ConcentratedLiquidityKeeper.GetNextPositionId(s.Ctx) - 1
 
 	// Create incentive record for last pool
-	incentiveCoin := sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000))
-	_, err = s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, lastPoolID, s.TestAccs[0], incentiveCoin, osmomath.OneDec(), s.Ctx.BlockTime(), concentratedtypes.DefaultAuthorizedUptimes[0])
+	incentiveCoin := sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000))
+	_, err = s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, lastPoolID, s.TestAccs[0], incentiveCoin, oasismath.OneDec(), s.Ctx.BlockTime(), concentratedtypes.DefaultAuthorizedUptimes[0])
 	s.Require().NoError(err)
 
 	// Create incentive record for second last pool
-	_, err = s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, secondLastPoolID, s.TestAccs[0], incentiveCoin, osmomath.OneDec(), s.Ctx.BlockTime(), concentratedtypes.DefaultAuthorizedUptimes[0])
+	_, err = s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, secondLastPoolID, s.TestAccs[0], incentiveCoin, oasismath.OneDec(), s.Ctx.BlockTime(), concentratedtypes.DefaultAuthorizedUptimes[0])
 	s.Require().NoError(err)
 
 	// Make 60 seconds pass
@@ -169,9 +169,9 @@ func (s *UpgradeTestSuite) TestUpgrade() {
 
 	// Set the old KVStore base denoms
 	s.App.ProtoRevKeeper.DeprecatedSetBaseDenoms(s.Ctx, []protorevtypes.BaseDenom{
-		{Denom: protorevtypes.OsmosisDenomination, StepSize: osmomath.NewInt(1_000_000)},
-		{Denom: "atom", StepSize: osmomath.NewInt(1_000_000)},
-		{Denom: "weth", StepSize: osmomath.NewInt(1_000_000)}})
+		{Denom: protorevtypes.OsmosisDenomination, StepSize: oasismath.NewInt(1_000_000)},
+		{Denom: "atom", StepSize: oasismath.NewInt(1_000_000)},
+		{Denom: "weth", StepSize: oasismath.NewInt(1_000_000)}})
 	oldBaseDenoms, err := s.App.ProtoRevKeeper.DeprecatedGetAllBaseDenoms(s.Ctx)
 	s.Require().NoError(err)
 	s.Require().Equal(3, len(oldBaseDenoms))

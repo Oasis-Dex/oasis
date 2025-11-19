@@ -6,7 +6,7 @@ import (
 
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
@@ -118,8 +118,8 @@ func (e UnexpectedDenomError) Error() string {
 }
 
 type TokenConvertedLessThenDesiredStakeError struct {
-	ActualTotalAmtToStake   osmomath.Int
-	ExpectedTotalAmtToStake osmomath.Int
+	ActualTotalAmtToStake   oasismath.Int
+	ExpectedTotalAmtToStake oasismath.Int
 }
 
 func (e TokenConvertedLessThenDesiredStakeError) Error() string {

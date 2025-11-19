@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -33,8 +33,8 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 				PoolId:        1,
 				TokenOutDenom: "test2",
 			}},
-			TokenIn:           sdk.NewCoin("test", osmomath.NewInt(100)),
-			TokenOutMinAmount: osmomath.NewInt(200),
+			TokenIn:           sdk.NewCoin("test", oasismath.NewInt(100)),
+			TokenOutMinAmount: oasismath.NewInt(200),
 		}
 
 		return after(properMsg)
@@ -107,7 +107,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "zero amount token",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountIn) gammtypes.MsgSwapExactAmountIn {
-				msg.TokenIn.Amount = osmomath.NewInt(0)
+				msg.TokenIn.Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -115,7 +115,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "negative amount token",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountIn) gammtypes.MsgSwapExactAmountIn {
-				msg.TokenIn.Amount = osmomath.NewInt(-10)
+				msg.TokenIn.Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -123,7 +123,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "zero amount criteria",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountIn) gammtypes.MsgSwapExactAmountIn {
-				msg.TokenOutMinAmount = osmomath.NewInt(0)
+				msg.TokenOutMinAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -131,7 +131,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "negative amount criteria",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountIn) gammtypes.MsgSwapExactAmountIn {
-				msg.TokenOutMinAmount = osmomath.NewInt(-10)
+				msg.TokenOutMinAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -163,8 +163,8 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 				PoolId:       1,
 				TokenInDenom: "test2",
 			}},
-			TokenOut:         sdk.NewCoin("test", osmomath.NewInt(100)),
-			TokenInMaxAmount: osmomath.NewInt(200),
+			TokenOut:         sdk.NewCoin("test", oasismath.NewInt(100)),
+			TokenInMaxAmount: oasismath.NewInt(200),
 		}
 
 		return after(properMsg)
@@ -237,7 +237,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "zero amount token",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountOut) gammtypes.MsgSwapExactAmountOut {
-				msg.TokenOut.Amount = osmomath.NewInt(0)
+				msg.TokenOut.Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -245,7 +245,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "negative amount token",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountOut) gammtypes.MsgSwapExactAmountOut {
-				msg.TokenOut.Amount = osmomath.NewInt(-10)
+				msg.TokenOut.Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -253,7 +253,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "zero amount criteria",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountOut) gammtypes.MsgSwapExactAmountOut {
-				msg.TokenInMaxAmount = osmomath.NewInt(0)
+				msg.TokenInMaxAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -261,7 +261,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "negative amount criteria",
 			msg: createMsg(func(msg gammtypes.MsgSwapExactAmountOut) gammtypes.MsgSwapExactAmountOut {
-				msg.TokenInMaxAmount = osmomath.NewInt(-10)
+				msg.TokenInMaxAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -287,8 +287,8 @@ func TestMsgJoinPool(t *testing.T) {
 		properMsg := gammtypes.MsgJoinPool{
 			Sender:         addr1,
 			PoolId:         1,
-			ShareOutAmount: osmomath.NewInt(10),
-			TokenInMaxs:    sdk.NewCoins(sdk.NewCoin("test1", osmomath.NewInt(10)), sdk.NewCoin("test2", osmomath.NewInt(20))),
+			ShareOutAmount: oasismath.NewInt(10),
+			TokenInMaxs:    sdk.NewCoins(sdk.NewCoin("test1", oasismath.NewInt(10)), sdk.NewCoin("test2", oasismath.NewInt(20))),
 		}
 
 		return after(properMsg)
@@ -329,7 +329,7 @@ func TestMsgJoinPool(t *testing.T) {
 		{
 			name: "negative requirement",
 			msg: createMsg(func(msg gammtypes.MsgJoinPool) gammtypes.MsgJoinPool {
-				msg.ShareOutAmount = osmomath.NewInt(-10)
+				msg.ShareOutAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -337,7 +337,7 @@ func TestMsgJoinPool(t *testing.T) {
 		{
 			name: "zero amount",
 			msg: createMsg(func(msg gammtypes.MsgJoinPool) gammtypes.MsgJoinPool {
-				msg.TokenInMaxs[1].Amount = osmomath.NewInt(0)
+				msg.TokenInMaxs[1].Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -345,7 +345,7 @@ func TestMsgJoinPool(t *testing.T) {
 		{
 			name: "negative amount",
 			msg: createMsg(func(msg gammtypes.MsgJoinPool) gammtypes.MsgJoinPool {
-				msg.TokenInMaxs[1].Amount = osmomath.NewInt(-10)
+				msg.TokenInMaxs[1].Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -387,8 +387,8 @@ func TestMsgExitPool(t *testing.T) {
 		properMsg := gammtypes.MsgExitPool{
 			Sender:        addr1,
 			PoolId:        1,
-			ShareInAmount: osmomath.NewInt(10),
-			TokenOutMins:  sdk.NewCoins(sdk.NewCoin("test1", osmomath.NewInt(10)), sdk.NewCoin("test2", osmomath.NewInt(20))),
+			ShareInAmount: oasismath.NewInt(10),
+			TokenOutMins:  sdk.NewCoins(sdk.NewCoin("test1", oasismath.NewInt(10)), sdk.NewCoin("test2", oasismath.NewInt(20))),
 		}
 		return after(properMsg)
 	}
@@ -428,7 +428,7 @@ func TestMsgExitPool(t *testing.T) {
 		{
 			name: "negative requirement",
 			msg: createMsg(func(msg gammtypes.MsgExitPool) gammtypes.MsgExitPool {
-				msg.ShareInAmount = osmomath.NewInt(-10)
+				msg.ShareInAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -436,7 +436,7 @@ func TestMsgExitPool(t *testing.T) {
 		{
 			name: "zero amount",
 			msg: createMsg(func(msg gammtypes.MsgExitPool) gammtypes.MsgExitPool {
-				msg.TokenOutMins[1].Amount = osmomath.NewInt(0)
+				msg.TokenOutMins[1].Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -444,7 +444,7 @@ func TestMsgExitPool(t *testing.T) {
 		{
 			name: "negative amount",
 			msg: createMsg(func(msg gammtypes.MsgExitPool) gammtypes.MsgExitPool {
-				msg.TokenOutMins[1].Amount = osmomath.NewInt(-10)
+				msg.TokenOutMins[1].Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -486,8 +486,8 @@ func TestMsgJoinSwapExternAmountIn(t *testing.T) {
 		properMsg := gammtypes.MsgJoinSwapExternAmountIn{
 			Sender:            addr1,
 			PoolId:            1,
-			TokenIn:           sdk.NewCoin("test", osmomath.NewInt(100)),
-			ShareOutMinAmount: osmomath.NewInt(100),
+			TokenIn:           sdk.NewCoin("test", oasismath.NewInt(100)),
+			ShareOutMinAmount: oasismath.NewInt(100),
 		}
 		return after(properMsg)
 	}
@@ -535,7 +535,7 @@ func TestMsgJoinSwapExternAmountIn(t *testing.T) {
 		{
 			name: "zero amount",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapExternAmountIn) gammtypes.MsgJoinSwapExternAmountIn {
-				msg.TokenIn.Amount = osmomath.NewInt(0)
+				msg.TokenIn.Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -543,7 +543,7 @@ func TestMsgJoinSwapExternAmountIn(t *testing.T) {
 		{
 			name: "negative amount",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapExternAmountIn) gammtypes.MsgJoinSwapExternAmountIn {
-				msg.TokenIn.Amount = osmomath.NewInt(-10)
+				msg.TokenIn.Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -551,7 +551,7 @@ func TestMsgJoinSwapExternAmountIn(t *testing.T) {
 		{
 			name: "zero criteria",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapExternAmountIn) gammtypes.MsgJoinSwapExternAmountIn {
-				msg.ShareOutMinAmount = osmomath.NewInt(0)
+				msg.ShareOutMinAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -559,7 +559,7 @@ func TestMsgJoinSwapExternAmountIn(t *testing.T) {
 		{
 			name: "negative criteria",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapExternAmountIn) gammtypes.MsgJoinSwapExternAmountIn {
-				msg.ShareOutMinAmount = osmomath.NewInt(-10)
+				msg.ShareOutMinAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -586,8 +586,8 @@ func TestMsgJoinSwapShareAmountOut(t *testing.T) {
 			Sender:           addr1,
 			PoolId:           1,
 			TokenInDenom:     "test",
-			ShareOutAmount:   osmomath.NewInt(100),
-			TokenInMaxAmount: osmomath.NewInt(100),
+			ShareOutAmount:   oasismath.NewInt(100),
+			TokenInMaxAmount: oasismath.NewInt(100),
 		}
 		return after(properMsg)
 	}
@@ -635,7 +635,7 @@ func TestMsgJoinSwapShareAmountOut(t *testing.T) {
 		{
 			name: "zero amount",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapShareAmountOut) gammtypes.MsgJoinSwapShareAmountOut {
-				msg.ShareOutAmount = osmomath.NewInt(0)
+				msg.ShareOutAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -643,7 +643,7 @@ func TestMsgJoinSwapShareAmountOut(t *testing.T) {
 		{
 			name: "negative amount",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapShareAmountOut) gammtypes.MsgJoinSwapShareAmountOut {
-				msg.ShareOutAmount = osmomath.NewInt(-10)
+				msg.ShareOutAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -651,7 +651,7 @@ func TestMsgJoinSwapShareAmountOut(t *testing.T) {
 		{
 			name: "zero criteria",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapShareAmountOut) gammtypes.MsgJoinSwapShareAmountOut {
-				msg.TokenInMaxAmount = osmomath.NewInt(0)
+				msg.TokenInMaxAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -659,7 +659,7 @@ func TestMsgJoinSwapShareAmountOut(t *testing.T) {
 		{
 			name: "negative criteria",
 			msg: createMsg(func(msg gammtypes.MsgJoinSwapShareAmountOut) gammtypes.MsgJoinSwapShareAmountOut {
-				msg.TokenInMaxAmount = osmomath.NewInt(-10)
+				msg.TokenInMaxAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -685,8 +685,8 @@ func TestMsgExitSwapExternAmountOut(t *testing.T) {
 		properMsg := gammtypes.MsgExitSwapExternAmountOut{
 			Sender:           addr1,
 			PoolId:           1,
-			TokenOut:         sdk.NewCoin("test", osmomath.NewInt(100)),
-			ShareInMaxAmount: osmomath.NewInt(100),
+			TokenOut:         sdk.NewCoin("test", oasismath.NewInt(100)),
+			ShareInMaxAmount: oasismath.NewInt(100),
 		}
 		return after(properMsg)
 	}
@@ -734,7 +734,7 @@ func TestMsgExitSwapExternAmountOut(t *testing.T) {
 		{
 			name: "zero amount",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapExternAmountOut) gammtypes.MsgExitSwapExternAmountOut {
-				msg.TokenOut.Amount = osmomath.NewInt(0)
+				msg.TokenOut.Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -742,7 +742,7 @@ func TestMsgExitSwapExternAmountOut(t *testing.T) {
 		{
 			name: "negative amount",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapExternAmountOut) gammtypes.MsgExitSwapExternAmountOut {
-				msg.TokenOut.Amount = osmomath.NewInt(-10)
+				msg.TokenOut.Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -750,7 +750,7 @@ func TestMsgExitSwapExternAmountOut(t *testing.T) {
 		{
 			name: "zero criteria",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapExternAmountOut) gammtypes.MsgExitSwapExternAmountOut {
-				msg.ShareInMaxAmount = osmomath.NewInt(0)
+				msg.ShareInMaxAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -758,7 +758,7 @@ func TestMsgExitSwapExternAmountOut(t *testing.T) {
 		{
 			name: "negative criteria",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapExternAmountOut) gammtypes.MsgExitSwapExternAmountOut {
-				msg.ShareInMaxAmount = osmomath.NewInt(-10)
+				msg.ShareInMaxAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -785,8 +785,8 @@ func TestMsgExitSwapShareAmountIn(t *testing.T) {
 			Sender:            addr1,
 			PoolId:            1,
 			TokenOutDenom:     "test",
-			ShareInAmount:     osmomath.NewInt(100),
-			TokenOutMinAmount: osmomath.NewInt(100),
+			ShareInAmount:     oasismath.NewInt(100),
+			TokenOutMinAmount: oasismath.NewInt(100),
 		}
 		return after(properMsg)
 	}
@@ -834,7 +834,7 @@ func TestMsgExitSwapShareAmountIn(t *testing.T) {
 		{
 			name: "zero amount",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapShareAmountIn) gammtypes.MsgExitSwapShareAmountIn {
-				msg.ShareInAmount = osmomath.NewInt(0)
+				msg.ShareInAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -842,7 +842,7 @@ func TestMsgExitSwapShareAmountIn(t *testing.T) {
 		{
 			name: "negative amount",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapShareAmountIn) gammtypes.MsgExitSwapShareAmountIn {
-				msg.ShareInAmount = osmomath.NewInt(-10)
+				msg.ShareInAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -850,7 +850,7 @@ func TestMsgExitSwapShareAmountIn(t *testing.T) {
 		{
 			name: "zero criteria",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapShareAmountIn) gammtypes.MsgExitSwapShareAmountIn {
-				msg.TokenOutMinAmount = osmomath.NewInt(0)
+				msg.TokenOutMinAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -858,7 +858,7 @@ func TestMsgExitSwapShareAmountIn(t *testing.T) {
 		{
 			name: "negative criteria",
 			msg: createMsg(func(msg gammtypes.MsgExitSwapShareAmountIn) gammtypes.MsgExitSwapShareAmountIn {
-				msg.TokenOutMinAmount = osmomath.NewInt(-10)
+				msg.TokenOutMinAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -878,7 +878,7 @@ func TestMsgExitSwapShareAmountIn(t *testing.T) {
 func TestAuthzMsg(t *testing.T) {
 	pk1 := ed25519.GenPrivKey().PubKey()
 	addr1 := sdk.AccAddress(pk1.Address()).String()
-	coin := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1))
+	coin := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1))
 
 	testCases := []struct {
 		name    string
@@ -890,8 +890,8 @@ func TestAuthzMsg(t *testing.T) {
 				Sender:            addr1,
 				PoolId:            1,
 				TokenOutDenom:     "test",
-				ShareInAmount:     osmomath.NewInt(100),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				ShareInAmount:     oasismath.NewInt(100),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 		},
 		{
@@ -900,7 +900,7 @@ func TestAuthzMsg(t *testing.T) {
 				Sender:           addr1,
 				PoolId:           1,
 				TokenOut:         coin,
-				ShareInMaxAmount: osmomath.NewInt(1),
+				ShareInMaxAmount: oasismath.NewInt(1),
 			},
 		},
 		{
@@ -908,7 +908,7 @@ func TestAuthzMsg(t *testing.T) {
 			gammMsg: &gammtypes.MsgExitPool{
 				Sender:        addr1,
 				PoolId:        1,
-				ShareInAmount: osmomath.NewInt(100),
+				ShareInAmount: oasismath.NewInt(100),
 				TokenOutMins:  sdk.NewCoins(coin),
 			},
 		},
@@ -917,7 +917,7 @@ func TestAuthzMsg(t *testing.T) {
 			gammMsg: &gammtypes.MsgJoinPool{
 				Sender:         addr1,
 				PoolId:         1,
-				ShareOutAmount: osmomath.NewInt(1),
+				ShareOutAmount: oasismath.NewInt(1),
 				TokenInMaxs:    sdk.NewCoins(coin),
 			},
 		},
@@ -927,7 +927,7 @@ func TestAuthzMsg(t *testing.T) {
 				Sender:            addr1,
 				PoolId:            1,
 				TokenIn:           coin,
-				ShareOutMinAmount: osmomath.NewInt(1),
+				ShareOutMinAmount: oasismath.NewInt(1),
 			},
 		},
 		{
@@ -942,7 +942,7 @@ func TestAuthzMsg(t *testing.T) {
 					TokenOutDenom: "test2",
 				}},
 				TokenIn:           coin,
-				TokenOutMinAmount: osmomath.NewInt(1),
+				TokenOutMinAmount: oasismath.NewInt(1),
 			},
 		},
 		{
@@ -957,7 +957,7 @@ func TestAuthzMsg(t *testing.T) {
 					TokenInDenom: "test2",
 				}},
 				TokenOut:         coin,
-				TokenInMaxAmount: osmomath.NewInt(1),
+				TokenInMaxAmount: oasismath.NewInt(1),
 			},
 		},
 		{

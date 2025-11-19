@@ -8,7 +8,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	types "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -19,9 +19,9 @@ const noUnderlyingLockId = uint64(0)
 // CreatePositionData represents the return data from CreatePosition.
 type CreatePositionData struct {
 	ID        uint64
-	Amount0   osmomath.Int
-	Amount1   osmomath.Int
-	Liquidity osmomath.Dec
+	Amount0   oasismath.Int
+	Amount1   oasismath.Int
+	Liquidity oasismath.Dec
 	LowerTick int64
 	UpperTick int64
 }
@@ -46,7 +46,7 @@ type CreatePositionData struct {
 //
 // BeforeCreatePosition hook is triggered after validation logic but before any state changes are made.
 // AfterCreatePosition hook is triggered after state changes are complete if no errors have occurred.
-func (k Keeper) CreatePosition(ctx sdk.Context, poolId uint64, owner sdk.AccAddress, tokensProvided sdk.Coins, amount0Min, amount1Min osmomath.Int, lowerTick, upperTick int64) (CreatePositionData, error) {
+func (k Keeper) CreatePosition(ctx sdk.Context, poolId uint64, owner sdk.AccAddress, tokensProvided sdk.Coins, amount0Min, amount1Min oasismath.Int, lowerTick, upperTick int64) (CreatePositionData, error) {
 	// Use the current blockTime as the position's join time.
 	joinTime := ctx.BlockTime()
 
@@ -221,56 +221,56 @@ func (k Keeper) CreatePosition(ctx sdk.Context, poolId uint64, owner sdk.AccAddr
 //
 // BeforeWithdrawPosition hook is triggered after validation logic but before any state changes are made.
 // AfterWithdrawPosition hook is triggered after state changes are complete if no errors have occurred.
-func (k Keeper) WithdrawPosition(ctx sdk.Context, owner sdk.AccAddress, positionId uint64, requestedLiquidityAmountToWithdraw osmomath.Dec) (amtDenom0, amtDenom1 osmomath.Int, err error) {
+func (k Keeper) WithdrawPosition(ctx sdk.Context, owner sdk.AccAddress, positionId uint64, requestedLiquidityAmountToWithdraw oasismath.Dec) (amtDenom0, amtDenom1 oasismath.Int, err error) {
 	position, err := k.GetPosition(ctx, positionId)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// Check if the provided owner owns the position being withdrawn.
 	if owner.String() != position.Address {
-		return osmomath.Int{}, osmomath.Int{}, types.NotPositionOwnerError{PositionId: positionId, Address: owner.String()}
+		return oasismath.Int{}, oasismath.Int{}, types.NotPositionOwnerError{PositionId: positionId, Address: owner.String()}
 	}
 
 	// Defense in depth, requestedLiquidityAmountToWithdraw should always be a value that is GE than 0.
 	if requestedLiquidityAmountToWithdraw.IsNegative() {
-		return osmomath.Int{}, osmomath.Int{}, types.InsufficientLiquidityError{Actual: requestedLiquidityAmountToWithdraw, Available: position.Liquidity}
+		return oasismath.Int{}, oasismath.Int{}, types.InsufficientLiquidityError{Actual: requestedLiquidityAmountToWithdraw, Available: position.Liquidity}
 	}
 
 	// If underlying lock exists in state, validate unlocked conditions are met before withdrawing liquidity.
 	// If the underlying lock for the position has been matured, remove the link between the position and the underlying lock.
 	positionHasActiveUnderlyingLock, lockId, err := k.positionHasActiveUnderlyingLockAndUpdate(ctx, positionId)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// If an underlying lock for the position exists, and the lock is not mature, return error.
 	if positionHasActiveUnderlyingLock {
-		return osmomath.Int{}, osmomath.Int{}, types.LockNotMatureError{PositionId: position.PositionId, LockId: lockId}
+		return oasismath.Int{}, oasismath.Int{}, types.LockNotMatureError{PositionId: position.PositionId, LockId: lockId}
 	}
 
 	// Retrieve the pool associated with the given pool ID.
 	pool, err := k.getPoolById(ctx, position.PoolId)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// Check if the requested liquidity amount to withdraw is less than or equal to the available liquidity for the position.
 	// If it is greater than the available liquidity, return an error.
 	if requestedLiquidityAmountToWithdraw.GT(position.Liquidity) {
-		return osmomath.Int{}, osmomath.Int{}, types.InsufficientLiquidityError{Actual: requestedLiquidityAmountToWithdraw, Available: position.Liquidity}
+		return oasismath.Int{}, oasismath.Int{}, types.InsufficientLiquidityError{Actual: requestedLiquidityAmountToWithdraw, Available: position.Liquidity}
 	}
 
 	// Trigger before hook for WithdrawPosition prior to mutating state.
 	// If no contract is set, this will be a no-op.
 	err = k.BeforeWithdrawPosition(ctx, position.PoolId, owner, positionId, requestedLiquidityAmountToWithdraw)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	_, totalForefeitedIncentives, scaledForfeitedIncentivesByUptime, err := k.collectIncentives(ctx, owner, positionId)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// Calculate the change in liquidity for the pool based on the requested amount to withdraw.
@@ -280,19 +280,19 @@ func (k Keeper) WithdrawPosition(ctx sdk.Context, owner sdk.AccAddress, position
 	// Update the position in the pool based on the provided tick range and liquidity delta.
 	updateData, err := k.UpdatePosition(ctx, position.PoolId, owner, position.LowerTick, position.UpperTick, liquidityDelta, position.JoinTime, positionId)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// Transfer the actual amounts of tokens 0 and 1 from the pool to the position owner.
 	err = k.sendCoinsBetweenPoolAndUser(ctx, pool.GetToken0(), pool.GetToken1(), updateData.Amount0.Abs(), updateData.Amount1.Abs(), pool.GetAddress(), owner)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// If the position has any forfeited incentives, re-deposit them into the pool.
 	err = k.redepositForfeitedIncentives(ctx, position.PoolId, owner, scaledForfeitedIncentivesByUptime, totalForefeitedIncentives)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// If the requested liquidity amount to withdraw is equal to the available liquidity, delete the position from state.
@@ -301,11 +301,11 @@ func (k Keeper) WithdrawPosition(ctx sdk.Context, owner sdk.AccAddress, position
 	// and incentive accumulators.
 	if requestedLiquidityAmountToWithdraw.Equal(position.Liquidity) {
 		if _, err := k.collectSpreadRewards(ctx, owner, positionId); err != nil {
-			return osmomath.Int{}, osmomath.Int{}, err
+			return oasismath.Int{}, oasismath.Int{}, err
 		}
 
 		if err := k.deletePosition(ctx, positionId, owner, position.PoolId); err != nil {
-			return osmomath.Int{}, osmomath.Int{}, err
+			return oasismath.Int{}, oasismath.Int{}, err
 		}
 
 		// Note that here we currently use the iterator based definition to search
@@ -315,14 +315,14 @@ func (k Keeper) WithdrawPosition(ctx sdk.Context, owner sdk.AccAddress, position
 		// much faster.
 		anyPositionsRemainingInPool, err := k.HasAnyPositionForPool(ctx, position.PoolId)
 		if err != nil {
-			return osmomath.Int{}, osmomath.Int{}, err
+			return oasismath.Int{}, oasismath.Int{}, err
 		}
 
 		if !anyPositionsRemainingInPool {
 			// Reset the current tick and current square root price to initial values of zero since there is no
 			// liquidity left.
 			if err := k.uninitializePool(ctx, pool.GetId()); err != nil {
-				return osmomath.Int{}, osmomath.Int{}, err
+				return oasismath.Int{}, oasismath.Int{}, err
 			}
 
 			// N.B. since removing the liquidity of the last position in-full
@@ -368,7 +368,7 @@ func (k Keeper) WithdrawPosition(ctx sdk.Context, owner sdk.AccAddress, position
 	// If no contract is set, this will be a no-op.
 	err = k.AfterWithdrawPosition(ctx, position.PoolId, owner, positionId, requestedLiquidityAmountToWithdraw)
 	if err != nil {
-		return osmomath.Int{}, osmomath.Int{}, err
+		return oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	return updateData.Amount0.Neg(), updateData.Amount1.Neg(), nil
@@ -387,50 +387,50 @@ func (k Keeper) WithdrawPosition(ctx sdk.Context, owner sdk.AccAddress, position
 // - Creating new position with added liquidity fails
 // - Position with `positionId` is the last position in the pool
 // - Position is superfluid staked
-func (k Keeper) addToPosition(ctx sdk.Context, owner sdk.AccAddress, positionId uint64, amount0Added, amount1Added, amount0MinGiven, amount1MinGiven osmomath.Int) (uint64, osmomath.Int, osmomath.Int, error) {
+func (k Keeper) addToPosition(ctx sdk.Context, owner sdk.AccAddress, positionId uint64, amount0Added, amount1Added, amount0MinGiven, amount1MinGiven oasismath.Int) (uint64, oasismath.Int, oasismath.Int, error) {
 	position, err := k.GetPosition(ctx, positionId)
 	if err != nil {
-		return 0, osmomath.Int{}, osmomath.Int{}, err
+		return 0, oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// Check if the provided owner owns the position being added to.
 	if owner.String() != position.Address {
-		return 0, osmomath.Int{}, osmomath.Int{}, types.NotPositionOwnerError{PositionId: positionId, Address: owner.String()}
+		return 0, oasismath.Int{}, oasismath.Int{}, types.NotPositionOwnerError{PositionId: positionId, Address: owner.String()}
 	}
 
 	// if one of the liquidity is negative, or both liquidity being added is zero, error
 	if amount0Added.IsNegative() || amount1Added.IsNegative() {
-		return 0, osmomath.Int{}, osmomath.Int{}, types.NegativeAmountAddedError{PositionId: position.PositionId, Asset0Amount: amount0Added, Asset1Amount: amount1Added}
+		return 0, oasismath.Int{}, oasismath.Int{}, types.NegativeAmountAddedError{PositionId: position.PositionId, Asset0Amount: amount0Added, Asset1Amount: amount1Added}
 	}
 
 	if amount0Added.IsZero() && amount1Added.IsZero() {
-		return 0, osmomath.Int{}, osmomath.Int{}, types.ErrZeroLiquidity
+		return 0, oasismath.Int{}, oasismath.Int{}, types.ErrZeroLiquidity
 	}
 
 	// If the position is superfluid staked, return error.
 	// This path is handled separately in the superfluid module.
 	positionHasUnderlyingLock, _, err := k.positionHasActiveUnderlyingLockAndUpdate(ctx, positionId)
 	if err != nil {
-		return 0, osmomath.Int{}, osmomath.Int{}, err
+		return 0, oasismath.Int{}, oasismath.Int{}, err
 	}
 	if positionHasUnderlyingLock {
-		return 0, osmomath.Int{}, osmomath.Int{}, types.PositionSuperfluidStakedError{PositionId: position.PositionId}
+		return 0, oasismath.Int{}, oasismath.Int{}, types.PositionSuperfluidStakedError{PositionId: position.PositionId}
 	}
 
 	// Withdraw full position.
 	amount0Withdrawn, amount1Withdrawn, err := k.WithdrawPosition(ctx, owner, positionId, position.Liquidity)
 	if err != nil {
-		return 0, osmomath.Int{}, osmomath.Int{}, err
+		return 0, oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	pool, err := k.GetConcentratedPoolById(ctx, position.PoolId)
 	if err != nil {
-		return 0, osmomath.Int{}, osmomath.Int{}, err
+		return 0, oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	anyPositionsRemainingInPool := k.PoolHasPosition(ctx, pool)
 	if !anyPositionsRemainingInPool {
-		return 0, osmomath.Int{}, osmomath.Int{}, types.AddToLastPositionInPoolError{PoolId: position.PoolId, PositionId: position.PositionId}
+		return 0, oasismath.Int{}, oasismath.Int{}, types.AddToLastPositionInPoolError{PoolId: position.PoolId, PositionId: position.PositionId}
 	}
 
 	// Create new position with updated liquidity.
@@ -449,7 +449,7 @@ func (k Keeper) addToPosition(ctx sdk.Context, owner sdk.AccAddress, positionId 
 	}
 	newPositionData, err := k.CreatePosition(ctx, position.PoolId, owner, tokensProvided, minimumAmount0, minimumAmount1, position.LowerTick, position.UpperTick)
 	if err != nil {
-		return 0, osmomath.Int{}, osmomath.Int{}, err
+		return 0, oasismath.Int{}, oasismath.Int{}, err
 	}
 
 	// Emit an event indicating that a position was added to.
@@ -477,7 +477,7 @@ func (k Keeper) addToPosition(ctx sdk.Context, owner sdk.AccAddress, positionId 
 // Positive returned amounts imply that tokens are added to the pool.
 // If the lower and/or upper ticks are being updated to have zero liquidity, a boolean is returned to flag the tick as empty to be deleted at the end of the withdrawPosition method.
 // WARNING: this method may mutate the pool, make sure to refetch the pool after calling this method.
-func (k Keeper) UpdatePosition(ctx sdk.Context, poolId uint64, owner sdk.AccAddress, lowerTick, upperTick int64, liquidityDelta osmomath.Dec, joinTime time.Time, positionId uint64) (types.UpdatePositionData, error) {
+func (k Keeper) UpdatePosition(ctx sdk.Context, poolId uint64, owner sdk.AccAddress, lowerTick, upperTick int64, liquidityDelta oasismath.Dec, joinTime time.Time, positionId uint64) (types.UpdatePositionData, error) {
 	if err := k.validatePositionUpdateById(ctx, positionId, owner, lowerTick, upperTick, liquidityDelta, joinTime, poolId); err != nil {
 		return types.UpdatePositionData{}, err
 	}
@@ -534,7 +534,7 @@ func (k Keeper) UpdatePosition(ctx sdk.Context, poolId uint64, owner sdk.AccAddr
 }
 
 // sendCoinsBetweenPoolAndUser takes the amounts calculated from a join/exit position and executes the send between pool and user
-func (k Keeper) sendCoinsBetweenPoolAndUser(ctx sdk.Context, denom0, denom1 string, amount0, amount1 osmomath.Int, sender, receiver sdk.AccAddress) error {
+func (k Keeper) sendCoinsBetweenPoolAndUser(ctx sdk.Context, denom0, denom1 string, amount0, amount1 oasismath.Int, sender, receiver sdk.AccAddress) error {
 	if amount0.IsNegative() {
 		return types.Amount0IsNegativeError{Amount0: amount0}
 	}
@@ -553,20 +553,20 @@ func (k Keeper) sendCoinsBetweenPoolAndUser(ctx sdk.Context, denom0, denom1 stri
 // initializeInitialPositionForPool ensures that the first position created on this pool includes both asset0 and asset1
 // This is required so we can set the pool's sqrtPrice and calculate it's initial tick from this.
 // Additionally, it initializes the current sqrt price and current tick from the initial reserve values.
-func (k Keeper) initializeInitialPositionForPool(ctx sdk.Context, pool types.ConcentratedPoolExtension, amount0Desired, amount1Desired osmomath.Int) error {
+func (k Keeper) initializeInitialPositionForPool(ctx sdk.Context, pool types.ConcentratedPoolExtension, amount0Desired, amount1Desired oasismath.Int) error {
 	// Check that the position includes some amount of both asset0 and asset1
-	if !amount0Desired.GT(osmomath.ZeroInt()) || !amount1Desired.GT(osmomath.ZeroInt()) {
+	if !amount0Desired.GT(oasismath.ZeroInt()) || !amount1Desired.GT(oasismath.ZeroInt()) {
 		return types.InitialLiquidityZeroError{Amount0: amount0Desired, Amount1: amount1Desired}
 	}
 
 	// Calculate the spot price and sqrt price from the amount provided
 	initialSpotPrice := amount1Desired.ToLegacyDec().Quo(amount0Desired.ToLegacyDec())
-	// TODO: any concerns with this being an osmomath.Dec?
-	initialCurSqrtPrice, err := osmomath.MonotonicSqrtMut(initialSpotPrice)
+	// TODO: any concerns with this being an oasismath.Dec?
+	initialCurSqrtPrice, err := oasismath.MonotonicSqrtMut(initialSpotPrice)
 	if err != nil {
 		return err
 	}
-	initialCurSqrtPriceBigDec := osmomath.BigDecFromDecMut(initialCurSqrtPrice)
+	initialCurSqrtPriceBigDec := oasismath.BigDecFromDecMut(initialCurSqrtPrice)
 
 	// Calculate the initial tick from the initial spot price
 	// We round down here so that the tick is rounded to
@@ -611,7 +611,7 @@ func (k Keeper) uninitializePool(ctx sdk.Context, poolId uint64) error {
 		return types.UninitializedPoolWithLiquidityError{PoolId: poolId}
 	}
 
-	pool.SetCurrentSqrtPrice(osmomath.ZeroBigDec())
+	pool.SetCurrentSqrtPrice(oasismath.ZeroBigDec())
 	pool.SetCurrentTick(0)
 
 	if err := k.setPool(ctx, pool); err != nil {
@@ -656,7 +656,7 @@ func (k Keeper) isLockMature(ctx sdk.Context, underlyingLockId uint64) (bool, er
 // If the liquidity to withdraw is greater than the current liquidity of the position, returns types.LiquidityWithdrawalError.
 // If the join time provided does not match the position's join time, returns types.JoinTimeMismatchError.
 // If the position does not belong to the pool with the provided pool ID, returns types.PositionsNotInSamePoolError.
-func (k Keeper) validatePositionUpdateById(ctx sdk.Context, positionId uint64, updateInitiator sdk.AccAddress, lowerTickGiven int64, upperTickGiven int64, liquidityDeltaGiven osmomath.Dec, joinTimeGiven time.Time, poolIdGiven uint64) error {
+func (k Keeper) validatePositionUpdateById(ctx sdk.Context, positionId uint64, updateInitiator sdk.AccAddress, lowerTickGiven int64, upperTickGiven int64, liquidityDeltaGiven oasismath.Dec, joinTimeGiven time.Time, poolIdGiven uint64) error {
 	if positionId == 0 {
 		return types.ErrZeroPositionId
 	}

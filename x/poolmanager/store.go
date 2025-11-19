@@ -11,7 +11,7 @@ import (
 
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	v3 "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/cosmwasm/msg/v3"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -144,22 +144,22 @@ func (k *Keeper) SetTakerFeeShareAgreementForDenom(ctx sdk.Context, takerFeeShar
 
 // GetTakerFeeShareDenomsToAccruedValue retrieves the accrued value for a specific taker fee share denomination and taker fee charged denomination from the store.
 // Used in the TakerFeeShareDenomsToAccruedValueRequest gRPC query.
-func (k Keeper) GetTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string) (osmomath.Int, error) {
+func (k Keeper) GetTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string) (oasismath.Int, error) {
 	store := ctx.KVStore(k.storeKey)
 	key := types.KeyTakerFeeShareDenomAccrualForTakerFeeChargedDenom(takerFeeShareDenom, takerFeeChargedDenom)
 	accruedValue := sdk.IntProto{}
 	found, err := osmoutils.Get(store, key, &accruedValue)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	if !found {
-		return osmomath.Int{}, types.NoAccruedValueError{TakerFeeShareDenom: takerFeeShareDenom, TakerFeeChargedDenom: takerFeeChargedDenom}
+		return oasismath.Int{}, types.NoAccruedValueError{TakerFeeShareDenom: takerFeeShareDenom, TakerFeeChargedDenom: takerFeeChargedDenom}
 	}
 	return accruedValue.Int, nil
 }
 
 // SetTakerFeeShareDenomsToAccruedValue sets the accrued value for a specific taker fee share denomination and taker fee charged denomination in the store.
-func (k Keeper) SetTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string, accruedValue osmomath.Int) error {
+func (k Keeper) SetTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string, accruedValue oasismath.Int) error {
 	store := ctx.KVStore(k.storeKey)
 	key := types.KeyTakerFeeShareDenomAccrualForTakerFeeChargedDenom(takerFeeShareDenom, takerFeeChargedDenom)
 	accruedValueProto := sdk.IntProto{Int: accruedValue}
@@ -173,11 +173,11 @@ func (k Keeper) SetTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeSh
 }
 
 // increaseTakerFeeShareDenomsToAccruedValue increases (adds to, not replace) the accrued value for a specific taker fee share denomination and taker fee charged denomination in the store.
-func (k Keeper) increaseTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string, additiveValue osmomath.Int) error {
+func (k Keeper) increaseTakerFeeShareDenomsToAccruedValue(ctx sdk.Context, takerFeeShareDenom string, takerFeeChargedDenom string, additiveValue oasismath.Int) error {
 	accruedValueBefore, err := k.GetTakerFeeShareDenomsToAccruedValue(ctx, takerFeeShareDenom, takerFeeChargedDenom)
 	if err != nil {
 		if _, ok := err.(types.NoAccruedValueError); ok {
-			accruedValueBefore = osmomath.ZeroInt()
+			accruedValueBefore = oasismath.ZeroInt()
 		} else {
 			return err
 		}
@@ -517,12 +517,12 @@ func (k Keeper) queryAssetConfigs(ctx sdk.Context, contractAddr sdk.AccAddress) 
 }
 
 // createNormalizationFactorsMap creates a map of normalization factors from the given asset configurations.
-// It iterates through the asset configurations and converts the normalization factor string to osmomath.Dec.
+// It iterates through the asset configurations and converts the normalization factor string to oasismath.Dec.
 // Returns the normalization factors map if successful, otherwise returns an error.
-func (k Keeper) createNormalizationFactorsMap(assetConfigs []v3.AssetConfig) (map[string]osmomath.Dec, error) {
-	normalizationFactors := make(map[string]osmomath.Dec)
+func (k Keeper) createNormalizationFactorsMap(assetConfigs []v3.AssetConfig) (map[string]oasismath.Dec, error) {
+	normalizationFactors := make(map[string]oasismath.Dec)
 	for _, config := range assetConfigs {
-		factor, err := osmomath.NewDecFromStr(config.NormalizationFactor)
+		factor, err := oasismath.NewDecFromStr(config.NormalizationFactor)
 		if err != nil {
 			return nil, err
 		}
@@ -535,12 +535,12 @@ func (k Keeper) createNormalizationFactorsMap(assetConfigs []v3.AssetConfig) (ma
 // and normalization factors. It iterates through the pool liquidity, normalizes the amounts, and calculates
 // the scaled skim percentages for each asset with a share agreement. Returns a slice of TakerFeeShareAgreement
 // objects if successful, otherwise returns an error.
-func (k Keeper) calculateTakerFeeShareAgreements(totalPoolLiquidity []sdk.Coin, normalizationFactors map[string]osmomath.Dec) ([]types.TakerFeeShareAgreement, error) {
+func (k Keeper) calculateTakerFeeShareAgreements(totalPoolLiquidity []sdk.Coin, normalizationFactors map[string]oasismath.Dec) ([]types.TakerFeeShareAgreement, error) {
 	totalAlloyedLiquidity := types.ZeroDec
 	var assetsWithShareAgreement []sdk.Coin
 	var takerFeeShareAgreements []types.TakerFeeShareAgreement
 	var skimAddresses []string
-	var skimPercents []osmomath.Dec
+	var skimPercents []oasismath.Dec
 
 	for _, coin := range totalPoolLiquidity {
 		normalizationFactor := normalizationFactors[coin.Denom]

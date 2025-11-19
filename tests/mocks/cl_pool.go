@@ -10,7 +10,7 @@ import (
 
 	types "github.com/cosmos/cosmos-sdk/types"
 	gomock "github.com/golang/mock/gomock"
-	osmomath "github.com/osmosis-labs/osmosis/osmomath"
+	oasismath "github.com/osmosis-labs/osmosis/oasismath"
 	types0 "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
@@ -38,7 +38,7 @@ func (m *MockConcentratedPoolExtension) EXPECT() *MockConcentratedPoolExtensionM
 }
 
 // ApplySwap mocks base method.
-func (m *MockConcentratedPoolExtension) ApplySwap(newLiquidity osmomath.Dec, newCurrentTick int64, newCurrentSqrtPrice osmomath.BigDec) error {
+func (m *MockConcentratedPoolExtension) ApplySwap(newLiquidity oasismath.Dec, newCurrentTick int64, newCurrentSqrtPrice oasismath.BigDec) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "ApplySwap", newLiquidity, newCurrentTick, newCurrentSqrtPrice)
 	ret0, _ := ret[0].(error)
@@ -66,11 +66,11 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) AsSerializablePool() *gomoc
 }
 
 // CalcActualAmounts mocks base method.
-func (m *MockConcentratedPoolExtension) CalcActualAmounts(ctx types.Context, lowerTick, upperTick int64, liquidityDelta osmomath.Dec) (osmomath.Dec, osmomath.Dec, error) {
+func (m *MockConcentratedPoolExtension) CalcActualAmounts(ctx types.Context, lowerTick, upperTick int64, liquidityDelta oasismath.Dec) (oasismath.Dec, oasismath.Dec, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CalcActualAmounts", ctx, lowerTick, upperTick, liquidityDelta)
-	ret0, _ := ret[0].(osmomath.Dec)
-	ret1, _ := ret[1].(osmomath.Dec)
+	ret0, _ := ret[0].(oasismath.Dec)
+	ret1, _ := ret[1].(oasismath.Dec)
 	ret2, _ := ret[2].(error)
 	return ret0, ret1, ret2
 }
@@ -96,10 +96,10 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) GetAddress() *gomock.Call {
 }
 
 // GetCurrentSqrtPrice mocks base method.
-func (m *MockConcentratedPoolExtension) GetCurrentSqrtPrice() osmomath.BigDec {
+func (m *MockConcentratedPoolExtension) GetCurrentSqrtPrice() oasismath.BigDec {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetCurrentSqrtPrice")
-	ret0, _ := ret[0].(osmomath.BigDec)
+	ret0, _ := ret[0].(oasismath.BigDec)
 	return ret0
 }
 
@@ -180,10 +180,10 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) GetLastLiquidityUpdate() *g
 }
 
 // GetLiquidity mocks base method.
-func (m *MockConcentratedPoolExtension) GetLiquidity() osmomath.Dec {
+func (m *MockConcentratedPoolExtension) GetLiquidity() oasismath.Dec {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetLiquidity")
-	ret0, _ := ret[0].(osmomath.Dec)
+	ret0, _ := ret[0].(oasismath.Dec)
 	return ret0
 }
 
@@ -208,10 +208,10 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) GetPoolDenoms(arg0 interfac
 }
 
 // GetSpreadFactor mocks base method.
-func (m *MockConcentratedPoolExtension) GetSpreadFactor(ctx types.Context) osmomath.Dec {
+func (m *MockConcentratedPoolExtension) GetSpreadFactor(ctx types.Context) oasismath.Dec {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetSpreadFactor", ctx)
-	ret0, _ := ret[0].(osmomath.Dec)
+	ret0, _ := ret[0].(oasismath.Dec)
 	return ret0
 }
 
@@ -344,7 +344,7 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) Reset() *gomock.Call {
 }
 
 // SetCurrentSqrtPrice mocks base method.
-func (m *MockConcentratedPoolExtension) SetCurrentSqrtPrice(newSqrtPrice osmomath.BigDec) {
+func (m *MockConcentratedPoolExtension) SetCurrentSqrtPrice(newSqrtPrice oasismath.BigDec) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "SetCurrentSqrtPrice", newSqrtPrice)
 }
@@ -392,10 +392,10 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) SetTickSpacing(newTickSpaci
 }
 
 // SpotPrice mocks base method.
-func (m *MockConcentratedPoolExtension) SpotPrice(ctx types.Context, quoteAssetDenom, baseAssetDenom string) (osmomath.BigDec, error) {
+func (m *MockConcentratedPoolExtension) SpotPrice(ctx types.Context, quoteAssetDenom, baseAssetDenom string) (oasismath.BigDec, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SpotPrice", ctx, quoteAssetDenom, baseAssetDenom)
-	ret0, _ := ret[0].(osmomath.BigDec)
+	ret0, _ := ret[0].(oasismath.BigDec)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
@@ -421,7 +421,7 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) String() *gomock.Call {
 }
 
 // UpdateLiquidity mocks base method.
-func (m *MockConcentratedPoolExtension) UpdateLiquidity(newLiquidity osmomath.Dec) {
+func (m *MockConcentratedPoolExtension) UpdateLiquidity(newLiquidity oasismath.Dec) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "UpdateLiquidity", newLiquidity)
 }
@@ -433,7 +433,7 @@ func (mr *MockConcentratedPoolExtensionMockRecorder) UpdateLiquidity(newLiquidit
 }
 
 // UpdateLiquidityIfActivePosition mocks base method.
-func (m *MockConcentratedPoolExtension) UpdateLiquidityIfActivePosition(ctx types.Context, lowerTick, upperTick int64, liquidityDelta osmomath.Dec) bool {
+func (m *MockConcentratedPoolExtension) UpdateLiquidityIfActivePosition(ctx types.Context, lowerTick, upperTick int64, liquidityDelta oasismath.Dec) bool {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "UpdateLiquidityIfActivePosition", ctx, lowerTick, upperTick, liquidityDelta)
 	ret0, _ := ret[0].(bool)

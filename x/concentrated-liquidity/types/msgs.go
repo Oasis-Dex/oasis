@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 )
 
@@ -48,7 +48,7 @@ func (msg MsgCreatePosition) ValidateBasic() error {
 	}
 
 	for _, coin := range msg.TokensProvided {
-		if coin.Amount.LTE(osmomath.ZeroInt()) {
+		if coin.Amount.LTE(oasismath.ZeroInt()) {
 			return NotPositiveRequireAmountError{Amount: coin.Amount.String()}
 		}
 	}

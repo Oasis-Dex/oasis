@@ -6,7 +6,7 @@ import (
 
 	paramtypes "github.com/cosmos/cosmos-sdk/x/params/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 )
 
@@ -29,7 +29,7 @@ func ParamKeyTable() paramtypes.KeyTable {
 	return paramtypes.NewKeyTable().RegisterParamSet(&Params{})
 }
 
-func NewParams(authorizedTickSpacing []uint64, authorizedSpreadFactors []osmomath.Dec, discountRate osmomath.Dec, authorizedUptimes []time.Duration, isPermissionlessPoolCreationEnabled bool, unrestrictedPoolCreatorWhitelist []string, hookGasLimit uint64) Params {
+func NewParams(authorizedTickSpacing []uint64, authorizedSpreadFactors []oasismath.Dec, discountRate oasismath.Dec, authorizedUptimes []time.Duration, isPermissionlessPoolCreationEnabled bool, unrestrictedPoolCreatorWhitelist []string, hookGasLimit uint64) Params {
 	return Params{
 		AuthorizedTickSpacing:               authorizedTickSpacing,
 		AuthorizedSpreadFactors:             authorizedSpreadFactors,
@@ -131,11 +131,11 @@ func validateTicks(i interface{}) error {
 	return nil
 }
 
-// validateSpreadFactors validates that the given parameter is a slice of strings that can be converted to osmomath.Decs.
+// validateSpreadFactors validates that the given parameter is a slice of strings that can be converted to oasismath.Decs.
 // If the parameter is not of the correct type or any of the strings cannot be converted, an error is returned.
 func validateSpreadFactors(i interface{}) error {
-	// Convert the given parameter to a slice of osmomath.Decs.
-	_, ok := i.([]osmomath.Dec)
+	// Convert the given parameter to a slice of oasismath.Decs.
+	_, ok := i.([]oasismath.Dec)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
 	}
@@ -153,10 +153,10 @@ func validateIsPermissionLessPoolCreationEnabled(i interface{}) error {
 	return nil
 }
 
-// validateBalancerSharesDiscount validates that the given parameter is a osmomath.Dec. Returns error if the parameter is not of the correct type.
+// validateBalancerSharesDiscount validates that the given parameter is a oasismath.Dec. Returns error if the parameter is not of the correct type.
 func validateBalancerSharesDiscount(i interface{}) error {
-	// Convert the given parameter to osmomath.Dec.
-	balancerSharesRewardDiscount, ok := i.(osmomath.Dec)
+	// Convert the given parameter to oasismath.Dec.
+	balancerSharesRewardDiscount, ok := i.(oasismath.Dec)
 
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -167,7 +167,7 @@ func validateBalancerSharesDiscount(i interface{}) error {
 	}
 
 	// Ensure that the passed in discount rate is between 0 and 1.
-	if balancerSharesRewardDiscount.IsNegative() || balancerSharesRewardDiscount.GT(osmomath.OneDec()) {
+	if balancerSharesRewardDiscount.IsNegative() || balancerSharesRewardDiscount.GT(oasismath.OneDec()) {
 		return InvalidDiscountRateError{DiscountRate: balancerSharesRewardDiscount}
 	}
 

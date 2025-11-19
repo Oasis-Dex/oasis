@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/internal/test_helpers"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -26,24 +26,24 @@ func TestBalancerPoolParams(t *testing.T) {
 	// errors or succeeds as intended. Furthermore, it checks that
 	// NewPool panics in the error case.
 	tests := []struct {
-		SpreadFactor osmomath.Dec
-		ExitFee      osmomath.Dec
+		SpreadFactor oasismath.Dec
+		ExitFee      oasismath.Dec
 		shouldErr    bool
 	}{
 		// Should work
 		{defaultSpreadFactor, defaultZeroExitFee, noErr},
 		// Can't set the spread factor as negative
-		{osmomath.NewDecWithPrec(-1, 2), defaultZeroExitFee, wantErr},
+		{oasismath.NewDecWithPrec(-1, 2), defaultZeroExitFee, wantErr},
 		// Can't set the spread factor as 1
-		{osmomath.NewDec(1), defaultZeroExitFee, wantErr},
+		{oasismath.NewDec(1), defaultZeroExitFee, wantErr},
 		// Can't set the spread factor above 1
-		{osmomath.NewDecWithPrec(15, 1), defaultZeroExitFee, wantErr},
+		{oasismath.NewDecWithPrec(15, 1), defaultZeroExitFee, wantErr},
 		// Can't set the exit fee as negative
-		{defaultSpreadFactor, osmomath.NewDecWithPrec(-1, 2), wantErr},
+		{defaultSpreadFactor, oasismath.NewDecWithPrec(-1, 2), wantErr},
 		// Can't set the exit fee as 1
-		{defaultSpreadFactor, osmomath.NewDec(1), wantErr},
+		{defaultSpreadFactor, oasismath.NewDec(1), wantErr},
 		// Can't set the exit fee above 1
-		{defaultSpreadFactor, osmomath.NewDecWithPrec(15, 1), wantErr},
+		{defaultSpreadFactor, oasismath.NewDecWithPrec(15, 1), wantErr},
 	}
 
 	for i, params := range tests {
@@ -72,19 +72,19 @@ func (s *KeeperTestSuite) TestEnsureDenomInPool() {
 	}{
 		"all of tokensIn is in pool asset map": {
 			poolAssets:  []balancer.PoolAsset{defaultOsmoPoolAsset, defaultAtomPoolAsset},
-			tokensIn:    sdk.NewCoins(sdk.NewCoin("uatom", osmomath.OneInt())),
+			tokensIn:    sdk.NewCoins(sdk.NewCoin("uatom", oasismath.OneInt())),
 			expectPass:  true,
 			expectedErr: nil,
 		},
 		"one of tokensIn is in pool asset map": {
 			poolAssets:  []balancer.PoolAsset{defaultOsmoPoolAsset, defaultAtomPoolAsset},
-			tokensIn:    sdk.NewCoins(sdk.NewCoin("uatom", osmomath.OneInt()), sdk.NewCoin("foo", osmomath.OneInt())),
+			tokensIn:    sdk.NewCoins(sdk.NewCoin("uatom", oasismath.OneInt()), sdk.NewCoin("foo", oasismath.OneInt())),
 			expectPass:  false,
 			expectedErr: types.ErrDenomNotFoundInPool,
 		},
 		"none of tokensIn is in pool asset map": {
 			poolAssets:  []balancer.PoolAsset{defaultOsmoPoolAsset, defaultAtomPoolAsset},
-			tokensIn:    sdk.NewCoins(sdk.NewCoin("foo", osmomath.OneInt())),
+			tokensIn:    sdk.NewCoins(sdk.NewCoin("foo", oasismath.OneInt())),
 			expectPass:  false,
 			expectedErr: types.ErrDenomNotFoundInPool,
 		},

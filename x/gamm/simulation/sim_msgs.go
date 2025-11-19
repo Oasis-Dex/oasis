@@ -8,7 +8,7 @@ import (
 
 	legacysimulationtype "github.com/cosmos/cosmos-sdk/types/simulation"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/simulation/simtypes"
 	"github.com/dubious-tom/oasis/v31/x/gamm/keeper"
 	balancertypes "github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
@@ -104,14 +104,14 @@ func RandomCreateUniV2Msg(k keeper.Keeper, sim *simtypes.SimCtx, ctx sdk.Context
 
 	// TODO: pseudo-randomly generate swap and exit fees
 	poolParams := &balancertypes.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}
 
 	// from the above selected account, determine the token type and respective weight needed to make the pool
 	for i := 0; i < len(poolCoins); i++ {
 		poolAssets = append(poolAssets, balancertypes.PoolAsset{
-			Weight: osmomath.OneInt(),
+			Weight: oasismath.OneInt(),
 			Token:  poolCoins[i],
 		})
 	}
@@ -156,7 +156,7 @@ func RandomSwapExactAmountIn(k keeper.Keeper, sim *simtypes.SimCtx, ctx sdk.Cont
 		return nil, err
 	}
 
-	amountInAfterSubTakerFee := randomCoinSubset[0].Amount.ToLegacyDec().Mul(osmomath.OneDec().Sub(takerFee))
+	amountInAfterSubTakerFee := randomCoinSubset[0].Amount.ToLegacyDec().Mul(oasismath.OneDec().Sub(takerFee))
 	tokenInAfterSubTakerFee := sdk.NewCoin(randomCoinSubset[0].Denom, amountInAfterSubTakerFee.TruncateInt())
 
 	tokenOutMin, err := pool.CalcOutAmtGivenIn(ctx, sdk.NewCoins(tokenInAfterSubTakerFee), coinOut.Denom, pool.GetSpreadFactor(ctx))
@@ -213,7 +213,7 @@ func RandomSwapExactAmountOut(k keeper.Keeper, sim *simtypes.SimCtx, ctx sdk.Con
 		return nil, err
 	}
 
-	amountInAfterAddTakerFee := tokenInMax.Amount.ToLegacyDec().Quo(osmomath.OneDec().Sub(takerFee))
+	amountInAfterAddTakerFee := tokenInMax.Amount.ToLegacyDec().Quo(oasismath.OneDec().Sub(takerFee))
 	tokenInMax = sdk.NewCoin(tokenInMax.Denom, amountInAfterAddTakerFee.TruncateInt())
 
 	return &types.MsgSwapExactAmountOut{
@@ -345,7 +345,7 @@ func RandomExitSwapExternAmountOut(k keeper.Keeper, sim *simtypes.SimCtx, ctx sd
 		Sender:           sender.Address.String(),
 		PoolId:           poolId,
 		TokenOut:         tokenOut,
-		ShareInMaxAmount: gammShares.Amount.Quo(osmomath.NewInt(2)),
+		ShareInMaxAmount: gammShares.Amount.Quo(oasismath.NewInt(2)),
 	}, nil
 }
 
@@ -389,24 +389,24 @@ func RandomExitSwapShareAmountIn(k keeper.Keeper, sim *simtypes.SimCtx, ctx sdk.
 		Sender:            sender.Address.String(),
 		PoolId:            pool.GetId(),
 		TokenOutDenom:     tokenOut.Denom,
-		ShareInAmount:     gammShares.Amount.Quo(osmomath.NewInt(2)),
-		TokenOutMinAmount: tokenOut.Amount.Quo(osmomath.NewInt(2)),
+		ShareInAmount:     gammShares.Amount.Quo(oasismath.NewInt(2)),
+		TokenOutMinAmount: tokenOut.Amount.Quo(oasismath.NewInt(2)),
 	}, nil
 }
 
 // TODO: Fix CalcJoinPoolShares API so we don't have to do this
-func deriveRealMinShareOutAmt(ctx sdk.Context, tokenIn sdk.Coins, pool types.CFMMPoolI) (osmomath.Int, error) {
+func deriveRealMinShareOutAmt(ctx sdk.Context, tokenIn sdk.Coins, pool types.CFMMPoolI) (oasismath.Int, error) {
 	minShareOutAmt, _, err := pool.CalcJoinPoolShares(ctx, tokenIn, pool.GetSpreadFactor(ctx))
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	totalSharesAmount := pool.GetTotalShares()
 
 	// shareRatio is the desired number of shares, divided by the total number of
 	// shares currently in the pool. It is intended to be used in scenarios where you want
 	shareRatio := minShareOutAmt.ToLegacyDec().QuoInt(totalSharesAmount)
-	if shareRatio.LTE(osmomath.ZeroDec()) {
-		return osmomath.Int{}, fmt.Errorf("share ratio is zero or negative")
+	if shareRatio.LTE(oasismath.ZeroDec()) {
+		return oasismath.Int{}, fmt.Errorf("share ratio is zero or negative")
 	}
 
 	poolLiquidity := pool.GetTotalPoolLiquidity(ctx)
@@ -414,8 +414,8 @@ func deriveRealMinShareOutAmt(ctx sdk.Context, tokenIn sdk.Coins, pool types.CFM
 
 	for _, coin := range poolLiquidity {
 		neededAmt := coin.Amount.ToLegacyDec().Mul(shareRatio).Ceil().RoundInt()
-		if neededAmt.LTE(osmomath.ZeroInt()) {
-			return osmomath.Int{}, fmt.Errorf("Too few shares out wanted")
+		if neededAmt.LTE(oasismath.ZeroInt()) {
+			return oasismath.Int{}, fmt.Errorf("Too few shares out wanted")
 		}
 		neededCoin := sdk.Coin{Denom: coin.Denom, Amount: neededAmt}
 		neededLpLiquidity = neededLpLiquidity.Add(neededCoin)
@@ -423,10 +423,10 @@ func deriveRealMinShareOutAmt(ctx sdk.Context, tokenIn sdk.Coins, pool types.CFM
 
 	if tokenIn.Len() != 0 {
 		if !(neededLpLiquidity.DenomsSubsetOf(tokenIn) && tokenIn.IsAllGTE(neededLpLiquidity)) {
-			return osmomath.Int{}, fmt.Errorf("TokenInMaxs is less than the needed LP liquidity to this JoinPoolNoSwap,"+
+			return oasismath.Int{}, fmt.Errorf("TokenInMaxs is less than the needed LP liquidity to this JoinPoolNoSwap,"+
 				" upperbound: %v, needed %v", tokenIn, neededLpLiquidity)
 		} else if !(tokenIn.DenomsSubsetOf(neededLpLiquidity)) {
-			return osmomath.Int{}, fmt.Errorf("TokenInMaxs includes tokens that are not part of the target pool,"+
+			return oasismath.Int{}, fmt.Errorf("TokenInMaxs includes tokens that are not part of the target pool,"+
 				" input tokens: %v, pool tokens %v", tokenIn, neededLpLiquidity)
 		}
 	}
@@ -447,12 +447,12 @@ func getRandPool(k keeper.Keeper, sim *simtypes.SimCtx, ctx sdk.Context) (types.
 	// select a pseudo-random pool ID, max bound by the upcoming pool ID
 	pools, err := k.GetPoolsAndPoke(ctx)
 	if err != nil {
-		return nil, sdk.NewCoin("denom", osmomath.ZeroInt()), sdk.NewCoin("denom", osmomath.ZeroInt()), err
+		return nil, sdk.NewCoin("denom", oasismath.ZeroInt()), sdk.NewCoin("denom", oasismath.ZeroInt()), err
 	}
 
 	numPools := len(pools)
 	if numPools == 0 {
-		return nil, sdk.NewCoin("denom", osmomath.ZeroInt()), sdk.NewCoin("denom", osmomath.ZeroInt()), fmt.Errorf("no pools exist")
+		return nil, sdk.NewCoin("denom", oasismath.ZeroInt()), sdk.NewCoin("denom", oasismath.ZeroInt()), fmt.Errorf("no pools exist")
 	}
 
 	rand := sim.GetRand()

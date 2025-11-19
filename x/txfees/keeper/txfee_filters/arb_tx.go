@@ -7,7 +7,7 @@ import (
 
 	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
@@ -18,7 +18,7 @@ import (
 type Swap struct {
 	Routes            []poolmanagertypes.SwapAmountInRoute `json:"routes"`
 	TokenOutMinAmount sdk.Coin                             `json:"token_out_min_amount"`
-	FeePercentage     osmomath.Dec                         `json:"fee_percentage"`
+	FeePercentage     oasismath.Dec                         `json:"fee_percentage"`
 	FeeCollector      string                               `json:"fee_collector"`
 	TokenIn           string                               `json:"token_in,omitempty"`
 }

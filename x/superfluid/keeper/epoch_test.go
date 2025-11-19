@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -21,7 +21,7 @@ func (s *KeeperTestSuite) TestUpdateOsmoEquivalentMultipliers() {
 	testCases := []struct {
 		name                  string
 		asset                 types.SuperfluidAsset
-		expectedMultiplier    osmomath.Dec
+		expectedMultiplier    oasismath.Dec
 		removeStakingAsset    bool
 		poolDoesNotExist      bool
 		expectedError         error
@@ -30,7 +30,7 @@ func (s *KeeperTestSuite) TestUpdateOsmoEquivalentMultipliers() {
 		{
 			name:               "update LP token Osmo equivalent successfully",
 			asset:              types.SuperfluidAsset{Denom: DefaultGammAsset, AssetType: types.SuperfluidAssetTypeLPShare},
-			expectedMultiplier: osmomath.MustNewDecFromStr("0.01"),
+			expectedMultiplier: oasismath.MustNewDecFromStr("0.01"),
 		},
 		{
 			name:             "update LP token Osmo equivalent with pool unexpectedly deleted",
@@ -47,7 +47,7 @@ func (s *KeeperTestSuite) TestUpdateOsmoEquivalentMultipliers() {
 		{
 			name:               "update concentrated share Osmo equivalent successfully",
 			asset:              types.SuperfluidAsset{Denom: cltypes.GetConcentratedLockupDenomFromPoolId(1), AssetType: types.SuperfluidAssetTypeConcentratedShare},
-			expectedMultiplier: osmomath.MustNewDecFromStr("1"),
+			expectedMultiplier: oasismath.MustNewDecFromStr("1"),
 		},
 		{
 			name:             "update concentrated share Osmo equivalent with pool unexpectedly deleted",
@@ -78,11 +78,11 @@ func (s *KeeperTestSuite) TestUpdateOsmoEquivalentMultipliers() {
 			if tc.removeStakingAsset {
 				stakeDenom = "bar"
 			}
-			poolCoins := sdk.NewCoins(sdk.NewCoin(stakeDenom, osmomath.NewInt(1000000000000000000)), sdk.NewCoin("foo", osmomath.NewInt(1000000000000000000)))
+			poolCoins := sdk.NewCoins(sdk.NewCoin(stakeDenom, oasismath.NewInt(1000000000000000000)), sdk.NewCoin("foo", oasismath.NewInt(1000000000000000000)))
 
 			// Ensure that the multiplier is zero before the test
 			multiplier := superfluidKeeper.GetOsmoEquivalentMultiplier(ctx, tc.asset.Denom)
-			s.Require().Equal(multiplier, osmomath.ZeroDec())
+			s.Require().Equal(multiplier, oasismath.ZeroDec())
 
 			// Create the respective pool if the test case requires it
 			if !tc.poolDoesNotExist {
@@ -103,7 +103,7 @@ func (s *KeeperTestSuite) TestUpdateOsmoEquivalentMultipliers() {
 				// Ensure unwind superfluid asset is called
 				// Check that multiplier was not set
 				multiplier := superfluidKeeper.GetOsmoEquivalentMultiplier(ctx, tc.asset.Denom)
-				s.Require().Equal(multiplier, osmomath.ZeroDec())
+				s.Require().Equal(multiplier, oasismath.ZeroDec())
 				// Check that the asset was deleted
 				_, err := superfluidKeeper.GetSuperfluidAsset(ctx, tc.asset.Denom)
 				s.Require().Error(err)
@@ -114,10 +114,10 @@ func (s *KeeperTestSuite) TestUpdateOsmoEquivalentMultipliers() {
 				multiplier := superfluidKeeper.GetOsmoEquivalentMultiplier(ctx, tc.asset.Denom)
 
 				if !tc.expectedZeroMultipler {
-					s.Require().NotEqual(multiplier, osmomath.ZeroDec())
+					s.Require().NotEqual(multiplier, oasismath.ZeroDec())
 				} else {
 					// Zero on success is expected on CL errors since those are surrounded with `ApplyFuncIfNoError`
-					s.Require().Equal(multiplier, osmomath.ZeroDec())
+					s.Require().Equal(multiplier, oasismath.ZeroDec())
 				}
 			}
 		})
@@ -209,7 +209,7 @@ func (s *KeeperTestSuite) TestMoveSuperfluidDelegationRewardToGauges() {
 			// setup validators
 			valAddrs := s.SetupValidators(tc.validatorStats)
 
-			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 			// setup superfluid delegations
 			_, intermediaryAccs, _ := s.setupSuperfluidDelegations(valAddrs, tc.superDelegations, denoms)
@@ -219,7 +219,7 @@ func (s *KeeperTestSuite) TestMoveSuperfluidDelegationRewardToGauges() {
 
 			// allocate rewards to designated validators
 			for _, valIndex := range tc.rewardedVals {
-				s.AllocateRewardsToValidator(valAddrs[valIndex], osmomath.NewInt(20000))
+				s.AllocateRewardsToValidator(valAddrs[valIndex], oasismath.NewInt(20000))
 			}
 
 			// move intermediary account delegation rewards to gauges
@@ -278,7 +278,7 @@ func (s *KeeperTestSuite) TestDistributeSuperfluidGauges() {
 				// setup validators
 				valAddrs := s.SetupValidators(tc.validatorStats)
 
-				denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+				denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 				// setup superfluid delegations
 				delAddresses, intermediaryAccs, locks := s.setupSuperfluidDelegations(valAddrs, tc.superDelegations, denoms)
@@ -302,7 +302,7 @@ func (s *KeeperTestSuite) TestDistributeSuperfluidGauges() {
 
 				// allocate rewards to designated validators
 				for _, valIndex := range tc.rewardedVals {
-					s.AllocateRewardsToValidator(valAddrs[valIndex], osmomath.NewInt(20000))
+					s.AllocateRewardsToValidator(valAddrs[valIndex], oasismath.NewInt(20000))
 				}
 
 				// move intermediary account delegation rewards to gauges
@@ -384,7 +384,7 @@ func (s *KeeperTestSuite) TestDistributeSuperfluidGauges() {
 								rewardReceiver = lock.Owner
 							}
 							delegatorBalance := s.App.BankKeeper.GetBalance(s.Ctx, sdk.MustAccAddressFromBech32(rewardReceiver), bondDenom)
-							s.Require().Equal(osmomath.ZeroInt(), delegatorBalance.Amount)
+							s.Require().Equal(oasismath.ZeroInt(), delegatorBalance.Amount)
 						}
 					}
 				}

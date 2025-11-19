@@ -10,11 +10,11 @@ import (
 	"github.com/cosmos/cosmos-sdk/testutil/network"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 func DefaultFeeString(cfg network.Config) string {
-	feeCoins := sdk.NewCoins(sdk.NewCoin(cfg.BondDenom, osmomath.NewInt(10)))
+	feeCoins := sdk.NewCoins(sdk.NewCoin(cfg.BondDenom, oasismath.NewInt(10)))
 	return fmt.Sprintf("--%s=%s", flags.FlagFees, feeCoins.String())
 }
 
@@ -37,8 +37,8 @@ func ParseUint64SliceFromString(s string, separator string) ([]uint64, error) {
 	return parsedInts, nil
 }
 
-func ParseSdkIntFromString(s string, separator string) ([]osmomath.Int, error) {
-	var parsedInts []osmomath.Int
+func ParseSdkIntFromString(s string, separator string) ([]oasismath.Int, error) {
+	var parsedInts []oasismath.Int
 	for _, weightStr := range strings.Split(s, separator) {
 		weightStr = strings.TrimSpace(weightStr)
 
@@ -46,17 +46,17 @@ func ParseSdkIntFromString(s string, separator string) ([]osmomath.Int, error) {
 		if err != nil {
 			return parsedInts, err
 		}
-		parsedInts = append(parsedInts, osmomath.NewIntFromUint64(parsed))
+		parsedInts = append(parsedInts, oasismath.NewIntFromUint64(parsed))
 	}
 	return parsedInts, nil
 }
 
-func ParseSdkDecFromString(s string, separator string) ([]osmomath.Dec, error) {
-	var parsedDec []osmomath.Dec
+func ParseSdkDecFromString(s string, separator string) ([]oasismath.Dec, error) {
+	var parsedDec []oasismath.Dec
 	for _, weightStr := range strings.Split(s, separator) {
 		weightStr = strings.TrimSpace(weightStr)
 
-		parsed, err := osmomath.NewDecFromStr(weightStr)
+		parsed, err := oasismath.NewDecFromStr(weightStr)
 		if err != nil {
 			return parsedDec, err
 		}

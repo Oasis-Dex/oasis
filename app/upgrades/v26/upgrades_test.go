@@ -19,7 +19,7 @@ import (
 
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
@@ -79,12 +79,12 @@ func dummyUpgrade(s *UpgradeTestSuite) {
 
 func (s *UpgradeTestSuite) PrepareTradingPairTakerFeeTest() {
 	// Set some trading pair taker fee entries
-	s.App.PoolManagerKeeper.SetDenomPairTakerFee(s.Ctx, denomA, denomB, osmomath.MustNewDecFromStr("0.005"))
-	s.App.PoolManagerKeeper.SetDenomPairTakerFee(s.Ctx, denomC, denomD, osmomath.MustNewDecFromStr("0.006"))
+	s.App.PoolManagerKeeper.SetDenomPairTakerFee(s.Ctx, denomA, denomB, oasismath.MustNewDecFromStr("0.005"))
+	s.App.PoolManagerKeeper.SetDenomPairTakerFee(s.Ctx, denomC, denomD, oasismath.MustNewDecFromStr("0.006"))
 
 	expectedTradingPairTakerFees := []poolmanagertypes.DenomPairTakerFee{
-		{TokenInDenom: denomC, TokenOutDenom: denomD, TakerFee: osmomath.MustNewDecFromStr("0.006")},
-		{TokenInDenom: denomA, TokenOutDenom: denomB, TakerFee: osmomath.MustNewDecFromStr("0.005")},
+		{TokenInDenom: denomC, TokenOutDenom: denomD, TakerFee: oasismath.MustNewDecFromStr("0.006")},
+		{TokenInDenom: denomA, TokenOutDenom: denomB, TakerFee: oasismath.MustNewDecFromStr("0.005")},
 	}
 
 	// Retrieve all trading pair taker fees, and check if they are as expected
@@ -96,10 +96,10 @@ func (s *UpgradeTestSuite) PrepareTradingPairTakerFeeTest() {
 
 func (s *UpgradeTestSuite) ExecuteTradingPairTakerFeeTest() {
 	expectedTradingPairTakerFees := []poolmanagertypes.DenomPairTakerFee{
-		{TokenInDenom: denomD, TokenOutDenom: denomC, TakerFee: osmomath.MustNewDecFromStr("0.006")},
-		{TokenInDenom: denomC, TokenOutDenom: denomD, TakerFee: osmomath.MustNewDecFromStr("0.006")},
-		{TokenInDenom: denomB, TokenOutDenom: denomA, TakerFee: osmomath.MustNewDecFromStr("0.005")},
-		{TokenInDenom: denomA, TokenOutDenom: denomB, TakerFee: osmomath.MustNewDecFromStr("0.005")},
+		{TokenInDenom: denomD, TokenOutDenom: denomC, TakerFee: oasismath.MustNewDecFromStr("0.006")},
+		{TokenInDenom: denomC, TokenOutDenom: denomD, TakerFee: oasismath.MustNewDecFromStr("0.006")},
+		{TokenInDenom: denomB, TokenOutDenom: denomA, TakerFee: oasismath.MustNewDecFromStr("0.005")},
+		{TokenInDenom: denomA, TokenOutDenom: denomB, TakerFee: oasismath.MustNewDecFromStr("0.005")},
 	}
 
 	// Retrieve all trading pair taker fees, and check if they are modified as expected

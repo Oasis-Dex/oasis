@@ -23,7 +23,7 @@ import (
 	v1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 	govtypesv1beta1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
@@ -182,7 +182,7 @@ func NewMsgNewSplitRouteSwapExactAmountOut(fs *flag.FlagSet) ([]types.SwapAmount
 	var splitRouteProto []types.SwapAmountOutSplitRoute
 	for _, route := range splitRouteJSONdata.Route {
 		protoRoute := types.SwapAmountOutSplitRoute{
-			TokenOutAmount: osmomath.NewInt(route.TokenOutAmount),
+			TokenOutAmount: oasismath.NewInt(route.TokenOutAmount),
 		}
 		protoRoute.Pools = append(protoRoute.Pools, route.Pools...)
 		splitRouteProto = append(splitRouteProto, protoRoute)
@@ -211,7 +211,7 @@ func NewMsgNewSplitRouteSwapExactAmountIn(fs *flag.FlagSet) ([]types.SwapAmountI
 	var splitRouteProto []types.SwapAmountInSplitRoute
 	for _, route := range splitRouteJSONdata.Route {
 		protoRoute := types.SwapAmountInSplitRoute{
-			TokenInAmount: osmomath.NewInt(route.TokenInAmount),
+			TokenInAmount: oasismath.NewInt(route.TokenInAmount),
 		}
 		protoRoute.Pools = append(protoRoute.Pools, route.Pools...)
 		splitRouteProto = append(splitRouteProto, protoRoute)
@@ -232,7 +232,7 @@ func NewBuildSwapExactAmountOutMsg(clientCtx client.Context, args []string, fs *
 		return nil, err
 	}
 
-	tokenInMaxAmount, ok := osmomath.NewIntFromString(tokenInMaxAmountStr)
+	tokenInMaxAmount, ok := oasismath.NewIntFromString(tokenInMaxAmountStr)
 	if !ok {
 		return nil, errors.New("invalid token in max amount")
 	}
@@ -308,12 +308,12 @@ func NewBuildCreateBalancerPoolMsg(clientCtx client.Context, txf tx.Factory, fs 
 		return txf, nil, errors.New("deposit tokens and token weights should have same length")
 	}
 
-	spreadFactor, err := osmomath.NewDecFromStr(pool.SwapFee)
+	spreadFactor, err := oasismath.NewDecFromStr(pool.SwapFee)
 	if err != nil {
 		return txf, nil, err
 	}
 
-	exitFee, err := osmomath.NewDecFromStr(pool.ExitFee)
+	exitFee, err := oasismath.NewDecFromStr(pool.ExitFee)
 	if err != nil {
 		return txf, nil, err
 	}
@@ -399,12 +399,12 @@ func NewBuildCreateStableswapPoolMsg(clientCtx client.Context, txf tx.Factory, f
 		return txf, nil, err
 	}
 
-	spreadFactor, err := osmomath.NewDecFromStr(flags.SwapFee)
+	spreadFactor, err := oasismath.NewDecFromStr(flags.SwapFee)
 	if err != nil {
 		return txf, nil, err
 	}
 
-	exitFee, err := osmomath.NewDecFromStr(flags.ExitFee)
+	exitFee, err := oasismath.NewDecFromStr(flags.ExitFee)
 	if err != nil {
 		return txf, nil, err
 	}
@@ -597,7 +597,7 @@ func ParseDenomPairTakerFee(arg string) ([]types.DenomPairTakerFee, error) {
 		tokenOutDenom := denomPairTakerFeeRecords[i+1]
 
 		takerFeeStr := denomPairTakerFeeRecords[i+2]
-		takerFee, err := osmomath.NewDecFromStr(takerFeeStr)
+		takerFee, err := oasismath.NewDecFromStr(takerFeeStr)
 		if err != nil {
 			return nil, err
 		}

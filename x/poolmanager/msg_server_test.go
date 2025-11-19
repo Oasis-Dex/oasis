@@ -4,16 +4,16 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	poolmanagerKeeper "github.com/dubious-tom/oasis/v31/x/poolmanager"
 	"github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
 var (
-	amount     = osmomath.NewInt(100)
-	min_amount = osmomath.ZeroInt()
-	max_amount = osmomath.NewInt(10000000)
+	amount     = oasismath.NewInt(100)
+	min_amount = oasismath.ZeroInt()
+	max_amount = oasismath.NewInt(10000000)
 
 	pool1_in = types.SwapAmountInRoute{PoolId: 1, TokenOutDenom: "bar"}
 	pool2_in = types.SwapAmountInRoute{PoolId: 2, TokenOutDenom: "baz"}
@@ -30,7 +30,7 @@ func (s *KeeperTestSuite) TestSplitRouteSwapExactAmountIn() {
 	testcases := map[string]struct {
 		routes            []types.SwapAmountInSplitRoute
 		tokenInDenom      string
-		tokenoutMinAmount osmomath.Int
+		tokenoutMinAmount oasismath.Int
 
 		expectedSplitRouteSwapEvent int
 		expectedMessageEvents       int
@@ -83,7 +83,7 @@ func (s *KeeperTestSuite) TestSplitRouteSwapExactAmountIn() {
 			ctx := s.Ctx
 
 			poolManagerParams := s.App.PoolManagerKeeper.GetParams(ctx)
-			poolManagerParams.TakerFeeParams.DefaultTakerFee = osmomath.MustNewDecFromStr("0.01")
+			poolManagerParams.TakerFeeParams.DefaultTakerFee = oasismath.MustNewDecFromStr("0.01")
 			s.App.PoolManagerKeeper.SetParams(ctx, poolManagerParams)
 
 			s.PrepareBalancerPool()
@@ -120,7 +120,7 @@ func (s *KeeperTestSuite) TestSplitRouteSwapExactAmountOut() {
 	testcases := map[string]struct {
 		routes            []types.SwapAmountOutSplitRoute
 		tokenOutDenom     string
-		tokenoutMaxAmount osmomath.Int
+		tokenoutMaxAmount oasismath.Int
 
 		expectedSplitRouteSwapEvent int
 		expectedMessageEvents       int
@@ -174,7 +174,7 @@ func (s *KeeperTestSuite) TestSplitRouteSwapExactAmountOut() {
 			ctx := s.Ctx
 
 			poolManagerParams := s.App.PoolManagerKeeper.GetParams(ctx)
-			poolManagerParams.TakerFeeParams.DefaultTakerFee = osmomath.MustNewDecFromStr("0.01")
+			poolManagerParams.TakerFeeParams.DefaultTakerFee = oasismath.MustNewDecFromStr("0.01")
 			s.App.PoolManagerKeeper.SetParams(ctx, poolManagerParams)
 
 			s.PrepareBalancerPool()
@@ -225,12 +225,12 @@ func (s *KeeperTestSuite) TestSetDenomPairTakerFee() {
 					{
 						TokenInDenom:  "denom0",
 						TokenOutDenom: "denom1",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 					},
 					{
 						TokenInDenom:  "denom0",
 						TokenOutDenom: "denom2",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0016"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0016"),
 					},
 				},
 			},
@@ -244,22 +244,22 @@ func (s *KeeperTestSuite) TestSetDenomPairTakerFee() {
 					{
 						TokenInDenom:  "denom0",
 						TokenOutDenom: "denom1",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 					},
 					{
 						TokenInDenom:  "denom1",
 						TokenOutDenom: "denom0",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0014"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0014"),
 					},
 					{
 						TokenInDenom:  "denom0",
 						TokenOutDenom: "denom2",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0016"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0016"),
 					},
 					{
 						TokenInDenom:  "denom2",
 						TokenOutDenom: "denom0",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0015"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0015"),
 					},
 				},
 			},
@@ -273,7 +273,7 @@ func (s *KeeperTestSuite) TestSetDenomPairTakerFee() {
 					{
 						TokenInDenom:  "denom0",
 						TokenOutDenom: "denom1",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 					},
 				},
 			},
@@ -287,12 +287,12 @@ func (s *KeeperTestSuite) TestSetDenomPairTakerFee() {
 					{
 						TokenInDenom:  "denom0",
 						TokenOutDenom: "denom1",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 					},
 					{
 						TokenInDenom:  "denom1",
 						TokenOutDenom: "denom0",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 					},
 				},
 			},
@@ -306,7 +306,7 @@ func (s *KeeperTestSuite) TestSetDenomPairTakerFee() {
 					{
 						TokenInDenom:  "denom0",
 						TokenOutDenom: "denom1",
-						TakerFee:      osmomath.MustNewDecFromStr("0.0013"),
+						TakerFee:      oasismath.MustNewDecFromStr("0.0013"),
 					},
 				},
 			},
@@ -358,7 +358,7 @@ func (s *KeeperTestSuite) TestSetTakerFeeShareAgreementForDenomMsg() {
 			takerFeeShareAgreementMessage: types.MsgSetTakerFeeShareAgreementForDenom{
 				Sender:      govAddr,
 				Denom:       "nBTC",
-				SkimPercent: osmomath.MustNewDecFromStr("0.01"),
+				SkimPercent: oasismath.MustNewDecFromStr("0.01"),
 				SkimAddress: skimAddress,
 			},
 		},
@@ -366,7 +366,7 @@ func (s *KeeperTestSuite) TestSetTakerFeeShareAgreementForDenomMsg() {
 			takerFeeShareAgreementMessage: types.MsgSetTakerFeeShareAgreementForDenom{
 				Sender:      nonGovAddr,
 				Denom:       "nBTC",
-				SkimPercent: osmomath.MustNewDecFromStr("0.01"),
+				SkimPercent: oasismath.MustNewDecFromStr("0.01"),
 				SkimAddress: skimAddress,
 			},
 			expectedError: types.ErrUnauthorizedGov,

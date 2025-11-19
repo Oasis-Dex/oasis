@@ -9,7 +9,7 @@ import (
 
 	"github.com/cosmos/gogoproto/proto"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	store "cosmossdk.io/store"
 	stypes "cosmossdk.io/store/types"
@@ -29,7 +29,7 @@ type Tree struct {
 func NewTree(store store.KVStore, m uint8) Tree {
 	tree := Tree{store, m}
 	if tree.IsEmpty() {
-		tree.Set(nil, osmomath.ZeroInt())
+		tree.Set(nil, oasismath.ZeroInt())
 	}
 	return tree
 }
@@ -38,7 +38,7 @@ func (t Tree) IsEmpty() bool {
 	return !t.store.Has(t.leafKey(nil))
 }
 
-func (t Tree) Set(key []byte, acc osmomath.Int) {
+func (t Tree) Set(key []byte, acc oasismath.Int) {
 	ptr := t.ptrGet(0, key)
 	leaf := NewLeaf(key, acc)
 	ptr.setLeaf(leaf)
@@ -56,12 +56,12 @@ func (t Tree) Remove(key []byte) {
 	parent.pull(key)
 }
 
-func (t Tree) Increase(key []byte, amt osmomath.Int) {
+func (t Tree) Increase(key []byte, amt oasismath.Int) {
 	value := t.Get(key)
 	t.Set(key, value.Add(amt))
 }
 
-func (t Tree) Decrease(key []byte, amt osmomath.Int) {
+func (t Tree) Decrease(key []byte, amt oasismath.Int) {
 	t.Increase(key, amt.Neg())
 }
 
@@ -136,12 +136,12 @@ func (t Tree) root() *ptr {
 	}
 }
 
-// Get returns the (osmomath.Int) accumulation value at a given leaf.
-func (t Tree) Get(key []byte) osmomath.Int {
+// Get returns the (oasismath.Int) accumulation value at a given leaf.
+func (t Tree) Get(key []byte) oasismath.Int {
 	res := new(Leaf)
 	keybz := t.leafKey(key)
 	if !t.store.Has(keybz) {
-		return osmomath.ZeroInt()
+		return oasismath.ZeroInt()
 	}
 	bz := t.store.Get(keybz)
 	err := proto.Unmarshal(bz, res)
@@ -209,8 +209,8 @@ func (t Tree) ReverseIterator(begin, end []byte) store.Iterator {
 // exact: leaf with key = provided key
 // right: all leaves under nodePointer with key > provided key
 // Note that the equalities here are _exclusive_.
-func (ptr *ptr) accumulationSplit(key []byte) (left osmomath.Int, exact osmomath.Int, right osmomath.Int) {
-	left, exact, right = osmomath.ZeroInt(), osmomath.ZeroInt(), osmomath.ZeroInt()
+func (ptr *ptr) accumulationSplit(key []byte) (left oasismath.Int, exact oasismath.Int, right oasismath.Int) {
+	left, exact, right = oasismath.ZeroInt(), oasismath.ZeroInt(), oasismath.ZeroInt()
 	if ptr.isLeaf() {
 		var leaf Leaf
 		bz := ptr.tree.store.Get(ptr.tree.leafKey(ptr.key))
@@ -244,12 +244,12 @@ func (ptr *ptr) accumulationSplit(key []byte) (left osmomath.Int, exact osmomath
 }
 
 // TotalAccumulatedValue returns the sum of the weights for all leaves.
-func (t Tree) TotalAccumulatedValue() osmomath.Int {
+func (t Tree) TotalAccumulatedValue() oasismath.Int {
 	return t.SubsetAccumulation(nil, nil)
 }
 
 // Prefix sum returns the total weight of all leaves with keys <= to the provided key.
-func (t Tree) PrefixSum(key []byte) osmomath.Int {
+func (t Tree) PrefixSum(key []byte) oasismath.Int {
 	return t.SubsetAccumulation(nil, key)
 }
 
@@ -257,7 +257,7 @@ func (t Tree) PrefixSum(key []byte) osmomath.Int {
 // between start and end (inclusive of both ends)
 // if start is nil, it is the beginning of the tree.
 // if end is nil, it is the end of the tree.
-func (t Tree) SubsetAccumulation(start []byte, end []byte) osmomath.Int {
+func (t Tree) SubsetAccumulation(start []byte, end []byte) oasismath.Int {
 	if start == nil {
 		left, exact, _ := t.root().accumulationSplit(end)
 		return left.Add(exact)
@@ -271,11 +271,11 @@ func (t Tree) SubsetAccumulation(start []byte, end []byte) osmomath.Int {
 	return leftexact.Add(leftrest).Sub(rightest)
 }
 
-func (t Tree) SplitAcc(key []byte) (osmomath.Int, osmomath.Int, osmomath.Int) {
+func (t Tree) SplitAcc(key []byte) (oasismath.Int, oasismath.Int, oasismath.Int) {
 	return t.root().accumulationSplit(key)
 }
 
-func (ptr *ptr) visualize(depth int, acc osmomath.Int) {
+func (ptr *ptr) visualize(depth int, acc oasismath.Int) {
 	if !ptr.exists() {
 		return
 	}
@@ -292,5 +292,5 @@ func (ptr *ptr) visualize(depth int, acc osmomath.Int) {
 
 // DebugVisualize prints the entire tree to stdout.
 func (t Tree) DebugVisualize() {
-	t.root().visualize(0, osmomath.Int{})
+	t.root().visualize(0, oasismath.Int{})
 }

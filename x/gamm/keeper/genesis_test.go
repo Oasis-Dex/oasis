@@ -5,7 +5,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/x/bank/testutil"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -88,34 +88,34 @@ func (s *KeeperTestSuite) TestGammExportGenesis() {
 
 	acc1 := s.TestAccs[0]
 	err := testutil.FundAccount(ctx, s.App.BankKeeper, acc1, sdk.NewCoins(
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)),
 		sdk.NewInt64Coin("foo", 100000),
 		sdk.NewInt64Coin("bar", 100000),
 	))
 	s.Require().NoError(err)
 
 	msg := balancer.NewMsgCreateBalancerPool(acc1, balancer.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}, []balancer.PoolAsset{{
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin("foo", osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin("foo", oasismath.NewInt(10000)),
 	}, {
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin("bar", osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin("bar", oasismath.NewInt(10000)),
 	}}, "")
 	_, err = s.App.PoolManagerKeeper.CreatePool(ctx, msg)
 	s.Require().NoError(err)
 
 	msg = balancer.NewMsgCreateBalancerPool(acc1, balancer.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}, []balancer.PoolAsset{{
-		Weight: osmomath.NewInt(70),
-		Token:  sdk.NewCoin("foo", osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(70),
+		Token:  sdk.NewCoin("foo", oasismath.NewInt(10000)),
 	}, {
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin("bar", osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin("bar", oasismath.NewInt(10000)),
 	}}, "")
 	_, err = s.App.PoolManagerKeeper.CreatePool(ctx, msg)
 	s.Require().NoError(err)
@@ -133,21 +133,21 @@ func (s *KeeperTestSuite) TestMarshalUnmarshalGenesis() {
 
 	acc1 := s.TestAccs[0]
 	err := testutil.FundAccount(ctx, s.App.BankKeeper, acc1, sdk.NewCoins(
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)),
 		sdk.NewInt64Coin("foo", 100000),
 		sdk.NewInt64Coin("bar", 100000),
 	))
 	s.Require().NoError(err)
 
 	msg := balancer.NewMsgCreateBalancerPool(acc1, balancer.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}, []balancer.PoolAsset{{
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin("foo", osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin("foo", oasismath.NewInt(10000)),
 	}, {
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin("bar", osmomath.NewInt(10000)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin("bar", oasismath.NewInt(10000)),
 	}}, "")
 	_, err = s.App.PoolManagerKeeper.CreatePool(ctx, msg)
 	s.Require().NoError(err)

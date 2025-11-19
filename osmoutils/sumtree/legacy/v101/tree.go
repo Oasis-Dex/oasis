@@ -10,13 +10,13 @@ import (
 	storetypes "cosmossdk.io/store/types"
 	stypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/sumtree"
 )
 
 type Child struct {
 	Index []byte
-	Acc   osmomath.Int
+	Acc   oasismath.Int
 }
 
 type Children []Child // branch nodes
@@ -36,7 +36,7 @@ func migrateBranchValue(oldValueBz []byte) *sumtree.Node {
 }
 
 func migrateLeafValue(index []byte, oldValueBz []byte) *sumtree.Leaf {
-	oldValue := osmomath.ZeroInt()
+	oldValue := oasismath.ZeroInt()
 	err := json.Unmarshal(oldValueBz, &oldValue)
 	if err != nil {
 		panic(err)

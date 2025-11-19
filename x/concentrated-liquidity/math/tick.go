@@ -3,35 +3,35 @@ package math
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
 // TicksToSqrtPrice returns the sqrtPrice for the lower and upper ticks by
 // individually calling `TickToSqrtPrice` method.
 // Returns error if fails to calculate price.
-func TicksToSqrtPrice(lowerTick, upperTick int64) (osmomath.BigDec, osmomath.BigDec, error) {
+func TicksToSqrtPrice(lowerTick, upperTick int64) (oasismath.BigDec, oasismath.BigDec, error) {
 	if lowerTick >= upperTick {
-		return osmomath.BigDec{}, osmomath.BigDec{}, types.InvalidLowerUpperTickError{LowerTick: lowerTick, UpperTick: upperTick}
+		return oasismath.BigDec{}, oasismath.BigDec{}, types.InvalidLowerUpperTickError{LowerTick: lowerTick, UpperTick: upperTick}
 	}
 	sqrtPriceUpperTick, err := TickToSqrtPrice(upperTick)
 	if err != nil {
-		return osmomath.BigDec{}, osmomath.BigDec{}, err
+		return oasismath.BigDec{}, oasismath.BigDec{}, err
 	}
 	sqrtPriceLowerTick, err := TickToSqrtPrice(lowerTick)
 	if err != nil {
-		return osmomath.BigDec{}, osmomath.BigDec{}, err
+		return oasismath.BigDec{}, oasismath.BigDec{}, err
 	}
 	return sqrtPriceLowerTick, sqrtPriceUpperTick, nil
 }
 
 // TickToSqrtPrice returns the sqrtPrice given a tickIndex
-// If tickIndex is zero, the function returns osmomath.OneDec().
+// If tickIndex is zero, the function returns oasismath.OneDec().
 // It is the combination of calling TickToPrice followed by Sqrt.
-func TickToSqrtPrice(tickIndex int64) (osmomath.BigDec, error) {
+func TickToSqrtPrice(tickIndex int64) (oasismath.BigDec, error) {
 	priceBigDec, err := TickToPrice(tickIndex)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 
 	// N.B. at launch, we only supported price range
@@ -40,31 +40,31 @@ func TickToSqrtPrice(tickIndex int64) (osmomath.BigDec, error) {
 	// math based on 18 precision decimal on the at the launch tick range.
 	if tickIndex >= types.MinInitializedTick {
 		// It is acceptable to truncate here as TickToPrice() function converts
-		// from osmomath.Dec to osmomath.BigDec before returning specifically for this range.
+		// from oasismath.Dec to oasismath.BigDec before returning specifically for this range.
 		// As a result, there is no data loss.
 		price := priceBigDec.Dec()
 
-		sqrtPrice, err := osmomath.MonotonicSqrtMut(price)
+		sqrtPrice, err := oasismath.MonotonicSqrtMut(price)
 		if err != nil {
-			return osmomath.BigDec{}, err
+			return oasismath.BigDec{}, err
 		}
-		return osmomath.BigDecFromDecMut(sqrtPrice), nil
+		return oasismath.BigDecFromDecMut(sqrtPrice), nil
 	}
 
 	// For the newly extended range of [tick(MinSpotPriceV2), MinInitializedTick), we use the new math
 	// based on 36 precision decimal.
-	sqrtPrice, err := osmomath.MonotonicSqrtBigDec(priceBigDec)
+	sqrtPrice, err := oasismath.MonotonicSqrtBigDec(priceBigDec)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 	return sqrtPrice, nil
 }
 
 // TickToPrice returns the price given a tickIndex
-// If tickIndex is zero, the function returns osmomath.OneDec().
-func TickToPrice(tickIndex int64) (osmomath.BigDec, error) {
+// If tickIndex is zero, the function returns oasismath.OneDec().
+func TickToPrice(tickIndex int64) (oasismath.BigDec, error) {
 	if tickIndex == 0 {
-		return osmomath.OneBigDec(), nil
+		return oasismath.OneBigDec(), nil
 	}
 
 	// N.B. We special case MinInitializedTickV2 and MinCurrentTickV2 since MinInitializedTickV2
@@ -78,7 +78,7 @@ func TickToPrice(tickIndex int64) (osmomath.BigDec, error) {
 
 	numAdditiveTicks, geometricExponentDelta, err := TickToAdditiveGeometricIndices(tickIndex)
 	if err != nil {
-		return osmomath.BigDec{}, err
+		return oasismath.BigDec{}, err
 	}
 
 	// price = 10^geometricExponentDelta + numAdditiveTicks * 10^exponentAtCurrentTick
@@ -103,7 +103,7 @@ func TickToPrice(tickIndex int64) (osmomath.BigDec, error) {
 	// defense in depth, this logic would not be reached due to use having checked if given tick is in between
 	// min tick and max tick.
 	if price.GT(types.MaxSpotPriceBigDec) || price.LT(types.MinSpotPriceV2) {
-		return osmomath.BigDec{}, types.PriceBoundError{ProvidedPrice: price, MinSpotPrice: types.MinSpotPriceV2, MaxSpotPrice: types.MaxSpotPrice}
+		return oasismath.BigDec{}, types.PriceBoundError{ProvidedPrice: price, MinSpotPrice: types.MinSpotPriceV2, MaxSpotPrice: types.MaxSpotPrice}
 	}
 	return price, nil
 }
@@ -167,7 +167,7 @@ func RoundDownTickToSpacing(tickIndex int64, tickSpacing int64) (int64, error) {
 
 // SqrtPriceToTickRoundDown converts the given sqrt price to its corresponding tick rounded down
 // to the nearest tick spacing.
-func SqrtPriceToTickRoundDownSpacing(sqrtPrice osmomath.BigDec, tickSpacing uint64) (int64, error) {
+func SqrtPriceToTickRoundDownSpacing(sqrtPrice oasismath.BigDec, tickSpacing uint64) (int64, error) {
 	tickIndex, err := CalculateSqrtPriceToTick(sqrtPrice)
 	if err != nil {
 		return 0, err
@@ -182,15 +182,15 @@ func SqrtPriceToTickRoundDownSpacing(sqrtPrice osmomath.BigDec, tickSpacing uint
 }
 
 // powTen treats negative exponents as 1/(10**|exponent|) instead of 10**-exponent
-// This is because the osmomath.Dec.Power function does not support negative exponents
-func PowTenInternal(exponent int64) osmomath.Dec {
+// This is because the oasismath.Dec.Power function does not support negative exponents
+func PowTenInternal(exponent int64) oasismath.Dec {
 	if exponent >= 0 {
 		return powersOfTen[exponent]
 	}
 	return negPowersOfTen[-exponent]
 }
 
-func powTenBigDec(exponent int64) osmomath.BigDec {
+func powTenBigDec(exponent int64) oasismath.BigDec {
 	if exponent >= 0 {
 		return bigPowersOfTen[exponent]
 	}
@@ -199,14 +199,14 @@ func powTenBigDec(exponent int64) osmomath.BigDec {
 
 // CalculatePriceToTick calculates tickIndex from price. Contrary to CalculatePriceToTickV1,
 // it uses BigDec in internal calculations
-func CalculatePriceToTick(price osmomath.BigDec) (tickIndex int64, err error) {
+func CalculatePriceToTick(price oasismath.BigDec) (tickIndex int64, err error) {
 	if price.IsNegative() {
 		return 0, fmt.Errorf("price must be greater than zero")
 	}
 	if price.GT(types.MaxSpotPriceBigDec) || price.LT(types.MinSpotPriceV2) {
 		return 0, types.PriceBoundError{ProvidedPrice: price, MinSpotPrice: types.MinSpotPriceV2, MaxSpotPrice: types.MaxSpotPrice}
 	}
-	if price.Equal(osmomathBigOneDec) {
+	if price.Equal(oasismathBigOneDec) {
 		return 0, nil
 	}
 
@@ -215,7 +215,7 @@ func CalculatePriceToTick(price osmomath.BigDec) (tickIndex int64, err error) {
 	if price.GTE(types.MinSpotPriceBigDec) {
 		// It is acceptable to truncate price as the minimum we support is
 		// 10**-12 which is above the smallest value of sdk.Dec.
-		price.ChopPrecisionMut(osmomath.DecPrecision)
+		price.ChopPrecisionMut(oasismath.DecPrecision)
 	}
 
 	// The approach here is to try determine which "geometric spacing" are we in.
@@ -224,7 +224,7 @@ func CalculatePriceToTick(price osmomath.BigDec) (tickIndex int64, err error) {
 	// If price < 1, we search for the first geometric spacing w/ a min price smaller than our price.
 	// TODO: We can optimize by using smarter search algorithms
 	var geoSpacing *tickExpIndexData
-	if price.GT(osmomathBigOneDec) {
+	if price.GT(oasismathBigOneDec) {
 		index := 0
 		geoSpacing = tickExpCache[int64(index)]
 		for geoSpacing.maxPrice.LT(price) {
@@ -254,7 +254,7 @@ func CalculatePriceToTick(price osmomath.BigDec) (tickIndex int64, err error) {
 
 // CalculateSqrtPriceToTick takes in a square root and returns the corresponding tick index.
 // This function does not take into consideration tick spacing.
-func CalculateSqrtPriceToTick(sqrtPrice osmomath.BigDec) (tickIndex int64, err error) {
+func CalculateSqrtPriceToTick(sqrtPrice oasismath.BigDec) (tickIndex int64, err error) {
 	// SqrtPrice may have errors, so we take the tick obtained from the price
 	// and move it in a +/- 1 tick range based on the sqrt price those ticks would imply.
 	price := sqrtPrice.Mul(sqrtPrice)

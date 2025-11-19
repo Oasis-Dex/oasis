@@ -8,7 +8,7 @@ import (
 
 	distribution "github.com/cosmos/cosmos-sdk/x/distribution"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	lockupkeeper "github.com/dubious-tom/oasis/v31/x/lockup/keeper"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -34,7 +34,7 @@ func (s *KeeperTestSuite) TestSuperfluidAfterEpochEnd() {
 			// delegation rewards are calculated using the equation (current period cumulative reward ratio - last period cumulative reward ratio) * asset amount
 			// in this test case, the calculation for expected reward would be the following (0.99999 - 0) * 11_000_000
 			// thus we expect 909_900 stake as rewards
-			[]sdk.Coins{{sdk.NewCoin(STAKE, osmomath.NewInt(909090))}},
+			[]sdk.Coins{{sdk.NewCoin(STAKE, oasismath.NewInt(909090))}},
 		},
 		{
 			"happy path with two validator and delegator each",
@@ -47,7 +47,7 @@ func (s *KeeperTestSuite) TestSuperfluidAfterEpochEnd() {
 			// This would be the first block propsed by the second validator, current period cumulative reward ratio being 999_86.66684,
 			// last period cumulative reward ratio being 0
 			// Thus as rewards, we expect 999986stake, calculated using the following equation: (0.117647) * 7_500_000
-			[]sdk.Coins{{sdk.NewCoin(STAKE, osmomath.NewInt(909090))}, {sdk.NewCoin(STAKE, osmomath.NewInt(882352))}},
+			[]sdk.Coins{{sdk.NewCoin(STAKE, oasismath.NewInt(909090))}, {sdk.NewCoin(STAKE, oasismath.NewInt(882352))}},
 		},
 	}
 
@@ -61,7 +61,7 @@ func (s *KeeperTestSuite) TestSuperfluidAfterEpochEnd() {
 
 			valAddrs := s.SetupValidators(tc.validatorStats)
 
-			denoms, poolIds := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20)})
+			denoms, poolIds := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20)})
 
 			// Generate delegator addresses
 			delAddrs, intermediaryAccs, locks := s.setupSuperfluidDelegations(valAddrs, tc.superDelegations, denoms)
@@ -84,7 +84,7 @@ func (s *KeeperTestSuite) TestSuperfluidAfterEpochEnd() {
 
 			// check lptoken twap value set
 			newEpochMultiplier := s.App.SuperfluidKeeper.GetOsmoEquivalentMultiplier(s.Ctx, denoms[0])
-			s.Require().Equal(newEpochMultiplier, osmomath.NewDec(15))
+			s.Require().Equal(newEpochMultiplier, oasismath.NewDec(15))
 
 			for index, lock := range locks {
 				// check gauge creation in new block
@@ -104,7 +104,7 @@ func (s *KeeperTestSuite) TestSuperfluidAfterEpochEnd() {
 				s.Require().NoError(err)
 				delegation, err := s.App.StakingKeeper.GetDelegation(s.Ctx, acc.GetAccAddress(), valAddr)
 				s.Require().NoError(err)
-				s.Require().Equal(osmomath.NewDec(7500000), delegation.Shares)
+				s.Require().Equal(oasismath.NewDec(7500000), delegation.Shares)
 			}
 
 			for index, delAddr := range delAddrs {
@@ -292,12 +292,12 @@ func (s *KeeperTestSuite) TestBeforeSlashingUnbondingDelegationHook() {
 		s.Run(tc.name, func() {
 			s.SetupTest()
 
-			slashFactor := osmomath.NewDecWithPrec(5, 2)
+			slashFactor := oasismath.NewDecWithPrec(5, 2)
 
 			// setup validators
 			valAddrs := s.SetupValidators(tc.validatorStats)
 
-			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+			denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 			// setup superfluid delegations
 			_, intermediaryAccs, _ := s.setupSuperfluidDelegations(valAddrs, tc.superDelegations, denoms)
@@ -336,14 +336,14 @@ func (s *KeeperTestSuite) TestBeforeSlashingUnbondingDelegationHook() {
 			for _, lockId := range tc.expSlashedLockIds {
 				gotLock, err := s.App.LockupKeeper.GetLockByID(s.Ctx, lockId)
 				s.Require().NoError(err)
-				s.Require().Equal(osmomath.NewInt(950000).String(), gotLock.Coins.AmountOf(denoms[0]).String())
+				s.Require().Equal(oasismath.NewInt(950000).String(), gotLock.Coins.AmountOf(denoms[0]).String())
 			}
 
 			// check unslashed lockups
 			for _, lockId := range tc.expUnslashedLockIds {
 				gotLock, err := s.App.LockupKeeper.GetLockByID(s.Ctx, lockId)
 				s.Require().NoError(err)
-				s.Require().Equal(osmomath.NewInt(1000000).String(), gotLock.Coins.AmountOf(denoms[0]).String())
+				s.Require().Equal(oasismath.NewInt(1000000).String(), gotLock.Coins.AmountOf(denoms[0]).String())
 			}
 		})
 	}
@@ -356,7 +356,7 @@ func (s *KeeperTestSuite) TestAfterAddTokensToLock_Event() {
 
 	valAddrs := s.SetupValidators([]stakingtypes.BondStatus{stakingtypes.Bonded})
 
-	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]osmomath.Dec{osmomath.NewDec(20)})
+	denoms, _ := s.SetupGammPoolsAndSuperfluidAssets([]oasismath.Dec{oasismath.NewDec(20)})
 
 	// setup superfluid delegations
 	_, intermediaryAccs, locks := s.setupSuperfluidDelegations(valAddrs, []superfluidDelegation{{0, 0, 0, 1000000}}, denoms)
@@ -365,7 +365,7 @@ func (s *KeeperTestSuite) TestAfterAddTokensToLock_Event() {
 	for index, lock := range locks {
 		lockupMsgServer := lockupkeeper.NewMsgServerImpl(s.App.LockupKeeper)
 		c := s.Ctx
-		coinsToLock := sdk.NewCoins(sdk.NewCoin(denoms[index], osmomath.NewInt(100)))
+		coinsToLock := sdk.NewCoins(sdk.NewCoin(denoms[index], oasismath.NewInt(100)))
 		sender, _ := sdk.AccAddressFromBech32(lock.Owner)
 		s.FundAcc(sender, coinsToLock)
 

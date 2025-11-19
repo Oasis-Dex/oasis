@@ -3,7 +3,7 @@ package types
 import (
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 
@@ -24,8 +24,8 @@ var (
 	KeyCommunityPoolDenomWhitelist                    = []byte("CommunityPoolDenomWhitelist")
 	KeyDailyStakingRewardsSmoothingFactor             = []byte("DailyStakingRewardsSmoothingFactor")
 
-	ZeroDec = osmomath.ZeroDec()
-	OneDec  = osmomath.OneDec()
+	ZeroDec = oasismath.ZeroDec()
+	OneDec  = oasismath.OneDec()
 )
 
 const (
@@ -38,7 +38,7 @@ func ParamKeyTable() paramtypes.KeyTable {
 }
 
 func NewParams(poolCreationFee sdk.Coins,
-	defaultTakerFee osmomath.Dec,
+	defaultTakerFee oasismath.Dec,
 	osmoTakerFeeDistribution, nonOsmoTakerFeeDistribution TakerFeeDistributionPercentage,
 	adminAddresses, authorizedQuoteDenoms []string,
 	communityPoolDenomToSwapNonWhitelistedAssetsTo string,
@@ -64,14 +64,14 @@ func DefaultParams() Params {
 		TakerFeeParams: TakerFeeParams{
 			DefaultTakerFee: ZeroDec, // 0%
 			OsmoTakerFeeDistribution: TakerFeeDistributionPercentage{
-				StakingRewards: osmomath.MustNewDecFromStr("1"), // 100%
-				CommunityPool:  osmomath.MustNewDecFromStr("0"), // 0%
-				Burn:           osmomath.MustNewDecFromStr("0"), // 0%
+				StakingRewards: oasismath.MustNewDecFromStr("1"), // 100%
+				CommunityPool:  oasismath.MustNewDecFromStr("0"), // 0%
+				Burn:           oasismath.MustNewDecFromStr("0"), // 0%
 			},
 			NonOsmoTakerFeeDistribution: TakerFeeDistributionPercentage{
-				StakingRewards: osmomath.MustNewDecFromStr("0.67"), // 67%
-				CommunityPool:  osmomath.MustNewDecFromStr("0.33"), // 33%
-				Burn:           osmomath.MustNewDecFromStr("0"),    // 0%
+				StakingRewards: oasismath.MustNewDecFromStr("0.67"), // 67%
+				CommunityPool:  oasismath.MustNewDecFromStr("0.33"), // 33%
+				Burn:           oasismath.MustNewDecFromStr("0"),    // 0%
 			},
 			AdminAddresses: []string{},
 			CommunityPoolDenomToSwapNonWhitelistedAssetsTo: "ibc/D189335C6E4A68B513C10AB227BF1C1D38C746766278BA3EEB4FB14124F1D858", // USDC
@@ -154,8 +154,8 @@ func validatePoolCreationFee(i interface{}) error {
 }
 
 func validateDefaultTakerFee(i interface{}) error {
-	// Convert the given parameter to osmomath.Dec.
-	defaultTakerFee, ok := i.(osmomath.Dec)
+	// Convert the given parameter to oasismath.Dec.
+	defaultTakerFee, ok := i.(oasismath.Dec)
 
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -170,7 +170,7 @@ func validateDefaultTakerFee(i interface{}) error {
 }
 
 func validateTakerFeeDistribution(i interface{}) error {
-	// Convert the given parameter to osmomath.Dec.
+	// Convert the given parameter to oasismath.Dec.
 	takerFeeDistribution, ok := i.(TakerFeeDistributionPercentage)
 
 	if !ok {

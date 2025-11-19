@@ -9,7 +9,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/app/keepers"
 	"github.com/dubious-tom/oasis/v31/app/upgrades"
@@ -52,17 +52,17 @@ func CreateUpgradeHandler(
 func updateTakerFeeDistribution(ctx sdk.Context, poolManagerKeeper *poolmanager.Keeper, accountKeeper *authkeeper.AccountKeeper) error {
 	// Set OSMO taker fee distribution: community_pool to 0, burn and staking rewards to 70%:30%
 	osmoTakerFeeDistribution := poolmanagertypes.TakerFeeDistributionPercentage{
-		CommunityPool:  osmomath.ZeroDec(),
-		Burn:           osmomath.MustNewDecFromStr("0.7"),
-		StakingRewards: osmomath.MustNewDecFromStr("0.3"),
+		CommunityPool:  oasismath.ZeroDec(),
+		Burn:           oasismath.MustNewDecFromStr("0.7"),
+		StakingRewards: oasismath.MustNewDecFromStr("0.3"),
 	}
 	poolManagerKeeper.SetParam(ctx, poolmanagertypes.KeyOsmoTakerFeeDistribution, osmoTakerFeeDistribution)
 
 	// Set non-OSMO taker fee distribution: staking_rewards=22.5%, burn=52.5%, community_pool=25%
 	nonOsmoTakerFeeDistribution := poolmanagertypes.TakerFeeDistributionPercentage{
-		StakingRewards: osmomath.MustNewDecFromStr("0.225"),
-		Burn:           osmomath.MustNewDecFromStr("0.525"),
-		CommunityPool:  osmomath.MustNewDecFromStr("0.25"),
+		StakingRewards: oasismath.MustNewDecFromStr("0.225"),
+		Burn:           oasismath.MustNewDecFromStr("0.525"),
+		CommunityPool:  oasismath.MustNewDecFromStr("0.25"),
 	}
 	poolManagerKeeper.SetParam(ctx, poolmanagertypes.KeyNonOsmoTakerFeeDistribution, nonOsmoTakerFeeDistribution)
 

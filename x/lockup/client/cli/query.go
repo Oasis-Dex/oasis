@@ -15,7 +15,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client/flags"
 	"github.com/cosmos/cosmos-sdk/version"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
@@ -313,7 +313,7 @@ $ %s query lockup output-all-locks <max lock ID>
 				Id            int
 				Status        int // one of {doesnt_exist, }
 				Denom         string
-				Amount        osmomath.Int
+				Amount        oasismath.Int
 				Address       string
 				UnbondEndTime time.Time
 			}

@@ -3,7 +3,7 @@ package keeper_test
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
@@ -29,27 +29,27 @@ func (s *KeeperTestSuite) TestGetProtoRevNumberOfTrades() {
 	s.Require().Error(err)
 
 	// Pseudo execute a trade
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, oasismath.NewInt(10000))
 	s.Require().NoError(err)
 
 	// Check the updated result
 	res, err := s.queryClient.GetProtoRevNumberOfTrades(s.Ctx, &types.QueryGetProtoRevNumberOfTradesRequest{})
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewInt(1), res.NumberOfTrades)
+	s.Require().Equal(oasismath.NewInt(1), res.NumberOfTrades)
 
 	// Pseudo execute 3 more trades
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, oasismath.NewInt(10000))
 	s.Require().NoError(err)
 
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, oasismath.NewInt(10000))
 	s.Require().NoError(err)
 
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, oasismath.NewInt(10000))
 	s.Require().NoError(err)
 
 	res, err = s.queryClient.GetProtoRevNumberOfTrades(s.Ctx, &types.QueryGetProtoRevNumberOfTradesRequest{})
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewInt(4).Uint64(), res.NumberOfTrades.Uint64())
+	s.Require().Equal(oasismath.NewInt(4).Uint64(), res.NumberOfTrades.Uint64())
 }
 
 // TestGetProtoRevProfitsByDenom tests the query for profits by denom
@@ -62,17 +62,17 @@ func (s *KeeperTestSuite) TestGetProtoRevProfitsByDenom() {
 	s.Require().Error(err)
 
 	// Pseudo execute a trade
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, oasismath.NewInt(10000))
 
 	s.Require().NoError(err)
 	s.Commit()
 
 	res, err := s.queryClient.GetProtoRevProfitsByDenom(s.Ctx, req)
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewInt(10000), res.Profit.Amount)
+	s.Require().Equal(oasismath.NewInt(10000), res.Profit.Amount)
 
 	// Pseudo execute a trade in a different denom
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, "Atom", osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, "Atom", oasismath.NewInt(10000))
 
 	s.Require().NoError(err)
 	s.Commit()
@@ -84,7 +84,7 @@ func (s *KeeperTestSuite) TestGetProtoRevProfitsByDenom() {
 	}
 	res, err = s.queryClient.GetProtoRevProfitsByDenom(s.Ctx, req)
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewInt(10000), res.Profit.Amount)
+	s.Require().Equal(oasismath.NewInt(10000), res.Profit.Amount)
 	s.Require().Equal("Atom", res.Profit.Denom)
 }
 
@@ -97,28 +97,28 @@ func (s *KeeperTestSuite) TestGetProtoRevAllProfits() {
 	s.Require().Equal(0, len(res.Profits))
 
 	// Pseudo execute a trade
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, osmomath.NewInt(9000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, oasismath.NewInt(9000))
 	s.Require().NoError(err)
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, "Atom", osmomath.NewInt(3000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, "Atom", oasismath.NewInt(3000))
 	s.Require().NoError(err)
 
 	res, err = s.queryClient.GetProtoRevAllProfits(s.Ctx, req)
 	s.Require().NoError(err)
-	atom := sdk.NewCoin("Atom", osmomath.NewInt(3000))
-	osmo := sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(9000))
+	atom := sdk.NewCoin("Atom", oasismath.NewInt(3000))
+	osmo := sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(9000))
 	s.Require().Contains(res.Profits, atom)
 	s.Require().Contains(res.Profits, osmo)
 
 	// Pseudo execute more trades
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, types.OsmosisDenomination, oasismath.NewInt(10000))
 	s.Require().NoError(err)
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, "Atom", osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, "Atom", oasismath.NewInt(10000))
 	s.Require().NoError(err)
 
 	res, err = s.queryClient.GetProtoRevAllProfits(s.Ctx, req)
 	s.Require().NoError(err)
-	atom = sdk.NewCoin("Atom", osmomath.NewInt(13000))
-	osmo = sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(19000))
+	atom = sdk.NewCoin("Atom", oasismath.NewInt(13000))
+	osmo = sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(19000))
 	s.Require().Contains(res.Profits, atom)
 	s.Require().Contains(res.Profits, osmo)
 }
@@ -136,40 +136,40 @@ func (s *KeeperTestSuite) TestGetProtoRevStatisticsByRoute() {
 	s.Require().Nil(res)
 
 	// Pseudo execute a trade
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, "Atom", osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, "Atom", oasismath.NewInt(10000))
 	s.Require().NoError(err)
 
 	// Verify statistics
 	res, err = s.queryClient.GetProtoRevStatisticsByRoute(s.Ctx, req)
 	s.Require().NoError(err)
 	s.Require().Equal([]uint64{1, 2, 3}, res.Statistics.Route)
-	s.Require().Equal(osmomath.OneInt(), res.Statistics.NumberOfTrades)
-	coin := sdk.NewCoin("Atom", osmomath.NewInt(10000))
+	s.Require().Equal(oasismath.OneInt(), res.Statistics.NumberOfTrades)
+	coin := sdk.NewCoin("Atom", oasismath.NewInt(10000))
 	s.Require().Contains(res.Statistics.Profits, coin)
 
 	// Pseudo execute another trade
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, "Atom", osmomath.NewInt(80000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, "Atom", oasismath.NewInt(80000))
 	s.Require().NoError(err)
 
 	// Verify statistics
 	res, err = s.queryClient.GetProtoRevStatisticsByRoute(s.Ctx, req)
 	s.Require().NoError(err)
 	s.Require().Equal([]uint64{1, 2, 3}, res.Statistics.Route)
-	s.Require().Equal(osmomath.NewInt(2), res.Statistics.NumberOfTrades)
-	coin = sdk.NewCoin("Atom", osmomath.NewInt(90000))
+	s.Require().Equal(oasismath.NewInt(2), res.Statistics.NumberOfTrades)
+	coin = sdk.NewCoin("Atom", oasismath.NewInt(90000))
 	s.Require().Contains(res.Statistics.Profits, coin)
 
 	// Pseudo execute another trade in a different denom (might happen in multidenom pools > 2 denoms)
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, types.OsmosisDenomination, osmomath.NewInt(80000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, types.OsmosisDenomination, oasismath.NewInt(80000))
 	s.Require().NoError(err)
 
 	// Verify statistics
 	res, err = s.queryClient.GetProtoRevStatisticsByRoute(s.Ctx, req)
 	s.Require().NoError(err)
 	s.Require().Equal([]uint64{1, 2, 3}, res.Statistics.Route)
-	s.Require().Equal(osmomath.NewInt(3), res.Statistics.NumberOfTrades)
-	atomCoin := sdk.NewCoin("Atom", osmomath.NewInt(90000))
-	osmoCoin := sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(80000))
+	s.Require().Equal(oasismath.NewInt(3), res.Statistics.NumberOfTrades)
+	atomCoin := sdk.NewCoin("Atom", oasismath.NewInt(90000))
+	osmoCoin := sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(80000))
 	s.Require().Contains(res.Statistics.Profits, atomCoin)
 	s.Require().Contains(res.Statistics.Profits, osmoCoin)
 }
@@ -184,7 +184,7 @@ func (s *KeeperTestSuite) TestGetProtoRevAllRouteStatistics() {
 	s.Require().Nil(res)
 
 	// Pseudo execute a trade
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, types.OsmosisDenomination, osmomath.NewInt(10000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, types.OsmosisDenomination, oasismath.NewInt(10000))
 	s.Require().NoError(err)
 
 	// Verify statistics
@@ -192,12 +192,12 @@ func (s *KeeperTestSuite) TestGetProtoRevAllRouteStatistics() {
 	s.Require().NoError(err)
 	s.Require().Equal(1, len(res.Statistics))
 	s.Require().Equal([]uint64{1, 2, 3}, res.Statistics[0].Route)
-	s.Require().Equal(osmomath.OneInt(), res.Statistics[0].NumberOfTrades)
-	osmoCoin := sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(10000))
+	s.Require().Equal(oasismath.OneInt(), res.Statistics[0].NumberOfTrades)
+	osmoCoin := sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(10000))
 	s.Require().Contains(res.Statistics[0].Profits, osmoCoin)
 
 	// Pseudo execute another trade
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, types.OsmosisDenomination, osmomath.NewInt(80000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 3}}, types.OsmosisDenomination, oasismath.NewInt(80000))
 	s.Require().NoError(err)
 
 	// Verify statistics
@@ -205,12 +205,12 @@ func (s *KeeperTestSuite) TestGetProtoRevAllRouteStatistics() {
 	s.Require().NoError(err)
 	s.Require().Equal(1, len(res.Statistics))
 	s.Require().Equal([]uint64{1, 2, 3}, res.Statistics[0].Route)
-	s.Require().Equal(osmomath.NewInt(2), res.Statistics[0].NumberOfTrades)
-	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(90000))
+	s.Require().Equal(oasismath.NewInt(2), res.Statistics[0].NumberOfTrades)
+	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(90000))
 	s.Require().Contains(res.Statistics[0].Profits, osmoCoin)
 
 	// Pseudo execute another trade on a different route
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 4}}, types.OsmosisDenomination, osmomath.NewInt(70000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 1}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 4}}, types.OsmosisDenomination, oasismath.NewInt(70000))
 	s.Require().NoError(err)
 
 	// Verify statistics
@@ -218,16 +218,16 @@ func (s *KeeperTestSuite) TestGetProtoRevAllRouteStatistics() {
 	s.Require().NoError(err)
 	s.Require().Equal(2, len(res.Statistics))
 	s.Require().Equal([]uint64{1, 2, 3}, res.Statistics[0].Route)
-	s.Require().Equal(osmomath.NewInt(2), res.Statistics[0].NumberOfTrades)
+	s.Require().Equal(oasismath.NewInt(2), res.Statistics[0].NumberOfTrades)
 	s.Require().Contains(res.Statistics[0].Profits, osmoCoin)
 
 	s.Require().Equal([]uint64{1, 2, 4}, res.Statistics[1].Route)
-	s.Require().Equal(osmomath.OneInt(), res.Statistics[1].NumberOfTrades)
-	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(70000))
+	s.Require().Equal(oasismath.OneInt(), res.Statistics[1].NumberOfTrades)
+	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(70000))
 	s.Require().Contains(res.Statistics[1].Profits, osmoCoin)
 
 	// Pseudo execute another trade on a different route and denom
-	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 5}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 4}}, "Atom", osmomath.NewInt(80000))
+	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{{TokenOutDenom: "", PoolId: 5}, {TokenOutDenom: "", PoolId: 2}, {TokenOutDenom: "", PoolId: 4}}, "Atom", oasismath.NewInt(80000))
 	s.Require().NoError(err)
 
 	// Verify statistics
@@ -235,18 +235,18 @@ func (s *KeeperTestSuite) TestGetProtoRevAllRouteStatistics() {
 	s.Require().NoError(err)
 	s.Require().Equal(3, len(res.Statistics))
 	s.Require().Equal([]uint64{1, 2, 3}, res.Statistics[0].Route)
-	s.Require().Equal(osmomath.NewInt(2), res.Statistics[0].NumberOfTrades)
-	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(90000))
+	s.Require().Equal(oasismath.NewInt(2), res.Statistics[0].NumberOfTrades)
+	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(90000))
 	s.Require().Contains(res.Statistics[0].Profits, osmoCoin)
 
 	s.Require().Equal([]uint64{1, 2, 4}, res.Statistics[1].Route)
-	s.Require().Equal(osmomath.OneInt(), res.Statistics[1].NumberOfTrades)
-	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(70000))
+	s.Require().Equal(oasismath.OneInt(), res.Statistics[1].NumberOfTrades)
+	osmoCoin = sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(70000))
 	s.Require().Contains(res.Statistics[1].Profits, osmoCoin)
 
 	s.Require().Equal([]uint64{5, 2, 4}, res.Statistics[2].Route)
-	s.Require().Equal(osmomath.OneInt(), res.Statistics[2].NumberOfTrades)
-	atomCoin := sdk.NewCoin("Atom", osmomath.NewInt(80000))
+	s.Require().Equal(oasismath.OneInt(), res.Statistics[2].NumberOfTrades)
+	atomCoin := sdk.NewCoin("Atom", oasismath.NewInt(80000))
 	s.Require().Contains(res.Statistics[2].Profits, atomCoin)
 }
 
@@ -398,7 +398,7 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenueGRPCQuery() {
 	ion := "uion"
 
 	poolManagerParams := s.App.PoolManagerKeeper.GetParams(s.Ctx)
-	poolManagerParams.TakerFeeParams.DefaultTakerFee = osmomath.MustNewDecFromStr("0.02")
+	poolManagerParams.TakerFeeParams.DefaultTakerFee = oasismath.MustNewDecFromStr("0.02")
 	poolManagerParams.TakerFeeParams.CommunityPoolDenomToSwapNonWhitelistedAssetsTo = communityPoolDenom
 	s.App.PoolManagerKeeper.SetParams(s.Ctx, poolManagerParams)
 
@@ -408,15 +408,15 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenueGRPCQuery() {
 	s.Require().Empty(res.AllProtocolRevenue)
 
 	// Swap on a pool to charge taker fee
-	swapInCoin := sdk.NewCoin(atom, osmomath.NewInt(1000))
-	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, osmomath.NewInt(10000))))
-	atomCommPoolID := s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(atom, osmomath.NewInt(10000)), sdk.NewCoin(communityPoolDenom, osmomath.NewInt(10000)))...)
+	swapInCoin := sdk.NewCoin(atom, oasismath.NewInt(1000))
+	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, oasismath.NewInt(10000))))
+	atomCommPoolID := s.PrepareBalancerPoolWithCoins(sdk.NewCoins(sdk.NewCoin(atom, oasismath.NewInt(10000)), sdk.NewCoin(communityPoolDenom, oasismath.NewInt(10000)))...)
 	atomBaseDenomPool := s.PrepareConcentratedPoolWithCoinsAndFullRangePosition(atom, baseDenom)
 
 	// Store cache context prior to swap so we can use it to calculate how much outToken we should expect after the epoch hook is called and taker fees are swapped.
 	cacheCtx, _ := s.Ctx.CacheContext()
 
-	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, osmomath.ZeroInt())
+	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 	expectedTakerFeeFromInput := swapInCoin.Amount.ToLegacyDec().Mul(poolManagerParams.TakerFeeParams.DefaultTakerFee)
 	expectedTakerFeeToCommunityPoolAmt := expectedTakerFeeFromInput.Mul(poolManagerParams.TakerFeeParams.NonOsmoTakerFeeDistribution.CommunityPool).TruncateInt()
@@ -425,21 +425,21 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenueGRPCQuery() {
 	expectedTakerFeeToCommunityPool := sdk.NewCoins(sdk.NewCoin(atom, expectedTakerFeeToCommunityPoolAmt))
 
 	// We swap taker fees to stakers to the base denom
-	baseDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomBaseDenomPool.GetId(), expectedTakerFeeToStakers[0], baseDenom, osmomath.ZeroInt())
+	baseDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomBaseDenomPool.GetId(), expectedTakerFeeToStakers[0], baseDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 	expectedTakerFeeToStakers = sdk.NewCoins(sdk.NewCoin(baseDenom, baseDenomAmt))
 
 	// We swap taker fees to community pool that are not whitelisted to the CommunityPoolDenomToSwapNonWhitelistedAssetsTo
-	communityPoolDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomCommPoolID, expectedTakerFeeToCommunityPool[0], communityPoolDenom, osmomath.ZeroInt())
+	communityPoolDenomAmt, err := s.App.PoolManagerKeeper.SwapExactAmountInNoTakerFee(cacheCtx, s.TestAccs[0], atomCommPoolID, expectedTakerFeeToCommunityPool[0], communityPoolDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 	expectedTakerFeeToCommunityPool = sdk.NewCoins(sdk.NewCoin(communityPoolDenom, communityPoolDenomAmt))
 
 	// Charge txfee of 1000 uion
-	txFeeCharged := sdk.NewCoins(sdk.NewCoin(ion, osmomath.NewInt(1000)))
+	txFeeCharged := sdk.NewCoins(sdk.NewCoin(ion, oasismath.NewInt(1000)))
 	s.SetupTxFeeAnteHandlerAndChargeFee(s.clientCtx, sdk.NewDecCoins(sdk.NewInt64DecCoin(ion, 1000000)), 0, true, false, txFeeCharged)
 
 	// Pseudo collect cyclic arb profits
-	cyclicArbProfits := sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, osmomath.NewInt(9000)), sdk.NewCoin(atom, osmomath.NewInt(3000)))
+	cyclicArbProfits := sdk.NewCoins(sdk.NewCoin(types.OsmosisDenomination, oasismath.NewInt(9000)), sdk.NewCoin(atom, oasismath.NewInt(3000)))
 	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, cyclicArbProfits[0].Denom, cyclicArbProfits[0].Amount)
 	s.Require().NoError(err)
 	err = s.App.AppKeepers.ProtoRevKeeper.UpdateStatistics(s.Ctx, poolmanagertypes.SwapAmountInRoutes{}, cyclicArbProfits[1].Denom, cyclicArbProfits[1].Amount)
@@ -459,8 +459,8 @@ func (s *KeeperTestSuite) TestGetAllProtocolRevenueGRPCQuery() {
 
 	// A second round of the same thing
 	// Swap on a pool to charge taker fee
-	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, osmomath.NewInt(10000))))
-	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, osmomath.ZeroInt())
+	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(atom, oasismath.NewInt(10000))))
+	_, _, err = s.App.PoolManagerKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], atomCommPoolID, swapInCoin, communityPoolDenom, oasismath.ZeroInt())
 	s.Require().NoError(err)
 
 	// Charge txfee of 1000 uion

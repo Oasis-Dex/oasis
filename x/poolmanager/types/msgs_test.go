@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
@@ -55,8 +55,8 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 	properMsg := types.MsgSwapExactAmountIn{
 		Sender:            addr1,
 		Routes:            validSwapExactAmountInRoutes,
-		TokenIn:           sdk.NewCoin("test", osmomath.NewInt(100)),
-		TokenOutMinAmount: osmomath.NewInt(200),
+		TokenIn:           sdk.NewCoin("test", oasismath.NewInt(100)),
+		TokenOutMinAmount: oasismath.NewInt(200),
 	}
 
 	msg := createMsg(properMsg, func(msg types.MsgSwapExactAmountIn) types.MsgSwapExactAmountIn {
@@ -130,7 +130,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "zero amount token",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountIn) types.MsgSwapExactAmountIn {
-				msg.TokenIn.Amount = osmomath.NewInt(0)
+				msg.TokenIn.Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -138,7 +138,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "negative amount token",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountIn) types.MsgSwapExactAmountIn {
-				msg.TokenIn.Amount = osmomath.NewInt(-10)
+				msg.TokenIn.Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -146,7 +146,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "zero amount criteria",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountIn) types.MsgSwapExactAmountIn {
-				msg.TokenOutMinAmount = osmomath.NewInt(0)
+				msg.TokenOutMinAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -154,7 +154,7 @@ func TestMsgSwapExactAmountIn(t *testing.T) {
 		{
 			name: "negative amount criteria",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountIn) types.MsgSwapExactAmountIn {
-				msg.TokenOutMinAmount = osmomath.NewInt(-10)
+				msg.TokenOutMinAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -182,8 +182,8 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 			PoolId:       1,
 			TokenInDenom: "test2",
 		}},
-		TokenOut:         sdk.NewCoin("test", osmomath.NewInt(100)),
-		TokenInMaxAmount: osmomath.NewInt(200),
+		TokenOut:         sdk.NewCoin("test", oasismath.NewInt(100)),
+		TokenInMaxAmount: oasismath.NewInt(200),
 	}
 
 	msg := createMsg(properMsg, func(msg types.MsgSwapExactAmountOut) types.MsgSwapExactAmountOut {
@@ -257,7 +257,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "zero amount token",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountOut) types.MsgSwapExactAmountOut {
-				msg.TokenOut.Amount = osmomath.NewInt(0)
+				msg.TokenOut.Amount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -265,7 +265,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "negative amount token",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountOut) types.MsgSwapExactAmountOut {
-				msg.TokenOut.Amount = osmomath.NewInt(-10)
+				msg.TokenOut.Amount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -273,7 +273,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "zero amount criteria",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountOut) types.MsgSwapExactAmountOut {
-				msg.TokenInMaxAmount = osmomath.NewInt(0)
+				msg.TokenInMaxAmount = oasismath.NewInt(0)
 				return msg
 			}),
 			expectPass: false,
@@ -281,7 +281,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 		{
 			name: "negative amount criteria",
 			msg: createMsg(properMsg, func(msg types.MsgSwapExactAmountOut) types.MsgSwapExactAmountOut {
-				msg.TokenInMaxAmount = osmomath.NewInt(-10)
+				msg.TokenInMaxAmount = oasismath.NewInt(-10)
 				return msg
 			}),
 			expectPass: false,
@@ -299,7 +299,7 @@ func TestMsgSwapExactAmountOut(t *testing.T) {
 
 // Test authz serialize and de-serializes for poolmanager msg.
 func TestAuthzMsg(t *testing.T) {
-	coin := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1))
+	coin := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1))
 
 	testCases := []struct {
 		name string
@@ -317,7 +317,7 @@ func TestAuthzMsg(t *testing.T) {
 					TokenOutDenom: "test2",
 				}},
 				TokenIn:           coin,
-				TokenOutMinAmount: osmomath.NewInt(1),
+				TokenOutMinAmount: oasismath.NewInt(1),
 			},
 		},
 		{
@@ -332,7 +332,7 @@ func TestAuthzMsg(t *testing.T) {
 					TokenInDenom: "test2",
 				}},
 				TokenOut:         coin,
-				TokenInMaxAmount: osmomath.NewInt(1),
+				TokenInMaxAmount: oasismath.NewInt(1),
 			},
 		},
 	}
@@ -347,13 +347,13 @@ func TestMsgSplitRouteSwapExactAmountIn(t *testing.T) {
 	var (
 		validMultihopRouteOne = types.SwapAmountInSplitRoute{
 			Pools:         validSwapExactAmountInRoutes,
-			TokenInAmount: osmomath.OneInt(),
+			TokenInAmount: oasismath.OneInt(),
 		}
 		validMultihopRouteTwo = types.SwapAmountInSplitRoute{
 			Pools: []types.SwapAmountInRoute{
 				validSwapRoutePoolThreeAmountIn,
 			},
-			TokenInAmount: osmomath.OneInt(),
+			TokenInAmount: oasismath.OneInt(),
 		}
 
 		defaultValidMsg = types.MsgSplitRouteSwapExactAmountIn{
@@ -363,7 +363,7 @@ func TestMsgSplitRouteSwapExactAmountIn(t *testing.T) {
 				validMultihopRouteTwo,
 			},
 			TokenInDenom:      "udai",
-			TokenOutMinAmount: osmomath.OneInt(),
+			TokenOutMinAmount: oasismath.OneInt(),
 		}
 	)
 	msg := createMsg(defaultValidMsg, func(msg types.MsgSplitRouteSwapExactAmountIn) types.MsgSplitRouteSwapExactAmountIn {
@@ -429,7 +429,7 @@ func TestMsgSplitRouteSwapExactAmountIn(t *testing.T) {
 		},
 		"invalid token out min amount": {
 			msg: createMsg(defaultValidMsg, func(msg types.MsgSplitRouteSwapExactAmountIn) types.MsgSplitRouteSwapExactAmountIn {
-				msg.TokenOutMinAmount = osmomath.ZeroInt()
+				msg.TokenOutMinAmount = oasismath.ZeroInt()
 				return msg
 			}),
 			expectError: true,
@@ -461,13 +461,13 @@ func TestMsgSplitRouteSwapExactAmountOut(t *testing.T) {
 	var (
 		validMultihopRouteOne = types.SwapAmountOutSplitRoute{
 			Pools:          validSwapExactAmountOutRoutes,
-			TokenOutAmount: osmomath.OneInt(),
+			TokenOutAmount: oasismath.OneInt(),
 		}
 		validMultihopRouteTwo = types.SwapAmountOutSplitRoute{
 			Pools: []types.SwapAmountOutRoute{
 				validSwapRoutePoolThreeAmountOut,
 			},
-			TokenOutAmount: osmomath.OneInt(),
+			TokenOutAmount: oasismath.OneInt(),
 		}
 
 		defaultValidMsg = types.MsgSplitRouteSwapExactAmountOut{
@@ -477,7 +477,7 @@ func TestMsgSplitRouteSwapExactAmountOut(t *testing.T) {
 				validMultihopRouteTwo,
 			},
 			TokenOutDenom:    "udai",
-			TokenInMaxAmount: osmomath.OneInt(),
+			TokenInMaxAmount: oasismath.OneInt(),
 		}
 	)
 	msg := createMsg(defaultValidMsg, func(msg types.MsgSplitRouteSwapExactAmountOut) types.MsgSplitRouteSwapExactAmountOut {
@@ -543,7 +543,7 @@ func TestMsgSplitRouteSwapExactAmountOut(t *testing.T) {
 		},
 		"invalid token in max amount": {
 			msg: createMsg(defaultValidMsg, func(msg types.MsgSplitRouteSwapExactAmountOut) types.MsgSplitRouteSwapExactAmountOut {
-				msg.TokenInMaxAmount = osmomath.ZeroInt()
+				msg.TokenInMaxAmount = oasismath.ZeroInt()
 				return msg
 			}),
 			expectError: true,
@@ -579,12 +579,12 @@ func TestMsgSetDenomPairTakerFee(t *testing.T) {
 				{
 					TokenInDenom:  appparams.BaseCoinUnit,
 					TokenOutDenom: "uatom",
-					TakerFee:      osmomath.MustNewDecFromStr("0.003"),
+					TakerFee:      oasismath.MustNewDecFromStr("0.003"),
 				},
 				{
 					TokenInDenom:  appparams.BaseCoinUnit,
 					TokenOutDenom: "uion",
-					TakerFee:      osmomath.MustNewDecFromStr("0.006"),
+					TakerFee:      oasismath.MustNewDecFromStr("0.006"),
 				},
 			},
 		}
@@ -662,7 +662,7 @@ func TestMsgSetTakerFeeShareAgreementForDenom(t *testing.T) {
 		properMsg := types.MsgSetTakerFeeShareAgreementForDenom{
 			Sender:      addr1,
 			Denom:       "uatom",
-			SkimPercent: osmomath.MustNewDecFromStr("0.01"),
+			SkimPercent: oasismath.MustNewDecFromStr("0.01"),
 			SkimAddress: addr1,
 		}
 
@@ -706,14 +706,14 @@ func TestMsgSetTakerFeeShareAgreementForDenom(t *testing.T) {
 		},
 		"invalid skim percent (zero or less)": {
 			msg: createMsg(func(msg types.MsgSetTakerFeeShareAgreementForDenom) types.MsgSetTakerFeeShareAgreementForDenom {
-				msg.SkimPercent = osmomath.MustNewDecFromStr("-0.01")
+				msg.SkimPercent = oasismath.MustNewDecFromStr("-0.01")
 				return msg
 			}),
 			expectError: true,
 		},
 		"invalid skim percent (greater than one)": {
 			msg: createMsg(func(msg types.MsgSetTakerFeeShareAgreementForDenom) types.MsgSetTakerFeeShareAgreementForDenom {
-				msg.SkimPercent = osmomath.MustNewDecFromStr("1.01")
+				msg.SkimPercent = oasismath.MustNewDecFromStr("1.01")
 				return msg
 			}),
 			expectError: true,

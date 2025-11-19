@@ -8,7 +8,7 @@ import (
 	"github.com/cosmos/gogoproto/proto"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 func TestFormatMostRecentTWAPKey(t *testing.T) {
@@ -66,14 +66,14 @@ func TestParseTwapFromBz(t *testing.T) {
 		Asset1Denom:                 "A",
 		Height:                      1,
 		Time:                        baseTime,
-		P0LastSpotPrice:             osmomath.NewDecWithPrec(1, 5),
-		P1LastSpotPrice:             osmomath.NewDecWithPrec(2, 5), // inconsistent value
-		P0ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		P1ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		GeometricTwapAccumulator:    osmomath.ZeroDec(),
+		P0LastSpotPrice:             oasismath.NewDecWithPrec(1, 5),
+		P1LastSpotPrice:             oasismath.NewDecWithPrec(2, 5), // inconsistent value
+		P0ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		P1ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		GeometricTwapAccumulator:    oasismath.ZeroDec(),
 	}
 
-	withGeomAcc := func(r TwapRecord, acc osmomath.Dec) TwapRecord {
+	withGeomAcc := func(r TwapRecord, acc oasismath.Dec) TwapRecord {
 		r.GeometricTwapAccumulator = acc
 		return r
 	}
@@ -87,11 +87,11 @@ func TestParseTwapFromBz(t *testing.T) {
 			false,
 		},
 		"with nil geometric twap accumulator -> set to zero": {
-			withGeomAcc(baseParseRecord, osmomath.Dec{}),
+			withGeomAcc(baseParseRecord, oasismath.Dec{}),
 			true,
 		},
 		"with non-nil geometric twap accumulator -> not overwritten": {
-			withGeomAcc(baseParseRecord, osmomath.OneDec()),
+			withGeomAcc(baseParseRecord, oasismath.OneDec()),
 			false,
 		},
 	}
@@ -104,7 +104,7 @@ func TestParseTwapFromBz(t *testing.T) {
 			require.NoError(t, err)
 
 			if tt.isGeometricAccumNil {
-				tt.record.GeometricTwapAccumulator = osmomath.ZeroDec()
+				tt.record.GeometricTwapAccumulator = oasismath.ZeroDec()
 			}
 
 			require.Equal(t, tt.record, record)

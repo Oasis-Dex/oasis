@@ -19,7 +19,7 @@ import (
 	staketypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	"github.com/cosmos/gogoproto/proto"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -92,9 +92,9 @@ const (
 )
 
 var (
-	StakeAmountIntA  = osmomath.NewInt(StakeAmountA)
+	StakeAmountIntA  = oasismath.NewInt(StakeAmountA)
 	StakeAmountCoinA = sdk.NewCoin(OsmoDenom, StakeAmountIntA)
-	StakeAmountIntB  = osmomath.NewInt(StakeAmountB)
+	StakeAmountIntB  = oasismath.NewInt(StakeAmountB)
 	StakeAmountCoinB = sdk.NewCoin(OsmoDenom, StakeAmountIntB)
 
 	DaiOsmoPoolBalances = fmt.Sprintf("%s%s", DaiBalanceA, DaiDenom)
@@ -105,7 +105,7 @@ var (
 	StakeToken      = sdk.NewInt64Coin(StakeDenom, IbcSendAmount) // 3,300ustake
 	tenOsmo         = sdk.Coins{sdk.NewInt64Coin(OsmoDenom, 10_000_000)}
 	fiftyOsmo       = sdk.Coins{sdk.NewInt64Coin(OsmoDenom, 50_000_000)}
-	WalletFeeTokens = sdk.NewCoin(E2EFeeToken, osmomath.NewInt(WalletFeeBalance))
+	WalletFeeTokens = sdk.NewCoin(E2EFeeToken, oasismath.NewInt(WalletFeeBalance))
 )
 
 func addAccount(path, moniker, amountStr string, accAddr sdk.AccAddress, forkHeight int) error {
@@ -119,7 +119,7 @@ func addAccount(path, moniker, amountStr string, accAddr sdk.AccAddress, forkHei
 	if err != nil {
 		return fmt.Errorf("failed to parse coins: %w", err)
 	}
-	coins = coins.Add(sdk.NewCoin(E2EFeeToken, osmomath.NewInt(GenesisFeeBalance)))
+	coins = coins.Add(sdk.NewCoin(E2EFeeToken, oasismath.NewInt(GenesisFeeBalance)))
 
 	balances := banktypes.Balance{Address: accAddr.String(), Coins: coins.Sort()}
 	genAccount := authtypes.NewBaseAccount(accAddr, nil, 0, 0)
@@ -370,7 +370,7 @@ func updateStakeGenesis(stakeGenState *staketypes.GenesisState) {
 		MaxEntries:        7,
 		HistoricalEntries: 10000,
 		UnbondingTime:     240000000000,
-		MinCommissionRate: osmomath.ZeroDec(),
+		MinCommissionRate: oasismath.ZeroDec(),
 	}
 }
 
@@ -494,9 +494,9 @@ func updateTWAPGenesis(appGenState map[string]json.RawMessage) func(twapGenState
 					// Note: truncation is acceptable as x/twap is guaranteed to work only on pools with spot prices > 10^-18.
 					P0LastSpotPrice:             sp0.Dec(),
 					P1LastSpotPrice:             sp1.Dec(),
-					P0ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-					P1ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-					GeometricTwapAccumulator:    osmomath.ZeroDec(),
+					P0ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+					P1ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+					GeometricTwapAccumulator:    oasismath.ZeroDec(),
 					LastErrorTime:               time.Time{}, // no previous error
 				}
 				twapGenState.Twaps = append(twapGenState.Twaps, twapRecord)
@@ -577,15 +577,15 @@ func setDenomMetadata(genState *banktypes.GenesisState, denom string) {
 // sets up a pool with 1% fee, equal weights, and given denoms with supply of 100000000000,
 // and a given pool id.
 func setupPool(poolId uint64, denomA, denomB string) *types1.Any {
-	feePoolParams := balancer.NewPoolParams(osmomath.MustNewDecFromStr("0.01"), osmomath.ZeroDec(), nil)
+	feePoolParams := balancer.NewPoolParams(oasismath.MustNewDecFromStr("0.01"), oasismath.ZeroDec(), nil)
 	feePoolAssets := []balancer.PoolAsset{
 		{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin(denomA, osmomath.NewInt(100000000000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin(denomA, oasismath.NewInt(100000000000)),
 		},
 		{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin(denomB, osmomath.NewInt(100000000000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin(denomB, oasismath.NewInt(100000000000)),
 		},
 	}
 	pool1, err := balancer.NewBalancerPool(poolId, feePoolParams, feePoolAssets, "", time.Unix(0, 0))

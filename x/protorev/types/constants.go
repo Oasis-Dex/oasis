@@ -1,7 +1,7 @@
 package types
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 )
 
@@ -11,11 +11,11 @@ var OsmosisDenomination string = appparams.BaseCoinUnit
 // ----------------- Module Execution Time Constants ----------------- //
 
 // MaxInputAmount is the upper bound index for finding the optimal in amount when determining route profitability (2 ^ 14) = 16,384
-var MaxInputAmount = osmomath.NewInt(16_384)
+var MaxInputAmount = oasismath.NewInt(16_384)
 
 // ExtendedMaxInputAmount is the upper bound index for finding the optimal in amount
 // when determining route profitability for an arb that's above the default range (2 ^ 17) = 131,072
-var ExtendedMaxInputAmount = osmomath.NewInt(131_072)
+var ExtendedMaxInputAmount = oasismath.NewInt(131_072)
 
 // Max iterations for binary search (log2(131_072) = 17)
 const MaxIterations int = 17

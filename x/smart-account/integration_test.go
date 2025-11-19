@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	txfeetypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 
 	"github.com/dubious-tom/oasis/v31/x/smart-account/authenticator"
@@ -52,7 +52,7 @@ func TestAuthenticatorSuite(t *testing.T) {
 }
 
 func (s *AuthenticatorSuite) SetupTest() {
-	txfeetypes.ConsensusMinFee = osmomath.ZeroDec()
+	txfeetypes.ConsensusMinFee = oasismath.ZeroDec()
 
 	// Use the osmosis custom function for creating an osmosis app
 	ibctesting.DefaultTestingAppInit = osmosisibctesting.SetupTestingApp

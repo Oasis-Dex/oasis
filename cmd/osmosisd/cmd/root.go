@@ -26,7 +26,7 @@ import (
 
 	confixcmd "cosmossdk.io/tools/confix/cmd"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/params"
 	v23 "github.com/dubious-tom/oasis/v31/app/upgrades/v23" // should be automated to be updated to current version every upgrade
 	"github.com/dubious-tom/oasis/v31/ingest/indexer"
@@ -1213,11 +1213,11 @@ func transformCoinValueToBaseInt(coinValue, coinDenom string, assetMap map[strin
 	if denomUnitMap, ok := assetMap[coinDenom]; ok {
 		// In this case, we just need to replace the denom with the base denom and retain the number
 		if denomUnitMap.Exponent != 0 {
-			coinDec, err := osmomath.NewDecFromStr(coinValue)
+			coinDec, err := oasismath.NewDecFromStr(coinValue)
 			if err != nil {
 				return "", err
 			}
-			transformedCoinValue := coinDec.Mul(osmomath.MustNewDecFromStr("10").Power(denomUnitMap.Exponent))
+			transformedCoinValue := coinDec.Mul(oasismath.MustNewDecFromStr("10").Power(denomUnitMap.Exponent))
 			transformedCoinValueInt := transformedCoinValue.TruncateInt()
 			transformedCoinValueStr := transformedCoinValueInt.String()
 			return transformedCoinValueStr + assetMap[coinDenom].Base, nil

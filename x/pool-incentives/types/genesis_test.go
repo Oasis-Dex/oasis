@@ -7,7 +7,7 @@ import (
 	proto "github.com/cosmos/gogoproto/proto"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
 )
 
@@ -23,7 +23,7 @@ func TestGenesisStateMarshalUnmarshal(t *testing.T) {
 				Params:            types.DefaultParams(),
 				LockableDurations: []time.Duration(nil),
 				DistrInfo: &types.DistrInfo{
-					TotalWeight: osmomath.ZeroInt(),
+					TotalWeight: oasismath.ZeroInt(),
 					Records:     nil,
 				},
 			},
@@ -33,7 +33,7 @@ func TestGenesisStateMarshalUnmarshal(t *testing.T) {
 				Params:            types.DefaultParams(),
 				LockableDurations: []time.Duration(nil),
 				DistrInfo: &types.DistrInfo{
-					TotalWeight: osmomath.ZeroInt(),
+					TotalWeight: oasismath.ZeroInt(),
 					Records:     nil,
 				},
 			},
@@ -43,11 +43,11 @@ func TestGenesisStateMarshalUnmarshal(t *testing.T) {
 				Params:            types.DefaultParams(),
 				LockableDurations: []time.Duration(nil),
 				DistrInfo: &types.DistrInfo{
-					TotalWeight: osmomath.NewInt(1),
+					TotalWeight: oasismath.NewInt(1),
 					Records: []types.DistrRecord{
 						{
 							GaugeId: 1,
-							Weight:  osmomath.NewInt(1),
+							Weight:  oasismath.NewInt(1),
 						},
 					},
 				},
@@ -58,7 +58,7 @@ func TestGenesisStateMarshalUnmarshal(t *testing.T) {
 				Params:            types.Params{},
 				LockableDurations: []time.Duration(nil),
 				DistrInfo: &types.DistrInfo{
-					TotalWeight: osmomath.ZeroInt(),
+					TotalWeight: oasismath.ZeroInt(),
 					Records:     nil,
 				},
 			},

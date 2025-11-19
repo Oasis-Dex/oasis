@@ -8,7 +8,7 @@ import (
 	"github.com/cometbft/cometbft/crypto/tmhash"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/protorev/keeper"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
@@ -19,8 +19,8 @@ func (s *KeeperTestSuite) TestBackRunEvent() {
 		pool                     keeper.SwapToBackrun
 		remainingTxPoolPoints    uint64
 		remainingBlockPoolPoints uint64
-		profit                   osmomath.Int
-		tokenOutAmount           osmomath.Int
+		profit                   oasismath.Int
+		tokenOutAmount           oasismath.Int
 		inputCoin                sdk.Coin
 	}{
 		"basic valid": {
@@ -31,9 +31,9 @@ func (s *KeeperTestSuite) TestBackRunEvent() {
 			},
 			remainingTxPoolPoints:    100,
 			remainingBlockPoolPoints: 100,
-			profit:                   osmomath.NewInt(100),
-			tokenOutAmount:           osmomath.NewInt(100),
-			inputCoin:                sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100)),
+			profit:                   oasismath.NewInt(100),
+			tokenOutAmount:           oasismath.NewInt(100),
+			inputCoin:                sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100)),
 		},
 	}
 

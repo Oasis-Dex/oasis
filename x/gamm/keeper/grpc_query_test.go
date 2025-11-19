@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/query"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/stableswap"
@@ -32,36 +32,36 @@ func (s *KeeperTestSuite) TestCalcExitPoolCoinsFromShares() {
 	queryClient := s.queryClient
 	ctx := s.Ctx
 	poolId := s.PrepareBalancerPool()
-	exitFee := osmomath.ZeroDec()
+	exitFee := oasismath.ZeroDec()
 
 	testCases := []struct {
 		name          string
 		poolId        uint64
-		shareInAmount osmomath.Int
+		shareInAmount oasismath.Int
 		expectedErr   error
 	}{
 		{
 			"valid test case",
 			poolId,
-			osmomath.NewInt(1000000000000000000),
+			oasismath.NewInt(1000000000000000000),
 			nil,
 		},
 		{
 			"pool id does not exist",
 			poolId + 1,
-			osmomath.NewInt(1000000000000000000),
+			oasismath.NewInt(1000000000000000000),
 			types.ErrPoolNotFound,
 		},
 		{
 			"zero share in amount",
 			poolId,
-			osmomath.ZeroInt(),
+			oasismath.ZeroInt(),
 			errorsmod.Wrapf(types.ErrInvalidMathApprox, "share ratio is zero or negative"),
 		},
 		{
 			"negative share in amount",
 			poolId,
-			osmomath.NewInt(-10000),
+			oasismath.NewInt(-10000),
 			errorsmod.Wrapf(types.ErrInvalidMathApprox, "share ratio is zero or negative"),
 		},
 	}
@@ -108,7 +108,7 @@ func (s *KeeperTestSuite) TestCalcJoinPoolNoSwapShares() {
 	queryClient := s.queryClient
 	ctx := s.Ctx
 	poolId := s.PrepareBalancerPool()
-	spreadFactor := osmomath.ZeroDec()
+	spreadFactor := oasismath.ZeroDec()
 
 	testCases := []struct {
 		name        string
@@ -119,37 +119,37 @@ func (s *KeeperTestSuite) TestCalcJoinPoolNoSwapShares() {
 		{
 			"valid uneven multi asset join test case",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(5000000)), sdk.NewCoin("bar", osmomath.NewInt(5000000)), sdk.NewCoin("baz", osmomath.NewInt(5000000)), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(5000000))),
+			sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(5000000)), sdk.NewCoin("bar", oasismath.NewInt(5000000)), sdk.NewCoin("baz", oasismath.NewInt(5000000)), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(5000000))),
 			nil,
 		},
 		{
 			"valid even multi asset join test case",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(500000)), sdk.NewCoin("bar", osmomath.NewInt(1000000)), sdk.NewCoin("baz", osmomath.NewInt(1500000)), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(2000000))),
+			sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(500000)), sdk.NewCoin("bar", oasismath.NewInt(1000000)), sdk.NewCoin("baz", oasismath.NewInt(1500000)), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(2000000))),
 			nil,
 		},
 		{
 			"invalid single asset join test case",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000))),
+			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000))),
 			errors.New("no-swap joins require LP'ing with all assets in pool"),
 		},
 		{
 			"pool id does not exist",
 			poolId + 1,
-			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000))),
+			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000))),
 			types.PoolDoesNotExistError{PoolId: poolId + 1},
 		},
 		{
 			"token in denom does not exist",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin("random", osmomath.NewInt(10000))),
+			sdk.NewCoins(sdk.NewCoin("random", oasismath.NewInt(10000))),
 			errorsmod.Wrapf(types.ErrDenomNotFoundInPool, "input denoms must already exist in the pool (%s)", "random"),
 		},
 		{
 			"join pool with incorrect amount of assets",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000)), sdk.NewCoin("bar", osmomath.NewInt(10000))),
+			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000)), sdk.NewCoin("bar", oasismath.NewInt(10000))),
 			errors.New("no-swap joins require LP'ing with all assets in pool"),
 		},
 	}
@@ -184,14 +184,14 @@ func (s *KeeperTestSuite) TestCalcJoinPoolNoSwapShares() {
 func (s *KeeperTestSuite) TestPoolsWithFilter() {
 	var (
 		defaultAcctFunds sdk.Coins = sdk.NewCoins(
-			sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000000)),
-			sdk.NewCoin("foo", osmomath.NewInt(10000000)),
-			sdk.NewCoin("bar", osmomath.NewInt(10000000)),
-			sdk.NewCoin("baz", osmomath.NewInt(10000000)),
+			sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000000)),
+			sdk.NewCoin("foo", oasismath.NewInt(10000000)),
+			sdk.NewCoin("bar", oasismath.NewInt(10000000)),
+			sdk.NewCoin("baz", oasismath.NewInt(10000000)),
 		)
 		defaultPoolParams = balancer.PoolParams{
-			SwapFee: osmomath.ZeroDec(),
-			ExitFee: osmomath.ZeroDec(),
+			SwapFee: oasismath.ZeroDec(),
+			ExitFee: oasismath.ZeroDec(),
 		}
 	)
 
@@ -212,12 +212,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			pool_type:                   "Balancer",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: false,
@@ -229,12 +229,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			min_liquidity:               "500000000foo, 500000000bar",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: false,
@@ -247,12 +247,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			pool_type:                   "balaswap",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: false,
@@ -265,12 +265,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			pool_type:                   "Balancer",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: false,
@@ -282,12 +282,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			min_liquidity:               "500whoami",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: false,
@@ -299,12 +299,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			min_liquidity:               "0foo,0bar",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: false,
@@ -316,12 +316,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			pool_type:                   "Balancer",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: false,
@@ -334,12 +334,12 @@ func (s *KeeperTestSuite) TestPoolsWithFilter() {
 			pool_type:                   "Balancer",
 			poolAssets: []balancer.PoolAsset{
 				{
-					Weight: osmomath.NewInt(100),
-					Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(100),
+					Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 				},
 				{
-					Weight: osmomath.NewInt(200),
-					Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+					Weight: oasismath.NewInt(200),
+					Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 				},
 			},
 			expectedErr: true,
@@ -372,7 +372,7 @@ func (s *KeeperTestSuite) TestCalcJoinPoolShares() {
 	queryClient := s.queryClient
 	ctx := s.Ctx
 	poolId := s.PrepareBalancerPool()
-	spreadFactor := osmomath.ZeroDec()
+	spreadFactor := oasismath.ZeroDec()
 
 	testCases := []struct {
 		name        string
@@ -383,37 +383,37 @@ func (s *KeeperTestSuite) TestCalcJoinPoolShares() {
 		{
 			"valid uneven multi asset join test case",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(5000000)), sdk.NewCoin("bar", osmomath.NewInt(5000000)), sdk.NewCoin("baz", osmomath.NewInt(5000000)), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(5000000))),
+			sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(5000000)), sdk.NewCoin("bar", oasismath.NewInt(5000000)), sdk.NewCoin("baz", oasismath.NewInt(5000000)), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(5000000))),
 			nil,
 		},
 		{
 			"valid even multi asset join test case",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(500000)), sdk.NewCoin("bar", osmomath.NewInt(1000000)), sdk.NewCoin("baz", osmomath.NewInt(1500000)), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(2000000))),
+			sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(500000)), sdk.NewCoin("bar", oasismath.NewInt(1000000)), sdk.NewCoin("baz", oasismath.NewInt(1500000)), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(2000000))),
 			nil,
 		},
 		{
 			"valid single asset join test case",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000))),
+			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000))),
 			nil,
 		},
 		{
 			"pool id does not exist",
 			poolId + 1,
-			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000))),
+			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000))),
 			types.PoolDoesNotExistError{PoolId: poolId + 1},
 		},
 		{
 			"token in denom does not exist",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin("random", osmomath.NewInt(10000))),
+			sdk.NewCoins(sdk.NewCoin("random", oasismath.NewInt(10000))),
 			errorsmod.Wrapf(types.ErrDenomNotFoundInPool, "input denoms must already exist in the pool (%s)", "random"),
 		},
 		{
 			"join pool with incorrect amount of assets",
 			poolId,
-			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000)), sdk.NewCoin("bar", osmomath.NewInt(10000))),
+			sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000)), sdk.NewCoin("bar", oasismath.NewInt(10000))),
 			errors.New("balancer pool only supports LP'ing with one asset or all assets in pool"),
 		},
 	}
@@ -568,7 +568,7 @@ func (s *KeeperTestSuite) TestQueryTotalPoolLiquidity() {
 
 	res, err := queryClient.TotalPoolLiquidity(gocontext.Background(), &types.QueryTotalPoolLiquidityRequest{PoolId: poolId})
 	s.Require().NoError(err)
-	expectedCoins := sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(5000000)), sdk.NewCoin("bar", osmomath.NewInt(5000000)), sdk.NewCoin("baz", osmomath.NewInt(5000000)), sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(5000000)))
+	expectedCoins := sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(5000000)), sdk.NewCoin("bar", oasismath.NewInt(5000000)), sdk.NewCoin("baz", oasismath.NewInt(5000000)), sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(5000000)))
 	s.Require().Equal(res.Liquidity, expectedCoins)
 }
 
@@ -630,24 +630,24 @@ func (s *KeeperTestSuite) TestQueryBalancerPoolTotalLiquidity() {
 
 // 	/*
 // 		{
-// 			Weight: osmomath.NewInt(200 * GuaranteedWeightPrecision),
-// 			Token:  sdk.NewCoin("bar", osmomath.NewInt(5000000)),
+// 			Weight: oasismath.NewInt(200 * GuaranteedWeightPrecision),
+// 			Token:  sdk.NewCoin("bar", oasismath.NewInt(5000000)),
 // 		},
 // 		{
-// 			Weight: osmomath.NewInt(300 * GuaranteedWeightPrecision),
-// 			Token:  sdk.NewCoin("baz", osmomath.NewInt(5000000)),
+// 			Weight: oasismath.NewInt(300 * GuaranteedWeightPrecision),
+// 			Token:  sdk.NewCoin("baz", oasismath.NewInt(5000000)),
 // 		},
 // 		{
-// 			Weight: osmomath.NewInt(100 * GuaranteedWeightPrecision),
-// 			Token:  sdk.NewCoin("foo", osmomath.NewInt(5000000)),
+// 			Weight: oasismath.NewInt(100 * GuaranteedWeightPrecision),
+// 			Token:  sdk.NewCoin("foo", oasismath.NewInt(5000000)),
 // 		},
 // 	*/
 // 	PoolAssets := res.PoolAssets
 // 	s.Require().Equal(3, len(PoolAssets))
 
-// 	s.Require().Equal(osmomath.NewInt(200*types.GuaranteedWeightPrecision), PoolAssets[0].Weight)
-// 	s.Require().Equal(osmomath.NewInt(300*types.GuaranteedWeightPrecision), PoolAssets[1].Weight)
-// 	s.Require().Equal(osmomath.NewInt(100*types.GuaranteedWeightPrecision), PoolAssets[2].Weight)
+// 	s.Require().Equal(oasismath.NewInt(200*types.GuaranteedWeightPrecision), PoolAssets[0].Weight)
+// 	s.Require().Equal(oasismath.NewInt(300*types.GuaranteedWeightPrecision), PoolAssets[1].Weight)
+// 	s.Require().Equal(oasismath.NewInt(100*types.GuaranteedWeightPrecision), PoolAssets[2].Weight)
 
 // 	s.Require().Equal("5000000bar", PoolAssets[0].Token.String())
 // 	s.Require().Equal("5000000baz", PoolAssets[1].Token.String())
@@ -701,7 +701,7 @@ func (s *KeeperTestSuite) TestQueryBalancerPoolSpotPrice() {
 				BaseAssetDenom:  "foo",
 				QuoteAssetDenom: "bar",
 			},
-			result: osmomath.NewDec(2).String(),
+			result: oasismath.NewDec(2).String(),
 		},
 		{
 			name: "valid request for bar/baz",
@@ -710,7 +710,7 @@ func (s *KeeperTestSuite) TestQueryBalancerPoolSpotPrice() {
 				BaseAssetDenom:  "bar",
 				QuoteAssetDenom: "baz",
 			},
-			result: osmomath.NewDecWithPrec(15, 1).String(),
+			result: oasismath.NewDecWithPrec(15, 1).String(),
 		},
 		{
 			name: "valid request for baz/foo",
@@ -719,7 +719,7 @@ func (s *KeeperTestSuite) TestQueryBalancerPoolSpotPrice() {
 				BaseAssetDenom:  "baz",
 				QuoteAssetDenom: "foo",
 			},
-			result: osmomath.MustNewDecFromStr("0.333333330000000000").String(),
+			result: oasismath.MustNewDecFromStr("0.333333330000000000").String(),
 		},
 	}
 
@@ -792,7 +792,7 @@ func (s *KeeperTestSuite) TestV2QueryBalancerPoolSpotPrice() {
 				BaseAssetDenom:  "tokenA",
 				QuoteAssetDenom: "tokenB",
 			},
-			result: osmomath.NewDec(2).String(),
+			result: oasismath.NewDec(2).String(),
 		},
 		{
 			name: "tokenB in terms of tokenA",
@@ -801,7 +801,7 @@ func (s *KeeperTestSuite) TestV2QueryBalancerPoolSpotPrice() {
 				BaseAssetDenom:  "tokenB",
 				QuoteAssetDenom: "tokenA",
 			},
-			result: osmomath.NewDecWithPrec(5, 1).String(),
+			result: oasismath.NewDecWithPrec(5, 1).String(),
 		},
 		{
 			name: "tokenC in terms of tokenD (rounded decimal of 4/3)",
@@ -810,7 +810,7 @@ func (s *KeeperTestSuite) TestV2QueryBalancerPoolSpotPrice() {
 				BaseAssetDenom:  "tokenC",
 				QuoteAssetDenom: "tokenD",
 			},
-			result: osmomath.MustNewDecFromStr("1.333333330000000000").String(),
+			result: oasismath.MustNewDecFromStr("1.333333330000000000").String(),
 		},
 		{
 			name: "tokenD in terms of tokenE (1)",
@@ -819,7 +819,7 @@ func (s *KeeperTestSuite) TestV2QueryBalancerPoolSpotPrice() {
 				BaseAssetDenom:  "tokenD",
 				QuoteAssetDenom: "tokenE",
 			},
-			result: osmomath.OneDec().String(),
+			result: oasismath.OneDec().String(),
 		},
 	}
 
@@ -909,12 +909,12 @@ func (s *KeeperTestSuite) TestQueryStableswapPoolSpotPrice() {
 			} else {
 				s.Require().NoError(err, "unexpected error")
 				// We allow for a small geometric error due to our spot price being an approximation
-				expectedSpotPrice := osmomath.MustNewBigDecFromStr(tc.result)
-				actualSpotPrice := osmomath.MustNewBigDecFromStr(result.SpotPrice)
+				expectedSpotPrice := oasismath.MustNewBigDecFromStr(tc.result)
+				actualSpotPrice := oasismath.MustNewBigDecFromStr(result.SpotPrice)
 				diff := (expectedSpotPrice.Sub(actualSpotPrice)).Abs()
-				errTerm := diff.Quo(osmomath.MinBigDec(expectedSpotPrice, actualSpotPrice))
+				errTerm := diff.Quo(oasismath.MinBigDec(expectedSpotPrice, actualSpotPrice))
 
-				s.Require().True(errTerm.LT(osmomath.NewBigDecWithPrec(1, 3)), "Expected: %d, Actual: %d", expectedSpotPrice, actualSpotPrice)
+				s.Require().True(errTerm.LT(oasismath.NewBigDecWithPrec(1, 3)), "Expected: %d, Actual: %d", expectedSpotPrice, actualSpotPrice)
 			}
 		})
 	}
@@ -992,12 +992,12 @@ func (s *KeeperTestSuite) TestV2QueryStableswapPoolSpotPrice() {
 				s.Require().NoError(err, "unexpected error")
 
 				// We allow for a small geometric error due to our spot price being an approximation
-				expectedSpotPrice := osmomath.MustNewBigDecFromStr(tc.result)
-				actualSpotPrice := osmomath.MustNewBigDecFromStr(result.SpotPrice)
+				expectedSpotPrice := oasismath.MustNewBigDecFromStr(tc.result)
+				actualSpotPrice := oasismath.MustNewBigDecFromStr(result.SpotPrice)
 				diff := (expectedSpotPrice.Sub(actualSpotPrice)).Abs()
-				errTerm := diff.Quo(osmomath.MinBigDec(expectedSpotPrice, actualSpotPrice))
+				errTerm := diff.Quo(oasismath.MinBigDec(expectedSpotPrice, actualSpotPrice))
 
-				s.Require().True(errTerm.LT(osmomath.NewBigDecWithPrec(1, 3)), "Expected: %d, Actual: %d", expectedSpotPrice, actualSpotPrice)
+				s.Require().True(errTerm.LT(oasismath.NewBigDecWithPrec(1, 3)), "Expected: %d, Actual: %d", expectedSpotPrice, actualSpotPrice)
 			}
 		})
 	}

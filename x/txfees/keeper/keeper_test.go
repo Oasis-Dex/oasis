@@ -8,7 +8,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/client"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	osmosisapp "github.com/dubious-tom/oasis/v31/app"
 
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
@@ -48,7 +48,7 @@ func (s *KeeperTestSuite) SetupTest(isCheckTx bool) {
 	baseDenomPriorities := []protorevtypes.BaseDenom{
 		{
 			Denom:    baseDenom,
-			StepSize: osmomath.NewInt(1_000_000),
+			StepSize: oasismath.NewInt(1_000_000),
 		},
 	}
 	err = s.App.ProtoRevKeeper.SetBaseDenoms(s.Ctx, baseDenomPriorities)
@@ -58,13 +58,13 @@ func (s *KeeperTestSuite) SetupTest(isCheckTx bool) {
 	for _, acc := range s.TestAccs {
 		s.FundAcc(acc,
 			sdk.NewCoins(
-				sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10000000000)),
-				sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100000000000000000)), // Needed for pool creation fee
-				sdk.NewCoin("uion", osmomath.NewInt(100000000000000)),
-				sdk.NewCoin("atom", osmomath.NewInt(10000000)),
-				sdk.NewCoin("ust", osmomath.NewInt(10000000)),
-				sdk.NewCoin("foo", osmomath.NewInt(10000000)),
-				sdk.NewCoin("bar", osmomath.NewInt(10000000)),
+				sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10000000000)),
+				sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100000000000000000)), // Needed for pool creation fee
+				sdk.NewCoin("uion", oasismath.NewInt(100000000000000)),
+				sdk.NewCoin("atom", oasismath.NewInt(10000000)),
+				sdk.NewCoin("ust", oasismath.NewInt(10000000)),
+				sdk.NewCoin("foo", oasismath.NewInt(10000000)),
+				sdk.NewCoin("bar", oasismath.NewInt(10000000)),
 			))
 	}
 }

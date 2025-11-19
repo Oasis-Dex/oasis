@@ -20,7 +20,7 @@ import (
 	ibctesting "github.com/cosmos/ibc-go/v8/testing"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	txfeetypes "github.com/dubious-tom/oasis/v31/x/txfees/types"
 
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
@@ -60,7 +60,7 @@ func NewTransferPath(chainA, chainB *osmosisibctesting.TestChain) *ibctesting.Pa
 func (suite *MiddlewareTestSuite) SetupTest() {
 	suite.SkipIfWSL()
 	// TODO: This needs to get removed. Waiting on https://github.com/cosmos/ibc-go/issues/3123
-	txfeetypes.ConsensusMinFee = osmomath.ZeroDec()
+	txfeetypes.ConsensusMinFee = oasismath.ZeroDec()
 	suite.Setup()
 	ibctesting.DefaultTestingAppInit = osmosisibctesting.SetupTestingApp
 	suite.coordinator = ibctesting.NewCoordinator(suite.T(), 3)
@@ -98,7 +98,7 @@ func (suite *MiddlewareTestSuite) TearDownSuite() {
 }
 
 // Helpers
-func (suite *MiddlewareTestSuite) MessageFromAToB(denom string, amount osmomath.Int) sdk.Msg {
+func (suite *MiddlewareTestSuite) MessageFromAToB(denom string, amount oasismath.Int) sdk.Msg {
 	coin := sdk.NewCoin(denom, amount)
 	port := suite.path.EndpointA.ChannelConfig.PortID
 	channel := suite.path.EndpointA.ChannelID
@@ -117,7 +117,7 @@ func (suite *MiddlewareTestSuite) MessageFromAToB(denom string, amount osmomath.
 	)
 }
 
-func (suite *MiddlewareTestSuite) MessageFromBToA(denom string, amount osmomath.Int) sdk.Msg {
+func (suite *MiddlewareTestSuite) MessageFromBToA(denom string, amount oasismath.Int) sdk.Msg {
 	coin := sdk.NewCoin(denom, amount)
 	port := suite.path.EndpointB.ChannelConfig.PortID
 	channel := suite.path.EndpointB.ChannelID
@@ -136,7 +136,7 @@ func (suite *MiddlewareTestSuite) MessageFromBToA(denom string, amount osmomath.
 	)
 }
 
-func (suite *MiddlewareTestSuite) MessageFromAToC(denom string, amount osmomath.Int) sdk.Msg {
+func (suite *MiddlewareTestSuite) MessageFromAToC(denom string, amount oasismath.Int) sdk.Msg {
 	coin := sdk.NewCoin(denom, amount)
 	port := suite.pathAC.EndpointA.ChannelConfig.PortID
 	channel := suite.pathAC.EndpointA.ChannelID
@@ -155,7 +155,7 @@ func (suite *MiddlewareTestSuite) MessageFromAToC(denom string, amount osmomath.
 	)
 }
 
-func CalculateChannelValue(ctx sdk.Context, denom string, bankKeeper bankkeeper.Keeper) osmomath.Int {
+func CalculateChannelValue(ctx sdk.Context, denom string, bankKeeper bankkeeper.Keeper) oasismath.Int {
 	return bankKeeper.GetSupplyWithOffset(ctx, denom).Amount
 
 	// ToDo: The commented-out code below is what we want to happen, but we're temporarily
@@ -169,7 +169,7 @@ func CalculateChannelValue(ctx sdk.Context, denom string, bankKeeper bankkeeper.
 	//
 	// For native tokens, obtain the balance held in escrow for all potential channels
 	//channels := channelKeeper.GetAllChannels(ctx)
-	//balance := osmomath.NewInt(0)
+	//balance := oasismath.NewInt(0)
 	//for _, channel := range channels {
 	//	escrowAddress := transfertypes.GetEscrowAddress("transfer", channel.ChannelId)
 	//	balance = balance.Add(bankKeeper.GetBalance(ctx, escrowAddress, denom).Amount)
@@ -360,19 +360,19 @@ func (suite *MiddlewareTestSuite) SetDenomRestrictions(addr sdk.AccAddress, deno
 
 // Test that Sending IBC messages works when the middleware isn't configured
 func (suite *MiddlewareTestSuite) TestSendTransferNoContract() {
-	one := osmomath.NewInt(1)
+	one := oasismath.NewInt(1)
 	_, err := suite.AssertSend(true, suite.MessageFromAToB(sdk.DefaultBondDenom, one))
 	suite.Require().NoError(err)
 }
 
 // Test that Receiving IBC messages works when the middleware isn't configured
 func (suite *MiddlewareTestSuite) TestReceiveTransferNoContract() {
-	one := osmomath.NewInt(1)
+	one := oasismath.NewInt(1)
 	_, err := suite.AssertReceive(true, suite.MessageFromBToA(sdk.DefaultBondDenom, one))
 	suite.Require().NoError(err)
 }
 
-func (suite *MiddlewareTestSuite) initializeEscrow() (totalEscrow, expectedSed osmomath.Int) {
+func (suite *MiddlewareTestSuite) initializeEscrow() (totalEscrow, expectedSed oasismath.Int) {
 	osmosisApp := suite.chainA.GetOsmosisApp()
 	supply := osmosisApp.BankKeeper.GetSupplyWithOffset(suite.chainA.GetContext(), sdk.DefaultBondDenom)
 
@@ -442,13 +442,13 @@ func (suite *MiddlewareTestSuite) fullSendTest(native bool) map[string]string {
 	// Calculate remaining allowance in the quota
 	attrs := suite.ExtractAttributes(suite.FindEvent(r.GetEvents(), "wasm"))
 
-	used, ok := osmomath.NewIntFromString(attrs["weekly_used_out"])
+	used, ok := oasismath.NewIntFromString(attrs["weekly_used_out"])
 	suite.Require().True(ok)
 
 	suite.Require().Equal(used, sendAmount.MulRaw(2))
 
 	// Sending above the quota should fail. We use 2 instead of 1 here to avoid rounding issues
-	_, err = suite.AssertSend(false, suite.MessageFromAToB(denom, osmomath.NewInt(2)))
+	_, err = suite.AssertSend(false, suite.MessageFromAToB(denom, oasismath.NewInt(2)))
 	suite.Require().Error(err)
 	return attrs
 }
@@ -486,7 +486,7 @@ func (suite *MiddlewareTestSuite) TestSendTransferReset() {
 	suite.coordinator.IncrementTimeBy(oneSecAfterReset.Sub(suite.coordinator.CurrentTime))
 
 	// Sending should succeed again
-	_, err = suite.AssertSend(true, suite.MessageFromAToB(sdk.DefaultBondDenom, osmomath.NewInt(1)))
+	_, err = suite.AssertSend(true, suite.MessageFromAToB(sdk.DefaultBondDenom, oasismath.NewInt(1)))
 	suite.Require().NoError(err)
 }
 
@@ -507,7 +507,7 @@ func (suite *MiddlewareTestSuite) TestSendTransferWithRestrictedChannelNative() 
 	suite.SetDenomRestrictions(contractAddr, sdk.DefaultBondDenom, "channel-1")
 
 	// Attempt to send on a restricted channel
-	_, err = suite.AssertSend(false, suite.MessageFromAToB(sdk.DefaultBondDenom, osmomath.NewInt(1)))
+	_, err = suite.AssertSend(false, suite.MessageFromAToB(sdk.DefaultBondDenom, oasismath.NewInt(1)))
 	suite.Require().Error(err)
 }
 
@@ -531,7 +531,7 @@ func (suite *MiddlewareTestSuite) TestSendTransferWithRestrictedChannelNonNative
 	// Set the restrictions to allow only channel-1
 	suite.SetDenomRestrictions(contractAddr, denomTrace.GetFullDenomPath(), "channel-1")
 
-	_, err = suite.AssertSend(false, suite.MessageFromAToB(denom, osmomath.NewInt(1)))
+	_, err = suite.AssertSend(false, suite.MessageFromAToB(denom, oasismath.NewInt(1)))
 	suite.Require().Error(err)
 }
 
@@ -583,7 +583,7 @@ func (suite *MiddlewareTestSuite) fullRecvTest(native bool) sdk.AccAddress {
 	suite.Require().NoError(err)
 
 	// Sending above the quota should fail. We send 2 instead of 1 to account for rounding errors
-	_, err = suite.AssertReceive(false, suite.MessageFromBToA(sendDenom, osmomath.NewInt(2)))
+	_, err = suite.AssertReceive(false, suite.MessageFromBToA(sendDenom, oasismath.NewInt(2)))
 	suite.Require().NoError(err)
 
 	return addr
@@ -617,7 +617,7 @@ func (suite *MiddlewareTestSuite) TestRecvTransferWithRestrictedChannelNative() 
 	suite.SetDenomRestrictions(contractAddr, localDenom, "channel-1")
 
 	// Should not error as restriction is only for outgoing transfers
-	_, err := suite.AssertReceive(true, suite.MessageFromBToA(sdk.DefaultBondDenom, osmomath.NewInt(1)))
+	_, err := suite.AssertReceive(true, suite.MessageFromBToA(sdk.DefaultBondDenom, oasismath.NewInt(1)))
 	suite.Require().NoError(err)
 }
 
@@ -634,7 +634,7 @@ func (suite *MiddlewareTestSuite) TestRecvTransferWithRestrictedChannelNonNative
 	suite.SetDenomRestrictions(contractAddr, localDenom, "channel-1")
 
 	// Should not error as restriction is only for outgoing transfers
-	_, err := suite.AssertReceive(true, suite.MessageFromBToA(sdk.DefaultBondDenom, osmomath.NewInt(1)))
+	_, err := suite.AssertReceive(true, suite.MessageFromBToA(sdk.DefaultBondDenom, oasismath.NewInt(1)))
 	suite.Require().NoError(err)
 }
 
@@ -647,7 +647,7 @@ func (suite *MiddlewareTestSuite) TestSendTransferNoQuota() {
 
 	// send 1 token.
 	// If the contract doesn't have a quota for the current channel, all transfers are allowed
-	_, err := suite.AssertSend(true, suite.MessageFromAToB(sdk.DefaultBondDenom, osmomath.NewInt(1)))
+	_, err := suite.AssertSend(true, suite.MessageFromAToB(sdk.DefaultBondDenom, oasismath.NewInt(1)))
 	suite.Require().NoError(err)
 }
 
@@ -716,7 +716,7 @@ func (suite *MiddlewareTestSuite) TestFailedSendTransfer() {
 	suite.Require().NoError(err)
 
 	// We should be able to send again because the packet that exceeded the quota failed and has been reverted
-	_, err = suite.AssertSend(true, suite.MessageFromAToB(sdk.DefaultBondDenom, osmomath.NewInt(1)))
+	_, err = suite.AssertSend(true, suite.MessageFromAToB(sdk.DefaultBondDenom, oasismath.NewInt(1)))
 	suite.Require().NoError(err)
 }
 
@@ -766,7 +766,7 @@ func (suite *MiddlewareTestSuite) TestDenomRestrictionFlow() {
 	govModule := osmosisApp.AccountKeeper.GetModuleAddress(govtypes.ModuleName)
 
 	denom := sdk.DefaultBondDenom
-	sendAmount := osmomath.NewInt(1000)
+	sendAmount := oasismath.NewInt(1000)
 	acceptedChannel := suite.path.EndpointA.ChannelID
 
 	// Successfully send a denom before any restrictions are added.
@@ -802,7 +802,7 @@ func (suite *MiddlewareTestSuite) TestDenomRestrictionFlow() {
 }
 
 // Test that the rate limiting works as expected by sending to the quota and above before checking for errors
-func (suite *MiddlewareTestSuite) testChannelQuota(sendAmount osmomath.Int, sendCount int) {
+func (suite *MiddlewareTestSuite) testChannelQuota(sendAmount oasismath.Int, sendCount int) {
 	denom := sdk.DefaultBondDenom
 
 	var r *abci.ExecTxResult
@@ -815,13 +815,13 @@ func (suite *MiddlewareTestSuite) testChannelQuota(sendAmount osmomath.Int, send
 	// Calculate remaining allowance in the quota
 	attrs := suite.ExtractAttributes(suite.FindEvent(r.GetEvents(), "wasm"))
 
-	used, ok := osmomath.NewIntFromString(attrs["weekly_used_out"])
+	used, ok := oasismath.NewIntFromString(attrs["weekly_used_out"])
 	suite.Require().True(ok)
 
 	suite.Require().Equal(used, sendAmount.MulRaw(2))
 
 	// Sending above the quota should fail. We use 2 instead of 1 here to avoid rounding issues
-	_, err := suite.AssertSend(false, suite.MessageFromAToB(denom, osmomath.NewInt(2)))
+	_, err := suite.AssertSend(false, suite.MessageFromAToB(denom, oasismath.NewInt(2)))
 	suite.Require().Error(err)
 }
 

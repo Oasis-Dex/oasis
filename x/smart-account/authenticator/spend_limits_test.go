@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	txfeeskeeper "github.com/dubious-tom/oasis/v31/x/txfees/keeper"
 
@@ -128,12 +128,12 @@ func (s *SpendLimitAuthenticatorTest) TestSpendLimit() {
 	usdcOsmoPoolId := s.preparePool(
 		[]balancer.PoolAsset{
 			{
-				Weight: osmomath.NewInt(100000),
-				Token:  sdk.NewCoin(UUSDC, osmomath.NewInt(1500000000)),
+				Weight: oasismath.NewInt(100000),
+				Token:  sdk.NewCoin(UUSDC, oasismath.NewInt(1500000000)),
 			},
 			{
-				Weight: osmomath.NewInt(100000),
-				Token:  sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000000000)),
+				Weight: oasismath.NewInt(100000),
+				Token:  sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000000000)),
 			},
 		},
 	)
@@ -207,22 +207,22 @@ func (s *SpendLimitAuthenticatorTest) TestSpendLimit() {
 	s.Require().Equal(uint64(2), id)
 
 	// fund acc
-	s.FundAcc(authAcc, sdk.NewCoins(sdk.NewCoin(UUSDC, osmomath.NewInt(200000000000))))
-	s.FundAcc(authAcc, sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(200000000000))))
+	s.FundAcc(authAcc, sdk.NewCoins(sdk.NewCoin(UUSDC, oasismath.NewInt(200000000000))))
+	s.FundAcc(authAcc, sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(200000000000))))
 
 	// a hack for setting fee payer
 	selfSend := banktypes.MsgSend{
 		FromAddress: authAcc.String(),
 		ToAddress:   authAcc.String(),
-		Amount:      sdk.NewCoins(sdk.NewCoin(UUSDC, osmomath.NewInt(1))),
+		Amount:      sdk.NewCoins(sdk.NewCoin(UUSDC, oasismath.NewInt(1))),
 	}
 
 	// swap within limit
 	swapMsg := poolmanagertypes.MsgSwapExactAmountIn{
 		Sender:            authAcc.String(),
 		Routes:            []poolmanagertypes.SwapAmountInRoute{{PoolId: usdcOsmoPoolId, TokenOutDenom: UUSDC}},
-		TokenIn:           sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(3333333333)), // ~ 4,999,999,999 uusdc
-		TokenOutMinAmount: osmomath.OneInt(),
+		TokenIn:           sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(3333333333)), // ~ 4,999,999,999 uusdc
+		TokenOutMinAmount: oasismath.OneInt(),
 	}
 
 	tx, err := s.GenSimpleTxWithSelectedAuthenticators([]sdk.Msg{&selfSend, &swapMsg}, []cryptotypes.PrivKey{authAccPriv}, []uint64{1, 2})
@@ -246,8 +246,8 @@ func (s *SpendLimitAuthenticatorTest) TestSpendLimit() {
 	swapMsg = poolmanagertypes.MsgSwapExactAmountIn{
 		Sender:            authAcc.String(),
 		Routes:            []poolmanagertypes.SwapAmountInRoute{{PoolId: usdcOsmoPoolId, TokenOutDenom: appparams.BaseCoinUnit}},
-		TokenIn:           sdk.NewCoin(UUSDC, osmomath.NewInt(2)),
-		TokenOutMinAmount: osmomath.OneInt(),
+		TokenIn:           sdk.NewCoin(UUSDC, oasismath.NewInt(2)),
+		TokenOutMinAmount: oasismath.OneInt(),
 	}
 
 	tx, err = s.GenSimpleTxWithSelectedAuthenticators([]sdk.Msg{&selfSend, &swapMsg}, []cryptotypes.PrivKey{authAccPriv}, []uint64{1, 2})
@@ -336,8 +336,8 @@ func (s *SpendLimitAuthenticatorTest) preparePool(
 	}
 
 	poolParams := balancer.PoolParams{
-		SwapFee: osmomath.ZeroDec(),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.ZeroDec(),
+		ExitFee: oasismath.ZeroDec(),
 	}
 
 	poolID, err := s.OsmosisApp.PoolManagerKeeper.CreatePool(

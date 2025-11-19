@@ -6,13 +6,13 @@ import (
 
 	paramtypes "github.com/cosmos/cosmos-sdk/x/params/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // Parameter store keys.
 var (
 	KeyMinimumRiskFactor     = []byte("MinimumRiskFactor")
-	defaultMinimumRiskFactor = osmomath.NewDecWithPrec(5, 1) // 50%
+	defaultMinimumRiskFactor = oasismath.NewDecWithPrec(5, 1) // 50%
 )
 
 // ParamTable for minting module.
@@ -20,7 +20,7 @@ func ParamKeyTable() paramtypes.KeyTable {
 	return paramtypes.NewKeyTable().RegisterParamSet(&Params{})
 }
 
-func NewParams(minimumRiskFactor osmomath.Dec) Params {
+func NewParams(minimumRiskFactor oasismath.Dec) Params {
 	return Params{
 		MinimumRiskFactor: minimumRiskFactor,
 	}
@@ -46,12 +46,12 @@ func (p *Params) ParamSetPairs() paramtypes.ParamSetPairs {
 }
 
 func ValidateMinimumRiskFactor(i interface{}) error {
-	v, ok := i.(osmomath.Dec)
+	v, ok := i.(oasismath.Dec)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
 	}
 
-	if v.IsNegative() || v.GT(osmomath.NewDec(100)) {
+	if v.IsNegative() || v.GT(oasismath.NewDec(100)) {
 		return fmt.Errorf("minimum risk factor should be between 0 - 100: %s", v.String())
 	}
 

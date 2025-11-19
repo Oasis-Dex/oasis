@@ -11,7 +11,7 @@ import (
 
 	clienttx "github.com/cosmos/cosmos-sdk/client/tx"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/txfees/keeper"
 	"github.com/dubious-tom/oasis/v31/x/txfees/types"
 )
@@ -34,7 +34,7 @@ func (s *KeeperTestHelper) ExecuteUpgradeFeeTokenProposal(feeToken string, poolI
 
 func (s *KeeperTestHelper) SetupTxFeeAnteHandlerAndChargeFee(clientCtx client.Context, minGasPrices sdk.DecCoins, gasRequested uint64, isCheckTx, isSimulate bool, txFee sdk.Coins) error {
 	mempoolFeeOpts := types.NewDefaultMempoolFeeOptions()
-	mempoolFeeOpts.MinGasPriceForHighGasTx = osmomath.MustNewDecFromStr("0.01")
+	mempoolFeeOpts.MinGasPriceForHighGasTx = oasismath.MustNewDecFromStr("0.01")
 
 	uionPoolId := s.PrepareBalancerPoolWithCoins(
 		sdk.NewInt64Coin(sdk.DefaultBondDenom, 500),

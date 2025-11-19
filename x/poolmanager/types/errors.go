@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 const (
@@ -53,7 +53,7 @@ func (e UndefinedRouteError) Error() string {
 
 type FinalAmountIsNotPositiveError struct {
 	IsAmountOut bool
-	Amount      osmomath.Int
+	Amount      oasismath.Int
 }
 
 func (e FinalAmountIsNotPositiveError) Error() string {
@@ -65,8 +65,8 @@ func (e FinalAmountIsNotPositiveError) Error() string {
 }
 
 type PriceImpactProtectionExactInError struct {
-	Actual    osmomath.Int
-	MinAmount osmomath.Int
+	Actual    oasismath.Int
+	MinAmount oasismath.Int
 }
 
 func (e PriceImpactProtectionExactInError) Error() string {
@@ -74,8 +74,8 @@ func (e PriceImpactProtectionExactInError) Error() string {
 }
 
 type PriceImpactProtectionExactOutError struct {
-	Actual    osmomath.Int
-	MaxAmount osmomath.Int
+	Actual    oasismath.Int
+	MaxAmount oasismath.Int
 }
 
 func (e PriceImpactProtectionExactOutError) Error() string {
@@ -198,7 +198,7 @@ func (e InvalidAlloyedPoolIDError) Unwrap() error {
 }
 
 type InvalidTakerFeeSharePercentageError struct {
-	Percentage osmomath.Dec
+	Percentage oasismath.Dec
 }
 
 func (e InvalidTakerFeeSharePercentageError) Error() string {

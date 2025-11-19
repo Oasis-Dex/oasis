@@ -8,7 +8,7 @@ import (
 	db "github.com/cosmos/cosmos-db"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
@@ -29,7 +29,7 @@ const invalidTickIndex = int64(-1)
 func (k Keeper) GetTickLiquidityForFullRange(ctx sdk.Context, poolId uint64) ([]queryproto.LiquidityDepthWithRange, int64, error) {
 	// use false for zeroForOne since we're going from lower tick -> upper tick
 	zeroForOne := false
-	swapStrategy := swapstrategy.New(zeroForOne, osmomath.ZeroBigDec(), k.storeKey, osmomath.ZeroDec())
+	swapStrategy := swapstrategy.New(zeroForOne, oasismath.ZeroBigDec(), k.storeKey, oasismath.ZeroDec())
 
 	// set leftmost tick to min tick, and find the first initialized tick starting from min tick -1.
 	// we do -1 to make min tick inclusive.
@@ -123,8 +123,8 @@ func (k Keeper) GetTickLiquidityForFullRange(ctx sdk.Context, poolId uint64) ([]
 // * ctx (sdk.Context): The context for the SDK.
 // * poolId (uint64): The ID of the pool for which the liquidity needs to be checked.
 // * tokenIn (string): The token denom that determines the swap direction and strategy.
-// * userGivenStartTick (osmomath.Int): The starting tick for grabbing liquidities. If not provided, the current tick of the pool is used.
-// * boundTick (osmomath.Int): An optional bound tick to limit the range of the queryproto. If not provided, the minimum or maximum tick will be used, depending on the strategy.
+// * userGivenStartTick (oasismath.Int): The starting tick for grabbing liquidities. If not provided, the current tick of the pool is used.
+// * boundTick (oasismath.Int): An optional bound tick to limit the range of the queryproto. If not provided, the minimum or maximum tick will be used, depending on the strategy.
 //
 // Returns:
 
@@ -137,7 +137,7 @@ func (k Keeper) GetTickLiquidityForFullRange(ctx sdk.Context, poolId uint64) ([]
 // Errors:
 // * types.PoolNotFoundError: If the given pool does not exist.
 // * types.TokenInDenomNotInPoolError: If the given tokenIn is not an asset in the pool.
-func (k Keeper) GetTickLiquidityNetInDirection(ctx sdk.Context, poolId uint64, tokenIn string, userGivenStartTick osmomath.Int, boundTick osmomath.Int) ([]queryproto.TickLiquidityNet, error) {
+func (k Keeper) GetTickLiquidityNetInDirection(ctx sdk.Context, poolId uint64, tokenIn string, userGivenStartTick oasismath.Int, boundTick oasismath.Int) ([]queryproto.TickLiquidityNet, error) {
 	// get min and max tick for the pool
 	p, err := k.getPoolById(ctx, poolId)
 	if err != nil {
@@ -170,14 +170,14 @@ func (k Keeper) GetTickLiquidityNetInDirection(ctx sdk.Context, poolId uint64, t
 
 	if boundTick.IsNil() {
 		if zeroForOne {
-			boundTick = osmomath.NewInt(types.MinInitializedTick)
+			boundTick = oasismath.NewInt(types.MinInitializedTick)
 		} else {
-			boundTick = osmomath.NewInt(types.MaxTick)
+			boundTick = oasismath.NewInt(types.MaxTick)
 		}
 	}
 
 	liquidityDepths := []queryproto.TickLiquidityNet{}
-	swapStrategy := swapstrategy.New(zeroForOne, osmomath.ZeroBigDec(), k.storeKey, osmomath.ZeroDec())
+	swapStrategy := swapstrategy.New(zeroForOne, oasismath.ZeroBigDec(), k.storeKey, oasismath.ZeroDec())
 
 	currentTick := p.GetCurrentTick()
 	currentTickSqrtPrice, err := math.TickToSqrtPrice(currentTick)
@@ -189,7 +189,7 @@ func (k Keeper) GetTickLiquidityNetInDirection(ctx sdk.Context, poolId uint64, t
 
 	// function to validate that start tick and bound tick are
 	// between current tick and the min/max tick depending on the swap direction.
-	validateTickIsInValidRange := func(validateTick osmomath.Int) error {
+	validateTickIsInValidRange := func(validateTick oasismath.Int) error {
 		validateSqrtPrice, err := math.TickToSqrtPrice(validateTick.Int64())
 		if err != nil {
 			return err
@@ -209,7 +209,7 @@ func (k Keeper) GetTickLiquidityNetInDirection(ctx sdk.Context, poolId uint64, t
 	}
 
 	ctx.Logger().Debug("validating start tick")
-	if err := validateTickIsInValidRange(osmomath.NewInt(startTick)); err != nil {
+	if err := validateTickIsInValidRange(oasismath.NewInt(startTick)); err != nil {
 		return []queryproto.TickLiquidityNet{}, fmt.Errorf("failed validating start tick (%d) with current sqrt price of (%s): %w", startTick, currentTickSqrtPrice, err)
 	}
 
@@ -298,12 +298,12 @@ func (k Keeper) GetNumNextInitializedTicks(ctx sdk.Context, poolId, numberOfNext
 	ctx.Logger().Debug(fmt.Sprintf("min_tick %d\n", types.MinInitializedTick))
 	ctx.Logger().Debug(fmt.Sprintf("max_tick %d\n", types.MaxTick))
 
-	var boundTick osmomath.Int
+	var boundTick oasismath.Int
 	if boundTick.IsNil() {
 		if zeroForOne {
-			boundTick = osmomath.NewInt(types.MinInitializedTick)
+			boundTick = oasismath.NewInt(types.MinInitializedTick)
 		} else {
-			boundTick = osmomath.NewInt(types.MaxTick)
+			boundTick = oasismath.NewInt(types.MaxTick)
 		}
 	}
 

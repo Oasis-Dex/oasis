@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
 	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
@@ -366,11 +366,11 @@ func (s *KeeperTestSuite) TestIsPoolIncentivized() {
 			s.PrepareAllSupportedPools()
 
 			s.App.PoolIncentivesKeeper.SetDistrInfo(s.Ctx, poolincentivestypes.DistrInfo{
-				TotalWeight: osmomath.NewInt(100),
+				TotalWeight: oasismath.NewInt(100),
 				Records: []poolincentivestypes.DistrRecord{
 					{
 						GaugeId: 1,
-						Weight:  osmomath.NewInt(50),
+						Weight:  oasismath.NewInt(50),
 					},
 				},
 			})

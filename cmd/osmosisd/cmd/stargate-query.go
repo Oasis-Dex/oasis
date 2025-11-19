@@ -12,7 +12,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/wasmbinding"
 
@@ -244,9 +244,9 @@ func GetStructAndFill(queryPath, module, structName string, structArguments ...s
 				return nil, err
 			}
 			v.PoolId = poolId
-			sdkInt, ok := osmomath.NewIntFromString(structArguments[1])
+			sdkInt, ok := oasismath.NewIntFromString(structArguments[1])
 			if !ok {
-				return nil, fmt.Errorf("failed to parse to osmomath.Int")
+				return nil, fmt.Errorf("failed to parse to oasismath.Int")
 			}
 			v.ShareInAmount = sdkInt
 			return v, nil

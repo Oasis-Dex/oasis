@@ -12,7 +12,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/query"
 	"golang.org/x/exp/slices"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -28,8 +28,8 @@ import (
 // More analysis on the choice of scaling factor can be found here:
 // https://hackmd.io/o3oqT8VhSPKAiqNl_mlxXQ
 var (
-	perUnitLiqScalingFactor = osmomath.NewDec(1e15).MulMut(osmomath.NewDec(1e12))
-	oneDecScalingFactor     = osmomath.OneDec()
+	perUnitLiqScalingFactor = oasismath.NewDec(1e15).MulMut(oasismath.NewDec(1e12))
+	oneDecScalingFactor     = oasismath.OneDec()
 )
 
 // createUptimeAccumulators creates accumulator objects in store for each supported uptime for the given poolId.
@@ -150,8 +150,8 @@ func (k Keeper) updatePoolUptimeAccumulatorsToNowWithPool(ctx sdk.Context, pool 
 	return nil
 }
 
-var dec1e9 = osmomath.NewDec(1e9)
-var oneDec = osmomath.OneDec()
+var dec1e9 = oasismath.NewDec(1e9)
+var oneDec = oasismath.OneDec()
 
 // updateGivenPoolUptimeAccumulatorsToNow syncs all given uptime accumulators for a given pool id.
 // Updates the pool last liquidity update time with the current block time and writes the updated pool to state.
@@ -179,7 +179,7 @@ func (k Keeper) updateGivenPoolUptimeAccumulatorsToNow(ctx sdk.Context, pool typ
 
 	// Since our base unit of time is nanoseconds, we divide with truncation by 10^9 to get
 	// time elapsed in seconds
-	timeElapsedNanoSec := osmomath.NewDec(int64(ctx.BlockTime().Sub(pool.GetLastLiquidityUpdate())))
+	timeElapsedNanoSec := oasismath.NewDec(int64(ctx.BlockTime().Sub(pool.GetLastLiquidityUpdate())))
 	timeElapsedSec := timeElapsedNanoSec.QuoMut(dec1e9)
 
 	// If no time has elapsed, this function is a no-op
@@ -250,11 +250,11 @@ func (k Keeper) updateGivenPoolUptimeAccumulatorsToNow(ctx sdk.Context, pool typ
 func calcAccruedIncentivesForAccum(
 	ctx sdk.Context,
 	accumUptime time.Duration,
-	liquidityInAccum osmomath.Dec,
-	timeElapsed osmomath.Dec,
+	liquidityInAccum oasismath.Dec,
+	timeElapsed oasismath.Dec,
 	poolIncentiveRecords []types.IncentiveRecord,
 	poolID uint64,
-	incentiveScalingFactorForPool osmomath.Dec,
+	incentiveScalingFactorForPool oasismath.Dec,
 ) (sdk.DecCoins, []types.IncentiveRecord, error) {
 	if !liquidityInAccum.IsPositive() || !timeElapsed.IsPositive() {
 		return sdk.DecCoins{}, []types.IncentiveRecord{}, types.QualifyingLiquidityOrTimeElapsedNotPositiveError{QualifyingLiquidity: liquidityInAccum, TimeElapsed: timeElapsed}
@@ -333,7 +333,7 @@ func calcAccruedIncentivesForAccum(
 
 			incentivesToAddToCurAccum = incentivesToAddToCurAccum.Add(emittedIncentivesPerLiquidity)
 
-			copyPoolIncentiveRecords[incentiveIndex].IncentiveRecordBody.RemainingCoin.Amount = osmomath.ZeroDec()
+			copyPoolIncentiveRecords[incentiveIndex].IncentiveRecordBody.RemainingCoin.Amount = oasismath.ZeroDec()
 		}
 	}
 
@@ -342,7 +342,7 @@ func calcAccruedIncentivesForAccum(
 
 // scaleUpTotalEmittedAmount scales up the total emitted amount to avoid truncation to zero.
 // Returns error if the total emitted amount is too high and causes overflow when applying scaling factor.
-func scaleUpTotalEmittedAmount(totalEmittedAmount osmomath.Dec, scalingFactor osmomath.Dec) (scaledTotalEmittedAmount osmomath.Dec, err error) {
+func scaleUpTotalEmittedAmount(totalEmittedAmount oasismath.Dec, scalingFactor oasismath.Dec) (scaledTotalEmittedAmount oasismath.Dec, err error) {
 	defer func() {
 		r := recover()
 
@@ -358,13 +358,13 @@ func scaleUpTotalEmittedAmount(totalEmittedAmount osmomath.Dec, scalingFactor os
 }
 
 // scaleDownIncentiveAmount scales down the incentive amount by the scaling factor.
-func scaleDownIncentiveAmount(incentiveAmount osmomath.Int, scalingFactor osmomath.Dec) (scaledTotalEmittedAmount osmomath.Int) {
+func scaleDownIncentiveAmount(incentiveAmount oasismath.Int, scalingFactor oasismath.Dec) (scaledTotalEmittedAmount oasismath.Int) {
 	return incentiveAmount.ToLegacyDec().QuoTruncateMut(scalingFactor).TruncateInt()
 }
 
 // computeTotalIncentivesToEmit computes the total incentives to emit based on the time elapsed and emission rate.
 // Returns error if timeElapsed or emissionRate are too high, causing overflow during multiplication.
-func computeTotalIncentivesToEmit(timeElapsedSeconds osmomath.Dec, emissionRate osmomath.Dec) (totalEmittedAmount osmomath.Dec, err error) {
+func computeTotalIncentivesToEmit(timeElapsedSeconds oasismath.Dec, emissionRate oasismath.Dec) (totalEmittedAmount oasismath.Dec, err error) {
 	defer func() {
 		r := recover()
 
@@ -612,7 +612,7 @@ func (k Keeper) GetUptimeGrowthOutsideRange(ctx sdk.Context, poolId uint64, lowe
 // - fails to determine if position accumulator is new or existing
 // - fails to create/update position uptime accumulators
 // WARNING: this method may mutate the pool, make sure to refetch the pool after calling this method.
-func (k Keeper) initOrUpdatePositionUptimeAccumulators(ctx sdk.Context, poolId uint64, liquidity osmomath.Dec, lowerTick, upperTick int64, liquidityDelta osmomath.Dec, positionId uint64) error {
+func (k Keeper) initOrUpdatePositionUptimeAccumulators(ctx sdk.Context, poolId uint64, liquidity oasismath.Dec, lowerTick, upperTick int64, liquidityDelta oasismath.Dec, positionId uint64) error {
 	// We update accumulators _prior_ to any position-related updates to ensure
 	// past rewards aren't distributed to new liquidity. We also update pool's
 	// LastLiquidityUpdate here.
@@ -879,7 +879,7 @@ func (k Keeper) redepositForfeitedIncentives(ctx sdk.Context, poolId uint64, sen
 	activeLiquidity := pool.GetLiquidity()
 
 	// If no active liquidity, give the forfeited incentives to the sender.
-	if activeLiquidity.LT(osmomath.OneDec()) {
+	if activeLiquidity.LT(oasismath.OneDec()) {
 		err := k.bankKeeper.SendCoins(ctx, pool.GetIncentivesAddress(), sender, totalForefeitedIncentives)
 		if err != nil {
 			return err
@@ -1000,7 +1000,7 @@ func (k Keeper) collectIncentives(ctx sdk.Context, sender sdk.AccAddress, positi
 // - minUptime is not an authorizedUptime.
 // - other internal database or math errors.
 // WARNING: this method may mutate the pool, make sure to refetch the pool after calling this method.
-func (k Keeper) CreateIncentive(ctx sdk.Context, poolId uint64, sender sdk.AccAddress, incentiveCoin sdk.Coin, emissionRate osmomath.Dec, startTime time.Time, minUptime time.Duration) (types.IncentiveRecord, error) {
+func (k Keeper) CreateIncentive(ctx sdk.Context, poolId uint64, sender sdk.AccAddress, incentiveCoin sdk.Coin, emissionRate oasismath.Dec, startTime time.Time, minUptime time.Duration) (types.IncentiveRecord, error) {
 	pool, err := k.getPoolById(ctx, poolId)
 	if err != nil {
 		return types.IncentiveRecord{}, err
@@ -1115,10 +1115,10 @@ func (k Keeper) getLargestAuthorizedUptimeDuration(ctx sdk.Context) time.Duratio
 // getIncentiveScalingFactorForPool returns the scaling factor for the given pool.
 // It returns perUnitLiqScalingFactor if the pool is migrated or if the pool ID is greater than the migration threshold.
 // It returns oneDecScalingFactor otherwise.
-func (k Keeper) getIncentiveScalingFactorForPool(ctx sdk.Context, poolID uint64) (osmomath.Dec, error) {
+func (k Keeper) getIncentiveScalingFactorForPool(ctx sdk.Context, poolID uint64) (oasismath.Dec, error) {
 	migrationThreshold, err := k.GetIncentivePoolIDMigrationThreshold(ctx)
 	if err != nil {
-		return osmomath.Dec{}, err
+		return oasismath.Dec{}, err
 	}
 
 	// If the given pool ID is greater than the migration threshold, we return the perUnitLiqScalingFactor.

@@ -9,7 +9,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/query"
 	distributiontypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
@@ -21,7 +21,7 @@ import (
 
 var (
 	defaultPoolId     = uint64(1)
-	defaultMultiplier = osmomath.OneInt()
+	defaultMultiplier = oasismath.OneInt()
 
 	testAddressOne   = sdk.MustAccAddressFromBech32("osmo1cyyzpxplxdzkeea7kwsydadg87357qnahakaks")
 	testAddressTwo   = sdk.MustAccAddressFromBech32("osmo18s5lynnmx37hq4wlrw9gdn68sg2uxp5rgk26vv")
@@ -34,13 +34,13 @@ var (
 	testDenomThree = "denomThree"
 	testDenomFour  = "denomFour"
 
-	defaultIncentiveAmount   = osmomath.NewDec(2 << 60)
+	defaultIncentiveAmount   = oasismath.NewDec(2 << 60)
 	defaultIncentiveRecordId = uint64(1)
 
-	testEmissionOne   = osmomath.MustNewDecFromStr("0.000001")
-	testEmissionTwo   = osmomath.MustNewDecFromStr("0.0783")
-	testEmissionThree = osmomath.MustNewDecFromStr("165.4")
-	testEmissionFour  = osmomath.MustNewDecFromStr("57.93")
+	testEmissionOne   = oasismath.MustNewDecFromStr("0.000001")
+	testEmissionTwo   = oasismath.MustNewDecFromStr("0.0783")
+	testEmissionThree = oasismath.MustNewDecFromStr("165.4")
+	testEmissionFour  = oasismath.MustNewDecFromStr("57.93")
 
 	defaultBlockTime  = time.Unix(1, 1).UTC()
 	defaultTimeBuffer = time.Hour
@@ -98,7 +98,7 @@ var (
 	emptyIncentiveRecord = types.IncentiveRecord{
 		PoolId: validPoolId,
 		IncentiveRecordBody: types.IncentiveRecordBody{
-			RemainingCoin: sdk.NewDecCoinFromDec("emptyDenom", osmomath.ZeroDec()),
+			RemainingCoin: sdk.NewDecCoinFromDec("emptyDenom", oasismath.ZeroDec()),
 			EmissionRate:  testEmissionFour,
 			StartTime:     defaultStartTime,
 		},
@@ -106,18 +106,18 @@ var (
 		IncentiveId: defaultIncentiveRecordId + 4,
 	}
 
-	testQualifyingDepositsOne = osmomath.NewInt(50)
+	testQualifyingDepositsOne = oasismath.NewInt(50)
 
 	defaultBalancerAssets = []balancer.PoolAsset{
-		{Weight: osmomath.NewInt(1), Token: sdk.NewCoin("foo", osmomath.NewInt(100))},
-		{Weight: osmomath.NewInt(1), Token: sdk.NewCoin("bar", osmomath.NewInt(100))},
+		{Weight: oasismath.NewInt(1), Token: sdk.NewCoin("foo", oasismath.NewInt(100))},
+		{Weight: oasismath.NewInt(1), Token: sdk.NewCoin("bar", oasismath.NewInt(100))},
 	}
-	defaultConcentratedAssets = sdk.NewCoins(sdk.NewCoin("foo", osmomath.NewInt(100)), sdk.NewCoin("bar", osmomath.NewInt(100)))
-	defaultBalancerPoolParams = balancer.PoolParams{SwapFee: osmomath.NewDec(0), ExitFee: osmomath.NewDec(0)}
+	defaultConcentratedAssets = sdk.NewCoins(sdk.NewCoin("foo", oasismath.NewInt(100)), sdk.NewCoin("bar", oasismath.NewInt(100)))
+	defaultBalancerPoolParams = balancer.PoolParams{SwapFee: oasismath.NewDec(0), ExitFee: oasismath.NewDec(0)}
 	invalidPoolId             = uint64(10)
 
 	// 10^60
-	oneE60Dec = osmomath.MustNewDecFromStr("1000000000000000000000000000000000000000000000000000000000000")
+	oneE60Dec = oasismath.MustNewDecFromStr("1000000000000000000000000000000000000000000000000000000000000")
 )
 
 type ExpectedUptimes struct {
@@ -156,8 +156,8 @@ func getExpectedUptimes() ExpectedUptimes {
 		expUptimes.threeHundredTokensMultiDenom = append(expUptimes.threeHundredTokensMultiDenom, sdk.NewDecCoins(cl.TwoHundredFooCoins.Add(cl.HundredFooCoins), cl.TwoHundredBarCoins.Add(cl.HundredBarCoins)))
 		expUptimes.fourHundredTokensMultiDenom = append(expUptimes.fourHundredTokensMultiDenom, sdk.NewDecCoins(cl.TwoHundredFooCoins.Add(cl.TwoHundredFooCoins), cl.TwoHundredBarCoins.Add(cl.TwoHundredBarCoins)))
 		expUptimes.sixHundredTokensMultiDenom = append(expUptimes.sixHundredTokensMultiDenom, sdk.NewDecCoins(cl.TwoHundredFooCoins.Add(cl.TwoHundredFooCoins).Add(cl.TwoHundredFooCoins), cl.TwoHundredBarCoins.Add(cl.TwoHundredBarCoins).Add(cl.TwoHundredBarCoins)))
-		expUptimes.varyingTokensSingleDenom = append(expUptimes.varyingTokensSingleDenom, sdk.NewDecCoins(cl.HundredFooCoins.Add(sdk.NewDecCoin("foo", osmomath.NewInt(int64(i))))))
-		expUptimes.varyingTokensMultiDenom = append(expUptimes.varyingTokensMultiDenom, sdk.NewDecCoins(cl.HundredFooCoins.Add(sdk.NewDecCoin("foo", osmomath.NewInt(int64(i)))), cl.HundredBarCoins.Add(sdk.NewDecCoin("bar", osmomath.NewInt(int64(i*3))))))
+		expUptimes.varyingTokensSingleDenom = append(expUptimes.varyingTokensSingleDenom, sdk.NewDecCoins(cl.HundredFooCoins.Add(sdk.NewDecCoin("foo", oasismath.NewInt(int64(i))))))
+		expUptimes.varyingTokensMultiDenom = append(expUptimes.varyingTokensMultiDenom, sdk.NewDecCoins(cl.HundredFooCoins.Add(sdk.NewDecCoin("foo", oasismath.NewInt(int64(i)))), cl.HundredBarCoins.Add(sdk.NewDecCoin("bar", oasismath.NewInt(int64(i*3))))))
 	}
 
 	return expUptimes
@@ -174,8 +174,8 @@ func wrapUptimeTrackers(accumValues []sdk.DecCoins) []model.UptimeTracker {
 }
 
 // expectedIncentivesFromRate calculates the amount of incentives we expect to accrue based on the rate and time elapsed
-func expectedIncentivesFromRate(denom string, rate osmomath.Dec, timeElapsed time.Duration, qualifyingLiquidity osmomath.Dec) sdk.DecCoin {
-	timeInSec := osmomath.NewDec(int64(timeElapsed)).Quo(osmomath.MustNewDecFromStr("1000000000")).MulTruncateMut(cl.PerUnitLiqScalingFactor)
+func expectedIncentivesFromRate(denom string, rate oasismath.Dec, timeElapsed time.Duration, qualifyingLiquidity oasismath.Dec) sdk.DecCoin {
+	timeInSec := oasismath.NewDec(int64(timeElapsed)).Quo(oasismath.MustNewDecFromStr("1000000000")).MulTruncateMut(cl.PerUnitLiqScalingFactor)
 	amount := rate.Mul(timeInSec).QuoTruncate(qualifyingLiquidity)
 
 	return sdk.NewDecCoinFromDec(denom, amount)
@@ -187,7 +187,7 @@ func expectedIncentivesFromRate(denom string, rate osmomath.Dec, timeElapsed tim
 // towards result. Takes in a multiplier parameter for further versatility in testing.
 //
 // Returns value as truncated sdk.Coins as the primary use of this helper is testing higher level incentives functions such as claiming.
-func expectedIncentivesFromUptimeGrowth(uptimeGrowths []sdk.DecCoins, positionShares osmomath.Dec, timeInPool time.Duration, multiplier osmomath.Int) sdk.Coins {
+func expectedIncentivesFromUptimeGrowth(uptimeGrowths []sdk.DecCoins, positionShares oasismath.Dec, timeInPool time.Duration, multiplier oasismath.Int) sdk.Coins {
 	// Sum up rewards from all inputs
 	totalRewards := sdk.Coins(nil)
 	for uptimeIndex, uptimeGrowth := range uptimeGrowths {
@@ -203,7 +203,7 @@ func expectedIncentivesFromUptimeGrowth(uptimeGrowths []sdk.DecCoins, positionSh
 // chargeIncentiveRecord updates the remaining amount of the passed in incentive record to what it would be after `timeElapsed` of emissions.
 func chargeIncentiveRecord(incentiveRecord types.IncentiveRecord, timeElapsed time.Duration) types.IncentiveRecord {
 	secToNanoSec := int64(1000000000)
-	incentivesEmitted := incentiveRecord.IncentiveRecordBody.EmissionRate.Mul(osmomath.NewDec(int64(timeElapsed)).Quo(osmomath.NewDec(secToNanoSec)))
+	incentivesEmitted := incentiveRecord.IncentiveRecordBody.EmissionRate.Mul(oasismath.NewDec(int64(timeElapsed)).Quo(oasismath.NewDec(secToNanoSec)))
 	incentiveRecord.IncentiveRecordBody.RemainingCoin.Amount = incentiveRecord.IncentiveRecordBody.RemainingCoin.Amount.Sub(incentivesEmitted)
 
 	return incentiveRecord
@@ -229,7 +229,7 @@ func withDenom(record types.IncentiveRecord, denom string) types.IncentiveRecord
 	return record
 }
 
-func withAmount(record types.IncentiveRecord, amount osmomath.Dec) types.IncentiveRecord {
+func withAmount(record types.IncentiveRecord, amount oasismath.Dec) types.IncentiveRecord {
 	record.IncentiveRecordBody.RemainingCoin.Amount = amount
 
 	return record
@@ -247,7 +247,7 @@ func withMinUptime(record types.IncentiveRecord, minUptime time.Duration) types.
 	return record
 }
 
-func withEmissionRate(record types.IncentiveRecord, emissionRate osmomath.Dec) types.IncentiveRecord {
+func withEmissionRate(record types.IncentiveRecord, emissionRate oasismath.Dec) types.IncentiveRecord {
 	record.IncentiveRecordBody.EmissionRate = emissionRate
 
 	return record
@@ -504,7 +504,7 @@ func (s *KeeperTestSuite) TestCalcAccruedIncentivesForAccum() {
 	type calcAccruedIncentivesTest struct {
 		poolId               uint64
 		accumUptime          time.Duration
-		qualifyingLiquidity  osmomath.Dec
+		qualifyingLiquidity  oasismath.Dec
 		timeElapsed          time.Duration
 		poolIncentiveRecords []types.IncentiveRecord
 		recordsCleared       bool
@@ -559,23 +559,23 @@ func (s *KeeperTestSuite) TestCalcAccruedIncentivesForAccum() {
 		"fully emit all incentives in record, significant time elapsed": {
 			poolId:              defaultPoolId,
 			accumUptime:         types.SupportedUptimes[0],
-			qualifyingLiquidity: osmomath.NewDec(123),
+			qualifyingLiquidity: oasismath.NewDec(123),
 
 			// Time elapsed is strictly greater than the time needed to emit all incentives
 			timeElapsed: time.Duration((1 << 63) - 1),
 			poolIncentiveRecords: []types.IncentiveRecord{
 				// We set the emission rate high enough to drain the record in one timestep
-				withEmissionRate(incentiveRecordOne, osmomath.NewDec(2<<60)),
+				withEmissionRate(incentiveRecordOne, oasismath.NewDec(2<<60)),
 			},
 			recordsCleared: true,
 
 			// We expect the fully incentive amount to be emitted
 			expectedResult: sdk.DecCoins{
-				sdk.NewDecCoinFromDec(incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom, incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Amount.MulTruncate(cl.PerUnitLiqScalingFactor).QuoTruncate(osmomath.NewDec(123))),
+				sdk.NewDecCoinFromDec(incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom, incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Amount.MulTruncate(cl.PerUnitLiqScalingFactor).QuoTruncate(oasismath.NewDec(123))),
 			},
 
-			// Incentive record should have zero remaining amountosmomath.ZeroDec
-			expectedIncentiveRecords: []types.IncentiveRecord{withAmount(withEmissionRate(incentiveRecordOne, osmomath.NewDec(2<<60)), osmomath.ZeroDec())},
+			// Incentive record should have zero remaining amountoasismath.ZeroDec
+			expectedIncentiveRecords: []types.IncentiveRecord{withAmount(withEmissionRate(incentiveRecordOne, oasismath.NewDec(2<<60)), oasismath.ZeroDec())},
 			expectedPass:             true,
 		},
 
@@ -603,7 +603,7 @@ func (s *KeeperTestSuite) TestCalcAccruedIncentivesForAccum() {
 		"zero qualifying liquidity": {
 			poolId:               defaultPoolId,
 			accumUptime:          types.SupportedUptimes[0],
-			qualifyingLiquidity:  osmomath.NewDec(0),
+			qualifyingLiquidity:  oasismath.NewDec(0),
 			timeElapsed:          time.Hour,
 			poolIncentiveRecords: []types.IncentiveRecord{incentiveRecordOne},
 
@@ -734,7 +734,7 @@ func (s *KeeperTestSuite) TestCalcAccruedIncentivesForAccum() {
 				s.PrepareConcentratedPool()
 
 				// system under test
-				actualResult, updatedPoolRecords, err := cl.CalcAccruedIncentivesForAccum(s.Ctx, tc.accumUptime, tc.qualifyingLiquidity, osmomath.NewDec(int64(tc.timeElapsed)).Quo(osmomath.MustNewDecFromStr("1000000000")), tc.poolIncentiveRecords, cl.PerUnitLiqScalingFactor)
+				actualResult, updatedPoolRecords, err := cl.CalcAccruedIncentivesForAccum(s.Ctx, tc.accumUptime, tc.qualifyingLiquidity, oasismath.NewDec(int64(tc.timeElapsed)).Quo(oasismath.MustNewDecFromStr("1000000000")), tc.poolIncentiveRecords, cl.PerUnitLiqScalingFactor)
 				if tc.expectedPass {
 					s.Require().NoError(err)
 
@@ -757,7 +757,7 @@ func (s *KeeperTestSuite) TestCalcAccruedIncentivesForAccum() {
 	})
 }
 
-func (s *KeeperTestSuite) setupBalancerPoolWithFractionLocked(pa []balancer.PoolAsset, fraction osmomath.Dec) uint64 {
+func (s *KeeperTestSuite) setupBalancerPoolWithFractionLocked(pa []balancer.PoolAsset, fraction oasismath.Dec) uint64 {
 	balancerPoolId := s.PrepareCustomBalancerPool(pa, defaultBalancerPoolParams)
 	longestLockableDuration, err := s.App.PoolIncentivesKeeper.GetLongestLockableDuration(s.Ctx)
 	s.Require().NoError(err)
@@ -784,7 +784,7 @@ func (s *KeeperTestSuite) TestUpdateUptimeAccumulatorsToNow() {
 		expectedError            error
 	}
 
-	validateResult := func(ctx sdk.Context, err error, tc updateAccumToNow, poolId uint64, initUptimeAccumValues []sdk.DecCoins, qualifyingLiquidity osmomath.Dec) []sdk.DecCoins {
+	validateResult := func(ctx sdk.Context, err error, tc updateAccumToNow, poolId uint64, initUptimeAccumValues []sdk.DecCoins, qualifyingLiquidity oasismath.Dec) []sdk.DecCoins {
 		if tc.expectedError != nil {
 			s.Require().ErrorContains(err, tc.expectedError.Error())
 
@@ -935,10 +935,10 @@ func (s *KeeperTestSuite) TestUpdateUptimeAccumulatorsToNow() {
 				s.Require().NoError(err)
 
 				// Add qualifying and non-qualifying liquidity to the pool
-				qualifyingLiquidity := osmomath.ZeroDec()
+				qualifyingLiquidity := oasismath.ZeroDec()
 				depositedCoins := sdk.NewCoins(sdk.NewCoin(clPool.GetToken0(), testQualifyingDepositsOne), sdk.NewCoin(clPool.GetToken1(), testQualifyingDepositsOne))
 				s.FundAcc(testAddressOne, depositedCoins)
-				positionData, err := clKeeper.CreatePosition(s.Ctx, clPool.GetId(), testAddressOne, depositedCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), clPool.GetCurrentTick()-100, clPool.GetCurrentTick()+100)
+				positionData, err := clKeeper.CreatePosition(s.Ctx, clPool.GetId(), testAddressOne, depositedCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), clPool.GetCurrentTick()-100, clPool.GetCurrentTick()+100)
 				s.Require().NoError(err)
 				qualifyingLiquidity = positionData.Liquidity
 
@@ -1103,7 +1103,7 @@ func (s *KeeperTestSuite) TestGetInitialUptimeGrowthOppositeDirectionOfLastTrave
 
 // Test uptime growth inside and outside range.
 func (s *KeeperTestSuite) TestGetUptimeGrowthRange() {
-	defaultInitialLiquidity := osmomath.OneDec()
+	defaultInitialLiquidity := oasismath.OneDec()
 	uptimeHelper := getExpectedUptimes()
 
 	type uptimeGrowthTest struct {
@@ -1445,7 +1445,7 @@ func (s *KeeperTestSuite) TestInitOrUpdatePositionUptimeAccumulators() {
 	}
 
 	tests := map[string]struct {
-		positionLiquidity osmomath.Dec
+		positionLiquidity oasismath.Dec
 
 		lowerTick               tick
 		upperTick               tick
@@ -1607,39 +1607,39 @@ func (s *KeeperTestSuite) TestInitOrUpdatePositionUptimeAccumulators() {
 			globalUptimeAccumValues: []sdk.DecCoins{
 				sdk.NewDecCoins(
 					// 100 + 100 + UGI = 300
-					sdk.NewDecCoin("bar", osmomath.NewInt(300)),
+					sdk.NewDecCoin("bar", oasismath.NewInt(300)),
 					// 100 + 100 + UGI = 300
-					sdk.NewDecCoin("foo", osmomath.NewInt(300)),
+					sdk.NewDecCoin("foo", oasismath.NewInt(300)),
 				),
 				sdk.NewDecCoins(
 					// 100 + 103 + UGI = 303
-					sdk.NewDecCoin("bar", osmomath.NewInt(303)),
+					sdk.NewDecCoin("bar", oasismath.NewInt(303)),
 					// 100 + 101 + UGI = 301
-					sdk.NewDecCoin("foo", osmomath.NewInt(301)),
+					sdk.NewDecCoin("foo", oasismath.NewInt(301)),
 				),
 				sdk.NewDecCoins(
 					// 100 + 106 + UGI = 306
-					sdk.NewDecCoin("bar", osmomath.NewInt(306)),
+					sdk.NewDecCoin("bar", oasismath.NewInt(306)),
 					// 100 + 102 + UGI = 302
-					sdk.NewDecCoin("foo", osmomath.NewInt(302)),
+					sdk.NewDecCoin("foo", oasismath.NewInt(302)),
 				),
 				sdk.NewDecCoins(
 					// 100 + 109 + UGI = 309
-					sdk.NewDecCoin("bar", osmomath.NewInt(309)),
+					sdk.NewDecCoin("bar", oasismath.NewInt(309)),
 					// 100 + 103 + UGI = 303
-					sdk.NewDecCoin("foo", osmomath.NewInt(303)),
+					sdk.NewDecCoin("foo", oasismath.NewInt(303)),
 				),
 				sdk.NewDecCoins(
 					// 100 + 112 + UGI = 312
-					sdk.NewDecCoin("bar", osmomath.NewInt(312)),
+					sdk.NewDecCoin("bar", oasismath.NewInt(312)),
 					// 100 + 104 + UGI = 304
-					sdk.NewDecCoin("foo", osmomath.NewInt(304)),
+					sdk.NewDecCoin("foo", oasismath.NewInt(304)),
 				),
 				sdk.NewDecCoins(
 					// 100 + 115 + UGI = 315
-					sdk.NewDecCoin("bar", osmomath.NewInt(315)),
+					sdk.NewDecCoin("bar", oasismath.NewInt(315)),
 					// 100 + 105 + UGI = 305
-					sdk.NewDecCoin("foo", osmomath.NewInt(305)),
+					sdk.NewDecCoin("foo", oasismath.NewInt(305)),
 				),
 			},
 			// Equal to 100 of foo and bar in each uptime tracker (UGI)
@@ -1682,9 +1682,9 @@ func (s *KeeperTestSuite) TestInitOrUpdatePositionUptimeAccumulators() {
 
 				clPool := s.PrepareConcentratedPool()
 
-				// Initialize lower, upper, and current ticksosmomath.ZeroDec
-				s.initializeTick(s.Ctx, test.lowerTick.tickIndex, osmomath.ZeroDec(), cl.EmptyCoins, test.lowerTick.uptimeTrackers, true)
-				s.initializeTick(s.Ctx, test.upperTick.tickIndex, osmomath.ZeroDec(), cl.EmptyCoins, test.upperTick.uptimeTrackers, false)
+				// Initialize lower, upper, and current ticksoasismath.ZeroDec
+				s.initializeTick(s.Ctx, test.lowerTick.tickIndex, oasismath.ZeroDec(), cl.EmptyCoins, test.lowerTick.uptimeTrackers, true)
+				s.initializeTick(s.Ctx, test.upperTick.tickIndex, oasismath.ZeroDec(), cl.EmptyCoins, test.upperTick.uptimeTrackers, false)
 				clPool.SetCurrentTick(test.currentTickIndex)
 				err := s.App.ConcentratedLiquidityKeeper.SetPool(s.Ctx, clPool)
 				s.Require().NoError(err)
@@ -1699,8 +1699,8 @@ func (s *KeeperTestSuite) TestInitOrUpdatePositionUptimeAccumulators() {
 					s.Require().NoError(err)
 					err = s.App.ConcentratedLiquidityKeeper.SetPosition(s.Ctx, clPool.GetId(), s.TestAccs[0], test.lowerTick.tickIndex, test.upperTick.tickIndex, DefaultJoinTime, test.positionLiquidity, DefaultPositionId, DefaultUnderlyingLockId)
 					s.Require().NoError(err)
-					s.initializeTick(s.Ctx, test.newLowerTick.tickIndex, osmomath.ZeroDec(), cl.EmptyCoins, test.newLowerTick.uptimeTrackers, true)
-					s.initializeTick(s.Ctx, test.newUpperTick.tickIndex, osmomath.ZeroDec(), cl.EmptyCoins, test.newUpperTick.uptimeTrackers, false)
+					s.initializeTick(s.Ctx, test.newLowerTick.tickIndex, oasismath.ZeroDec(), cl.EmptyCoins, test.newLowerTick.uptimeTrackers, true)
+					s.initializeTick(s.Ctx, test.newUpperTick.tickIndex, oasismath.ZeroDec(), cl.EmptyCoins, test.newUpperTick.uptimeTrackers, false)
 					clPool.SetCurrentTick(test.currentTickIndex)
 					err = s.App.ConcentratedLiquidityKeeper.SetPool(s.Ctx, clPool)
 					s.Require().NoError(err)
@@ -1741,7 +1741,7 @@ func (s *KeeperTestSuite) TestInitOrUpdatePositionUptimeAccumulators() {
 					s.Require().Equal(test.expectedInitAccumValue[uptimeIndex], positionRecord.AccumValuePerShare)
 
 					if test.existingPosition {
-						s.Require().Equal(osmomath.NewDec(2).Mul(test.positionLiquidity), positionRecord.NumShares)
+						s.Require().Equal(oasismath.NewDec(2).Mul(test.positionLiquidity), positionRecord.NumShares)
 					} else {
 						s.Require().Equal(test.positionLiquidity, positionRecord.NumShares)
 					}
@@ -1766,7 +1766,7 @@ func (s *KeeperTestSuite) TestQueryAndCollectIncentives() {
 		owner       sdk.AccAddress
 		lowerTick   int64
 		upperTick   int64
-		liquidity   osmomath.Dec
+		liquidity   oasismath.Dec
 		joinTime    time.Time
 		collectTime time.Time
 		positionId  uint64
@@ -1786,7 +1786,7 @@ func (s *KeeperTestSuite) TestQueryAndCollectIncentives() {
 
 	tests := map[string]struct {
 		// setup parameters
-		existingAccumLiquidity   []osmomath.Dec
+		existingAccumLiquidity   []oasismath.Dec
 		addedUptimeGrowthInside  []sdk.DecCoins
 		addedUptimeGrowthOutside []sdk.DecCoins
 		currentTick              int64
@@ -2190,13 +2190,13 @@ func (s *KeeperTestSuite) TestQueryAndCollectIncentives() {
 		},
 		"other liquidity on uptime accums: (lower < curr < upper) uptime growth both inside and outside range, 1D time in position": {
 			currentTick: 1,
-			existingAccumLiquidity: []osmomath.Dec{
-				osmomath.NewDec(99900123432),
-				osmomath.NewDec(18942),
-				osmomath.NewDec(0),
-				osmomath.NewDec(9981),
-				osmomath.NewDec(1),
-				osmomath.NewDec(778212931834),
+			existingAccumLiquidity: []oasismath.Dec{
+				oasismath.NewDec(99900123432),
+				oasismath.NewDec(18942),
+				oasismath.NewDec(0),
+				oasismath.NewDec(9981),
+				oasismath.NewDec(1),
+				oasismath.NewDec(778212931834),
 			},
 			addedUptimeGrowthInside:  uptimeHelper.hundredTokensMultiDenom,
 			addedUptimeGrowthOutside: uptimeHelper.hundredTokensMultiDenom,
@@ -2210,13 +2210,13 @@ func (s *KeeperTestSuite) TestQueryAndCollectIncentives() {
 		},
 		"multiple positions in same range: (lower < curr < upper) uptime growth both inside and outside range, 1D time in position": {
 			currentTick: 1,
-			existingAccumLiquidity: []osmomath.Dec{
-				osmomath.NewDec(99900123432),
-				osmomath.NewDec(18942),
-				osmomath.NewDec(0),
-				osmomath.NewDec(9981),
-				osmomath.NewDec(1),
-				osmomath.NewDec(778212931834),
+			existingAccumLiquidity: []oasismath.Dec{
+				oasismath.NewDec(99900123432),
+				oasismath.NewDec(18942),
+				oasismath.NewDec(0),
+				oasismath.NewDec(9981),
+				oasismath.NewDec(1),
+				oasismath.NewDec(778212931834),
 			},
 			addedUptimeGrowthInside:  uptimeHelper.hundredTokensMultiDenom,
 			addedUptimeGrowthOutside: uptimeHelper.hundredTokensMultiDenom,
@@ -2402,10 +2402,10 @@ func (s *KeeperTestSuite) TestCreateIncentive() {
 			senderBalance: sdk.NewCoins(
 				sdk.NewCoin(
 					incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom,
-					osmomath.NewInt(8),
+					oasismath.NewInt(8),
 				),
 			),
-			recordToSet: withAmount(incentiveRecordOne, osmomath.NewDec(8)),
+			recordToSet: withAmount(incentiveRecordOne, oasismath.NewDec(8)),
 		},
 		"existing incentive records on different uptime accumulators": {
 			poolId: defaultPoolId,
@@ -2472,25 +2472,25 @@ func (s *KeeperTestSuite) TestCreateIncentive() {
 			senderBalance: sdk.NewCoins(
 				sdk.NewCoin(
 					incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom,
-					osmomath.ZeroInt(),
+					oasismath.ZeroInt(),
 				),
 			),
-			recordToSet: withAmount(incentiveRecordOne, osmomath.ZeroDec()),
+			recordToSet: withAmount(incentiveRecordOne, oasismath.ZeroDec()),
 
-			expectedError: types.InvalidIncentiveCoinError{PoolId: 1, IncentiveCoin: sdk.NewCoin(incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom, osmomath.ZeroInt())},
+			expectedError: types.InvalidIncentiveCoinError{PoolId: 1, IncentiveCoin: sdk.NewCoin(incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom, oasismath.ZeroInt())},
 		},
 		"invalid incentive coin (negative)": {
 			poolId: defaultPoolId,
 			senderBalance: sdk.NewCoins(
 				sdk.NewCoin(
 					incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom,
-					osmomath.ZeroInt(),
+					oasismath.ZeroInt(),
 				),
 			),
-			recordToSet:              withAmount(incentiveRecordOne, osmomath.ZeroDec()),
+			recordToSet:              withAmount(incentiveRecordOne, oasismath.ZeroDec()),
 			useNegativeIncentiveCoin: true,
 
-			expectedError: types.InvalidIncentiveCoinError{PoolId: 1, IncentiveCoin: sdk.Coin{Denom: incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom, Amount: osmomath.NewInt(-1)}},
+			expectedError: types.InvalidIncentiveCoinError{PoolId: 1, IncentiveCoin: sdk.Coin{Denom: incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Denom, Amount: oasismath.NewInt(-1)}},
 		},
 		"start time too early": {
 			poolId: defaultPoolId,
@@ -2512,8 +2512,8 @@ func (s *KeeperTestSuite) TestCreateIncentive() {
 					incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Amount.Ceil().RoundInt(),
 				),
 			),
-			recordToSet:   withEmissionRate(incentiveRecordOne, osmomath.ZeroDec()),
-			expectedError: types.NonPositiveEmissionRateError{PoolId: 1, EmissionRate: osmomath.ZeroDec()},
+			recordToSet:   withEmissionRate(incentiveRecordOne, oasismath.ZeroDec()),
+			expectedError: types.NonPositiveEmissionRateError{PoolId: 1, EmissionRate: oasismath.ZeroDec()},
 		},
 		"negative emission rate": {
 			poolId: defaultPoolId,
@@ -2523,9 +2523,9 @@ func (s *KeeperTestSuite) TestCreateIncentive() {
 					incentiveRecordOne.IncentiveRecordBody.RemainingCoin.Amount.Ceil().RoundInt(),
 				),
 			),
-			recordToSet: withEmissionRate(incentiveRecordOne, osmomath.NewDec(-1)),
+			recordToSet: withEmissionRate(incentiveRecordOne, oasismath.NewDec(-1)),
 
-			expectedError: types.NonPositiveEmissionRateError{PoolId: 1, EmissionRate: osmomath.NewDec(-1)},
+			expectedError: types.NonPositiveEmissionRateError{PoolId: 1, EmissionRate: oasismath.NewDec(-1)},
 		},
 		"supported but unauthorized min uptime": {
 			poolId: defaultPoolId,
@@ -2597,7 +2597,7 @@ func (s *KeeperTestSuite) TestCreateIncentive() {
 				incentiveCoin := sdk.NewCoin(tc.recordToSet.IncentiveRecordBody.RemainingCoin.Denom, tc.recordToSet.IncentiveRecordBody.RemainingCoin.Amount.Ceil().RoundInt())
 
 				if tc.useNegativeIncentiveCoin {
-					incentiveCoin = sdk.Coin{Denom: tc.recordToSet.IncentiveRecordBody.RemainingCoin.Denom, Amount: osmomath.NewInt(-1)}
+					incentiveCoin = sdk.Coin{Denom: tc.recordToSet.IncentiveRecordBody.RemainingCoin.Denom, Amount: oasismath.NewInt(-1)}
 				}
 
 				// Set the next incentive record id.
@@ -2657,8 +2657,8 @@ func (s *KeeperTestSuite) TestCreateIncentive_NewId() {
 		pool          = s.PrepareConcentratedPool()
 		poolId        = pool.GetId()
 		sender        = s.TestAccs[0]
-		incentiveCoin = sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1000000000000))
-		emissionRate  = osmomath.NewDecWithPrec(1, 2)
+		incentiveCoin = sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1000000000000))
+		emissionRate  = oasismath.NewDecWithPrec(1, 2)
 		startTime     = s.Ctx.BlockTime()
 		minUptime     = types.DefaultAuthorizedUptimes[0]
 
@@ -2737,7 +2737,7 @@ func (s *KeeperTestSuite) TestUpdateAccumAndClaimRewards() {
 				positionKey := validPositionKey
 
 				// Initialize position accumulator.
-				err := poolSpreadRewardsAccumulator.NewPosition(positionKey, osmomath.OneDec(), nil)
+				err := poolSpreadRewardsAccumulator.NewPosition(positionKey, oasismath.OneDec(), nil)
 				s.Require().NoError(err)
 
 				// Record the initial position accumulator value.
@@ -2806,7 +2806,7 @@ func (s *KeeperTestSuite) TestQueryAndClaimAllIncentives() {
 	uptimeHelper := getExpectedUptimes()
 	defaultSender := s.TestAccs[0]
 	tests := map[string]struct {
-		numShares         osmomath.Dec
+		numShares         oasismath.Dec
 		positionIdCreate  uint64
 		positionIdClaim   uint64
 		defaultJoinTime   bool
@@ -2821,7 +2821,7 @@ func (s *KeeperTestSuite) TestQueryAndClaimAllIncentives() {
 			defaultJoinTime:  true,
 			growthInside:     uptimeHelper.hundredTokensMultiDenom,
 			growthOutside:    uptimeHelper.twoHundredTokensMultiDenom,
-			numShares:        osmomath.OneDec(),
+			numShares:        oasismath.OneDec(),
 		},
 		"claim and forfeit rewards (2 shares)": {
 			positionIdCreate:  DefaultPositionId,
@@ -2830,14 +2830,14 @@ func (s *KeeperTestSuite) TestQueryAndClaimAllIncentives() {
 			growthInside:      uptimeHelper.hundredTokensMultiDenom,
 			growthOutside:     uptimeHelper.twoHundredTokensMultiDenom,
 			forfeitIncentives: true,
-			numShares:         osmomath.NewDec(2),
+			numShares:         oasismath.NewDec(2),
 		},
 		"claim and forfeit rewards when no rewards have accrued": {
 			positionIdCreate:  DefaultPositionId,
 			positionIdClaim:   DefaultPositionId,
 			defaultJoinTime:   true,
 			forfeitIncentives: true,
-			numShares:         osmomath.OneDec(),
+			numShares:         oasismath.OneDec(),
 		},
 		"claim and forfeit rewards with varying amounts and different denoms": {
 			positionIdCreate:  DefaultPositionId,
@@ -2846,7 +2846,7 @@ func (s *KeeperTestSuite) TestQueryAndClaimAllIncentives() {
 			growthInside:      uptimeHelper.varyingTokensMultiDenom,
 			growthOutside:     uptimeHelper.varyingTokensSingleDenom,
 			forfeitIncentives: true,
-			numShares:         osmomath.OneDec(),
+			numShares:         oasismath.OneDec(),
 		},
 
 		// error catching
@@ -2857,7 +2857,7 @@ func (s *KeeperTestSuite) TestQueryAndClaimAllIncentives() {
 			defaultJoinTime:  true,
 			growthInside:     uptimeHelper.hundredTokensMultiDenom,
 			growthOutside:    uptimeHelper.twoHundredTokensMultiDenom,
-			numShares:        osmomath.OneDec(),
+			numShares:        oasismath.OneDec(),
 
 			expectedError: types.PositionIdNotFoundError{PositionId: DefaultPositionId + 1},
 		},
@@ -2868,7 +2868,7 @@ func (s *KeeperTestSuite) TestQueryAndClaimAllIncentives() {
 			defaultJoinTime:  false,
 			growthInside:     uptimeHelper.hundredTokensMultiDenom,
 			growthOutside:    uptimeHelper.twoHundredTokensMultiDenom,
-			numShares:        osmomath.OneDec(),
+			numShares:        oasismath.OneDec(),
 
 			expectedError: types.NegativeDurationError{Duration: time.Hour * 336 * -1},
 		},
@@ -2994,19 +2994,19 @@ func (s *KeeperTestSuite) TestPrepareClaimAllIncentivesForPosition() {
 		{
 			name:                     "Claim after 1 minute, 1ns uptime",
 			blockTimeElapsed:         time.Minute,
-			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, osmomath.NewInt(59))), //  after 1min = 59.999999999901820104usdc ~ 59usdc because 1usdc emitted every second
+			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, oasismath.NewInt(59))), //  after 1min = 59.999999999901820104usdc ~ 59usdc because 1usdc emitted every second
 			minUptimeIncentiveRecord: time.Nanosecond,
 		},
 		{
 			name:                     "Claim after 1 hr, 1ns uptime",
 			blockTimeElapsed:         time.Hour,
-			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, osmomath.NewInt(3599))), //  after 1min = 59.999999999901820104usdc ~ 59usdc because 1usdc emitted every second
+			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, oasismath.NewInt(3599))), //  after 1min = 59.999999999901820104usdc ~ 59usdc because 1usdc emitted every second
 			minUptimeIncentiveRecord: time.Nanosecond,
 		},
 		{
 			name:                     "Claim after 24 hours, 1ns uptime",
 			blockTimeElapsed:         time.Hour * 24,
-			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, osmomath.NewInt(9999))), //  after 24hr > 2hr46min = 9999usdc.999999999901820104 ~ 9999usdc
+			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, oasismath.NewInt(9999))), //  after 24hr > 2hr46min = 9999usdc.999999999901820104 ~ 9999usdc
 			minUptimeIncentiveRecord: time.Nanosecond,
 		},
 		{
@@ -3030,7 +3030,7 @@ func (s *KeeperTestSuite) TestPrepareClaimAllIncentivesForPosition() {
 		{
 			name:                     "Claim after 24 hours, 1d uptime",
 			blockTimeElapsed:         time.Hour * 24,
-			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, osmomath.NewInt(9999))), //  after 24hr > 2hr46min = 9999usdc.999999999901820104 ~ 9999usdc
+			expectedCoins:            sdk.NewCoins(sdk.NewCoin(USDC, oasismath.NewInt(9999))), //  after 24hr > 2hr46min = 9999usdc.999999999901820104 ~ 9999usdc
 			minUptimeIncentiveRecord: time.Hour * 24,
 		},
 	}
@@ -3040,7 +3040,7 @@ func (s *KeeperTestSuite) TestPrepareClaimAllIncentivesForPosition() {
 			// Init suite for the test.
 			s.SetupTest()
 
-			requiredBalances := sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(1_000_000)), sdk.NewCoin(USDC, osmomath.NewInt(5_000_000_000)))
+			requiredBalances := sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(1_000_000)), sdk.NewCoin(USDC, oasismath.NewInt(5_000_000_000)))
 			s.FundAcc(s.TestAccs[0], requiredBalances)
 			s.FundAcc(s.TestAccs[1], requiredBalances)
 
@@ -3048,15 +3048,15 @@ func (s *KeeperTestSuite) TestPrepareClaimAllIncentivesForPosition() {
 			pool := s.PrepareConcentratedPool()
 
 			// Set up position
-			positionOneData, err := s.Clk.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[0], requiredBalances, osmomath.ZeroInt(), osmomath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
+			positionOneData, err := s.Clk.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[0], requiredBalances, oasismath.ZeroInt(), oasismath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
 			s.Require().NoError(err)
 
 			// Set incentives for pool to ensure accumulators work correctly
 			testIncentiveRecord := types.IncentiveRecord{
 				PoolId: pool.GetId(),
 				IncentiveRecordBody: types.IncentiveRecordBody{
-					RemainingCoin: sdk.NewDecCoinFromDec(USDC, osmomath.NewDec(10_000)), // 2hr 46m to emit all incentives
-					EmissionRate:  osmomath.NewDec(1),                                   // 1 per second
+					RemainingCoin: sdk.NewDecCoinFromDec(USDC, oasismath.NewDec(10_000)), // 2hr 46m to emit all incentives
+					EmissionRate:  oasismath.NewDec(1),                                   // 1 per second
 					StartTime:     s.Ctx.BlockTime(),
 				},
 				MinUptime: tc.minUptimeIncentiveRecord,
@@ -3164,24 +3164,24 @@ func (s *KeeperTestSuite) TestFunctional_ClaimIncentives_LiquidityChange_Varying
 		// Create CL pool
 		pool := s.PrepareConcentratedPool()
 
-		expectedAmount := osmomath.NewInt(60 * 60 * 24) // 1 day in seconds * 1 per second
+		expectedAmount := oasismath.NewInt(60 * 60 * 24) // 1 day in seconds * 1 per second
 
-		oneUUSDCCoin := sdk.NewCoin(USDC, osmomath.OneInt())
+		oneUUSDCCoin := sdk.NewCoin(USDC, oasismath.OneInt())
 		// -1 for acceptable rounding error
-		expectedCoinsPerFullCharge := sdk.NewCoins(sdk.NewCoin(USDC, expectedAmount.Sub(osmomath.OneInt())))
-		expectedHalfOfExpectedCoinsPerFullCharge := sdk.NewCoins(sdk.NewCoin(USDC, expectedAmount.QuoRaw(2).Sub(osmomath.OneInt())))
+		expectedCoinsPerFullCharge := sdk.NewCoins(sdk.NewCoin(USDC, expectedAmount.Sub(oasismath.OneInt())))
+		expectedHalfOfExpectedCoinsPerFullCharge := sdk.NewCoins(sdk.NewCoin(USDC, expectedAmount.QuoRaw(2).Sub(oasismath.OneInt())))
 
 		// Multiplied by 3 because we change the block time 3 times and claim
 		// 1. by directly calling CollectIncentives
 		// 2. by calling WithdrawPosition
 		// 3. by calling CollectIncentives
-		s.FundAcc(pool.GetIncentivesAddress(), sdk.NewCoins(sdk.NewCoin(USDC, expectedAmount.Mul(osmomath.NewInt(3)))))
+		s.FundAcc(pool.GetIncentivesAddress(), sdk.NewCoins(sdk.NewCoin(USDC, expectedAmount.Mul(oasismath.NewInt(3)))))
 		// Set incentives for pool to ensure accumulators work correctly
 		testIncentiveRecord := types.IncentiveRecord{
 			PoolId: 1,
 			IncentiveRecordBody: types.IncentiveRecordBody{
-				RemainingCoin: sdk.NewDecCoinFromDec(USDC, osmomath.NewDec(1000000000000000000)),
-				EmissionRate:  osmomath.NewDec(1), // 1 per second
+				RemainingCoin: sdk.NewDecCoinFromDec(USDC, oasismath.NewDec(1000000000000000000)),
+				EmissionRate:  oasismath.NewDec(1), // 1 per second
 				StartTime:     defaultBlockTime,
 			},
 			MinUptime: time.Nanosecond,
@@ -3190,7 +3190,7 @@ func (s *KeeperTestSuite) TestFunctional_ClaimIncentives_LiquidityChange_Varying
 		s.Require().NoError(err)
 
 		// Set up position
-		positionOneData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, defaultPoolId, defaultAddress, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
+		positionOneData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, defaultPoolId, defaultAddress, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
 		s.Require().NoError(err)
 
 		// Increase block time by the fully charged duration (first time)
@@ -3205,7 +3205,7 @@ func (s *KeeperTestSuite) TestFunctional_ClaimIncentives_LiquidityChange_Varying
 		s.Ctx = s.Ctx.WithBlockTime(s.Ctx.BlockTime().Add(testFullChargeDuration))
 
 		// Create another position
-		positionTwoData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, defaultPoolId, defaultAddress, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
+		positionTwoData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, defaultPoolId, defaultAddress, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), DefaultLowerTick, DefaultUpperTick)
 		s.Require().NoError(err)
 
 		// Increase block time by the fully charged duration (third time)
@@ -3458,12 +3458,12 @@ func (s *KeeperTestSuite) TestMoveRewardsToNewPositionAndDeleteOldAcc() {
 			expectedUnclaimedRewards: emptyCoins,
 		},
 		"global growth outside half of global": {
-			growthOutside:            defaultGlobalRewardGrowth.QuoDec(osmomath.NewDec(2)),
+			growthOutside:            defaultGlobalRewardGrowth.QuoDec(oasismath.NewDec(2)),
 			numShares:                1,
-			expectedUnclaimedRewards: defaultGlobalRewardGrowth.QuoDec(osmomath.NewDec(2)),
+			expectedUnclaimedRewards: defaultGlobalRewardGrowth.QuoDec(oasismath.NewDec(2)),
 		},
 		"multiple shares, partial growth outside": {
-			growthOutside:            defaultGlobalRewardGrowth.QuoDec(osmomath.NewDec(2)),
+			growthOutside:            defaultGlobalRewardGrowth.QuoDec(oasismath.NewDec(2)),
 			numShares:                2,
 			expectedUnclaimedRewards: defaultGlobalRewardGrowth,
 		},
@@ -3478,11 +3478,11 @@ func (s *KeeperTestSuite) TestMoveRewardsToNewPositionAndDeleteOldAcc() {
 				// Get accumulator. The fact that its a fee accumulator is irrelevant for this test.
 				testAccumulator := s.prepareSpreadRewardsAccumulator()
 
-				err := testAccumulator.NewPosition(oldPos, osmomath.NewDec(tc.numShares), nil)
+				err := testAccumulator.NewPosition(oldPos, oasismath.NewDec(tc.numShares), nil)
 				s.Require().NoError(err)
 
 				// 2 shares is chosen arbitrarily. It is not relevant for this test.
-				err = testAccumulator.NewPosition(newPos, osmomath.NewDec(2), nil)
+				err = testAccumulator.NewPosition(newPos, oasismath.NewDec(2), nil)
 				s.Require().NoError(err)
 
 				// Grow the global rewards.
@@ -3521,7 +3521,7 @@ func (s *KeeperTestSuite) TestMoveRewardsToSamePositionAndDeleteOldAcc() {
 
 // TestGetUptimeTrackerValues tests getter for tick-level uptime trackers.
 func (s *KeeperTestSuite) TestGetUptimeTrackerValues() {
-	foo100 := sdk.NewDecCoins(sdk.NewDecCoin("foo", osmomath.NewInt(100)))
+	foo100 := sdk.NewDecCoins(sdk.NewDecCoin("foo", oasismath.NewInt(100)))
 	testCases := []struct {
 		name           string
 		input          []model.UptimeTracker
@@ -3541,13 +3541,13 @@ func (s *KeeperTestSuite) TestGetUptimeTrackerValues() {
 			name: "Multiple uptime trackers",
 			input: []model.UptimeTracker{
 				{UptimeGrowthOutside: foo100},
-				{UptimeGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin("fooa", osmomath.NewInt(100)))},
-				{UptimeGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin("foob", osmomath.NewInt(100)))},
+				{UptimeGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin("fooa", oasismath.NewInt(100)))},
+				{UptimeGrowthOutside: sdk.NewDecCoins(sdk.NewDecCoin("foob", oasismath.NewInt(100)))},
 			},
 			expectedOutput: []sdk.DecCoins{
 				foo100,
-				sdk.NewDecCoins(sdk.NewDecCoin("fooa", osmomath.NewInt(100))),
-				sdk.NewDecCoins(sdk.NewDecCoin("foob", osmomath.NewInt(100))),
+				sdk.NewDecCoins(sdk.NewDecCoin("fooa", oasismath.NewInt(100))),
+				sdk.NewDecCoins(sdk.NewDecCoin("foob", oasismath.NewInt(100))),
 			},
 		},
 	}
@@ -3601,8 +3601,8 @@ func (s *KeeperTestSuite) TestGetIncentiveRecordSerialized() {
 				testIncentiveRecord := types.IncentiveRecord{
 					PoolId: pool.GetId(),
 					IncentiveRecordBody: types.IncentiveRecordBody{
-						RemainingCoin: sdk.NewDecCoinFromDec(USDC, osmomath.NewDec(1000)),
-						EmissionRate:  osmomath.NewDec(1), // 1 per second
+						RemainingCoin: sdk.NewDecCoinFromDec(USDC, oasismath.NewDec(1000)),
+						EmissionRate:  oasismath.NewDec(1), // 1 per second
 						StartTime:     defaultBlockTime,
 					},
 					MinUptime:   time.Nanosecond,
@@ -3642,7 +3642,7 @@ func (s *KeeperTestSuite) TestIncentiveTruncation() {
 	// To bring the current tick liquidity to be at the border line of truncating.
 	// Then, we choose values on each side of the threshold to show that truncation is still possible
 	// but, with the scaling factor, it is less likely to occur due to more room for liquidity to grow.
-	currentTickLiquidityIncreaseFactor := osmomath.BigDecFromDec(cl.PerUnitLiqScalingFactor)
+	currentTickLiquidityIncreaseFactor := oasismath.BigDecFromDec(cl.PerUnitLiqScalingFactor)
 
 	// Create a pool
 	pool := s.PrepareConcentratedPool()
@@ -3663,13 +3663,13 @@ func (s *KeeperTestSuite) TestIncentiveTruncation() {
 	//   total: "0"
 	// 24 * 60 * 60 * 9645.061724537037037037
 	// 833333333.0        -<------ Initial incentives in recorrd
-	incentiveCoin := sdk.NewCoin("ibc/A8CA5EE328FA10C9519DF6057DA1F69682D28F7D0F5CCC7ECB72E3DCA2D157A4", osmomath.NewInt(833333333))
+	incentiveCoin := sdk.NewCoin("ibc/A8CA5EE328FA10C9519DF6057DA1F69682D28F7D0F5CCC7ECB72E3DCA2D157A4", oasismath.NewInt(833333333))
 
 	// Create a pool state simulating pool 1423. The only difference is that we force the pool state given 1 position as
 	// opposed to many.
 	// Liquidity around height 13,607,920 in pool 1423
 	// We multiply by the scaling factor value as a sanity check that no truncation occurs within our 10^27 scaling factor choice.
-	desiredLiquidity := osmomath.MustNewBigDecFromStr("180566277759640622277799341.480727726620927100").MulMut(currentTickLiquidityIncreaseFactor)
+	desiredLiquidity := oasismath.MustNewBigDecFromStr("180566277759640622277799341.480727726620927100").MulMut(currentTickLiquidityIncreaseFactor)
 	desiredCurrentTick := int64(596)
 	desiredCurrentSqrtPrice, err := math.TickToSqrtPrice(desiredCurrentTick)
 	s.Require().NoError(err)
@@ -3681,7 +3681,7 @@ func (s *KeeperTestSuite) TestIncentiveTruncation() {
 	s.FundAcc(s.TestAccs[0], lpCoins)
 
 	// LP
-	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[0], lpCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), types.MinInitializedTick, types.MaxTick)
+	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[0], lpCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), types.MinInitializedTick, types.MaxTick)
 	s.Require().NoError(err)
 
 	fmt.Println("initial liquidity", positionData.Liquidity)
@@ -3690,7 +3690,7 @@ func (s *KeeperTestSuite) TestIncentiveTruncation() {
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(incentiveCoin))
 
 	// Set incentives for pool to ensure accumulators work correctly
-	_, err = s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, pool.GetId(), s.TestAccs[0], incentiveCoin, osmomath.MustNewDecFromStr("9645.061724537037037037"), s.Ctx.BlockTime(), time.Nanosecond)
+	_, err = s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, pool.GetId(), s.TestAccs[0], incentiveCoin, oasismath.MustNewDecFromStr("9645.061724537037037037"), s.Ctx.BlockTime(), time.Nanosecond)
 	s.Require().NoError(err)
 
 	// The check below shows that the incentive is not claimed due to truncation
@@ -3709,9 +3709,9 @@ func (s *KeeperTestSuite) TestIncentiveTruncation() {
 // This test shows that the scaling factor is applied correctly to the total incentive amount.
 // If overflow occurs, the function returns error as opposed to panicking.
 func (s *KeeperTestSuite) TestScaledUpTotalIncentiveAmount() {
-	scaledIncentiveAmount, err := cl.ScaleUpTotalEmittedAmount(osmomath.NewDec(1), cl.PerUnitLiqScalingFactor)
+	scaledIncentiveAmount, err := cl.ScaleUpTotalEmittedAmount(oasismath.NewDec(1), cl.PerUnitLiqScalingFactor)
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewDec(1).Mul(cl.PerUnitLiqScalingFactor), scaledIncentiveAmount)
+	s.Require().Equal(oasismath.NewDec(1).Mul(cl.PerUnitLiqScalingFactor), scaledIncentiveAmount)
 
 	_, err = cl.ScaleUpTotalEmittedAmount(oneE60Dec, cl.PerUnitLiqScalingFactor)
 	s.Require().Error(err)
@@ -3722,11 +3722,11 @@ func (s *KeeperTestSuite) TestScaledUpTotalIncentiveAmount() {
 // An error is returned if overflow occurs but no panic.
 func (s *KeeperTestSuite) TestComputeTotalIncentivesToEmit() {
 
-	oneHundredYearsSecs := osmomath.NewDec(int64((time.Hour * 24 * 365 * 100).Seconds()))
+	oneHundredYearsSecs := oasismath.NewDec(int64((time.Hour * 24 * 365 * 100).Seconds()))
 
-	totalIncentiveAmount, err := cl.ComputeTotalIncentivesToEmit(oneHundredYearsSecs, osmomath.NewDec(1))
+	totalIncentiveAmount, err := cl.ComputeTotalIncentivesToEmit(oneHundredYearsSecs, oasismath.NewDec(1))
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewDec(1).Mul(oneHundredYearsSecs), totalIncentiveAmount)
+	s.Require().Equal(oasismath.NewDec(1).Mul(oneHundredYearsSecs), totalIncentiveAmount)
 
 	// The value of 1_000_000_000_000 is hand-picked to be close to the max of 2^256 so that
 	// when multiplied by 100 years, it overflows.
@@ -3757,7 +3757,7 @@ func (s *KeeperTestSuite) TestGetIncentiveScalingFactorForPool() {
 	}
 
 	var (
-		oneDec = osmomath.OneDec()
+		oneDec = oasismath.OneDec()
 
 		// Make migration threshold 1000 pool IDs higher
 		migrationThreshold = exampleOverwritePoolID + 1000
@@ -3835,15 +3835,15 @@ func (s *KeeperTestSuite) TestRedepositForfeitedIncentives() {
 		},
 		"With active liquidity - forfeited incentives redeposited": {
 			setupPoolWithActiveLiquidity: true,
-			forfeitedIncentives:          []sdk.Coins{{sdk.NewCoin("foo", osmomath.NewInt(12345))}, sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins()},
+			forfeitedIncentives:          []sdk.Coins{{sdk.NewCoin("foo", oasismath.NewInt(12345))}, sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins()},
 		},
 		"Multiple forfeited incentives redeposited": {
 			setupPoolWithActiveLiquidity: true,
-			forfeitedIncentives:          []sdk.Coins{sdk.NewCoins(), {sdk.NewCoin("bar", osmomath.NewInt(54321))}, sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), {sdk.NewCoin("foo", osmomath.NewInt(12345))}},
+			forfeitedIncentives:          []sdk.Coins{sdk.NewCoins(), {sdk.NewCoin("bar", oasismath.NewInt(54321))}, sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), {sdk.NewCoin("foo", oasismath.NewInt(12345))}},
 		},
 		"All slots filled with forfeited incentives": {
 			setupPoolWithActiveLiquidity: true,
-			forfeitedIncentives:          []sdk.Coins{{sdk.NewCoin("foo", osmomath.NewInt(10000))}, {sdk.NewCoin("bar", osmomath.NewInt(20000))}, {sdk.NewCoin("baz", osmomath.NewInt(30000))}, {sdk.NewCoin("qux", osmomath.NewInt(40000))}, {sdk.NewCoin("quux", osmomath.NewInt(50000))}, {sdk.NewCoin("corge", osmomath.NewInt(60000))}},
+			forfeitedIncentives:          []sdk.Coins{{sdk.NewCoin("foo", oasismath.NewInt(10000))}, {sdk.NewCoin("bar", oasismath.NewInt(20000))}, {sdk.NewCoin("baz", oasismath.NewInt(30000))}, {sdk.NewCoin("qux", oasismath.NewInt(40000))}, {sdk.NewCoin("quux", oasismath.NewInt(50000))}, {sdk.NewCoin("corge", oasismath.NewInt(60000))}},
 		},
 		"No active liquidity with no forfeited incentives": {
 			setupPoolWithActiveLiquidity: false,
@@ -3851,7 +3851,7 @@ func (s *KeeperTestSuite) TestRedepositForfeitedIncentives() {
 		},
 		"No active liquidity with forfeited incentives sent to owner": {
 			setupPoolWithActiveLiquidity: false,
-			forfeitedIncentives:          []sdk.Coins{{sdk.NewCoin("foo", osmomath.NewInt(10000))}, sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins()},
+			forfeitedIncentives:          []sdk.Coins{{sdk.NewCoin("foo", oasismath.NewInt(10000))}, sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins(), sdk.NewCoins()},
 		},
 		"Incorrect forfeited incentives length": {
 			setupPoolWithActiveLiquidity: true,

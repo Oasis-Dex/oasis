@@ -15,7 +15,7 @@ import (
 
 	cosmwasmpooltypes "github.com/dubious-tom/oasis/v31/x/cosmwasmpool/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	"github.com/dubious-tom/oasis/v31/ingest/sqs/domain"
 
@@ -68,11 +68,11 @@ const (
 )
 
 var (
-	oneOsmoInt    = osmomath.NewInt(oneOSMO)
-	oneOsmoBigDec = osmomath.NewBigDec(oneOSMO)
+	oneOsmoInt    = oasismath.NewInt(oneOSMO)
+	oneOsmoBigDec = oasismath.NewBigDec(oneOSMO)
 
 	oneOsmoCoin                = sdk.NewCoin(appparams.BaseCoinUnit, oneOsmoInt)
-	usdcPrecisionScalingFactor = osmomath.NewBigDec(10).PowerIntegerMut(usdcPrecision)
+	usdcPrecisionScalingFactor = oasismath.NewBigDec(10).PowerIntegerMut(usdcPrecision)
 )
 
 // These are the routes that we use for pricing certain tokens against OSMO
@@ -122,9 +122,9 @@ func NewPoolTransformer(keepers commondomain.PoolExtractorKeepers, defaultUSDCUO
 // processPoolState processes the pool state. an
 func (pi *poolTransformer) Transform(ctx sdk.Context, blockPools commondomain.BlockPools) ([]ingesttypes.PoolI, ingesttypes.TakerFeeMap, error) {
 	// Create a map from denom to its price.
-	priceInfoMap := make(map[string]osmomath.BigDec)
+	priceInfoMap := make(map[string]oasismath.BigDec)
 
-	denomPairToTakerFeeMap := make(map[ingesttypes.DenomPair]osmomath.Dec, 0)
+	denomPairToTakerFeeMap := make(map[ingesttypes.DenomPair]oasismath.Dec, 0)
 
 	// Get all pools
 	cfmmPools := blockPools.CFMMPools
@@ -183,7 +183,7 @@ func (pi *poolTransformer) Transform(ctx sdk.Context, blockPools commondomain.Bl
 func (pi *poolTransformer) convertPool(
 	ctx sdk.Context,
 	pool poolmanagertypes.PoolI,
-	denomPriceInfoMap map[string]osmomath.BigDec,
+	denomPriceInfoMap map[string]oasismath.BigDec,
 	denomPairToTakerFeeMap ingesttypes.TakerFeeMap,
 ) (sqsPool ingesttypes.PoolI, err error) {
 	defer func() {
@@ -358,8 +358,8 @@ func filterBalances(originalBalances sdk.Coins, poolDenomsMap map[string]struct{
 // 6. If there is no method to compute pool liquidity cap for this denom, we silently skip it and return a non-empty error string.
 // The routing information is updated in the cases where it was not present before calling this function.
 // Returns the pool liquidity cap in UOSMO and an error string if there was an error in computing the pool liquidity cap.
-func (pi *poolTransformer) computeUOSMOPoolLiquidityCap(ctx sdk.Context, balances sdk.Coins, denomPriceMap map[string]osmomath.BigDec) (osmomath.Int, string) {
-	poolLiquidityCap := osmomath.ZeroInt()
+func (pi *poolTransformer) computeUOSMOPoolLiquidityCap(ctx sdk.Context, balances sdk.Coins, denomPriceMap map[string]oasismath.BigDec) (oasismath.Int, string) {
+	poolLiquidityCap := oasismath.ZeroInt()
 	var poolLiquidityCapErrorStr string
 
 	for _, balance := range balances {
@@ -402,7 +402,7 @@ func (pi *poolTransformer) computeUOSMOPoolLiquidityCap(ctx sdk.Context, balance
 						continue
 					}
 
-					denomBigDecAmtIn := osmomath.BigDecFromSDKInt(denomAmtIn)
+					denomBigDecAmtIn := oasismath.BigDecFromSDKInt(denomAmtIn)
 					if denomBigDecAmtIn.IsZero() {
 						ctx.Logger().Info("error inverting price from route overwrite", "denom", balance.Denom)
 						poolLiquidityCapErrorStr = "error inverting price from route overwrite"
@@ -432,7 +432,7 @@ func (pi *poolTransformer) computeUOSMOPoolLiquidityCap(ctx sdk.Context, balance
 			}
 		}
 
-		liquidityCapContribution := osmomath.BigDecFromSDKInt(balance.Amount).QuoMut(uosmoBaseAssetSpotPrice).Dec().TruncateInt()
+		liquidityCapContribution := oasismath.BigDecFromSDKInt(balance.Amount).QuoMut(uosmoBaseAssetSpotPrice).Dec().TruncateInt()
 		poolLiquidityCap = poolLiquidityCap.Add(liquidityCapContribution)
 	}
 
@@ -444,16 +444,16 @@ func (pi *poolTransformer) computeUOSMOPoolLiquidityCap(ctx sdk.Context, balance
 // Otherwise, it calculates the spot price from UOSMO to USDC and converts the pool liquidity cap to USDC.
 // Returns the pool liquidity cap in USDC and an error string if there was an error in computing the pool liquidity cap.
 // If there was an error in computing the spot price, the error string is set to the error message and zero is returned.
-func (pi *poolTransformer) computeUSDCPoolLiquidityCapFromUOSMO(ctx sdk.Context, poolLiquidityCapUOSMO osmomath.Int) (osmomath.Int, string) {
+func (pi *poolTransformer) computeUSDCPoolLiquidityCapFromUOSMO(ctx sdk.Context, poolLiquidityCapUOSMO oasismath.Int) (oasismath.Int, string) {
 	if !poolLiquidityCapUOSMO.IsZero() {
 		usdcQuotePrice, err := pi.poolManagerKeeper.RouteCalculateSpotPrice(ctx, pi.defaultUSDCUOSMOPoolID, usdcDenom, UOSMO)
 		if err != nil {
 			// Note: should never happen in practice.
 			poolLiquidityCapErrorStr := fmt.Sprintf(spotPriceErrorFmtStr, usdcDenom, err)
 			ctx.Logger().Debug(poolLiquidityCapErrorStr)
-			return osmomath.ZeroInt(), poolLiquidityCapErrorStr
+			return oasismath.ZeroInt(), poolLiquidityCapErrorStr
 		} else {
-			poolLiquidityCapUSDCScaled := osmomath.BigDecFromSDKInt(poolLiquidityCapUOSMO).MulMut(usdcQuotePrice)
+			poolLiquidityCapUSDCScaled := oasismath.BigDecFromSDKInt(poolLiquidityCapUOSMO).MulMut(usdcQuotePrice)
 
 			// Apply exponent
 			// If truncation occurs, the real value is insignificant and we can ignore it.

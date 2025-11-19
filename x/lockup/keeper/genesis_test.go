@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	osmoapp "github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/x/lockup"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -78,7 +78,7 @@ func TestInitGenesis(t *testing.T) {
 		Denom:    "foo",
 		Duration: time.Second,
 	})
-	require.Equal(t, osmomath.NewInt(30000000), acc)
+	require.Equal(t, oasismath.NewInt(30000000), acc)
 
 	params := app.LockupKeeper.GetParams(ctx)
 	require.Equal(t, params.ForceUnlockAllowedAddresses, []string{acc1.String(), acc2.String()})

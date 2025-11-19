@@ -11,7 +11,7 @@ import (
 
 	sqscosmwasmpool "github.com/dubious-tom/oasis/v31/ingest/types/cosmwasmpool"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
 	poolstransformer "github.com/dubious-tom/oasis/v31/ingest/sqs/pools/transformer"
@@ -54,14 +54,14 @@ func (s *PoolTransformerTestSuite) TestUpdateAlloyedTransmuterPool() {
 	s.Setup()
 
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(
-		sdk.NewCoin(apptesting.DefaultTransmuterDenomA, osmomath.NewInt(100000000)),
-		sdk.NewCoin(apptesting.DefaultTransmuterDenomB, osmomath.NewInt(100000000)),
+		sdk.NewCoin(apptesting.DefaultTransmuterDenomA, oasismath.NewInt(100000000)),
+		sdk.NewCoin(apptesting.DefaultTransmuterDenomB, oasismath.NewInt(100000000)),
 	))
 
 	pool := s.PrepareAlloyTransmuterPool(s.TestAccs[0], apptesting.AlloyTransmuterInstantiateMsg{
-		PoolAssetConfigs:                []apptesting.AssetConfig{{Denom: apptesting.DefaultTransmuterDenomA, NormalizationFactor: osmomath.NewInt(apptesting.DefaultTransmuterDenomANormFactor)}, {Denom: apptesting.DefaultTransmuterDenomB, NormalizationFactor: osmomath.NewInt(apptesting.DefaultTransmuterDenomBNormFactor)}},
+		PoolAssetConfigs:                []apptesting.AssetConfig{{Denom: apptesting.DefaultTransmuterDenomA, NormalizationFactor: oasismath.NewInt(apptesting.DefaultTransmuterDenomANormFactor)}, {Denom: apptesting.DefaultTransmuterDenomB, NormalizationFactor: oasismath.NewInt(apptesting.DefaultTransmuterDenomBNormFactor)}},
 		AlloyedAssetSubdenom:            apptesting.DefaultAlloyedSubDenom,
-		AlloyedAssetNormalizationFactor: osmomath.NewInt(apptesting.DefaultAlloyedDenomNormFactor),
+		AlloyedAssetNormalizationFactor: oasismath.NewInt(apptesting.DefaultAlloyedDenomNormFactor),
 		Admin:                           s.TestAccs[0].String(),
 		Moderator:                       s.TestAccs[1].String(),
 	})
@@ -85,9 +85,9 @@ func (s *PoolTransformerTestSuite) TestUpdateAlloyedTransmuterPool() {
 		AlloyTransmuter: &sqscosmwasmpool.AlloyTransmuterData{
 			AlloyedDenom: alloyedDenom,
 			AssetConfigs: []sqscosmwasmpool.TransmuterAssetConfig{
-				{Denom: apptesting.DefaultTransmuterDenomA, NormalizationFactor: osmomath.NewInt(apptesting.DefaultTransmuterDenomANormFactor)},
-				{Denom: apptesting.DefaultTransmuterDenomB, NormalizationFactor: osmomath.NewInt(apptesting.DefaultTransmuterDenomBNormFactor)},
-				{Denom: alloyedDenom, NormalizationFactor: osmomath.NewInt(apptesting.DefaultAlloyedDenomNormFactor)}},
+				{Denom: apptesting.DefaultTransmuterDenomA, NormalizationFactor: oasismath.NewInt(apptesting.DefaultTransmuterDenomANormFactor)},
+				{Denom: apptesting.DefaultTransmuterDenomB, NormalizationFactor: oasismath.NewInt(apptesting.DefaultTransmuterDenomBNormFactor)},
+				{Denom: alloyedDenom, NormalizationFactor: oasismath.NewInt(apptesting.DefaultAlloyedDenomNormFactor)}},
 			RateLimiterConfig: sqscosmwasmpool.AlloyedRateLimiter{
 				StaticLimiterByDenomMap: map[string]sqscosmwasmpool.StaticLimiter{},
 				ChangeLimiterByDenomMap: map[string]sqscosmwasmpool.ChangeLimiter{},

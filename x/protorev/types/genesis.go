@@ -3,7 +3,7 @@ package types
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 var (
@@ -15,7 +15,7 @@ var (
 	DefaultBaseDenoms = []BaseDenom{
 		{
 			Denom:    OsmosisDenomination,
-			StepSize: osmomath.NewInt(1_000_000),
+			StepSize: oasismath.NewInt(1_000_000),
 		},
 	}
 	DefaultPoolTypeInfo = InfoByPoolType{

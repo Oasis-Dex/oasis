@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	incentivetypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
@@ -28,7 +28,7 @@ type TransmuterSuite struct {
 
 var (
 	defaultPoolId       = uint64(1)
-	defaultAmount       = osmomath.NewInt(100)
+	defaultAmount       = oasismath.NewInt(100)
 	initalDefaultSupply = sdk.NewCoins(sdk.NewCoin(denomA, defaultAmount), sdk.NewCoin(denomB, defaultAmount))
 	uosmo               = appparams.BaseCoinUnit
 
@@ -52,7 +52,7 @@ func (s *TransmuterSuite) TestFunctionalTransmuter() {
 	)
 
 	// Set base denom
-	s.App.IncentivesKeeper.SetParam(s.Ctx, incentivetypes.KeyMinValueForDistr, sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000)))
+	s.App.IncentivesKeeper.SetParam(s.Ctx, incentivetypes.KeyMinValueForDistr, sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000)))
 
 	// Create Transmuter pool
 	transmuter := s.PrepareCosmWasmPool()
@@ -85,7 +85,7 @@ func (s *TransmuterSuite) TestFunctionalTransmuter() {
 	s.Require().NoError(err)
 
 	// Create gauge
-	incentive := sdk.NewCoins(sdk.NewCoin(uosmo, osmomath.NewInt(1_000_000)))
+	incentive := sdk.NewCoins(sdk.NewCoin(uosmo, oasismath.NewInt(1_000_000)))
 	s.FundAcc(s.TestAccs[1], incentive)
 	gaugeId, err := s.App.IncentivesKeeper.CreateGauge(s.Ctx, true, s.TestAccs[1], incentive, lockuptypes.QueryCondition{
 		LockQueryType: lockuptypes.ByDuration,

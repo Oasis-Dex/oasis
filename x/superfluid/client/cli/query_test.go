@@ -11,7 +11,7 @@ import (
 
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
@@ -35,9 +35,9 @@ func (s *QueryTestSuite) SetupSuite() {
 		time.Hour * 24 * 21,
 	})
 	// set up pool
-	s.SetupGammPoolsWithBondDenomMultiplier([]osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	s.SetupGammPoolsWithBondDenomMultiplier([]oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 	// set up lock with id = 1
-	s.LockTokens(s.TestAccs[0], sdk.Coins{sdk.NewCoin("gamm/pool/1", osmomath.NewInt(1000000))}, time.Hour*24*21)
+	s.LockTokens(s.TestAccs[0], sdk.Coins{sdk.NewCoin("gamm/pool/1", oasismath.NewInt(1000000))}, time.Hour*24*21)
 	// set up validator
 	s.val = s.SetupValidator(stakingtypes.Bonded)
 	// set up sfs asset

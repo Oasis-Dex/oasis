@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	storetypes "cosmossdk.io/store/types"
 
@@ -62,7 +62,7 @@ type PoolManagerKeeper interface {
 		poolId uint64,
 		quoteAssetDenom string,
 		baseAssetDenom string,
-	) (price osmomath.BigDec, err error)
+	) (price oasismath.BigDec, err error)
 
 	SwapExactAmountIn(
 		ctx sdk.Context,
@@ -70,21 +70,21 @@ type PoolManagerKeeper interface {
 		poolId uint64,
 		tokenIn sdk.Coin,
 		tokenOutDenom string,
-		tokenOutMinAmount osmomath.Int,
-	) (tokenOutAmount osmomath.Int, takerFeeTotal sdk.Coin, err error)
+		tokenOutMinAmount oasismath.Int,
+	) (tokenOutAmount oasismath.Int, takerFeeTotal sdk.Coin, err error)
 
 	RouteGetPoolDenoms(
 		ctx sdk.Context,
 		poolId uint64,
 	) (denoms []string, err error)
 
-	GetTradingPairTakerFee(ctx sdk.Context, denom0, denom1 string) (osmomath.Dec, error)
+	GetTradingPairTakerFee(ctx sdk.Context, denom0, denom1 string) (oasismath.Dec, error)
 
 	MultihopEstimateInGivenExactAmountOut(
 		ctx sdk.Context,
 		route []poolmanagertypes.SwapAmountOutRoute,
 		tokenOut sdk.Coin,
-	) (tokenInAmount osmomath.Int, err error)
+	) (tokenInAmount oasismath.Int, err error)
 }
 
 // ConcentratedKeeper is an interface for the concentrated keeper.

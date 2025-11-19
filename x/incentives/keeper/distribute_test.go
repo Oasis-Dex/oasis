@@ -8,7 +8,7 @@ import (
 
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/coinutil"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
@@ -28,16 +28,16 @@ const (
 var (
 	defaultGaugeRecordOneRecord = types.InternalGaugeRecord{
 		GaugeId:          1,
-		CurrentWeight:    osmomath.NewInt(100),
-		CumulativeWeight: osmomath.NewInt(200),
+		CurrentWeight:    oasismath.NewInt(100),
+		CumulativeWeight: oasismath.NewInt(200),
 	}
 	defaultGaugeRecordTwoRecords = types.InternalGaugeRecord{
 		// Note that this is 4 and not 2 because we assume the second pool is a balancer pool
 		// that creates three gauges (one for each lockable duration), only the last of which
 		// we use.
 		GaugeId:          4,
-		CurrentWeight:    osmomath.NewInt(100),
-		CumulativeWeight: osmomath.NewInt(200),
+		CurrentWeight:    oasismath.NewInt(100),
+		CumulativeWeight: oasismath.NewInt(200),
 	}
 	defaultGroup = types.Group{
 		GroupGaugeId: defaultGroupGaugeId,
@@ -57,9 +57,9 @@ var (
 	}
 
 	emptyCoins          = sdk.Coins{}
-	defaultVolumeAmount = osmomath.NewInt(300)
+	defaultVolumeAmount = oasismath.NewInt(300)
 
-	defaultCoins = sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(100_000_000)))
+	defaultCoins = sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(100_000_000)))
 
 	baseTime = time.Date(2021, 1, 1, 0, 0, 0, 0, time.UTC)
 
@@ -73,7 +73,7 @@ var (
 		DistributedCoins: defaultCoins,
 	}
 
-	defaultZeroWeightGaugeRecord = types.InternalGaugeRecord{GaugeId: 1, CurrentWeight: osmomath.ZeroInt(), CumulativeWeight: osmomath.ZeroInt()}
+	defaultZeroWeightGaugeRecord = types.InternalGaugeRecord{GaugeId: 1, CurrentWeight: oasismath.ZeroInt(), CumulativeWeight: oasismath.ZeroInt()}
 	defaultNoLockDuration        = time.Nanosecond
 )
 
@@ -231,7 +231,7 @@ func (s *KeeperTestSuite) TestDistribute() {
 			name:            "Non base denom, sufficient rewards to distribute all users",
 			users:           []userLocks{oneLockupUser, twoLockupUser},
 			gauges:          []perpGaugeDesc{defaultGaugeNonBaseDenom, doubleLengthGaugeNonBaseDenom},
-			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, osmomath.NewInt(10000))), // 1 bar equals 1 defaultRewardDenom
+			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, oasismath.NewInt(10000))), // 1 bar equals 1 defaultRewardDenom
 			expectedRewards: []sdk.Coins{oneKRewardCoinsNonBaseDenom, fiveKRewardCoinsNonBaseDenom},
 		},
 		// Non base denom rewards test, insufficient rewards to distribute for some.
@@ -244,7 +244,7 @@ func (s *KeeperTestSuite) TestDistribute() {
 			name:            "Non base denom, insufficient rewards to distribute to user 1, sufficient rewards to distribute to user 2",
 			users:           []userLocks{oneLockupUser, twoLockupUserDoubleAmt},
 			gauges:          []perpGaugeDesc{defaultGaugeNonBaseDenom, doubleLengthGaugeNonBaseDenom},
-			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, osmomath.NewInt(12000))), // min amt for distribution is now equal to 1090bar
+			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, oasismath.NewInt(12000))), // min amt for distribution is now equal to 1090bar
 			expectedRewards: []sdk.Coins{noRewardCoins, fiveKFourHundredRewardCoinsNonBaseDenom},
 		},
 		// Non base denom rewards test, insufficient rewards to distribute all locks
@@ -255,7 +255,7 @@ func (s *KeeperTestSuite) TestDistribute() {
 			name:            "Non base denom, insufficient rewards to distribute to all users",
 			users:           []userLocks{oneLockupUser, twoLockupUserDoubleAmt},
 			gauges:          []perpGaugeDesc{defaultGaugeNonBaseDenom, doubleLengthGaugeNonBaseDenom},
-			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, osmomath.NewInt(50000))), // min amt for distribution is now equal to 4545bar
+			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, oasismath.NewInt(50000))), // min amt for distribution is now equal to 4545bar
 			expectedRewards: []sdk.Coins{noRewardCoins, noRewardCoins},
 		},
 		// No pool exists for the first gauge, so only the second gauge should distribute rewards.
@@ -274,7 +274,7 @@ func (s *KeeperTestSuite) TestDistribute() {
 		// set the base denom and min value for distribution
 		err := s.App.TxFeesKeeper.SetBaseDenom(s.Ctx, defaultRewardDenom)
 		s.Require().NoError(err)
-		s.App.IncentivesKeeper.SetParam(s.Ctx, types.KeyMinValueForDistr, sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(1000)))
+		s.App.IncentivesKeeper.SetParam(s.Ctx, types.KeyMinValueForDistr, sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(1000)))
 		baseDenom, err := s.App.TxFeesKeeper.GetBaseDenom(s.Ctx)
 		s.Require().NoError(err)
 
@@ -308,7 +308,7 @@ func (s *KeeperTestSuite) TestDistribute_InternalIncentives_NoLock() {
 	fiveKRewardCoinsUosmo := sdk.NewInt64Coin(appParams.BaseCoinUnit, 5000)
 	fifteenKRewardCoins := sdk.NewInt64Coin(defaultRewardDenom, 15000)
 
-	coinsToMint := sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(10000000)), sdk.NewCoin(appParams.BaseCoinUnit, osmomath.NewInt(10000000)))
+	coinsToMint := sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(10000000)), sdk.NewCoin(appParams.BaseCoinUnit, oasismath.NewInt(10000000)))
 	defaultGaugeStartTime := s.Ctx.BlockTime()
 
 	incentivesParams := s.App.IncentivesKeeper.GetParams(s.Ctx).DistrEpochIdentifier
@@ -456,7 +456,7 @@ func (s *KeeperTestSuite) TestDistribute_InternalIncentives_NoLock() {
 			balance := s.App.BankKeeper.GetAllBalances(s.Ctx, s.App.AccountKeeper.GetModuleAddress(types.ModuleName))
 			for _, coin := range balance {
 				actualbalanceAfterDistribution := coinsToMint.AmountOf(coin.Denom).Sub(coin.Amount)
-				s.Require().Equal(tc.expectedDistributions.AmountOf(coin.Denom).Add(osmomath.ZeroInt()), actualbalanceAfterDistribution.Add(osmomath.ZeroInt()))
+				s.Require().Equal(tc.expectedDistributions.AmountOf(coin.Denom).Add(oasismath.ZeroInt()), actualbalanceAfterDistribution.Add(oasismath.ZeroInt()))
 			}
 
 			for i, gauge := range gauges {
@@ -473,7 +473,7 @@ func (s *KeeperTestSuite) TestDistribute_InternalIncentives_NoLock() {
 					incentiveRecord, err := s.App.ConcentratedLiquidityKeeper.GetIncentiveRecord(s.Ctx, poolId, tc.expectedUptime, uint64(incentiveId))
 					s.Require().NoError(err)
 
-					expectedEmissionRate := osmomath.NewDecFromInt(coin.Amount).QuoTruncate(osmomath.NewDec(int64(currentEpoch.Duration.Seconds())))
+					expectedEmissionRate := oasismath.NewDecFromInt(coin.Amount).QuoTruncate(oasismath.NewDec(int64(currentEpoch.Duration.Seconds())))
 
 					// Check that gauge distribution state is updated.
 					s.ValidateDistributedGauge(gaugeId, 1, tc.gaugeCoins)
@@ -530,7 +530,7 @@ func (s *KeeperTestSuite) TestDistribute_ExternalIncentives_NoLock() {
 		// expected
 		expectErr                              bool
 		expectedDistributions                  sdk.Coins
-		expectedRemainingAmountIncentiveRecord []osmomath.Dec
+		expectedRemainingAmountIncentiveRecord []oasismath.Dec
 	}
 
 	defaultTest := test{
@@ -545,7 +545,7 @@ func (s *KeeperTestSuite) TestDistribute_ExternalIncentives_NoLock() {
 		expectErr:         false,
 
 		expectedDistributions:                  sdk.NewCoins(fiveKRewardCoins),
-		expectedRemainingAmountIncentiveRecord: []osmomath.Dec{osmomath.NewDec(defaultAmount)},
+		expectedRemainingAmountIncentiveRecord: []oasismath.Dec{oasismath.NewDec(defaultAmount)},
 	}
 
 	withIsPerpetual := func(tc test, isPerpetual bool) test {
@@ -556,9 +556,9 @@ func (s *KeeperTestSuite) TestDistribute_ExternalIncentives_NoLock() {
 	withGaugeCoins := func(tc test, gaugeCoins sdk.Coins) test {
 		tc.gaugeCoins = gaugeCoins
 		tc.expectedDistributions = gaugeCoins
-		tc.expectedRemainingAmountIncentiveRecord = make([]osmomath.Dec, len(gaugeCoins))
+		tc.expectedRemainingAmountIncentiveRecord = make([]oasismath.Dec, len(gaugeCoins))
 		for i := range tc.expectedRemainingAmountIncentiveRecord {
-			tc.expectedRemainingAmountIncentiveRecord[i] = osmomath.NewDec(gaugeCoins[i].Amount.Int64())
+			tc.expectedRemainingAmountIncentiveRecord[i] = oasismath.NewDec(gaugeCoins[i].Amount.Int64())
 		}
 		return tc
 	}
@@ -573,15 +573,15 @@ func (s *KeeperTestSuite) TestDistribute_ExternalIncentives_NoLock() {
 		tempDistributions := make(sdk.Coins, len(tc.expectedDistributions))
 		copy(tempDistributions, tc.expectedDistributions)
 
-		tempRemainingAmountIncentiveRecord := make([]osmomath.Dec, len(tc.expectedRemainingAmountIncentiveRecord))
+		tempRemainingAmountIncentiveRecord := make([]oasismath.Dec, len(tc.expectedRemainingAmountIncentiveRecord))
 		copy(tempRemainingAmountIncentiveRecord, tc.expectedRemainingAmountIncentiveRecord)
 
 		for i := range tc.expectedRemainingAmountIncentiveRecord {
 			// update expected distributions
-			tempDistributions[i].Amount = tc.expectedDistributions[i].Amount.Quo(osmomath.NewInt(int64(numEpochs)))
+			tempDistributions[i].Amount = tc.expectedDistributions[i].Amount.Quo(oasismath.NewInt(int64(numEpochs)))
 
 			// update expected remaining amount in incentive record
-			tempRemainingAmountIncentiveRecord[i] = tc.expectedRemainingAmountIncentiveRecord[i].QuoTruncate(osmomath.NewDec(int64(numEpochs))).TruncateDec()
+			tempRemainingAmountIncentiveRecord[i] = tc.expectedRemainingAmountIncentiveRecord[i].QuoTruncate(oasismath.NewDec(int64(numEpochs))).TruncateDec()
 		}
 
 		tc.expectedDistributions = tempDistributions
@@ -700,7 +700,7 @@ func (s *KeeperTestSuite) TestDistribute_ExternalIncentives_NoLock() {
 				s.Require().Equal(tc.expectedDistributions.String(), totalDistributedCoins.String())
 
 				incentivesEpochDuration := s.App.IncentivesKeeper.GetEpochInfo(s.Ctx).Duration
-				incentivesEpochDurationSeconds := osmomath.NewDec(incentivesEpochDuration.Milliseconds()).QuoInt(osmomath.NewInt(1000))
+				incentivesEpochDurationSeconds := oasismath.NewDec(incentivesEpochDuration.Milliseconds()).QuoInt(oasismath.NewInt(1000))
 
 				// If uptime is not authorized, we expect to fall back to default
 				expectedUptime := types.DefaultConcentratedUptime
@@ -811,7 +811,7 @@ func (s *KeeperTestSuite) TestSyntheticDistribute() {
 			name:            "Non base denom, sufficient rewards to distribute all users",
 			users:           []userLocks{oneSyntheticLockupUser, twoSyntheticLockupUser},
 			gauges:          []perpGaugeDesc{defaultGaugeNonBaseDenom, doubleLengthGaugeNonBaseDenom},
-			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, osmomath.NewInt(10000))), // 1 bar equals 1 defaultRewardDenom
+			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, oasismath.NewInt(10000))), // 1 bar equals 1 defaultRewardDenom
 			expectedRewards: []sdk.Coins{oneKRewardCoinsNonBaseDenom, fiveKRewardCoinsNonBaseDenom},
 		},
 		// Non base denom rewards test, insufficient rewards to distribute for some.
@@ -824,7 +824,7 @@ func (s *KeeperTestSuite) TestSyntheticDistribute() {
 			name:            "Non base denom, insufficient rewards to distribute to user 1, sufficient rewards to distribute to user 2",
 			users:           []userLocks{oneSyntheticLockupUser, twoSyntheticLockupUserDoubleAmt},
 			gauges:          []perpGaugeDesc{defaultGaugeNonBaseDenom, doubleLengthGaugeNonBaseDenom},
-			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, osmomath.NewInt(12000))), // min amt for distribution is now equal to 1090bar
+			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, oasismath.NewInt(12000))), // min amt for distribution is now equal to 1090bar
 			expectedRewards: []sdk.Coins{noRewardCoins, fiveKFourHundredRewardCoinsNonBaseDenom},
 		},
 		// Non base denom rewards test, insufficient rewards to distribute all locks
@@ -835,7 +835,7 @@ func (s *KeeperTestSuite) TestSyntheticDistribute() {
 			name:            "Non base denom, insufficient rewards to distribute to all users",
 			users:           []userLocks{oneSyntheticLockupUser, twoSyntheticLockupUserDoubleAmt},
 			gauges:          []perpGaugeDesc{defaultGaugeNonBaseDenom, doubleLengthGaugeNonBaseDenom},
-			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, osmomath.NewInt(50000))), // min amt for distribution is now equal to 4545bar
+			poolCoins:       sdk.NewCoins(sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(10000)), sdk.NewCoin(nonBaseDenom, oasismath.NewInt(50000))), // min amt for distribution is now equal to 4545bar
 			expectedRewards: []sdk.Coins{noRewardCoins, noRewardCoins},
 		},
 		// No pool exists for the first gauge, so only the second gauge should distribute rewards.
@@ -854,7 +854,7 @@ func (s *KeeperTestSuite) TestSyntheticDistribute() {
 		// set the base denom and min value for distribution
 		err := s.App.TxFeesKeeper.SetBaseDenom(s.Ctx, defaultRewardDenom)
 		s.Require().NoError(err)
-		s.App.IncentivesKeeper.SetParam(s.Ctx, types.KeyMinValueForDistr, sdk.NewCoin(defaultRewardDenom, osmomath.NewInt(1000)))
+		s.App.IncentivesKeeper.SetParam(s.Ctx, types.KeyMinValueForDistr, sdk.NewCoin(defaultRewardDenom, oasismath.NewInt(1000)))
 		baseDenom, err := s.App.TxFeesKeeper.GetBaseDenom(s.Ctx)
 		s.Require().NoError(err)
 
@@ -1191,10 +1191,10 @@ func (s *KeeperTestSuite) TestFunctionalInternalExternalCLGauge() {
 	var (
 		epochInfo = s.App.IncentivesKeeper.GetEpochInfo(s.Ctx)
 
-		requiredBalances         = sdk.NewCoins(sdk.NewCoin("eth", osmomath.NewInt(10_000_000)), sdk.NewCoin("usdc", osmomath.NewInt(10_000_000)))
-		internalGaugeCoins       = sdk.NewCoins(sdk.NewCoin("stake", osmomath.NewInt(defaultInternalGaugeValue)))                                                                                                                    // distributed full sum at epoch
-		externalGaugeCoins       = sdk.NewCoins(sdk.NewCoin("eth", osmomath.NewInt(defaultExternalGaugeValue)), sdk.NewCoin("usdc", osmomath.NewInt(defaultExternalGaugeValue)))                                                     // distributed full sum at epoch
-		halfOfExternalGaugeCoins = sdk.NewCoins(sdk.NewCoin("eth", osmomath.NewInt(defaultExternalGaugeValue/numEpochsPaidOverGaugeTwo)), sdk.NewCoin("usdc", osmomath.NewInt(defaultExternalGaugeValue/numEpochsPaidOverGaugeTwo))) // distributed at each epoch for non-perp gauge with numEpoch = 2
+		requiredBalances         = sdk.NewCoins(sdk.NewCoin("eth", oasismath.NewInt(10_000_000)), sdk.NewCoin("usdc", oasismath.NewInt(10_000_000)))
+		internalGaugeCoins       = sdk.NewCoins(sdk.NewCoin("stake", oasismath.NewInt(defaultInternalGaugeValue)))                                                                                                                    // distributed full sum at epoch
+		externalGaugeCoins       = sdk.NewCoins(sdk.NewCoin("eth", oasismath.NewInt(defaultExternalGaugeValue)), sdk.NewCoin("usdc", oasismath.NewInt(defaultExternalGaugeValue)))                                                     // distributed full sum at epoch
+		halfOfExternalGaugeCoins = sdk.NewCoins(sdk.NewCoin("eth", oasismath.NewInt(defaultExternalGaugeValue/numEpochsPaidOverGaugeTwo)), sdk.NewCoin("usdc", oasismath.NewInt(defaultExternalGaugeValue/numEpochsPaidOverGaugeTwo))) // distributed at each epoch for non-perp gauge with numEpoch = 2
 	)
 
 	// Since this test creates or adds to a gauge, we need to ensure a route exists in protorev hot routes.
@@ -1375,11 +1375,11 @@ func (s *KeeperTestSuite) CreateNoLockExternalGauges(clPoolId uint64, externalGa
 }
 
 func (s *KeeperTestSuite) IncentivizeInternalGauge(poolIds []uint64, epochDuration time.Duration, removeDistrRecord bool) {
-	var weight osmomath.Int
+	var weight oasismath.Int
 	if !removeDistrRecord {
-		weight = osmomath.NewInt(100)
+		weight = oasismath.NewInt(100)
 	} else {
-		weight = osmomath.ZeroInt()
+		weight = oasismath.ZeroInt()
 	}
 
 	var gaugeIds []uint64
@@ -1453,13 +1453,13 @@ func deepCopyGauge(src types.Gauge) types.Gauge {
 func deepCopyGaugeInfo(gaugeInfo types.InternalGaugeInfo) types.InternalGaugeInfo {
 	copy := gaugeInfo
 
-	copy.TotalWeight = osmomath.NewIntFromBigInt(gaugeInfo.TotalWeight.BigInt())
+	copy.TotalWeight = oasismath.NewIntFromBigInt(gaugeInfo.TotalWeight.BigInt())
 	copy.GaugeRecords = make([]types.InternalGaugeRecord, 0, len(gaugeInfo.GaugeRecords))
 	for _, gaugeRecord := range gaugeInfo.GaugeRecords {
 		copy.GaugeRecords = append(copy.GaugeRecords, types.InternalGaugeRecord{
 			GaugeId:          gaugeRecord.GaugeId,
-			CurrentWeight:    osmomath.NewIntFromBigInt(gaugeRecord.CurrentWeight.BigInt()),
-			CumulativeWeight: osmomath.NewIntFromBigInt(gaugeRecord.CumulativeWeight.BigInt()),
+			CurrentWeight:    oasismath.NewIntFromBigInt(gaugeRecord.CurrentWeight.BigInt()),
+			CumulativeWeight: oasismath.NewIntFromBigInt(gaugeRecord.CumulativeWeight.BigInt()),
 		})
 	}
 	return copy
@@ -1480,8 +1480,8 @@ func addGaugeRecords(gaugeInfo types.InternalGaugeInfo, gaugeRecords []types.Int
 // deepCopyGaugeRecords returns a deep copy of the passed in gauge record.
 func deepCopyGaugeRecords(gaugeRecord types.InternalGaugeRecord) types.InternalGaugeRecord {
 	copy := gaugeRecord
-	copy.CurrentWeight = osmomath.NewIntFromBigInt(gaugeRecord.CurrentWeight.BigInt())
-	copy.CumulativeWeight = osmomath.NewIntFromBigInt(gaugeRecord.CumulativeWeight.BigInt())
+	copy.CurrentWeight = oasismath.NewIntFromBigInt(gaugeRecord.CurrentWeight.BigInt())
+	copy.CumulativeWeight = oasismath.NewIntFromBigInt(gaugeRecord.CumulativeWeight.BigInt())
 	return copy
 }
 
@@ -1495,14 +1495,14 @@ func withRecordGaugeId(gaugeRecord types.InternalGaugeRecord, GaugeID uint64) ty
 // withUpdatedVolumes takes in a group and a list of updated cumulative volumes (ordered) and updates the contents of the gauge to
 // reflect these new volumes.
 // It is only intended to be used to set expected values for test cases.
-func (s *KeeperTestSuite) withUpdatedVolumes(group types.Group, updatedCumulativeVolumes []osmomath.Int) types.Group {
+func (s *KeeperTestSuite) withUpdatedVolumes(group types.Group, updatedCumulativeVolumes []oasismath.Int) types.Group {
 	// Ensure there aren't more volumes to update than records in group
 	s.Require().True(len(updatedCumulativeVolumes) <= len(group.InternalGaugeInfo.GaugeRecords))
 
 	// We make a deep copy of the group to ensure we don't modify the original input/defaults
 	updatedGroup := deepCopyGroup(group)
 
-	newTotalWeight := osmomath.ZeroInt()
+	newTotalWeight := oasismath.ZeroInt()
 	for i, updatedVolume := range updatedCumulativeVolumes {
 		currentRecord := group.InternalGaugeInfo.GaugeRecords[i]
 		updatedRecord := types.InternalGaugeRecord{
@@ -1582,65 +1582,65 @@ func (s *KeeperTestSuite) TestCalculateGroupWeights() {
 
 		// Each element updates either a CL or a balancer pool volume.
 		// These pools are created at the beginning of each test.
-		updatedPoolVolumes []osmomath.Int
+		updatedPoolVolumes []oasismath.Int
 
 		expectedUpdatedGroup types.Group
 		expectedError        error
 	}{
 		"happy path: valid update on group with even volume growth": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(300),
-				osmomath.NewInt(300),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(300),
+				oasismath.NewInt(300),
 			},
 
-			expectedUpdatedGroup: s.withUpdatedVolumes(defaultGroup, []osmomath.Int{osmomath.NewInt(300), osmomath.NewInt(300)}),
+			expectedUpdatedGroup: s.withUpdatedVolumes(defaultGroup, []oasismath.Int{oasismath.NewInt(300), oasismath.NewInt(300)}),
 			expectedError:        nil,
 		},
 		"valid update on group with different volume growth": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(253),
-				osmomath.NewInt(659),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(253),
+				oasismath.NewInt(659),
 			},
 
-			expectedUpdatedGroup: s.withUpdatedVolumes(defaultGroup, []osmomath.Int{osmomath.NewInt(253), osmomath.NewInt(659)}),
+			expectedUpdatedGroup: s.withUpdatedVolumes(defaultGroup, []oasismath.Int{oasismath.NewInt(253), oasismath.NewInt(659)}),
 			expectedError:        nil,
 		},
 		"valid update on group with only one record to sync": {
 			groupToSync: deepCopyGroup(singleRecordGroup),
 
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(933),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(933),
 			},
 
-			expectedUpdatedGroup: s.withUpdatedVolumes(singleRecordGroup, []osmomath.Int{osmomath.NewInt(933)}),
+			expectedUpdatedGroup: s.withUpdatedVolumes(singleRecordGroup, []oasismath.Int{oasismath.NewInt(933)}),
 			expectedError:        nil,
 		},
 
 		// Error catching
 		"tracked volume has dropped to zero for a pool (no pool volume or volume cannot be found)": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(300),
-				osmomath.NewInt(0),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(300),
+				oasismath.NewInt(0),
 			},
 
 			expectedError: types.NoPoolVolumeError{PoolId: uint64(2)},
 		},
 		"cumulative volume has decreased for a pool (impossible/invalid state)": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(300),
-				osmomath.NewInt(100),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(300),
+				oasismath.NewInt(100),
 			},
 
-			expectedError: types.CumulativeVolumeDecreasedError{PoolId: uint64(2), PreviousVolume: osmomath.NewInt(200), NewVolume: osmomath.NewInt(100)},
+			expectedError: types.CumulativeVolumeDecreasedError{PoolId: uint64(2), PreviousVolume: oasismath.NewInt(200), NewVolume: oasismath.NewInt(100)},
 		},
 
 		"no volume since the last sync": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
+			updatedPoolVolumes: []oasismath.Int{
 				defaultGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight,
 				defaultGroup.InternalGaugeInfo.GaugeRecords[1].CumulativeWeight,
 			},
@@ -1699,60 +1699,60 @@ func (s *KeeperTestSuite) TestSyncVolumeSplitGroup() {
 
 		// Each element updates either a CL or a balancer pool volume.
 		// These pools are created at the beginning of each test.
-		updatedPoolVolumes []osmomath.Int
+		updatedPoolVolumes []oasismath.Int
 
 		expectedSyncedGroup types.Group
 		expectedError       error
 	}{
 		"happy path: valid update on group with even volume growth": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(300),
-				osmomath.NewInt(300),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(300),
+				oasismath.NewInt(300),
 			},
 
-			expectedSyncedGroup: s.withUpdatedVolumes(defaultGroup, []osmomath.Int{osmomath.NewInt(300), osmomath.NewInt(300)}),
+			expectedSyncedGroup: s.withUpdatedVolumes(defaultGroup, []oasismath.Int{oasismath.NewInt(300), oasismath.NewInt(300)}),
 			expectedError:       nil,
 		},
 		"valid update on group with different volume growth": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(253),
-				osmomath.NewInt(659),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(253),
+				oasismath.NewInt(659),
 			},
 
-			expectedSyncedGroup: s.withUpdatedVolumes(defaultGroup, []osmomath.Int{osmomath.NewInt(253), osmomath.NewInt(659)}),
+			expectedSyncedGroup: s.withUpdatedVolumes(defaultGroup, []oasismath.Int{oasismath.NewInt(253), oasismath.NewInt(659)}),
 			expectedError:       nil,
 		},
 		"valid update on group with only one record to sync": {
 			groupToSync: deepCopyGroup(singleRecordGroup),
 
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(933),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(933),
 			},
 
-			expectedSyncedGroup: s.withUpdatedVolumes(singleRecordGroup, []osmomath.Int{osmomath.NewInt(933)}),
+			expectedSyncedGroup: s.withUpdatedVolumes(singleRecordGroup, []oasismath.Int{oasismath.NewInt(933)}),
 			expectedError:       nil,
 		},
 
 		// Error catching
 		"tracked volume has dropped to zero for a pool (no pool volume or volume cannot be found)": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(300),
-				osmomath.NewInt(0),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(300),
+				oasismath.NewInt(0),
 			},
 
 			expectedError: types.NoPoolVolumeError{PoolId: uint64(2)},
 		},
 		"cumulative volume has decreased for a pool (impossible/invalid state)": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.NewInt(300),
-				osmomath.NewInt(100),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.NewInt(300),
+				oasismath.NewInt(100),
 			},
 
-			expectedError: types.CumulativeVolumeDecreasedError{PoolId: uint64(2), PreviousVolume: osmomath.NewInt(200), NewVolume: osmomath.NewInt(100)},
+			expectedError: types.CumulativeVolumeDecreasedError{PoolId: uint64(2), PreviousVolume: oasismath.NewInt(200), NewVolume: oasismath.NewInt(100)},
 		},
 
 		"total weight is zero due to no records": {
@@ -1761,9 +1761,9 @@ func (s *KeeperTestSuite) TestSyncVolumeSplitGroup() {
 				InternalGaugeInfo: types.InternalGaugeInfo{},
 				SplittingPolicy:   types.ByVolume,
 			},
-			updatedPoolVolumes: []osmomath.Int{
-				osmomath.ZeroInt(),
-				osmomath.ZeroInt(),
+			updatedPoolVolumes: []oasismath.Int{
+				oasismath.ZeroInt(),
+				oasismath.ZeroInt(),
 			},
 
 			expectedError: types.GroupTotalWeightZeroError{GroupID: defaultGroupGaugeId},
@@ -1771,7 +1771,7 @@ func (s *KeeperTestSuite) TestSyncVolumeSplitGroup() {
 
 		"no volume since the last sync": {
 			groupToSync: deepCopyGroup(defaultGroup),
-			updatedPoolVolumes: []osmomath.Int{
+			updatedPoolVolumes: []oasismath.Int{
 				defaultGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight,
 				defaultGroup.InternalGaugeInfo.GaugeRecords[1].CumulativeWeight,
 			},
@@ -1831,10 +1831,10 @@ func (s *KeeperTestSuite) TestSyncVolumeSplitGroup() {
 }
 
 func (s *KeeperTestSuite) TestSyncGroupWeights() {
-	defaultVolumeOverwrite := []osmomath.Int{defaultVolumeAmount, defaultVolumeAmount}
+	defaultVolumeOverwrite := []oasismath.Int{defaultVolumeAmount, defaultVolumeAmount}
 	tests := map[string]struct {
 		groupToSync     types.Group
-		volumeOverwrite []osmomath.Int
+		volumeOverwrite []oasismath.Int
 
 		expectedSyncedGroup types.Group
 		expectedError       error
@@ -1852,7 +1852,7 @@ func (s *KeeperTestSuite) TestSyncGroupWeights() {
 			groupToSync: withSplittingPolicy(defaultGroup, types.ByVolume),
 
 			// Note: we set the volume to be equal to the cumulative volume to simulate no volume since last sync.
-			volumeOverwrite: []osmomath.Int{defaultGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight, defaultGroup.InternalGaugeInfo.GaugeRecords[1].CumulativeWeight},
+			volumeOverwrite: []oasismath.Int{defaultGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight, defaultGroup.InternalGaugeInfo.GaugeRecords[1].CumulativeWeight},
 
 			expectedSyncedGroup: withSplittingPolicy(defaultGroup, types.ByVolume),
 
@@ -1971,11 +1971,11 @@ func (s *KeeperTestSuite) TestAllocateAcrossGauges() {
 		// Double the volume configuration in poolmanager because we want the current volume to be
 		// updated relative to the existing values in gauge record state.
 		// The current volume is computed = poolmanager cumulative volume - gauge record cumulative volume.
-		two = osmomath.NewInt(2)
+		two = oasismath.NewInt(2)
 
 		// Volume pre-set configurations.
-		balancerOnlyVolumeConfig  = []osmomath.Int{singleRecordGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight.Mul(two), osmomath.ZeroInt()}
-		balancerAndCLVolumeConfig = []osmomath.Int{defaultGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight.Mul(two), defaultGroup.InternalGaugeInfo.GaugeRecords[1].CumulativeWeight.Mul(two)}
+		balancerOnlyVolumeConfig  = []oasismath.Int{singleRecordGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight.Mul(two), oasismath.ZeroInt()}
+		balancerAndCLVolumeConfig = []oasismath.Int{defaultGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight.Mul(two), defaultGroup.InternalGaugeInfo.GaugeRecords[1].CumulativeWeight.Mul(two)}
 	)
 
 	// 2 changes: flip the isPerpetual flag and set the number of epochs paid over.
@@ -2081,7 +2081,7 @@ func (s *KeeperTestSuite) TestAllocateAcrossGauges() {
 	tests := map[string]struct {
 		groups []groupConfig
 		// index 0 for clPool, index 1 for balancer pool
-		volumeToSet []osmomath.Int
+		volumeToSet []oasismath.Int
 
 		expectedError error
 	}{
@@ -2102,7 +2102,7 @@ func (s *KeeperTestSuite) TestAllocateAcrossGauges() {
 				},
 			},
 
-			volumeToSet: []osmomath.Int{singleRecordGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight.MulRaw(2), osmomath.ZeroInt()},
+			volumeToSet: []oasismath.Int{singleRecordGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight.MulRaw(2), oasismath.ZeroInt()},
 		},
 		"2: volume (weight) does not change - still distributes": {
 			groups: []groupConfig{
@@ -2156,7 +2156,7 @@ func (s *KeeperTestSuite) TestAllocateAcrossGauges() {
 				},
 			},
 
-			volumeToSet: []osmomath.Int{
+			volumeToSet: []oasismath.Int{
 				singleRecordGroup.InternalGaugeInfo.GaugeRecords[0].CumulativeWeight,
 			},
 		},
@@ -2174,7 +2174,7 @@ func (s *KeeperTestSuite) TestAllocateAcrossGauges() {
 				},
 			},
 
-			volumeToSet: []osmomath.Int{},
+			volumeToSet: []oasismath.Int{},
 		},
 
 		// skipping on gauge being inactive
@@ -2376,7 +2376,7 @@ func (s *KeeperTestSuite) TestCreateGroupsAndAllocate_GroupRefetchingInAllocate(
 	s.SetupTest()
 
 	var (
-		defaultVolume = osmomath.NewInt(100)
+		defaultVolume = oasismath.NewInt(100)
 		// Note that we expect each pool gauge to have half the coins
 		// since they have equal volume.
 		// We create a non-perpetual group with 2x the defaultCoins.
@@ -2389,14 +2389,14 @@ func (s *KeeperTestSuite) TestCreateGroupsAndAllocate_GroupRefetchingInAllocate(
 	// Initialized volume.
 	// Note that it is equal between pools.
 	// We must set it prior to group being created. Otherwise, creation fails.
-	s.overwriteVolumes([]uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID}, []osmomath.Int{defaultVolume, defaultVolume})
+	s.overwriteVolumes([]uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID}, []oasismath.Int{defaultVolume, defaultVolume})
 
 	// Non-perpetual group over 2 epochs
 	groupGaugeID, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, defaultCoins.Add(defaultCoins...), incentivetypes.PerpetualNumEpochsPaidOver+2, s.TestAccs[0], []uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID})
 	s.Require().NoError(err)
 
 	// Increase the volume from creation time. Otherwise, the group will not be allocated and allocation would be a no-op.
-	s.IncreaseVolumeForPools([]uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID}, []osmomath.Int{defaultVolume, defaultVolume})
+	s.IncreaseVolumeForPools([]uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID}, []oasismath.Int{defaultVolume, defaultVolume})
 
 	// Fetch the group
 	group, err := s.App.IncentivesKeeper.GetGroupByGaugeID(s.Ctx, groupGaugeID)
@@ -2407,10 +2407,10 @@ func (s *KeeperTestSuite) TestCreateGroupsAndAllocate_GroupRefetchingInAllocate(
 
 	// Increase the volume.
 	// Note that the increase is equal between pools.
-	s.IncreaseVolumeForPools([]uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID}, []osmomath.Int{defaultVolume, defaultVolume})
+	s.IncreaseVolumeForPools([]uint64{poolInfo.BalancerPoolID, poolInfo.ConcentratedPoolID}, []oasismath.Int{defaultVolume, defaultVolume})
 
 	// Now, force set the total weight of the input group to zero to make sure that is is refetched after syncing
-	group.InternalGaugeInfo.TotalWeight = osmomath.ZeroInt()
+	group.InternalGaugeInfo.TotalWeight = oasismath.ZeroInt()
 
 	// This triggers a panic if group inside the loop is not refetched with updated weights
 	// Ensure that fetch happens correctly
@@ -2430,7 +2430,7 @@ func (s *KeeperTestSuite) TestCreateGroupsAndAllocate_GroupRefetchingInAllocate(
 }
 
 // overwriteVolumes sets the volume for each pool in the passed in list of pool ids to the corresponding value in the passed in list of volumes.
-func (s *KeeperTestSuite) overwriteVolumes(poolIds []uint64, updatedPoolVolumes []osmomath.Int) {
+func (s *KeeperTestSuite) overwriteVolumes(poolIds []uint64, updatedPoolVolumes []oasismath.Int) {
 	// Update cumulative volumes for pools
 	for i, updatedVolume := range updatedPoolVolumes {
 		// Note that even though we deal with volumes as ints, they are tracked as coins to allow for tracking of more denoms in the future.

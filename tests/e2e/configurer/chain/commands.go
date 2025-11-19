@@ -15,7 +15,7 @@ import (
 	"github.com/cometbft/cometbft/libs/bytes"
 	transfertypes "github.com/cosmos/ibc-go/v8/modules/apps/transfer/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/configurer/config"
 	"github.com/dubious-tom/oasis/v31/tests/e2e/initialization"
@@ -108,7 +108,7 @@ func (n *NodeConfig) CreateConcentratedPool(from, denom1, denom2 string, tickSpa
 
 // CreateConcentratedPosition creates a concentrated position from [lowerTick; upperTick] in pool with id of poolId
 // token{0,1} - liquidity to create position with
-func (n *NodeConfig) CreateConcentratedPosition(from, lowerTick, upperTick string, tokens string, token0MinAmt, token1MinAmt int64, poolId uint64) (uint64, osmomath.Dec) {
+func (n *NodeConfig) CreateConcentratedPosition(from, lowerTick, upperTick string, tokens string, token0MinAmt, token1MinAmt int64, poolId uint64) (uint64, oasismath.Dec) {
 	n.LogActionF("creating concentrated position")
 	// gas = 1,000,000 because e2e positions need sufficient gas to initialize tick
 	// fees = 30000 (because 1,000,000 * 0.03 = 30000)
@@ -123,13 +123,13 @@ func (n *NodeConfig) CreateConcentratedPosition(from, lowerTick, upperTick strin
 
 	// Check if we found a match
 	if len(matches) < 2 {
-		return 0, osmomath.ZeroDec()
+		return 0, oasismath.ZeroDec()
 	}
 
 	// Convert the position_id from string to int
 	positionID, err := strconv.Atoi(matches[1])
 	if err != nil {
-		return 0, osmomath.ZeroDec()
+		return 0, oasismath.ZeroDec()
 	}
 
 	// Extract the liquidity from the response
@@ -138,7 +138,7 @@ func (n *NodeConfig) CreateConcentratedPosition(from, lowerTick, upperTick strin
 
 	// Check if we found a match
 	if len(matches) < 2 {
-		return 0, osmomath.ZeroDec()
+		return 0, oasismath.ZeroDec()
 	}
 
 	// Convert the liquidity from string to Dec
@@ -146,7 +146,7 @@ func (n *NodeConfig) CreateConcentratedPosition(from, lowerTick, upperTick strin
 
 	n.LogActionF("successfully created concentrated position from %s to %s", lowerTick, upperTick)
 
-	return uint64(positionID), osmomath.MustNewDecFromStr(liquidityStr)
+	return uint64(positionID), oasismath.MustNewDecFromStr(liquidityStr)
 }
 
 func (n *NodeConfig) StoreWasmCode(wasmFile, from string) int {
@@ -380,10 +380,10 @@ func (n *NodeConfig) SubmitProposal(cmdArgs []string, isExpedited bool, propDesc
 		cmd = append([]string{"osmosisd", "tx", "gov", "submit-proposal"}, cmdArgs...)
 	}
 
-	depositAmt := sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(config.InitialMinDeposit))
+	depositAmt := sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(config.InitialMinDeposit))
 	if isExpedited {
 		cmd = append(cmd, "--is-expedited=true")
-		depositAmt = sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(config.MinExpeditedDepositValue))
+		depositAmt = sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(config.MinExpeditedDepositValue))
 	}
 	cmd = append(cmd, fmt.Sprintf("--deposit=%s", depositAmt))
 	resp, _, err := n.containerManager.ExecTxCmd(n.t, n.chainId, n.Name, cmd)
@@ -406,10 +406,10 @@ func (n *NodeConfig) SubmitUpgradeProposalCmd(cmdArgs []string, isExpedited bool
 		cmd = append([]string{"osmosisd", "tx", "gov", "submit-proposal"}, cmdArgs...)
 	}
 
-	depositAmt := sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(config.InitialMinDeposit))
+	depositAmt := sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(config.InitialMinDeposit))
 	if isExpedited {
 		cmd = append(cmd, "--is-expedited=true")
-		depositAmt = sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(config.MinExpeditedDepositValue))
+		depositAmt = sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(config.MinExpeditedDepositValue))
 	}
 	cmd = append(cmd, fmt.Sprintf("--deposit=%s", depositAmt))
 	resp, _, err := n.containerManager.ExecTxCmd(n.t, n.chainId, n.Name, cmd)
@@ -492,7 +492,7 @@ func (n *NodeConfig) LockTokens(tokens string, duration string, from string) int
 	return lockID
 }
 
-func (n *NodeConfig) AddToExistingLock(tokens osmomath.Int, denom, duration, from string, lockID int) {
+func (n *NodeConfig) AddToExistingLock(tokens oasismath.Int, denom, duration, from string, lockID int) {
 	n.LogActionF("noting previous lockup amount")
 	path := fmt.Sprintf("/osmosis/lockup/v1beta1/locked_by_id/%d", lockID)
 	bz, err := n.QueryGRPCGateway(path)
@@ -783,7 +783,7 @@ func (n *NodeConfig) EnableSuperfluidAsset(srcChain *Config, denom string, isLeg
 	AllValsVoteOnProposal(srcChain, propNumber)
 }
 
-func (n *NodeConfig) LockAndAddToExistingLock(srcChain *Config, amount osmomath.Int, denom, lockupWalletAddr, lockupWalletSuperfluidAddr string) {
+func (n *NodeConfig) LockAndAddToExistingLock(srcChain *Config, amount oasismath.Int, denom, lockupWalletAddr, lockupWalletSuperfluidAddr string) {
 	// lock tokens
 	lockID := n.LockTokens(fmt.Sprintf("%v%s", amount, denom), "240s", lockupWalletAddr)
 

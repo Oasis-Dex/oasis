@@ -10,7 +10,7 @@ import (
 	ingesttypes "github.com/dubious-tom/oasis/v31/ingest/types"
 	sqscosmwasmpool "github.com/dubious-tom/oasis/v31/ingest/types/cosmwasmpool"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	commondomain "github.com/dubious-tom/oasis/v31/ingest/common/domain"
@@ -39,14 +39,14 @@ const (
 )
 
 var (
-	defaultAmount       = osmomath.NewInt(1_000_000_000)
+	defaultAmount       = oasismath.NewInt(1_000_000_000)
 	halfDefaultAmount   = defaultAmount.QuoRaw(2)
 	doubleDefaultAmount = defaultAmount.MulRaw(2)
 
-	emptyDenomPriceInfoMap      = map[string]osmomath.BigDec{}
+	emptyDenomPriceInfoMap      = map[string]oasismath.BigDec{}
 	emptyDenomPairToTakerFeeMap = ingesttypes.TakerFeeMap{}
 
-	zeroInt = osmomath.ZeroInt()
+	zeroInt = oasismath.ZeroInt()
 )
 
 func TestPoolTransformerTestSuite(t *testing.T) {
@@ -92,7 +92,7 @@ func (s *PoolTransformerTestSuite) TestConvertPool_EmptyPriceInfoMap_TakerFee() 
 	pool, err := s.App.PoolManagerKeeper.GetPool(s.Ctx, stableCoinPoolID)
 	s.Require().NoError(err)
 
-	priceInfoMap := map[string]osmomath.BigDec{}
+	priceInfoMap := map[string]oasismath.BigDec{}
 	denomPairToTakerFeeMap := ingesttypes.TakerFeeMap{}
 
 	poolIngester := s.initializePoolIngester(usdcOsmoPoolID)
@@ -128,11 +128,11 @@ func (s *PoolTransformerTestSuite) TestConvertPool_NonEmptyPriceInfoMap() {
 	usdcOsmoPoolID := s.CreateDefaultQuoteDenomUOSMOPool()
 	s.App.ProtoRevKeeper.SetPoolForDenomPair(s.Ctx, UOSMO, USDC, usdcOsmoPoolID)
 
-	denomPriceInfoMap := map[string]osmomath.BigDec{
+	denomPriceInfoMap := map[string]oasismath.BigDec{
 		// Make the spot price 4 OSMO = 1 USDC
 		// This is for testing that the price is picked up from
 		// this map, if present, rather than pool.
-		USDC: osmomath.NewBigDec(4),
+		USDC: oasismath.NewBigDec(4),
 	}
 
 	// Prepare a stablecoin pool that we attempt to convert
@@ -171,7 +171,7 @@ func (s *PoolTransformerTestSuite) TestConvertPool_OSMOPairedPool_WithRoutingInO
 
 	defaultQuoteUOSMOPoolID := s.CreateDefaultQuoteDenomUOSMOPool()
 
-	priceInfoMap := map[string]osmomath.BigDec{}
+	priceInfoMap := map[string]oasismath.BigDec{}
 	denomPairToTakerFeeMap := ingesttypes.TakerFeeMap{}
 
 	// Fetch the pool from state.
@@ -204,7 +204,7 @@ func (s *PoolTransformerTestSuite) TestConvertPool_OSMOPairedPool_WithRoutingAsI
 	// Create default pool for converting between UOSMO and USDC.
 	usdcOsmoPoolID := s.CreateDefaultQuoteDenomUOSMOPool()
 
-	denomPriceInfoMap := map[string]osmomath.BigDec{}
+	denomPriceInfoMap := map[string]oasismath.BigDec{}
 	denomPairToTakerFeeMap := ingesttypes.TakerFeeMap{}
 
 	// Fetch the pool from state.
@@ -238,7 +238,7 @@ func (s *PoolTransformerTestSuite) TestConvertPool_NoRouteSet() {
 	// Purposefully remove the route set in the after pool created hook.
 	s.App.ProtoRevKeeper.DeleteAllPoolsForBaseDenom(s.Ctx, UOSMO)
 
-	denomPriceInfoMap := map[string]osmomath.BigDec{}
+	denomPriceInfoMap := map[string]oasismath.BigDec{}
 	denomPairToTakerFeeMap := ingesttypes.TakerFeeMap{}
 
 	// Fetch the pool from state.
@@ -273,7 +273,7 @@ func (s *PoolTransformerTestSuite) TestConvertPool_InvalidPoolSetInRoutes_Silent
 
 	usdcUosmoPoolID := s.CreateDefaultQuoteDenomUOSMOPool()
 
-	denomPriceInfoMap := map[string]osmomath.BigDec{}
+	denomPriceInfoMap := map[string]oasismath.BigDec{}
 	denomPairToTakerFeeMap := ingesttypes.TakerFeeMap{}
 
 	// Fetch the pool from state.
@@ -305,7 +305,7 @@ func (s *PoolTransformerTestSuite) TestConvertPool_Concentrated() {
 
 	// Prepare a stablecoin pool that we attempt to convert
 
-	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], USDT, UOSMO, 1, osmomath.ZeroDec())
+	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], USDT, UOSMO, 1, oasismath.ZeroDec())
 
 	initialLiquidity := sdk.NewCoins(sdk.NewCoin(USDT, defaultAmount), sdk.NewCoin(UOSMO, defaultAmount))
 	s.FundAcc(s.TestAccs[0], initialLiquidity)
@@ -316,7 +316,7 @@ func (s *PoolTransformerTestSuite) TestConvertPool_Concentrated() {
 	concentratedPool, err = s.App.ConcentratedLiquidityKeeper.GetConcentratedPoolById(s.Ctx, concentratedPool.GetId())
 	s.Require().NoError(err)
 
-	denomPriceInfoMap := map[string]osmomath.BigDec{}
+	denomPriceInfoMap := map[string]oasismath.BigDec{}
 	denomPairToTakerFeeMap := ingesttypes.TakerFeeMap{}
 
 	poolIngester := s.initializePoolIngester(usdcUosmoPoolID)
@@ -332,9 +332,9 @@ func (s *PoolTransformerTestSuite) TestConvertPool_Concentrated() {
 	osmoBalance := s.App.BankKeeper.GetBalance(s.Ctx, concentratedPool.GetAddress(), UOSMO)
 
 	// Validate that osmo balance is close to the default amount
-	tolerance := osmomath.ErrTolerance{
-		MultiplicativeTolerance: osmomath.NewDecWithPrec(1, 2), // 1%
-		RoundingDir:             osmomath.RoundDown,
+	tolerance := oasismath.ErrTolerance{
+		MultiplicativeTolerance: oasismath.NewDecWithPrec(1, 2), // 1%
+		RoundingDir:             oasismath.RoundDown,
 	}
 	osmoassert.Equal(s.T(), tolerance, defaultAmount, osmoBalance.Amount)
 
@@ -372,9 +372,9 @@ func (s *PoolTransformerTestSuite) TestConvertPool_Concentrated_NoLiquidity() {
 
 	// Prepare a stablecoin pool that we attempt to convert
 
-	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], USDT, UOSMO, 1, osmomath.ZeroDec())
+	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], USDT, UOSMO, 1, oasismath.ZeroDec())
 
-	denomPriceInfoMap := map[string]osmomath.BigDec{}
+	denomPriceInfoMap := map[string]oasismath.BigDec{}
 	denomPairToTakerFeeMap := ingesttypes.TakerFeeMap{}
 
 	poolIngester := s.initializePoolIngester(usdcUosmoPoolID)
@@ -389,16 +389,16 @@ func (s *PoolTransformerTestSuite) TestConvertPool_Concentrated_NoLiquidity() {
 	// the concern of this test so this is acceptable.
 	// osmoBalance := s.App.BankKeeper.GetBalance(s.Ctx, concentratedPool.GetAddress(), UOSMO)
 
-	expectedPoolLiquidityCap := osmomath.ZeroInt()
+	expectedPoolLiquidityCap := oasismath.ZeroInt()
 	expectPoolLiquidityCapErrorStr := noPoolLiquidityCapErrorStr
 	expectedBalances := sdk.Coins{
 		sdk.Coin{
 			Denom:  UOSMO,
-			Amount: osmomath.ZeroInt(),
+			Amount: oasismath.ZeroInt(),
 		},
 		sdk.Coin{
 			Denom:  USDT,
-			Amount: osmomath.ZeroInt(),
+			Amount: oasismath.ZeroInt(),
 		},
 	}
 	s.validatePoolConversion(concentratedPool, expectedPoolLiquidityCap, expectPoolLiquidityCapErrorStr, actualPool, expectedBalances)
@@ -430,7 +430,7 @@ func (s *PoolTransformerTestSuite) TestProcessBlock() {
 	poolsData := s.PrepareAllSupportedPools()
 
 	// Create a custom denom pair taker fee and set its taker fee to non-default
-	customTakerFeeConcentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], USDT, USDC, 1, osmomath.ZeroDec())
+	customTakerFeeConcentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], USDT, USDC, 1, oasismath.ZeroDec())
 	s.App.PoolManagerKeeper.SetDenomPairTakerFee(s.Ctx, customTakerFeeConcentratedPool.GetToken0(), customTakerFeeConcentratedPool.GetToken1(), defaultCustomTakerFee)
 	s.App.PoolManagerKeeper.SetDenomPairTakerFee(s.Ctx, customTakerFeeConcentratedPool.GetToken1(), customTakerFeeConcentratedPool.GetToken0(), defaultCustomTakerFee)
 
@@ -522,16 +522,16 @@ func (s *PoolTransformerTestSuite) TestComputeUOSMOPoolLiquidityCap() {
 		name string
 
 		balances               sdk.Coins
-		priceInfoMap           map[string]osmomath.BigDec
+		priceInfoMap           map[string]oasismath.BigDec
 		shouldSetProtorevRoute bool
 
-		expectedPoolLiquidityCap         osmomath.Int
+		expectedPoolLiquidityCap         oasismath.Int
 		expectedPoolLiquidityErrorSubstr string
 	}{
 		{
 			name:         "UOSMO balance -> returns the same amount",
 			balances:     uosmoCoins,
-			priceInfoMap: map[string]osmomath.BigDec{},
+			priceInfoMap: map[string]oasismath.BigDec{},
 
 			expectedPoolLiquidityCap:         defaultAmount,
 			expectedPoolLiquidityErrorSubstr: noPoolLiquidityCapErrorStr,
@@ -539,7 +539,7 @@ func (s *PoolTransformerTestSuite) TestComputeUOSMOPoolLiquidityCap() {
 		{
 			name:                   "USDC Balance with no routing info but protorev route -> returns half by using protorev route",
 			balances:               usdcCoins,
-			priceInfoMap:           map[string]osmomath.BigDec{},
+			priceInfoMap:           map[string]oasismath.BigDec{},
 			shouldSetProtorevRoute: true,
 
 			expectedPoolLiquidityCap:         halfDefaultAmount,
@@ -548,8 +548,8 @@ func (s *PoolTransformerTestSuite) TestComputeUOSMOPoolLiquidityCap() {
 		{
 			name:     "USDC Balance with price info & protorev route present -> returns the amount using the price info price",
 			balances: usdcCoins,
-			priceInfoMap: map[string]osmomath.BigDec{
-				USDC: osmomath.NewBigDec(4),
+			priceInfoMap: map[string]oasismath.BigDec{
+				USDC: oasismath.NewBigDec(4),
 			},
 			shouldSetProtorevRoute: true,
 
@@ -559,7 +559,7 @@ func (s *PoolTransformerTestSuite) TestComputeUOSMOPoolLiquidityCap() {
 		{
 			name:                   "USDC balance with no routing info and no protorev route -> use stables overwrite",
 			balances:               usdcCoins,
-			priceInfoMap:           map[string]osmomath.BigDec{},
+			priceInfoMap:           map[string]oasismath.BigDec{},
 			shouldSetProtorevRoute: false,
 
 			// defaultAmount from usdcCoins * spot price of 0.5
@@ -570,7 +570,7 @@ func (s *PoolTransformerTestSuite) TestComputeUOSMOPoolLiquidityCap() {
 		{
 			name:                   "USDT balance with no routing info and no protorev route -> return zero and not found error string",
 			balances:               sdk.NewCoins(sdk.NewCoin(USDT, defaultAmount)),
-			priceInfoMap:           map[string]osmomath.BigDec{},
+			priceInfoMap:           map[string]oasismath.BigDec{},
 			shouldSetProtorevRoute: false,
 
 			expectedPoolLiquidityCap:         zeroInt,
@@ -580,7 +580,7 @@ func (s *PoolTransformerTestSuite) TestComputeUOSMOPoolLiquidityCap() {
 		{
 			name:                   "UOSMO & USDC from skip route",
 			balances:               uosmoCoins.Add(usdcCoins...),
-			priceInfoMap:           map[string]osmomath.BigDec{},
+			priceInfoMap:           map[string]oasismath.BigDec{},
 			shouldSetProtorevRoute: true,
 
 			// default for UOSMO and half for USDC
@@ -623,21 +623,21 @@ func (s *PoolTransformerTestSuite) TestComputeUOSMOPoolLiquidityCap() {
 // by validating the happy path cases. Validates that if no computation method is found
 // the error string and zero is returned without error or panic
 func (s *PoolTransformerTestSuite) TestComputeUSDCPoolLiquidityCapFromUOSMO() {
-	defaultAmountDescaled := osmomath.BigDecFromSDKInt(defaultAmount).QuoMut(poolstransformer.UsdcPrecisionScalingFactor).Dec().TruncateInt()
+	defaultAmountDescaled := oasismath.BigDecFromSDKInt(defaultAmount).QuoMut(poolstransformer.UsdcPrecisionScalingFactor).Dec().TruncateInt()
 
 	tests := []struct {
 		name string
 
-		uosmoPoolLiquidityCap osmomath.Int
+		uosmoPoolLiquidityCap oasismath.Int
 
 		isInvalidUOSMOUSDCPool bool
 
-		expectedPoolLiquidityCap         osmomath.Int
+		expectedPoolLiquidityCap         oasismath.Int
 		expectedPoolLiquidityErrorSubstr string
 	}{
 		{
 			name:                  "UOSMO balance -> returns the same amount",
-			uosmoPoolLiquidityCap: osmomath.ZeroInt(),
+			uosmoPoolLiquidityCap: oasismath.ZeroInt(),
 
 			expectedPoolLiquidityCap:         zeroInt,
 			expectedPoolLiquidityErrorSubstr: noPoolLiquidityCapErrorStr,
@@ -657,7 +657,7 @@ func (s *PoolTransformerTestSuite) TestComputeUSDCPoolLiquidityCapFromUOSMO() {
 			uosmoPoolLiquidityCap:  halfDefaultAmount,
 			isInvalidUOSMOUSDCPool: true,
 
-			expectedPoolLiquidityCap:         osmomath.ZeroInt(),
+			expectedPoolLiquidityCap:         oasismath.ZeroInt(),
 			expectedPoolLiquidityErrorSubstr: fmt.Sprintf(poolstransformer.SpotPriceErrorFmtStr, USDC, ""),
 		},
 	}
@@ -691,9 +691,9 @@ func (s *PoolTransformerTestSuite) TestComputeUSDCPoolLiquidityCapFromUOSMO() {
 
 func (s *PoolTransformerTestSuite) TestFilterBalances() {
 	var (
-		oneHundredInt    = osmomath.NewInt(100)
-		twoHundreadInt   = osmomath.NewInt(200)
-		threeHundreadInt = osmomath.NewInt(300)
+		oneHundredInt    = oasismath.NewInt(100)
+		twoHundreadInt   = oasismath.NewInt(200)
+		threeHundreadInt = oasismath.NewInt(300)
 
 		// Starting balances and pool denoms
 		originalBalances = sdk.NewCoins(
@@ -776,8 +776,8 @@ func (s *PoolTransformerTestSuite) TestInitCosmWasmPoolModel() {
 	poolIngester := s.initializePoolIngester(usdcOsmoPoolID)
 
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(
-		sdk.NewCoin(apptesting.DefaultTransmuterDenomA, osmomath.NewInt(100000000)),
-		sdk.NewCoin(apptesting.DefaultTransmuterDenomB, osmomath.NewInt(100000000)),
+		sdk.NewCoin(apptesting.DefaultTransmuterDenomA, oasismath.NewInt(100000000)),
+		sdk.NewCoin(apptesting.DefaultTransmuterDenomB, oasismath.NewInt(100000000)),
 	))
 
 	pool := s.PrepareCosmWasmPool()
@@ -790,9 +790,9 @@ func (s *PoolTransformerTestSuite) TestInitCosmWasmPoolModel() {
 	}, cwpm)
 
 	pool = s.PrepareAlloyTransmuterPool(s.TestAccs[0], apptesting.AlloyTransmuterInstantiateMsg{
-		PoolAssetConfigs:                []apptesting.AssetConfig{{Denom: apptesting.DefaultTransmuterDenomA, NormalizationFactor: osmomath.NewInt(apptesting.DefaultTransmuterDenomANormFactor)}, {Denom: apptesting.DefaultTransmuterDenomB, NormalizationFactor: osmomath.NewInt(apptesting.DefaultTransmuterDenomBNormFactor)}},
+		PoolAssetConfigs:                []apptesting.AssetConfig{{Denom: apptesting.DefaultTransmuterDenomA, NormalizationFactor: oasismath.NewInt(apptesting.DefaultTransmuterDenomANormFactor)}, {Denom: apptesting.DefaultTransmuterDenomB, NormalizationFactor: oasismath.NewInt(apptesting.DefaultTransmuterDenomBNormFactor)}},
 		AlloyedAssetSubdenom:            apptesting.DefaultAlloyedSubDenom,
-		AlloyedAssetNormalizationFactor: osmomath.NewInt(apptesting.DefaultAlloyedDenomNormFactor),
+		AlloyedAssetNormalizationFactor: oasismath.NewInt(apptesting.DefaultAlloyedDenomNormFactor),
 		Admin:                           s.TestAccs[0].String(),
 		Moderator:                       s.TestAccs[1].String(),
 	})
@@ -812,7 +812,7 @@ func (s *PoolTransformerTestSuite) TestInitCosmWasmPoolModel() {
 // - the pool type of the actual pool is equal to the expected pool type.
 // - the TVL of the actual pool is equal to the expected TVL.
 // - the balances of the actual pool is equal to the expected balances.
-func (s *PoolTransformerTestSuite) validatePoolConversion(expectedPool poolmanagertypes.PoolI, expectedPoolLiquidityCap osmomath.Int, expectPoolLiquidityCapError string, actualPool ingesttypes.PoolI, expectedBalances sdk.Coins) {
+func (s *PoolTransformerTestSuite) validatePoolConversion(expectedPool poolmanagertypes.PoolI, expectedPoolLiquidityCap oasismath.Int, expectPoolLiquidityCapError string, actualPool ingesttypes.PoolI, expectedBalances sdk.Coins) {
 	// Correct ID
 	s.Require().Equal(expectedPool.GetId(), actualPool.GetId())
 
@@ -902,6 +902,6 @@ func (s *PoolTransformerTestSuite) CreateDefaultQuoteDenomUOSMOPool() uint64 {
 }
 
 // descaleQuoteDenomPrecisionAmount descales the amount with the quote denom precision scaling factor.
-func descaleQuoteDenomPrecisionAmount(amount osmomath.Int) osmomath.Int {
-	return osmomath.BigDecFromSDKInt(amount).QuoMut(poolstransformer.UsdcPrecisionScalingFactor).Dec().Ceil().TruncateInt()
+func descaleQuoteDenomPrecisionAmount(amount oasismath.Int) oasismath.Int {
+	return oasismath.BigDecFromSDKInt(amount).QuoMut(poolstransformer.UsdcPrecisionScalingFactor).Dec().Ceil().TruncateInt()
 }

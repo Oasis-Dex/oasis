@@ -12,7 +12,7 @@ import (
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v27 "github.com/dubious-tom/oasis/v31/app/upgrades/v27"
 )
@@ -77,8 +77,8 @@ func (s *UpgradeTestSuite) ExecuteGovModuleConstitutionTest() {
 
 func (s *UpgradeTestSuite) PrepareSupplyOffsetTest() {
 	// Set some supply offsets
-	s.App.BankKeeper.AddSupplyOffset(s.Ctx, v27.OsmoToken, osmomath.NewInt(1000))
-	s.App.BankKeeper.AddSupplyOffsetOld(s.Ctx, v27.OsmoToken, osmomath.NewInt(-500))
+	s.App.BankKeeper.AddSupplyOffset(s.Ctx, v27.OsmoToken, oasismath.NewInt(1000))
+	s.App.BankKeeper.AddSupplyOffsetOld(s.Ctx, v27.OsmoToken, oasismath.NewInt(-500))
 }
 
 func (s *UpgradeTestSuite) ExecuteSupplyOffsetTest() {

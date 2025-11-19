@@ -4,7 +4,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/mint/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -12,8 +12,8 @@ import (
 )
 
 var (
-	defaultDeveloperVestingProportion = osmomath.NewDecWithPrec(3, 1)
-	defaultProvisionsAmount           = osmomath.NewDec(10)
+	defaultDeveloperVestingProportion = oasismath.NewDecWithPrec(3, 1)
+	defaultProvisionsAmount           = oasismath.NewDec(10)
 	defaultParams                     = types.Params{
 		MintDenom: sdk.DefaultBondDenom,
 		DistributionProportions: types.DistributionProportions{
@@ -23,10 +23,10 @@ var (
 )
 
 // Benchmarking :)
-// previously using osmomath.Int operations:
+// previously using oasismath.Int operations:
 // BenchmarkEpochProvision-4 5000000 220 ns/op
 //
-// using osmomath.Dec operations: (current implementation)
+// using oasismath.Dec operations: (current implementation)
 // BenchmarkEpochProvision-4 3000000 429 ns/op
 func BenchmarkEpochProvision(b *testing.B) {
 	b.ReportAllocs()
@@ -35,7 +35,7 @@ func BenchmarkEpochProvision(b *testing.B) {
 
 	s1 := rand.NewSource(100)
 	r1 := rand.New(s1)
-	minter.EpochProvisions = osmomath.NewDec(r1.Int63n(1000000))
+	minter.EpochProvisions = oasismath.NewDec(r1.Int63n(1000000))
 
 	// run the EpochProvision function b.N times
 	for n := 0; n < b.N; n++ {
@@ -70,7 +70,7 @@ func TestMinterValidate(t *testing.T) {
 		{
 			"negative -errir",
 			types.Minter{
-				EpochProvisions: osmomath.NewDec(-1),
+				EpochProvisions: oasismath.NewDec(-1),
 			},
 			types.ErrNegativeEpochProvisions,
 		},
@@ -101,7 +101,7 @@ func TestGetInflationProvisions(t *testing.T) {
 		minter = types.NewMinter(defaultProvisionsAmount)
 
 		expectedDenom           = defaultParams.MintDenom
-		expectedInflationAmount = defaultProvisionsAmount.Mul(osmomath.OneDec().Sub(defaultDeveloperVestingProportion))
+		expectedInflationAmount = defaultProvisionsAmount.Mul(oasismath.OneDec().Sub(defaultDeveloperVestingProportion))
 	)
 
 	// System under test

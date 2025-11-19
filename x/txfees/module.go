@@ -26,7 +26,7 @@ import (
 
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/txfees/client/cli"
 	"github.com/dubious-tom/oasis/v31/x/txfees/keeper"
 	mempool1559 "github.com/dubious-tom/oasis/v31/x/txfees/keeper/mempool-1559"
@@ -211,7 +211,7 @@ func (am AppModule) CheckAndSetTargetGas(ctx sdk.Context) {
 			return
 		}
 
-		newBlockMaxGas := mempool1559.TargetBlockSpacePercent.Mul(osmomath.NewDec(cachedConsParams.Block.MaxGas)).TruncateInt().Int64()
+		newBlockMaxGas := mempool1559.TargetBlockSpacePercent.Mul(oasismath.NewDec(cachedConsParams.Block.MaxGas)).TruncateInt().Int64()
 		mempool1559.TargetGas = newBlockMaxGas
 		return
 	}
@@ -222,7 +222,7 @@ func (am AppModule) CheckAndSetTargetGas(ctx sdk.Context) {
 			return
 		}
 
-		newBlockMaxGas := mempool1559.TargetBlockSpacePercent.Mul(osmomath.NewDec(consParams.Params.Block.MaxGas)).TruncateInt().Int64()
+		newBlockMaxGas := mempool1559.TargetBlockSpacePercent.Mul(oasismath.NewDec(consParams.Params.Block.MaxGas)).TruncateInt().Int64()
 		mempool1559.TargetGas = newBlockMaxGas
 		cachedConsParams = *consParams.Params
 	}

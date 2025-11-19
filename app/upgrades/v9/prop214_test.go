@@ -35,7 +35,7 @@ func (s *UpgradeTestSuite) TestProp214() {
 
 	// Kept as comments for recordkeeping. Since SetPool is now private, the changes being tested for can no longer be made:
 	// 		spreadFactor := pool.GetSpreadFactor(s.Ctx)
-	//  	expectedSpreadFactor := osmomath.MustNewDecFromStr("0.002")
+	//  	expectedSpreadFactor := oasismath.MustNewDecFromStr("0.002")
 	//
 	//  	s.Require().Equal(expectedSpreadFactor, spreadFactor)
 }

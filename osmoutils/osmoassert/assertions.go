@@ -8,7 +8,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // ConditionalPanic checks if expectPanic is true, asserts that sut (system under test)
@@ -35,7 +35,7 @@ func ConditionalError(t *testing.T, expectError bool, err error) {
 // DecApproxEq is a helper function to compare two decimals.
 // It validates the two decimal are within a certain tolerance.
 // If not, it fails with a message.
-func DecApproxEq(t *testing.T, d1 osmomath.Dec, d2 osmomath.Dec, tol osmomath.Dec, msgAndArgs ...interface{}) {
+func DecApproxEq(t *testing.T, d1 oasismath.Dec, d2 oasismath.Dec, tol oasismath.Dec, msgAndArgs ...interface{}) {
 	diff := d1.Sub(d2).Abs()
 	msg := messageFromMsgAndArgs(msgAndArgs...)
 	require.True(t, diff.LTE(tol), "expected |d1 - d2| <:\t%s\ngot |d1 - d2| = \t\t%s\nd1: %s, d2: %s\n%s", tol, diff, d1, d2, msg)
@@ -67,23 +67,23 @@ type Stringer interface {
 }
 
 // Equal compares A with B and asserts that they are equal within tolerance error tolerance
-func Equal[T Stringer](t *testing.T, tolerance osmomath.ErrTolerance, A, B T) {
+func Equal[T Stringer](t *testing.T, tolerance oasismath.ErrTolerance, A, B T) {
 	errMsg := fmt.Sprintf("expected %s, actual %s", A.String(), B.String())
 	switch a := any(A).(type) {
-	case osmomath.Int:
-		b, ok := any(B).(osmomath.Int)
+	case oasismath.Int:
+		b, ok := any(B).(oasismath.Int)
 		failNowIfNot(t, ok)
 
 		require.True(t, tolerance.Compare(a, b) == 0, errMsg)
 
-	case osmomath.BigDec:
-		b, ok := any(B).(osmomath.BigDec)
+	case oasismath.BigDec:
+		b, ok := any(B).(oasismath.BigDec)
 		failNowIfNot(t, ok)
 
 		require.True(t, tolerance.CompareBigDec(a, b) == 0, errMsg)
 
-	case osmomath.Dec:
-		b, ok := any(B).(osmomath.Dec)
+	case oasismath.Dec:
+		b, ok := any(B).(oasismath.Dec)
 		failNowIfNot(t, ok)
 
 		require.True(t, tolerance.CompareDec(a, b) == 0, errMsg)

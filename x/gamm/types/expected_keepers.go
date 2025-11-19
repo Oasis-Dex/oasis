@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
@@ -71,25 +71,25 @@ type PoolManager interface {
 		sender sdk.AccAddress,
 		routes []poolmanagertypes.SwapAmountInRoute,
 		tokenIn sdk.Coin,
-		tokenOutMinAmount osmomath.Int) (tokenOutAmount osmomath.Int, err error)
+		tokenOutMinAmount oasismath.Int) (tokenOutAmount oasismath.Int, err error)
 
 	RouteExactAmountOut(ctx sdk.Context,
 		sender sdk.AccAddress,
 		routes []poolmanagertypes.SwapAmountOutRoute,
-		tokenInMaxAmount osmomath.Int,
+		tokenInMaxAmount oasismath.Int,
 		tokenOut sdk.Coin,
-	) (tokenInAmount osmomath.Int, err error)
+	) (tokenInAmount oasismath.Int, err error)
 
 	MultihopEstimateOutGivenExactAmountIn(
 		ctx sdk.Context,
 		routes []poolmanagertypes.SwapAmountInRoute,
 		tokenIn sdk.Coin,
-	) (tokenOutAmount osmomath.Int, err error)
+	) (tokenOutAmount oasismath.Int, err error)
 
 	MultihopEstimateInGivenExactAmountOut(
 		ctx sdk.Context,
 		routes []poolmanagertypes.SwapAmountOutRoute,
-		tokenOut sdk.Coin) (tokenInAmount osmomath.Int, err error)
+		tokenOut sdk.Coin) (tokenInAmount oasismath.Int, err error)
 
 	GetPoolModule(ctx sdk.Context, poolId uint64) (poolmanagertypes.PoolModuleI, error)
 
@@ -97,7 +97,7 @@ type PoolManager interface {
 
 	CreateConcentratedPoolAsPoolManager(ctx sdk.Context, msg poolmanagertypes.CreatePoolMsg) (poolmanagertypes.PoolI, error)
 
-	GetTradingPairTakerFee(ctx sdk.Context, denom0, denom1 string) (osmomath.Dec, error)
+	GetTradingPairTakerFee(ctx sdk.Context, denom0, denom1 string) (oasismath.Dec, error)
 }
 
 type PoolIncentivesKeeper interface {

@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/swapstrategy"
@@ -32,7 +32,7 @@ var (
 	// this is chosen arbitrarily to allow tests to pass. Thee tests in this suite do not
 	// intend to validate the correctness of the slippage bound. As a result, it is irrelevant here
 	// and we can choose any value that works.
-	defaultTokenInMaxAmount = osmomath.MustNewDecFromStr("707106781186547528576662335").TruncateInt()
+	defaultTokenInMaxAmount = oasismath.MustNewDecFromStr("707106781186547528576662335").TruncateInt()
 )
 
 // CreatePositionTickSpacingsFromCurrentTick creates a position with the passed in tick spacings away from the current tick.
@@ -50,7 +50,7 @@ func (s *KeeperTestSuite) CreatePositionTickSpacingsFromCurrentTick(poolId uint6
 	lowerTick := currentTick - int64(tickSpacingsAwayFromCurrentTick)*tickSpacing
 	upperTick := currentTick + int64(tickSpacingsAwayFromCurrentTick)*tickSpacing
 	s.FundAcc(s.TestAccs[0], DefaultCoins)
-	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[0], DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), lowerTick, upperTick)
+	positionData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, pool.GetId(), s.TestAccs[0], DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), lowerTick, upperTick)
 	s.Require().NoError(err)
 
 	return positionMeta{
@@ -62,7 +62,7 @@ func (s *KeeperTestSuite) CreatePositionTickSpacingsFromCurrentTick(poolId uint6
 }
 
 // tickToSqrtPrice a helper to convert a tick to a sqrt price.
-func (s *KeeperTestSuite) tickToSqrtPrice(tick int64) osmomath.BigDec {
+func (s *KeeperTestSuite) tickToSqrtPrice(tick int64) oasismath.BigDec {
 	sqrtPrice, err := math.TickToSqrtPrice(tick)
 	s.Require().NoError(err)
 	return sqrtPrice
@@ -74,7 +74,7 @@ func (s *KeeperTestSuite) validateIteratorLeftZeroForOne(poolId uint64, expected
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
-	zeroForOneSwapStrategy, _, err := s.App.ConcentratedLiquidityKeeper.SetupSwapStrategy(s.Ctx, pool, osmomath.ZeroDec(), pool.GetToken0(), types.MinSqrtPriceBigDec)
+	zeroForOneSwapStrategy, _, err := s.App.ConcentratedLiquidityKeeper.SetupSwapStrategy(s.Ctx, pool, oasismath.ZeroDec(), pool.GetToken0(), types.MinSqrtPriceBigDec)
 	s.Require().NoError(err)
 	initializedTickValue := pool.GetCurrentTick()
 	iter := zeroForOneSwapStrategy.InitializeNextTickIterator(s.Ctx, pool.GetId(), initializedTickValue)
@@ -93,7 +93,7 @@ func (s *KeeperTestSuite) validateIteratorRightOneForZero(poolId uint64, expecte
 	s.Require().NoError(err)
 
 	// Setup swap strategy directly as it would fail validation if constructed via SetupSwapStrategy(...)
-	oneForZeroSwapStrategy := swapstrategy.New(false, osmomath.BigDecFromDec(types.MaxSqrtPrice), s.App.GetKey(types.ModuleName), osmomath.ZeroDec())
+	oneForZeroSwapStrategy := swapstrategy.New(false, oasismath.BigDecFromDec(types.MaxSqrtPrice), s.App.GetKey(types.ModuleName), oasismath.ZeroDec())
 	s.Require().NoError(err)
 	initializedTickValue := pool.GetCurrentTick()
 	iter := oneForZeroSwapStrategy.InitializeNextTickIterator(s.Ctx, pool.GetId(), initializedTickValue)
@@ -136,32 +136,32 @@ func (s *KeeperTestSuite) assertPositionRangeConditional(poolId uint64, isOutOfR
 // swapZeroForOneLeft swaps amount in the left (zfo) direction of the swap.
 // Asserts that no error is returned.
 func (s *KeeperTestSuite) swapZeroForOneLeft(poolId uint64, amount sdk.Coin) {
-	s.swapZeroForOneLeftWithSpread(poolId, amount, osmomath.ZeroDec())
+	s.swapZeroForOneLeftWithSpread(poolId, amount, oasismath.ZeroDec())
 }
 
 // swapZeroForOneLeftWithSpread functions exactly as swapZeroForOneLeft but with a spread factor.
-func (s *KeeperTestSuite) swapZeroForOneLeftWithSpread(poolId uint64, amount sdk.Coin, spreadFactor osmomath.Dec) {
+func (s *KeeperTestSuite) swapZeroForOneLeftWithSpread(poolId uint64, amount sdk.Coin, spreadFactor oasismath.Dec) {
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(amount))
-	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, amount, pool.GetToken1(), osmomath.ZeroInt(), spreadFactor)
+	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, amount, pool.GetToken1(), oasismath.ZeroInt(), spreadFactor)
 	s.Require().NoError(err)
 }
 
 // swapOneForZeroRight swaps amount in the right (ofz) direction of the swap.
 // Asserts that no error is returned.
 func (s *KeeperTestSuite) swapOneForZeroRight(poolId uint64, amount sdk.Coin) {
-	s.swapOneForZeroRightWithSpread(poolId, amount, osmomath.ZeroDec())
+	s.swapOneForZeroRightWithSpread(poolId, amount, oasismath.ZeroDec())
 }
 
 // swapOneForZeroRightWithSpread functions exactly as swapOneForZeroRight but with a spread factor.
-func (s *KeeperTestSuite) swapOneForZeroRightWithSpread(poolId uint64, amount sdk.Coin, spreadFactor osmomath.Dec) {
+func (s *KeeperTestSuite) swapOneForZeroRightWithSpread(poolId uint64, amount sdk.Coin, spreadFactor oasismath.Dec) {
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(amount))
-	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, amount, pool.GetToken0(), osmomath.ZeroInt(), spreadFactor)
+	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, amount, pool.GetToken0(), oasismath.ZeroInt(), spreadFactor)
 	s.Require().NoError(err)
 }
 
@@ -169,26 +169,26 @@ func (s *KeeperTestSuite) swapOneForZeroRightWithSpread(poolId uint64, amount sd
 // Asserts that no error is returned.
 // When swapping in given out, we provide token to swap out but eventually get charged token in.
 // Therefore we must also estimate the token in amount and pre-fund the account with it.
-func (s *KeeperTestSuite) swapInGivenOutZeroForOneLeft(poolId uint64, tokenOut sdk.Coin, estimatedTokenIn osmomath.Dec) {
+func (s *KeeperTestSuite) swapInGivenOutZeroForOneLeft(poolId uint64, tokenOut sdk.Coin, estimatedTokenIn oasismath.Dec) {
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
 	tokenInDenom := pool.GetToken0()
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(tokenInDenom, estimatedTokenIn.Ceil().TruncateInt())))
-	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, tokenInDenom, defaultTokenInMaxAmount, tokenOut, osmomath.ZeroDec())
+	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, tokenInDenom, defaultTokenInMaxAmount, tokenOut, oasismath.ZeroDec())
 	s.Require().NoError(err)
 }
 
 // swapInGivenOutOneForZeroRight swaps in given out in the right (ofz) direction of the swap.
 // When swapping in given out, we provide token to swap out but eventually get charged token in.
 // Therefore we must also estimate the token in amount and pre-fund the account with it.
-func (s *KeeperTestSuite) swapInGivenOutOneForZeroRight(poolId uint64, tokenOut sdk.Coin, estimatedTokenIn osmomath.Dec) {
+func (s *KeeperTestSuite) swapInGivenOutOneForZeroRight(poolId uint64, tokenOut sdk.Coin, estimatedTokenIn oasismath.Dec) {
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
 	tokenInDenom := pool.GetToken1()
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(tokenInDenom, estimatedTokenIn.Ceil().TruncateInt())))
-	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, tokenInDenom, defaultTokenInMaxAmount, tokenOut, osmomath.ZeroDec())
+	_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountOut(s.Ctx, s.TestAccs[0], pool, tokenInDenom, defaultTokenInMaxAmount, tokenOut, oasismath.ZeroDec())
 	s.Require().NoError(err)
 }
 
@@ -199,7 +199,7 @@ func (s *KeeperTestSuite) swapInGivenOutOneForZeroRight(poolId uint64, tokenOut 
 //
 // Returns the pool id and the narrow range position metadata.
 func (s *KeeperTestSuite) setupPoolAndPositions(testTickSpacing uint64, positionTickSpacingsFromCurrTick []uint64, initialCoins sdk.Coins) (uint64, []positionMeta) {
-	pool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, testTickSpacing, osmomath.ZeroDec())
+	pool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, testTickSpacing, oasismath.ZeroDec())
 	poolId := pool.GetId()
 
 	// Create a full range position
@@ -234,7 +234,7 @@ func (s *KeeperTestSuite) setupPoolAndPositions(testTickSpacing uint64, position
 }
 
 // assertPoolLiquidityEquals a helper to assert that the liquidity of a pool is equal to the expected value.
-func (s *KeeperTestSuite) assertPoolLiquidityEquals(poolId uint64, expectedLiquidity osmomath.Dec) {
+func (s *KeeperTestSuite) assertPoolLiquidityEquals(poolId uint64, expectedLiquidity oasismath.Dec) {
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
@@ -252,13 +252,13 @@ func (s *KeeperTestSuite) assertPoolTickEquals(poolId uint64, expectedTick int64
 // computeSwapAmounts computes the amountIn that should be swapped to reach the expectedTickToSwapTo
 // given the direction of the swap (as defined by isZeroForOne) and the current sqrt price.
 // if shouldStayWithinTheSameBucket is true, the amountIn is computed such that the swap does not cross the tick.
-// curSqrtPrice can be a nil dec (osmomath.Dec{}). In such a case, the system converts the current tick to a current sqrt price.
+// curSqrtPrice can be a nil dec (oasismath.Dec{}). In such a case, the system converts the current tick to a current sqrt price.
 // The reason why user might want to provide a current sqrt price is when going in zero for one direction of a second swap.
 // In that case, the current sqrt price is still in the domain of the previous bucket but the current tick is already in the next
 // bucket.
 //
 // Note, that this logic runs quote estimation. Our frontend logic runs a similar algorithm.
-func (s *KeeperTestSuite) computeSwapAmounts(poolId uint64, curSqrtPrice osmomath.BigDec, expectedTickToSwapTo int64, isZeroForOne bool, shouldStayWithinTheSameBucket bool) (osmomath.Dec, osmomath.Dec, osmomath.BigDec) {
+func (s *KeeperTestSuite) computeSwapAmounts(poolId uint64, curSqrtPrice oasismath.BigDec, expectedTickToSwapTo int64, isZeroForOne bool, shouldStayWithinTheSameBucket bool) (oasismath.Dec, oasismath.Dec, oasismath.BigDec) {
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
@@ -270,7 +270,7 @@ func (s *KeeperTestSuite) computeSwapAmounts(poolId uint64, curSqrtPrice osmomat
 	}
 
 	// Get liquidity net amounts for tokenIn estimation.
-	liquidityNetAmounts, err := s.App.ConcentratedLiquidityKeeper.GetTickLiquidityNetInDirection(s.Ctx, poolId, tokenInDenom, osmomath.Int{}, osmomath.Int{})
+	liquidityNetAmounts, err := s.App.ConcentratedLiquidityKeeper.GetTickLiquidityNetInDirection(s.Ctx, poolId, tokenInDenom, oasismath.Int{}, oasismath.Int{})
 	s.Require().NoError(err)
 
 	currentTick := originalCurrentTick
@@ -281,7 +281,7 @@ func (s *KeeperTestSuite) computeSwapAmounts(poolId uint64, curSqrtPrice osmomat
 
 	// Start from current pool liquidity and zero amount in.
 	currentLiquidity := pool.GetLiquidity()
-	amountIn := osmomath.ZeroDec()
+	amountIn := oasismath.ZeroDec()
 
 	for i, liquidityNetEntry := range liquidityNetAmounts {
 		// Initialize the next initialized tick and its sqrt price.
@@ -346,7 +346,7 @@ func (s *KeeperTestSuite) computeSwapAmounts(poolId uint64, curSqrtPrice osmomat
 	return amountIn, currentLiquidity, curSqrtPrice
 }
 
-func (s *KeeperTestSuite) computeSwapAmountsInGivenOut(poolId uint64, curSqrtPrice osmomath.BigDec, expectedTickToSwapTo int64, isZeroForOne bool, shouldStayWithinTheSameBucket bool) (osmomath.Dec, osmomath.Dec, osmomath.BigDec) {
+func (s *KeeperTestSuite) computeSwapAmountsInGivenOut(poolId uint64, curSqrtPrice oasismath.BigDec, expectedTickToSwapTo int64, isZeroForOne bool, shouldStayWithinTheSameBucket bool) (oasismath.Dec, oasismath.Dec, oasismath.BigDec) {
 	pool, err := s.App.ConcentratedLiquidityKeeper.GetPoolById(s.Ctx, poolId)
 	s.Require().NoError(err)
 
@@ -358,7 +358,7 @@ func (s *KeeperTestSuite) computeSwapAmountsInGivenOut(poolId uint64, curSqrtPri
 	}
 
 	// Get liquidity net amounts for tokenIn estimation.
-	liquidityNetAmounts, err := s.App.ConcentratedLiquidityKeeper.GetTickLiquidityNetInDirection(s.Ctx, poolId, tokenOutDenom, osmomath.Int{}, osmomath.Int{})
+	liquidityNetAmounts, err := s.App.ConcentratedLiquidityKeeper.GetTickLiquidityNetInDirection(s.Ctx, poolId, tokenOutDenom, oasismath.Int{}, oasismath.Int{})
 	s.Require().NoError(err)
 
 	currentTick := originalCurrentTick
@@ -369,7 +369,7 @@ func (s *KeeperTestSuite) computeSwapAmountsInGivenOut(poolId uint64, curSqrtPri
 
 	// Start from current pool liquidity and zero amount in.
 	currentLiquidity := pool.GetLiquidity()
-	amountOut := osmomath.ZeroDec()
+	amountOut := oasismath.ZeroDec()
 
 	for i, liquidityNetEntry := range liquidityNetAmounts {
 		// Initialize the next initialized tick and its sqrt price.
@@ -528,7 +528,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_Tick_Initialization_And_Crossing() 
 
 		// computed expected outputs
 		expectedTickAfterFirstSwap               int64
-		expectedLiquidityAfterFirstAndSecondSwap osmomath.Dec
+		expectedLiquidityAfterFirstAndSecondSwap oasismath.Dec
 		doesFirstSwapCrossTick                   bool
 		expectedNextTickAfterFirstSwapZFOLeft    int64
 		expectedNextTickAfterFirstSwapOFZRight   int64
@@ -634,8 +634,8 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_Tick_Initialization_And_Crossing() 
 		s.Require().True(isNarrowInRange)
 
 		var (
-			amountZeroIn   osmomath.Dec    = osmomath.ZeroDec()
-			sqrtPriceStart osmomath.BigDec = pool.GetCurrentSqrtPrice()
+			amountZeroIn   oasismath.Dec    = oasismath.ZeroDec()
+			sqrtPriceStart oasismath.BigDec = pool.GetCurrentSqrtPrice()
 
 			liquidity = pool.GetLiquidity()
 		)
@@ -696,7 +696,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_Tick_Initialization_And_Crossing() 
 		doesFirstSwapCrossUpperTickOne := expectedTickAfterFirstSwap >= nr1Position.upperTick
 
 		var (
-			expectedLiquidityAfterFirstAndSecondSwap osmomath.Dec
+			expectedLiquidityAfterFirstAndSecondSwap oasismath.Dec
 			expectedNextTickAfterFirstSwapZFOLeft    int64
 			expectedNextTickAfterFirstSwapOFZRight   int64
 		)
@@ -726,8 +726,8 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_Tick_Initialization_And_Crossing() 
 		s.Require().NoError(err)
 
 		var (
-			amountOneIn    osmomath.Dec    = osmomath.ZeroDec()
-			sqrtPriceStart osmomath.BigDec = pool.GetCurrentSqrtPrice()
+			amountOneIn    oasismath.Dec    = oasismath.ZeroDec()
+			sqrtPriceStart oasismath.BigDec = pool.GetCurrentSqrtPrice()
 			liquidity                      = pool.GetLiquidity()
 		)
 
@@ -869,7 +869,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_Tick_Initialization_And_Crossing() 
 
 				// If we swap a small amount in the same direction again, we do not expect
 				// any tick to be crossed again.
-				smallAmount := sdk.NewCoin(expectedAndComputedValues.tokenIn.Denom, osmomath.NewInt(10))
+				smallAmount := sdk.NewCoin(expectedAndComputedValues.tokenIn.Denom, oasismath.NewInt(10))
 				s.swapZeroForOneLeft(poolId, smallAmount)
 
 				// Perform validation after the second swap.
@@ -983,7 +983,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_Tick_Initialization_And_Crossing() 
 
 				// If we swap a small amount in the same direction again, we do not expect
 				// any tick to be crossed again.
-				smallAmount := sdk.NewCoin(expectedAndComputedValues.tokenIn.Denom, osmomath.NewInt(10000))
+				smallAmount := sdk.NewCoin(expectedAndComputedValues.tokenIn.Denom, oasismath.NewInt(10000))
 				s.swapOneForZeroRight(poolId, smallAmount)
 
 				// Perform validation after the second swap.
@@ -1057,7 +1057,7 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 	// The only exception is when performing a second swap in the same direction within the same tick.
 	// In such a case, we need to run our estimate logic one tick further to ensure that our estimate is non-zero.
 	// However, we discount the amountIn by half to ensure that the tick is not crossed.
-	computeNextTickToReachAndMultiplier := func(isZeroForOne bool, expectedSwapEndTick int64, shouldStayWithinTheSameTickInCompute bool) (int64, osmomath.Dec) {
+	computeNextTickToReachAndMultiplier := func(isZeroForOne bool, expectedSwapEndTick int64, shouldStayWithinTheSameTickInCompute bool) (int64, oasismath.Dec) {
 		if shouldStayWithinTheSameTickInCompute {
 			nextTickToReachInCompute := expectedSwapEndTick
 			if isZeroForOne {
@@ -1066,10 +1066,10 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 				nextTickToReachInCompute = nextTickToReachInCompute + 1
 			}
 
-			return nextTickToReachInCompute, osmomath.NewDecWithPrec(5, 1)
+			return nextTickToReachInCompute, oasismath.NewDecWithPrec(5, 1)
 		}
 
-		return expectedSwapEndTick, osmomath.OneDec()
+		return expectedSwapEndTick, oasismath.OneDec()
 	}
 
 	validateActivePositions := func(poolId uint64, positionMeta []positionMeta, expectedIsPositionActiveFlags []bool) {
@@ -1153,7 +1153,7 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 				isWithinTheSameTick := osmoutils.ContainsDuplicate(expectedSwapEndTicks)
 
 				// Perform the swaps
-				curSqrtPrice := osmomath.BigDec{}
+				curSqrtPrice := oasismath.BigDec{}
 				curTick := pool.GetCurrentTick()
 				// For every expected, swap, estimate the amount in needed
 				// to reach it and run validations after the swap.
@@ -1202,9 +1202,9 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 		// This is necessary for correct amount in estimation to pre-fund the swapper account to. It is also required for updating
 		// the "current sqrt price" for the next swap in the sequence as defined by our test configuration.
 		// TODO: Change type arg of liq
-		estimateAmountInFromRounding := func(isZeroForOne bool, nextSqrtPrice osmomath.BigDec, liq osmomath.BigDec, amountOutDifference osmomath.BigDec) (osmomath.Dec, osmomath.BigDec) {
+		estimateAmountInFromRounding := func(isZeroForOne bool, nextSqrtPrice oasismath.BigDec, liq oasismath.BigDec, amountOutDifference oasismath.BigDec) (oasismath.Dec, oasismath.BigDec) {
 			if !liq.IsPositive() {
-				return osmomath.ZeroDec(), nextSqrtPrice
+				return oasismath.ZeroDec(), nextSqrtPrice
 			}
 
 			if isZeroForOne {
@@ -1244,7 +1244,7 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 				isWithinTheSameTick := osmoutils.ContainsDuplicate(expectedSwapEndTicks)
 
 				// Perform the swaps
-				curSqrtPrice := osmomath.BigDec{}
+				curSqrtPrice := oasismath.BigDec{}
 				curTick := pool.GetCurrentTick()
 				// For every expected, swap, estimate the amount in needed
 				// to reach it and run validations after the swap.
@@ -1267,7 +1267,7 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 					amountOut, expectedLiquidity, nextSqrtPrice := s.computeSwapAmountsInGivenOut(poolId, curSqrtPrice, nextTickToReachInCompute, isZeroForOne, shouldStayWithinTheSameTickInCompute)
 					amountIn, _, _ := s.computeSwapAmounts(poolId, curSqrtPrice, nextTickToReachInCompute, isZeroForOne, shouldStayWithinTheSameTickInCompute)
 
-					s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(tokenInDenom, amountIn.Ceil().TruncateInt().Add(osmomath.OneInt()))))
+					s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(tokenInDenom, amountIn.Ceil().TruncateInt().Add(oasismath.OneInt()))))
 
 					// Discount the amount in by 50% if we are swapping within the same tick.
 					amountOutRoundedUp := amountOut.Mul(withinTheSameTickDiscount).Ceil().TruncateInt()
@@ -1278,8 +1278,8 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 					// properly estimating the next swap. This also allows us to precisely calculate by how many tokens in we need
 					// to pre-fund the swapper account.
 					amountOutDifference := amountOutRoundedUp.ToLegacyDec().Sub(amountOut)
-					liqBigDec := osmomath.BigDecFromDec(expectedLiquidity) // TODO: Delete
-					amountInFromRounding, updatedNextCurSqrtPrice := estimateAmountInFromRounding(isZeroForOne, nextSqrtPrice, liqBigDec, osmomath.BigDecFromDec(amountOutDifference))
+					liqBigDec := oasismath.BigDecFromDec(expectedLiquidity) // TODO: Delete
+					amountInFromRounding, updatedNextCurSqrtPrice := estimateAmountInFromRounding(isZeroForOne, nextSqrtPrice, liqBigDec, oasismath.BigDecFromDec(amountOutDifference))
 					amountInToPreFund := amountIn.Add(amountInFromRounding)
 
 					// Perform the swap in the desired direction.
@@ -1287,7 +1287,7 @@ func (s *KeeperTestSuite) TestSwaps_Contiguous_Initialized_TickSpacingOne() {
 						amountOutCoin := sdk.NewCoin(pool.GetToken1(), amountOutRoundedUp)
 						s.swapInGivenOutZeroForOneLeft(poolId, amountOutCoin, amountInToPreFund)
 					} else {
-						// s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(tokenInDenom, osmomath.NewInt(amountInFromRounding.Ceil().TruncateInt64()))))
+						// s.FundAcc(s.TestAccs[0], sdk.NewCoins(sdk.NewCoin(tokenInDenom, oasismath.NewInt(amountInFromRounding.Ceil().TruncateInt64()))))
 
 						amountInCoin := sdk.NewCoin(pool.GetToken0(), amountOutRoundedUp)
 						s.swapInGivenOutOneForZeroRight(poolId, amountInCoin, amountInToPreFund)
@@ -1317,8 +1317,8 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_SwapToAllowedBoundaries() {
 	var (
 		tokenZeroDenom       = DefaultCoin0.Denom
 		tokeOneDenom         = DefaultCoin1.Denom
-		smallTokenOneCoinIn  = sdk.NewCoin(tokeOneDenom, osmomath.NewInt(100))
-		smallTokenZeroCoinIn = sdk.NewCoin(tokenZeroDenom, osmomath.NewInt(100))
+		smallTokenOneCoinIn  = sdk.NewCoin(tokeOneDenom, oasismath.NewInt(100))
+		smallTokenZeroCoinIn = sdk.NewCoin(tokenZeroDenom, oasismath.NewInt(100))
 	)
 
 	// tests tick crossing behavior around min tick
@@ -1336,14 +1336,14 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_SwapToAllowedBoundaries() {
 
 		// Compute tokenIn amount necessary to reach the min tick.
 		const isZeroForOne = true
-		tokenIn, _, _ := s.computeSwapAmounts(poolId, osmomath.BigDec{}, types.MinInitializedTick, isZeroForOne, shouldStayWithinTheSameBucket)
+		tokenIn, _, _ := s.computeSwapAmounts(poolId, oasismath.BigDec{}, types.MinInitializedTick, isZeroForOne, shouldStayWithinTheSameBucket)
 
 		// Swap the computed large amount.
 		s.swapZeroForOneLeft(poolId, sdk.NewCoin(tokenZeroDenom, tokenIn.Ceil().TruncateInt()))
 
 		// Assert that min tick is crossed and liquidity is zero.
 		s.assertPoolTickEquals(poolId, types.MinCurrentTick)
-		s.assertPoolLiquidityEquals(poolId, osmomath.ZeroDec())
+		s.assertPoolLiquidityEquals(poolId, oasismath.ZeroDec())
 
 		// Assert that full range positions are now inactive.
 		s.assertPositionOutOfRange(poolId, types.MinInitializedTick, types.MaxTick)
@@ -1353,9 +1353,9 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_SwapToAllowedBoundaries() {
 		s.Require().NoError(err)
 
 		// Validate cannot swap left again
-		_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, smallTokenZeroCoinIn, tokeOneDenom, osmomath.ZeroInt(), osmomath.ZeroDec())
+		_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, smallTokenZeroCoinIn, tokeOneDenom, oasismath.ZeroInt(), oasismath.ZeroDec())
 		s.Require().Error(err)
-		s.Require().ErrorContains(err, types.InvalidAmountCalculatedError{Amount: osmomath.ZeroInt()}.Error())
+		s.Require().ErrorContains(err, types.InvalidAmountCalculatedError{Amount: oasismath.ZeroInt()}.Error())
 
 		// Validate the ability to swap right
 		s.swapOneForZeroRight(poolId, smallTokenOneCoinIn)
@@ -1376,7 +1376,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_SwapToAllowedBoundaries() {
 
 		// Compute tokenIn amount necessary to reach the max tick.
 		const isZeroForOne = false
-		tokenIn, _, _ := s.computeSwapAmounts(poolId, osmomath.BigDec{}, types.MaxTick, isZeroForOne, shouldStayWithinTheSameBucket)
+		tokenIn, _, _ := s.computeSwapAmounts(poolId, oasismath.BigDec{}, types.MaxTick, isZeroForOne, shouldStayWithinTheSameBucket)
 
 		// Swap the computed large amount.
 		s.swapOneForZeroRight(poolId, sdk.NewCoin(tokeOneDenom, tokenIn.Ceil().TruncateInt()))
@@ -1386,7 +1386,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_SwapToAllowedBoundaries() {
 		// the liquidity net amounts on MaxTick are always negative. Therefore, when swapping one
 		// for zero and crossing a max tick to be "within in", we always end up with a current liquidity of zero.
 		s.assertPoolTickEquals(poolId, types.MaxTick)
-		s.assertPoolLiquidityEquals(poolId, osmomath.ZeroDec())
+		s.assertPoolLiquidityEquals(poolId, oasismath.ZeroDec())
 
 		// Assert that full range positions are now inactive.
 		s.assertPositionOutOfRange(poolId, types.MinInitializedTick, types.MaxTick)
@@ -1396,9 +1396,9 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_SwapToAllowedBoundaries() {
 		s.Require().NoError(err)
 
 		// Validate cannot swap right again
-		_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, smallTokenOneCoinIn, tokenZeroDenom, osmomath.ZeroInt(), osmomath.ZeroDec())
+		_, err = s.App.ConcentratedLiquidityKeeper.SwapExactAmountIn(s.Ctx, s.TestAccs[0], pool, smallTokenOneCoinIn, tokenZeroDenom, oasismath.ZeroInt(), oasismath.ZeroDec())
 		s.Require().Error(err)
-		s.Require().ErrorContains(err, types.InvalidAmountCalculatedError{Amount: osmomath.ZeroInt()}.Error())
+		s.Require().ErrorContains(err, types.InvalidAmountCalculatedError{Amount: oasismath.ZeroInt()}.Error())
 
 		// Validate the ability to swap left
 		s.swapZeroForOneLeft(poolId, smallTokenZeroCoinIn)
@@ -1432,10 +1432,10 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_GetLiquidityFromAmountsPositionBoun
 	)
 
 	// Assert that the liquidity computed from amounts utilized the "in-range" option.
-	validateInRangeLiquidityFromAmounts := func(currentSqrtPrice, lowerTickSqrtPrice, upperTickSqrtPrice osmomath.BigDec) {
+	validateInRangeLiquidityFromAmounts := func(currentSqrtPrice, lowerTickSqrtPrice, upperTickSqrtPrice oasismath.BigDec) {
 		liquidity0 := math.Liquidity0(DefaultAmt0, currentSqrtPrice, upperTickSqrtPrice)
 		liquidity1 := math.Liquidity1(DefaultAmt1, currentSqrtPrice, lowerTickSqrtPrice)
-		expectedLiquidity := osmomath.MinDec(liquidity0, liquidity1)
+		expectedLiquidity := oasismath.MinDec(liquidity0, liquidity1)
 		actualLiquidity := math.GetLiquidityFromAmounts(currentSqrtPrice, lowerTickSqrtPrice, upperTickSqrtPrice, DefaultAmt0, DefaultAmt1)
 		s.Require().Equal(expectedLiquidity, actualLiquidity)
 	}
@@ -1466,7 +1466,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_GetLiquidityFromAmountsPositionBoun
 			isZeroForOne                  = true
 			shouldStayWithinTheSameBucket = false
 		)
-		tokenIn, _, _ := s.computeSwapAmounts(poolId, osmomath.BigDec{}, positionThreeTSLowerTick, isZeroForOne, shouldStayWithinTheSameBucket)
+		tokenIn, _, _ := s.computeSwapAmounts(poolId, oasismath.BigDec{}, positionThreeTSLowerTick, isZeroForOne, shouldStayWithinTheSameBucket)
 
 		// Swap until the lower tick of the 3TS position is reached.
 		s.swapZeroForOneLeft(poolId, sdk.NewCoin(tokenZero, tokenIn.TruncateInt()))
@@ -1516,7 +1516,7 @@ func (s *KeeperTestSuite) TestSwapOutGivenIn_GetLiquidityFromAmountsPositionBoun
 			isZeroForOne                  = false
 			shouldStayWithinTheSameBucket = false
 		)
-		tokenIn, _, _ := s.computeSwapAmounts(poolId, osmomath.BigDec{}, positionTwoTSUpperTick, isZeroForOne, shouldStayWithinTheSameBucket)
+		tokenIn, _, _ := s.computeSwapAmounts(poolId, oasismath.BigDec{}, positionTwoTSUpperTick, isZeroForOne, shouldStayWithinTheSameBucket)
 
 		s.swapOneForZeroRight(poolId, sdk.NewCoin(tokenOne, tokenIn.TruncateInt()))
 

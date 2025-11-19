@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/twap"
@@ -58,11 +58,11 @@ var (
 		Asset1Denom:                 denom1,
 		Height:                      3,
 		Time:                        tPlusOne.Add(time.Second),
-		P0LastSpotPrice:             osmomath.OneDec(),
-		P1LastSpotPrice:             osmomath.OneDec(),
-		P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-		P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-		GeometricTwapAccumulator:    osmomath.OneDec(),
+		P0LastSpotPrice:             oasismath.OneDec(),
+		P1LastSpotPrice:             oasismath.OneDec(),
+		P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+		P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+		GeometricTwapAccumulator:    oasismath.OneDec(),
 	}
 
 	basicCustomGenesis = types.NewGenesisState(
@@ -80,11 +80,11 @@ var (
 				Asset1Denom:                 denom1,
 				Height:                      1,
 				Time:                        baseTime,
-				P0LastSpotPrice:             osmomath.OneDec(),
-				P1LastSpotPrice:             osmomath.OneDec(),
-				P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-				P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-				GeometricTwapAccumulator:    osmomath.OneDec(),
+				P0LastSpotPrice:             oasismath.OneDec(),
+				P1LastSpotPrice:             oasismath.OneDec(),
+				P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+				P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+				GeometricTwapAccumulator:    oasismath.OneDec(),
 			},
 			{
 				PoolId:                      basePoolId,
@@ -92,11 +92,11 @@ var (
 				Asset1Denom:                 denom1,
 				Height:                      2,
 				Time:                        tPlusOne,
-				P0LastSpotPrice:             osmomath.OneDec(),
-				P1LastSpotPrice:             osmomath.OneDec(),
-				P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-				P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-				GeometricTwapAccumulator:    osmomath.OneDec(),
+				P0LastSpotPrice:             oasismath.OneDec(),
+				P1LastSpotPrice:             oasismath.OneDec(),
+				P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+				P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+				GeometricTwapAccumulator:    oasismath.OneDec(),
 			},
 			mostRecentRecordPoolOne,
 		})
@@ -107,11 +107,11 @@ var (
 		Asset1Denom:                 denom2,
 		Height:                      1,
 		Time:                        tPlusOne.Add(time.Second),
-		P0LastSpotPrice:             osmomath.OneDec(),
-		P1LastSpotPrice:             osmomath.OneDec(),
-		P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-		P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-		GeometricTwapAccumulator:    osmomath.OneDec(),
+		P0LastSpotPrice:             oasismath.OneDec(),
+		P1LastSpotPrice:             oasismath.OneDec(),
+		P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+		P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+		GeometricTwapAccumulator:    oasismath.OneDec(),
 	}
 
 	decreasingOrderByTimeRecordsPoolTwo = types.NewGenesisState(
@@ -124,11 +124,11 @@ var (
 				Asset1Denom:                 denom2,
 				Height:                      2,
 				Time:                        tPlusOne,
-				P0LastSpotPrice:             osmomath.OneDec(),
-				P1LastSpotPrice:             osmomath.OneDec(),
-				P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-				P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-				GeometricTwapAccumulator:    osmomath.OneDec(),
+				P0LastSpotPrice:             oasismath.OneDec(),
+				P1LastSpotPrice:             oasismath.OneDec(),
+				P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+				P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+				GeometricTwapAccumulator:    oasismath.OneDec(),
 			},
 			{
 				PoolId:                      basePoolId,
@@ -136,11 +136,11 @@ var (
 				Asset1Denom:                 denom2,
 				Height:                      3,
 				Time:                        baseTime,
-				P0LastSpotPrice:             osmomath.OneDec(),
-				P1LastSpotPrice:             osmomath.OneDec(),
-				P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-				P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-				GeometricTwapAccumulator:    osmomath.OneDec(),
+				P0LastSpotPrice:             oasismath.OneDec(),
+				P1LastSpotPrice:             oasismath.OneDec(),
+				P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+				P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+				GeometricTwapAccumulator:    oasismath.OneDec(),
 			},
 		})
 
@@ -160,12 +160,12 @@ func withLastErrTime(twap types.TwapRecord, lastErrorTime time.Time) types.TwapR
 	return twap
 }
 
-func withSp0(twap types.TwapRecord, sp osmomath.Dec) types.TwapRecord {
+func withSp0(twap types.TwapRecord, sp oasismath.Dec) types.TwapRecord {
 	twap.P0LastSpotPrice = sp
 	return twap
 }
 
-func withSp1(twap types.TwapRecord, sp osmomath.Dec) types.TwapRecord {
+func withSp1(twap types.TwapRecord, sp oasismath.Dec) types.TwapRecord {
 	twap.P1LastSpotPrice = sp
 	return twap
 }
@@ -222,11 +222,11 @@ func (s *TestSuite) TestTwapInitGenesis() {
 						Asset1Denom:                 "test2",
 						Height:                      1,
 						Time:                        baseTime,
-						P0LastSpotPrice:             osmomath.OneDec(),
-						P1LastSpotPrice:             osmomath.OneDec(),
-						P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-						P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-						GeometricTwapAccumulator:    osmomath.OneDec(),
+						P0LastSpotPrice:             oasismath.OneDec(),
+						P1LastSpotPrice:             oasismath.OneDec(),
+						P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+						P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+						GeometricTwapAccumulator:    oasismath.OneDec(),
 					},
 				}),
 
@@ -414,8 +414,8 @@ func (s *TestSuite) CreateTestRecordsFromTimeInPool(t time.Time, poolId uint64) 
 
 // newTwoAssetPoolTwapRecordWithDefaults creates a single twap records, mimicking what one would expect from a two asset pool.
 // given a spot price 0 (sp0), this spot price is assigned to denomA and sp0 is then created and assigned to denomB by
-// calculating (1 / spA).osmomath.Dec
-func newTwoAssetPoolTwapRecordWithDefaults(t time.Time, sp0, accum0, accum1, geomAccum osmomath.Dec) types.TwapRecord {
+// calculating (1 / spA).oasismath.Dec
+func newTwoAssetPoolTwapRecordWithDefaults(t time.Time, sp0, accum0, accum1, geomAccum oasismath.Dec) types.TwapRecord {
 	return types.TwapRecord{
 		PoolId:      1,
 		Time:        t,
@@ -423,7 +423,7 @@ func newTwoAssetPoolTwapRecordWithDefaults(t time.Time, sp0, accum0, accum1, geo
 		Asset1Denom: denom1,
 
 		P0LastSpotPrice:             sp0,
-		P1LastSpotPrice:             osmomath.OneDec().Quo(sp0),
+		P1LastSpotPrice:             oasismath.OneDec().Quo(sp0),
 		P0ArithmeticTwapAccumulator: accum0,
 		P1ArithmeticTwapAccumulator: accum1,
 		GeometricTwapAccumulator:    geomAccum,
@@ -432,11 +432,11 @@ func newTwoAssetPoolTwapRecordWithDefaults(t time.Time, sp0, accum0, accum1, geo
 
 // newThreeAssetPoolTwapRecordWithDefaults creates three twap records, mimicking what one would expect from a three asset pool.
 // given a spot price 0 (sp0), this spot price is assigned to denomA and referred to as spA. spB is then created and assigned by
-// calculating (1 / spA). Finally spC is created and assigned by calculating (2 * spA).osmomath.Dec
-func newThreeAssetPoolTwapRecordWithDefaults(t time.Time, sp0, accumA, accumB, accumC, geomAccumAB, geomAccumAC, geomAccumBC osmomath.Dec) (types.TwapRecord, types.TwapRecord, types.TwapRecord) {
+// calculating (1 / spA). Finally spC is created and assigned by calculating (2 * spA).oasismath.Dec
+func newThreeAssetPoolTwapRecordWithDefaults(t time.Time, sp0, accumA, accumB, accumC, geomAccumAB, geomAccumAC, geomAccumBC oasismath.Dec) (types.TwapRecord, types.TwapRecord, types.TwapRecord) {
 	spA := sp0
-	spB := osmomath.OneDec().Quo(sp0)
-	spC := sp0.Mul(osmomath.NewDec(2))
+	spB := oasismath.OneDec().Quo(sp0)
+	spC := sp0.Mul(oasismath.NewDec(2))
 	twapAB := types.TwapRecord{
 		PoolId:      2,
 		Time:        t,
@@ -470,20 +470,20 @@ func newEmptyPriceRecord(poolId uint64, t time.Time, asset0 string, asset1 strin
 		Asset0Denom: asset0,
 		Asset1Denom: asset1,
 
-		P0LastSpotPrice:             osmomath.ZeroDec(),
-		P1LastSpotPrice:             osmomath.ZeroDec(),
-		P0ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		P1ArithmeticTwapAccumulator: osmomath.ZeroDec(),
-		GeometricTwapAccumulator:    osmomath.ZeroDec(),
+		P0LastSpotPrice:             oasismath.ZeroDec(),
+		P1LastSpotPrice:             oasismath.ZeroDec(),
+		P0ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		P1ArithmeticTwapAccumulator: oasismath.ZeroDec(),
+		GeometricTwapAccumulator:    oasismath.ZeroDec(),
 	}
 }
 
-func withPrice0Set(twapRecord types.TwapRecord, price0ToSet osmomath.Dec) types.TwapRecord {
+func withPrice0Set(twapRecord types.TwapRecord, price0ToSet oasismath.Dec) types.TwapRecord {
 	twapRecord.P0LastSpotPrice = price0ToSet
 	return twapRecord
 }
 
-func withPrice1Set(twapRecord types.TwapRecord, price1ToSet osmomath.Dec) types.TwapRecord {
+func withPrice1Set(twapRecord types.TwapRecord, price1ToSet oasismath.Dec) types.TwapRecord {
 	twapRecord.P1LastSpotPrice = price1ToSet
 	return twapRecord
 }
@@ -493,37 +493,37 @@ func withTime(twapRecord types.TwapRecord, time time.Time) types.TwapRecord {
 	return twapRecord
 }
 
-func newRecord(poolId uint64, t time.Time, sp0, accum0, accum1, geomAccum osmomath.Dec) types.TwapRecord {
+func newRecord(poolId uint64, t time.Time, sp0, accum0, accum1, geomAccum oasismath.Dec) types.TwapRecord {
 	return types.TwapRecord{
 		PoolId:          poolId,
 		Asset0Denom:     defaultTwoAssetCoins[0].Denom,
 		Asset1Denom:     defaultTwoAssetCoins[1].Denom,
 		Time:            t,
 		P0LastSpotPrice: sp0,
-		P1LastSpotPrice: osmomath.OneDec().Quo(sp0),
+		P1LastSpotPrice: oasismath.OneDec().Quo(sp0),
 		// make new copies
-		P0ArithmeticTwapAccumulator: accum0.Add(osmomath.ZeroDec()),
-		P1ArithmeticTwapAccumulator: accum1.Add(osmomath.ZeroDec()),
-		GeometricTwapAccumulator:    geomAccum.Add(osmomath.ZeroDec()),
+		P0ArithmeticTwapAccumulator: accum0.Add(oasismath.ZeroDec()),
+		P1ArithmeticTwapAccumulator: accum1.Add(oasismath.ZeroDec()),
+		GeometricTwapAccumulator:    geomAccum.Add(oasismath.ZeroDec()),
 	}
 }
 
-// make an expected record for math tests, wosmomath.Dect other values in the test runner.
-func newExpRecord(accum0, accum1, geomAccum osmomath.Dec) types.TwapRecord {
+// make an expected record for math tests, woasismath.Dect other values in the test runner.
+func newExpRecord(accum0, accum1, geomAccum oasismath.Dec) types.TwapRecord {
 	return types.TwapRecord{
 		Asset0Denom: defaultTwoAssetCoins[0].Denom,
 		Asset1Denom: defaultTwoAssetCoins[1].Denom,
 		// make new copies
-		P0ArithmeticTwapAccumulator: accum0.Add(osmomath.ZeroDec()),
-		P1ArithmeticTwapAccumulator: accum1.Add(osmomath.ZeroDec()),
-		GeometricTwapAccumulator:    geomAccum.Add(osmomath.ZeroDec()),
+		P0ArithmeticTwapAccumulator: accum0.Add(oasismath.ZeroDec()),
+		P1ArithmeticTwapAccumulator: accum1.Add(oasismath.ZeroDec()),
+		GeometricTwapAccumulator:    geomAccum.Add(oasismath.ZeroDec()),
 	}
 }
 
-func newThreeAssetRecord(poolId uint64, t time.Time, sp0, accumA, accumB, accumC, geomAccumAB, geomAccumAC, geomAccumBC osmomath.Dec) []types.TwapRecord { //nolint:unparam // poolID always receives 2 but this could change later
+func newThreeAssetRecord(poolId uint64, t time.Time, sp0, accumA, accumB, accumC, geomAccumAB, geomAccumAC, geomAccumBC oasismath.Dec) []types.TwapRecord { //nolint:unparam // poolID always receives 2 but this could change later
 	spA := sp0
-	spB := osmomath.OneDec().Quo(sp0)
-	spC := sp0.Mul(osmomath.NewDec(2))
+	spB := oasismath.OneDec().Quo(sp0)
+	spC := sp0.Mul(oasismath.NewDec(2))
 	twapAB := types.TwapRecord{
 		PoolId:          poolId,
 		Asset0Denom:     defaultThreeAssetCoins[0].Denom,
@@ -532,65 +532,65 @@ func newThreeAssetRecord(poolId uint64, t time.Time, sp0, accumA, accumB, accumC
 		P0LastSpotPrice: spA,
 		P1LastSpotPrice: spB,
 		// make new copies
-		P0ArithmeticTwapAccumulator: accumA.Add(osmomath.ZeroDec()),
-		P1ArithmeticTwapAccumulator: accumB.Add(osmomath.ZeroDec()),
-		GeometricTwapAccumulator:    geomAccumAB.Add(osmomath.ZeroDec()),
+		P0ArithmeticTwapAccumulator: accumA.Add(oasismath.ZeroDec()),
+		P1ArithmeticTwapAccumulator: accumB.Add(oasismath.ZeroDec()),
+		GeometricTwapAccumulator:    geomAccumAB.Add(oasismath.ZeroDec()),
 	}
 	twapAC := twapAB
 	twapAC.Asset1Denom = denom2
 	twapAC.P1LastSpotPrice = spC
 	twapAC.P1ArithmeticTwapAccumulator = accumC
-	twapAC.GeometricTwapAccumulator = geomAccumAC.Add(osmomath.ZeroDec())
+	twapAC.GeometricTwapAccumulator = geomAccumAC.Add(oasismath.ZeroDec())
 	twapBC := twapAC
 	twapBC.Asset0Denom = denom1
 	twapBC.P0LastSpotPrice = spB
 	twapBC.P0ArithmeticTwapAccumulator = accumB
-	twapBC.GeometricTwapAccumulator = geomAccumBC.Add(osmomath.ZeroDec())
+	twapBC.GeometricTwapAccumulator = geomAccumBC.Add(oasismath.ZeroDec())
 	return []types.TwapRecord{twapAB, twapAC, twapBC}
 }
 
-// make an expected record for math tests, we adjust other values in the test runner.osmomath.Dec
-func newThreeAssetExpRecord(poolId uint64, accumA, accumB, accumC, geomAccumAB, geomAccumAC, geomAccumBC osmomath.Dec) []types.TwapRecord {
+// make an expected record for math tests, we adjust other values in the test runner.oasismath.Dec
+func newThreeAssetExpRecord(poolId uint64, accumA, accumB, accumC, geomAccumAB, geomAccumAC, geomAccumBC oasismath.Dec) []types.TwapRecord {
 	twapAB := types.TwapRecord{
 		PoolId:      poolId,
 		Asset0Denom: defaultThreeAssetCoins[0].Denom,
 		Asset1Denom: defaultThreeAssetCoins[1].Denom,
 		// make new copies
-		P0ArithmeticTwapAccumulator: accumA.Add(osmomath.ZeroDec()),
-		P1ArithmeticTwapAccumulator: accumB.Add(osmomath.ZeroDec()),
-		GeometricTwapAccumulator:    geomAccumAB.Add(osmomath.ZeroDec()),
+		P0ArithmeticTwapAccumulator: accumA.Add(oasismath.ZeroDec()),
+		P1ArithmeticTwapAccumulator: accumB.Add(oasismath.ZeroDec()),
+		GeometricTwapAccumulator:    geomAccumAB.Add(oasismath.ZeroDec()),
 	}
 	twapAC := twapAB
 	twapAC.Asset1Denom = denom2
 	twapAC.P1ArithmeticTwapAccumulator = accumC
-	twapAC.GeometricTwapAccumulator = geomAccumAC.Add(osmomath.ZeroDec())
+	twapAC.GeometricTwapAccumulator = geomAccumAC.Add(oasismath.ZeroDec())
 	twapBC := twapAC
 	twapBC.Asset0Denom = denom1
 	twapBC.P0ArithmeticTwapAccumulator = accumB
-	twapBC.GeometricTwapAccumulator = geomAccumBC.Add(osmomath.ZeroDec())
+	twapBC.GeometricTwapAccumulator = geomAccumBC.Add(oasismath.ZeroDec())
 	return []types.TwapRecord{twapAB, twapAC, twapBC}
 }
 
-func newOneSidedRecord(time time.Time, accum osmomath.Dec, useP0 bool) types.TwapRecord {
+func newOneSidedRecord(time time.Time, accum oasismath.Dec, useP0 bool) types.TwapRecord {
 	record := types.TwapRecord{Time: time, Asset0Denom: denom0, Asset1Denom: denom1}
 	if useP0 {
 		record.P0ArithmeticTwapAccumulator = accum
 	} else {
 		record.P1ArithmeticTwapAccumulator = accum
 	}
-	record.P0LastSpotPrice = osmomath.ZeroDec()
-	record.P1LastSpotPrice = osmomath.OneDec()
+	record.P0LastSpotPrice = oasismath.ZeroDec()
+	record.P1LastSpotPrice = oasismath.OneDec()
 	return record
 }
 
-func newOneSidedGeometricRecord(time time.Time, accum osmomath.Dec) types.TwapRecord {
+func newOneSidedGeometricRecord(time time.Time, accum oasismath.Dec) types.TwapRecord {
 	record := types.TwapRecord{Time: time, Asset0Denom: denom0, Asset1Denom: denom1}
 	record.GeometricTwapAccumulator = accum
-	record.P0LastSpotPrice = osmomath.NewDec(10)
+	record.P0LastSpotPrice = oasismath.NewDec(10)
 	return record
 }
 
-func newThreeAssetOneSidedRecord(time time.Time, accum osmomath.Dec, useP0 bool) []types.TwapRecord { //nolint:unparam // useP0 always true, but this could change later.
+func newThreeAssetOneSidedRecord(time time.Time, accum oasismath.Dec, useP0 bool) []types.TwapRecord { //nolint:unparam // useP0 always true, but this could change later.
 	record := types.TwapRecord{Time: time, Asset0Denom: denom0, Asset1Denom: denom1}
 	if useP0 {
 		record.P0ArithmeticTwapAccumulator = accum
@@ -598,8 +598,8 @@ func newThreeAssetOneSidedRecord(time time.Time, accum osmomath.Dec, useP0 bool)
 		record.P1ArithmeticTwapAccumulator = accum
 	}
 	record.GeometricTwapAccumulator = accum
-	record.P0LastSpotPrice = osmomath.ZeroDec()
-	record.P1LastSpotPrice = osmomath.OneDec()
+	record.P0LastSpotPrice = oasismath.ZeroDec()
+	record.P1LastSpotPrice = oasismath.OneDec()
 	records := []types.TwapRecord{record, record, record}
 	records[1].Asset1Denom = denom2
 	records[2].Asset0Denom = denom1
@@ -607,14 +607,14 @@ func newThreeAssetOneSidedRecord(time time.Time, accum osmomath.Dec, useP0 bool)
 	return records
 }
 
-func recordWithUpdatedAccum(record types.TwapRecord, accum0 osmomath.Dec, accum1, geomAccum osmomath.Dec) types.TwapRecord {
+func recordWithUpdatedAccum(record types.TwapRecord, accum0 oasismath.Dec, accum1, geomAccum oasismath.Dec) types.TwapRecord {
 	record.P0ArithmeticTwapAccumulator = accum0
 	record.P1ArithmeticTwapAccumulator = accum1
 	record.GeometricTwapAccumulator = geomAccum
 	return record
 }
 
-func recordWithUpdatedSpotPrice(record types.TwapRecord, sp0 osmomath.Dec, sp1 osmomath.Dec) types.TwapRecord {
+func recordWithUpdatedSpotPrice(record types.TwapRecord, sp0 oasismath.Dec, sp1 oasismath.Dec) types.TwapRecord {
 	record.P0LastSpotPrice = sp0
 	record.P1LastSpotPrice = sp1
 	return record

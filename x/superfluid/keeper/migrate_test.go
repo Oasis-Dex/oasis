@@ -5,7 +5,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/bank/testutil"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	cltypes "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
@@ -17,17 +17,17 @@ import (
 
 var (
 	STAKE            = "stake"
-	DefaultAmt0      = osmomath.NewInt(1000000)
+	DefaultAmt0      = oasismath.NewInt(1000000)
 	DefaultCoin0     = sdk.NewCoin(STAKE, DefaultAmt0)
 	USDC             = "usdc"
-	DefaultAmt1      = osmomath.NewInt(5000000000)
+	DefaultAmt1      = oasismath.NewInt(5000000000)
 	DefaultCoin1     = sdk.NewCoin(USDC, DefaultAmt1)
 	DefaultCoins     = sdk.NewCoins(DefaultCoin0, DefaultCoin1)
 	DefaultLowerTick = int64(30545000)
 	DefaultUpperTick = int64(31500000)
 )
 
-func (s *KeeperTestSuite) SetupMigrationTest(ctx sdk.Context, superfluidDelegated, superfluidUndelegating, unlocking, noLock bool, percentOfSharesToMigrate osmomath.Dec) (joinPoolAmt sdk.Coins, balancerIntermediaryAcc types.SuperfluidIntermediaryAccount, balancerLock *lockuptypes.PeriodLock, poolCreateAcc, poolJoinAcc sdk.AccAddress, balancerPooId, clPoolId uint64, balancerPoolShareOut sdk.Coin, valAddr sdk.ValAddress) { //nolint:revive // TODO: refactor this function
+func (s *KeeperTestSuite) SetupMigrationTest(ctx sdk.Context, superfluidDelegated, superfluidUndelegating, unlocking, noLock bool, percentOfSharesToMigrate oasismath.Dec) (joinPoolAmt sdk.Coins, balancerIntermediaryAcc types.SuperfluidIntermediaryAccount, balancerLock *lockuptypes.PeriodLock, poolCreateAcc, poolJoinAcc sdk.AccAddress, balancerPooId, clPoolId uint64, balancerPoolShareOut sdk.Coin, valAddr sdk.ValAddress) { //nolint:revive // TODO: refactor this function
 	bankKeeper := s.App.BankKeeper
 	gammKeeper := s.App.GAMMKeeper
 	superfluidKeeper := s.App.SuperfluidKeeper
@@ -53,8 +53,8 @@ func (s *KeeperTestSuite) SetupMigrationTest(ctx sdk.Context, superfluidDelegate
 
 	// Create a balancer pool of "stake" and "foo".
 	msg := balancer.NewMsgCreateBalancerPool(poolCreateAcc, balancer.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.NewDec(0),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.NewDec(0),
 	}, defaultPoolAssets, defaultFutureGovernor)
 	balancerPooId, err := poolmanagerKeeper.CreatePool(ctx, msg)
 	s.Require().NoError(err)
@@ -83,7 +83,7 @@ func (s *KeeperTestSuite) SetupMigrationTest(ctx sdk.Context, superfluidDelegate
 	balancerPoolShareOut = bankKeeper.GetBalance(ctx, poolJoinAcc, balancerPoolDenom)
 
 	// Create a cl pool with the same underlying assets as the balancer pool.
-	clPool := s.PrepareCustomConcentratedPool(poolCreateAcc, defaultPoolAssets[0].Token.Denom, defaultPoolAssets[1].Token.Denom, 1, osmomath.ZeroDec())
+	clPool := s.PrepareCustomConcentratedPool(poolCreateAcc, defaultPoolAssets[0].Token.Denom, defaultPoolAssets[1].Token.Denom, 1, oasismath.ZeroDec())
 	clPoolId = clPool.GetId()
 
 	// Add a gov sanctioned link between the balancer and concentrated liquidity pool.
@@ -154,19 +154,19 @@ func (s *KeeperTestSuite) SetupMigrationTest(ctx sdk.Context, superfluidDelegate
 	return joinPoolAmt, balancerIntermediaryAcc, balancerLock, poolCreateAcc, poolJoinAcc, balancerPooId, clPoolId, balancerPoolShareOut, valAddr
 }
 
-func (s *KeeperTestSuite) SlashAndValidateResult(ctx sdk.Context, gammLockId, concentratedLockId, poolIdEntering uint64, percentOfSharesToMigrate osmomath.Dec, valAddr sdk.ValAddress, balancerLock lockuptypes.PeriodLock, expectSlash bool) {
+func (s *KeeperTestSuite) SlashAndValidateResult(ctx sdk.Context, gammLockId, concentratedLockId, poolIdEntering uint64, percentOfSharesToMigrate oasismath.Dec, valAddr sdk.ValAddress, balancerLock lockuptypes.PeriodLock, expectSlash bool) {
 	// Retrieve the concentrated lock and gamm lock prior to slashing.
 	concentratedLockPreSlash, err := s.App.LockupKeeper.GetLockByID(ctx, concentratedLockId)
 	s.Require().NoError(err)
 	gammLockPreSlash, err := s.App.LockupKeeper.GetLockByID(ctx, gammLockId)
-	if percentOfSharesToMigrate.LT(osmomath.OneDec()) {
+	if percentOfSharesToMigrate.LT(oasismath.OneDec()) {
 		s.Require().NoError(err)
 	} else {
 		s.Require().Error(err)
 	}
 
 	// Slash the validator.
-	slashFactor := osmomath.NewDecWithPrec(5, 2)
+	slashFactor := oasismath.NewDecWithPrec(5, 2)
 	s.App.SuperfluidKeeper.SlashLockupsForValidatorSlash(
 		ctx,
 		valAddr,
@@ -176,7 +176,7 @@ func (s *KeeperTestSuite) SlashAndValidateResult(ctx sdk.Context, gammLockId, co
 	concentratedLockPostSlash, err := s.App.LockupKeeper.GetLockByID(ctx, concentratedLockId)
 	s.Require().NoError(err)
 	gammLockPostSlash, err := s.App.LockupKeeper.GetLockByID(ctx, gammLockId)
-	if percentOfSharesToMigrate.LT(osmomath.OneDec()) {
+	if percentOfSharesToMigrate.LT(oasismath.OneDec()) {
 		s.Require().NoError(err)
 	} else {
 		s.Require().Error(err)
@@ -186,18 +186,18 @@ func (s *KeeperTestSuite) SlashAndValidateResult(ctx sdk.Context, gammLockId, co
 	clDenom := cltypes.GetConcentratedLockupDenomFromPoolId(poolIdEntering)
 	slashAmtCL := concentratedLockPreSlash.Coins.AmountOf(clDenom).ToLegacyDec().Mul(slashFactor).TruncateInt()
 	if !expectSlash {
-		slashAmtCL = osmomath.ZeroInt()
+		slashAmtCL = oasismath.ZeroInt()
 	}
 	s.Require().Equal(concentratedLockPreSlash.Coins.AmountOf(clDenom).Sub(slashAmtCL).String(), concentratedLockPostSlash.Coins.AmountOf(clDenom).String())
 
 	// Check if the gamm lock was slashed.
 	// We only check if the gamm lock was slashed if the lock was not migrated entirely.
 	// Otherwise, there would be no newly created gamm lock to check.
-	if percentOfSharesToMigrate.LT(osmomath.OneDec()) {
+	if percentOfSharesToMigrate.LT(oasismath.OneDec()) {
 		gammDenom := balancerLock.Coins[0].Denom
 		slashAmtGamm := gammLockPreSlash.Coins.AmountOf(gammDenom).ToLegacyDec().Mul(slashFactor).TruncateInt()
 		if !expectSlash {
-			slashAmtGamm = osmomath.ZeroInt()
+			slashAmtGamm = oasismath.ZeroInt()
 		}
 		s.Require().Equal(gammLockPreSlash.Coins.AmountOf(gammDenom).Sub(slashAmtGamm).String(), gammLockPostSlash.Coins.AmountOf(gammDenom).String())
 	}
@@ -207,11 +207,11 @@ func (s *KeeperTestSuite) SlashAndValidateResult(ctx sdk.Context, gammLockId, co
 
 func (s *KeeperTestSuite) ValidateMigrateResult(
 	positionId, balancerPooId, poolIdLeaving, clPoolId, poolIdEntering uint64,
-	percentOfSharesToMigrate, liquidityMigrated osmomath.Dec,
+	percentOfSharesToMigrate, liquidityMigrated oasismath.Dec,
 	balancerLock lockuptypes.PeriodLock,
 	joinPoolAmt sdk.Coins,
 	balancerPoolShareOut, coinsToMigrate sdk.Coin,
-	amount0, amount1 osmomath.Int,
+	amount0, amount1 oasismath.Int,
 ) {
 	// Check that the concentrated liquidity and join time match what we expect
 	position, err := s.App.ConcentratedLiquidityKeeper.GetPosition(s.Ctx, positionId)
@@ -226,9 +226,9 @@ func (s *KeeperTestSuite) ValidateMigrateResult(
 
 	// exitPool has rounding difference.
 	// We test if correct amt has been exited and frozen by comparing with rounding tolerance.
-	defaultErrorTolerance := osmomath.ErrTolerance{
-		AdditiveTolerance: osmomath.NewDec(2),
-		RoundingDir:       osmomath.RoundDown,
+	defaultErrorTolerance := oasismath.ErrTolerance{
+		AdditiveTolerance: oasismath.NewDec(2),
+		RoundingDir:       oasismath.RoundDown,
 	}
 	osmoassert.Equal(s.T(), defaultErrorTolerance, joinPoolAmt.AmountOf(defaultPoolAssets[0].Token.Denom).ToLegacyDec().Mul(percentOfSharesToMigrate).RoundInt(), amount0)
 	osmoassert.Equal(s.T(), defaultErrorTolerance, joinPoolAmt.AmountOf(defaultPoolAssets[1].Token.Denom).ToLegacyDec().Mul(percentOfSharesToMigrate).RoundInt(), amount1)
@@ -247,7 +247,7 @@ type Positions struct {
 type positionInfo struct {
 	joinPoolCoins sdk.Coins
 	coin          sdk.Coin
-	shares        osmomath.Int
+	shares        oasismath.Int
 	lockId        uint64
 }
 

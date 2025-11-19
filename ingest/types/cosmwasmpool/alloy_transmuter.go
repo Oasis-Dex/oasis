@@ -1,7 +1,7 @@
 package cosmwasmpool
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 const (
@@ -32,12 +32,12 @@ type PrecomputedData struct {
 	// StdNormFactor is the standard normalization factor for the pool.
 	// It is computed as the LCM of all the normalization factors of the assets in the pool.
 	// This is used for computing asset weights for checking rate limiting.
-	StdNormFactor osmomath.Int `json:"std_norm_factor"`
+	StdNormFactor oasismath.Int `json:"std_norm_factor"`
 
 	// NormalizationScalingFactors is the scaling factor for each asset in the pool.
 	// Each index corresponds to the asset at the same index in the AssetConfigs.
 	// This is used for computing asset weights for checking rate limiting.
-	NormalizationScalingFactors map[string]osmomath.Int `json:"normalization_scaling_factors"`
+	NormalizationScalingFactors map[string]oasismath.Int `json:"normalization_scaling_factors"`
 }
 
 // Configuration for each asset in the transmuter pool
@@ -47,7 +47,7 @@ type TransmuterAssetConfig struct {
 
 	// Normalization factor for the asset.
 	// [more info](https://github.com/osmosis-labs/transmuter/tree/v3.0.0?tab=readme-ov-file#normalization-factors)
-	NormalizationFactor osmomath.Int `json:"normalization_factor"`
+	NormalizationFactor oasismath.Int `json:"normalization_factor"`
 }
 
 // AlloyedRateLimiter is a struct that contains the rate limiter configuration for the alloyed pool.

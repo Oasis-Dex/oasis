@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/x/gamm/client/cli"
@@ -184,7 +184,7 @@ func TestNewJoinPoolCmd(t *testing.T) {
 			ExpectedMsg: &types.MsgJoinPool{
 				Sender:         testAddresses[0].String(),
 				PoolId:         1,
-				ShareOutAmount: osmomath.NewIntFromUint64(100),
+				ShareOutAmount: oasismath.NewIntFromUint64(100),
 				TokenInMaxs:    sdk.NewCoins(sdk.NewInt64Coin("stake", 100)),
 			},
 		},
@@ -200,7 +200,7 @@ func TestNewExitPoolCmd(t *testing.T) {
 			ExpectedMsg: &types.MsgExitPool{
 				Sender:        testAddresses[0].String(),
 				PoolId:        1,
-				ShareInAmount: osmomath.NewIntFromUint64(10),
+				ShareInAmount: oasismath.NewIntFromUint64(10),
 				TokenOutMins:  sdk.NewCoins(sdk.NewInt64Coin("stake", 100)),
 			},
 		},
@@ -216,7 +216,7 @@ func TestNewSwapExactAmountOutCmd(t *testing.T) {
 			ExpectedMsg: &types.MsgSwapExactAmountOut{
 				Sender:           testAddresses[0].String(),
 				Routes:           []poolmanagertypes.SwapAmountOutRoute{{PoolId: 1, TokenInDenom: "node0token"}},
-				TokenInMaxAmount: osmomath.NewIntFromUint64(20),
+				TokenInMaxAmount: oasismath.NewIntFromUint64(20),
 				TokenOut:         sdk.NewInt64Coin("stake", 10),
 			},
 		},
@@ -233,7 +233,7 @@ func TestNewSwapExactAmountInCmd(t *testing.T) {
 				Sender:            testAddresses[0].String(),
 				Routes:            []poolmanagertypes.SwapAmountInRoute{{PoolId: 1, TokenOutDenom: "node0token"}},
 				TokenIn:           sdk.NewInt64Coin("stake", 10),
-				TokenOutMinAmount: osmomath.NewIntFromUint64(3),
+				TokenOutMinAmount: oasismath.NewIntFromUint64(3),
 			},
 		},
 	}
@@ -249,7 +249,7 @@ func TestNewJoinSwapExternAmountInCmd(t *testing.T) {
 				Sender:            testAddresses[0].String(),
 				PoolId:            1,
 				TokenIn:           sdk.NewInt64Coin("stake", 10),
-				ShareOutMinAmount: osmomath.NewIntFromUint64(1),
+				ShareOutMinAmount: oasismath.NewIntFromUint64(1),
 			},
 		},
 	}
@@ -265,8 +265,8 @@ func TestNewJoinSwapShareAmountOutCmd(t *testing.T) {
 				Sender:           testAddresses[0].String(),
 				PoolId:           1,
 				TokenInDenom:     "stake",
-				ShareOutAmount:   osmomath.NewIntFromUint64(10),
-				TokenInMaxAmount: osmomath.NewIntFromUint64(1),
+				ShareOutAmount:   oasismath.NewIntFromUint64(10),
+				TokenInMaxAmount: oasismath.NewIntFromUint64(1),
 			},
 		},
 	}
@@ -282,7 +282,7 @@ func TestNewExitSwapExternAmountOutCmd(t *testing.T) {
 				Sender:           testAddresses[0].String(),
 				PoolId:           1,
 				TokenOut:         sdk.NewInt64Coin("stake", 10),
-				ShareInMaxAmount: osmomath.NewIntFromUint64(1),
+				ShareInMaxAmount: oasismath.NewIntFromUint64(1),
 			},
 		},
 	}
@@ -298,8 +298,8 @@ func TestNewExitSwapShareAmountInCmd(t *testing.T) {
 				Sender:            testAddresses[0].String(),
 				PoolId:            1,
 				TokenOutDenom:     "stake",
-				ShareInAmount:     osmomath.NewIntFromUint64(10),
-				TokenOutMinAmount: osmomath.NewIntFromUint64(1),
+				ShareInAmount:     oasismath.NewIntFromUint64(10),
+				TokenOutMinAmount: oasismath.NewIntFromUint64(1),
 			},
 		},
 	}

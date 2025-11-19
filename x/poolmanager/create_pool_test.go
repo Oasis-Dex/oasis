@@ -6,7 +6,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -36,24 +36,24 @@ func (s *KeeperTestSuite) TestPoolCreationFee() {
 			name:            "no pool creation fee for default asset pool",
 			poolCreationFee: sdk.Coins{},
 			msg: balancer.NewMsgCreateBalancerPool(s.TestAccs[0], balancer.PoolParams{
-				SwapFee: osmomath.NewDecWithPrec(1, 2),
-				ExitFee: osmomath.ZeroDec(),
+				SwapFee: oasismath.NewDecWithPrec(1, 2),
+				ExitFee: oasismath.ZeroDec(),
 			}, apptesting.DefaultPoolAssets, ""),
 			expectPass: true,
 		}, {
 			name:            "nil pool creation fee on basic pool",
 			poolCreationFee: nil,
 			msg: balancer.NewMsgCreateBalancerPool(s.TestAccs[0], balancer.PoolParams{
-				SwapFee: osmomath.NewDecWithPrec(1, 2),
-				ExitFee: osmomath.ZeroDec(),
+				SwapFee: oasismath.NewDecWithPrec(1, 2),
+				ExitFee: oasismath.ZeroDec(),
 			}, apptesting.DefaultPoolAssets, ""),
 			expectPass: true,
 		}, {
 			name:            "attempt pool creation without sufficient funds for fees",
-			poolCreationFee: sdk.Coins{sdk.NewCoin("atom", osmomath.NewInt(10000))},
+			poolCreationFee: sdk.Coins{sdk.NewCoin("atom", oasismath.NewInt(10000))},
 			msg: balancer.NewMsgCreateBalancerPool(s.TestAccs[0], balancer.PoolParams{
-				SwapFee: osmomath.NewDecWithPrec(1, 2),
-				ExitFee: osmomath.ZeroDec(),
+				SwapFee: oasismath.NewDecWithPrec(1, 2),
+				ExitFee: oasismath.ZeroDec(),
 			}, apptesting.DefaultPoolAssets, ""),
 			expectPass: false,
 		},
@@ -125,25 +125,25 @@ func (s *KeeperTestSuite) TestPoolCreationFee() {
 // TestCreatePool tests that all possible pools are created correctly.
 func (s *KeeperTestSuite) TestCreatePool() {
 	var (
-		validBalancerPoolMsg = balancer.NewMsgCreateBalancerPool(s.TestAccs[0], balancer.NewPoolParams(osmomath.ZeroDec(), osmomath.ZeroDec(), nil), []balancer.PoolAsset{
+		validBalancerPoolMsg = balancer.NewMsgCreateBalancerPool(s.TestAccs[0], balancer.NewPoolParams(oasismath.ZeroDec(), oasismath.ZeroDec(), nil), []balancer.PoolAsset{
 			{
 				Token:  sdk.NewCoin(FOO, defaultInitPoolAmount),
-				Weight: osmomath.NewInt(1),
+				Weight: oasismath.NewInt(1),
 			},
 			{
 				Token:  sdk.NewCoin(BAR, defaultInitPoolAmount),
-				Weight: osmomath.NewInt(1),
+				Weight: oasismath.NewInt(1),
 			},
 		}, "")
 
-		invalidBalancerPoolMsg = balancer.NewMsgCreateBalancerPool(s.TestAccs[0], balancer.NewPoolParams(osmomath.ZeroDec(), osmomath.NewDecWithPrec(1, 2), nil), []balancer.PoolAsset{
+		invalidBalancerPoolMsg = balancer.NewMsgCreateBalancerPool(s.TestAccs[0], balancer.NewPoolParams(oasismath.ZeroDec(), oasismath.NewDecWithPrec(1, 2), nil), []balancer.PoolAsset{
 			{
 				Token:  sdk.NewCoin(FOO, defaultInitPoolAmount),
-				Weight: osmomath.NewInt(1),
+				Weight: oasismath.NewInt(1),
 			},
 			{
 				Token:  sdk.NewCoin(BAR, defaultInitPoolAmount),
-				Weight: osmomath.NewInt(1),
+				Weight: oasismath.NewInt(1),
 			},
 		}, "")
 
@@ -152,16 +152,16 @@ func (s *KeeperTestSuite) TestCreatePool() {
 			sdk.NewCoin(BAR, defaultInitPoolAmount),
 		)
 
-		validStableswapPoolMsg = stableswap.NewMsgCreateStableswapPool(s.TestAccs[0], stableswap.PoolParams{SwapFee: osmomath.NewDec(0), ExitFee: osmomath.NewDec(0)}, DefaultStableswapLiquidity, []uint64{}, "")
+		validStableswapPoolMsg = stableswap.NewMsgCreateStableswapPool(s.TestAccs[0], stableswap.PoolParams{SwapFee: oasismath.NewDec(0), ExitFee: oasismath.NewDec(0)}, DefaultStableswapLiquidity, []uint64{}, "")
 
-		invalidStableswapPoolMsg = stableswap.NewMsgCreateStableswapPool(s.TestAccs[0], stableswap.PoolParams{SwapFee: osmomath.NewDec(0), ExitFee: osmomath.NewDecWithPrec(1, 2)}, DefaultStableswapLiquidity, []uint64{}, "")
+		invalidStableswapPoolMsg = stableswap.NewMsgCreateStableswapPool(s.TestAccs[0], stableswap.PoolParams{SwapFee: oasismath.NewDec(0), ExitFee: oasismath.NewDecWithPrec(1, 2)}, DefaultStableswapLiquidity, []uint64{}, "")
 
 		validConcentratedPoolMsg = clmodel.NewMsgCreateConcentratedPool(s.TestAccs[0], FOO, BAR, 1, defaultPoolSpreadFactor)
 
 		validTransmuterCodeId = uint64(1)
 		validCWPoolMsg        = cwmodel.NewMsgCreateCosmWasmPool(validTransmuterCodeId, s.TestAccs[0], s.GetDefaultTransmuterInstantiateMsgBytes())
 
-		defaultFundAmount = sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount.Mul(osmomath.NewInt(2))), sdk.NewCoin(BAR, defaultInitPoolAmount.Mul(osmomath.NewInt(2))))
+		defaultFundAmount = sdk.NewCoins(sdk.NewCoin(FOO, defaultInitPoolAmount.Mul(oasismath.NewInt(2))), sdk.NewCoin(BAR, defaultInitPoolAmount.Mul(oasismath.NewInt(2))))
 	)
 
 	tests := []struct {
@@ -282,14 +282,14 @@ func (s *KeeperTestSuite) TestCreatePoolZeroLiquidityNoCreationFee() {
 		return msg
 	}
 
-	balancerPoolMsg := balancer.NewMsgCreateBalancerPool(poolManagerModuleAcc.GetAddress(), balancer.NewPoolParams(osmomath.ZeroDec(), osmomath.ZeroDec(), nil), []balancer.PoolAsset{
+	balancerPoolMsg := balancer.NewMsgCreateBalancerPool(poolManagerModuleAcc.GetAddress(), balancer.NewPoolParams(oasismath.ZeroDec(), oasismath.ZeroDec(), nil), []balancer.PoolAsset{
 		{
 			Token:  sdk.NewCoin(FOO, defaultInitPoolAmount),
-			Weight: osmomath.NewInt(1),
+			Weight: oasismath.NewInt(1),
 		},
 		{
 			Token:  sdk.NewCoin(BAR, defaultInitPoolAmount),
-			Weight: osmomath.NewInt(1),
+			Weight: oasismath.NewInt(1),
 		},
 	}, "")
 
@@ -325,7 +325,7 @@ func (s *KeeperTestSuite) TestCreatePoolZeroLiquidityNoCreationFee() {
 
 			// Note: this is necessary for gauge creation in the after pool created hook.
 			// There is a check requiring positive supply existing on-chain.
-			s.MintCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.OneInt())))
+			s.MintCoins(sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.OneInt())))
 
 			pool, err := poolmanagerKeeper.CreateConcentratedPoolAsPoolManager(ctx, tc.msg)
 

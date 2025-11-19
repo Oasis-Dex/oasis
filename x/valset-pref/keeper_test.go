@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
@@ -37,19 +37,19 @@ func (s *KeeperTestSuite) PrepareDelegateToValidatorSet() []types.ValidatorPrefe
 	valPreferences := []types.ValidatorPreference{
 		{
 			ValOperAddress: valAddrs[0],
-			Weight:         osmomath.NewDecWithPrec(2, 1), // 0.2
+			Weight:         oasismath.NewDecWithPrec(2, 1), // 0.2
 		},
 		{
 			ValOperAddress: valAddrs[1],
-			Weight:         osmomath.NewDecWithPrec(332, 3), // 0.33
+			Weight:         oasismath.NewDecWithPrec(332, 3), // 0.33
 		},
 		{
 			ValOperAddress: valAddrs[2],
-			Weight:         osmomath.NewDecWithPrec(12, 2), // 0.12
+			Weight:         oasismath.NewDecWithPrec(12, 2), // 0.12
 		},
 		{
 			ValOperAddress: valAddrs[3],
-			Weight:         osmomath.NewDecWithPrec(348, 3), // 0.35
+			Weight:         oasismath.NewDecWithPrec(348, 3), // 0.35
 		},
 	}
 
@@ -107,7 +107,7 @@ func (s *KeeperTestSuite) AllocateRewards(ctx sdk.Context, delegator sdk.AccAddr
 }
 
 // PrepareExistingDelegations sets up existing delegation by creating a certain number of validators and delegating tokenAmt to them.
-func (s *KeeperTestSuite) PrepareExistingDelegations(ctx sdk.Context, valAddrs []string, delegator sdk.AccAddress, tokenAmt osmomath.Int) error {
+func (s *KeeperTestSuite) PrepareExistingDelegations(ctx sdk.Context, valAddrs []string, delegator sdk.AccAddress, tokenAmt oasismath.Int) error {
 	for i := 0; i < len(valAddrs); i++ {
 		valAddr, err := sdk.ValAddressFromBech32(valAddrs[i])
 		if err != nil {
@@ -187,7 +187,7 @@ func (s *KeeperTestSuite) TestGetDelegationPreference() {
 			}
 
 			if test.setExistingDelegations {
-				err := s.PrepareExistingDelegations(s.Ctx, valAddrs, test.delegator, osmomath.NewInt(10_000_000))
+				err := s.PrepareExistingDelegations(s.Ctx, valAddrs, test.delegator, oasismath.NewInt(10_000_000))
 				s.Require().NoError(err)
 			}
 
@@ -204,7 +204,7 @@ func (s *KeeperTestSuite) TestGetDelegationPreference() {
 func (s *KeeperTestSuite) TestGetValSetPreferencesWithDelegations() {
 	s.SetupTest()
 
-	defaultDelegateAmt := osmomath.NewInt(1000)
+	defaultDelegateAmt := oasismath.NewInt(1000)
 
 	tests := []struct {
 		name          string
@@ -239,11 +239,11 @@ func (s *KeeperTestSuite) TestGetValSetPreferencesWithDelegations() {
 				Preferences: []types.ValidatorPreference{
 					{
 						ValOperAddress: valAddrs[0],
-						Weight:         osmomath.NewDecWithPrec(5, 1), // 0.5
+						Weight:         oasismath.NewDecWithPrec(5, 1), // 0.5
 					},
 					{
 						ValOperAddress: valAddrs[1],
-						Weight:         osmomath.NewDecWithPrec(5, 1), // 0.5
+						Weight:         oasismath.NewDecWithPrec(5, 1), // 0.5
 					},
 				},
 			}
@@ -272,18 +272,18 @@ func (s *KeeperTestSuite) TestGetValSetPreferencesWithDelegations() {
 				validator1, err := s.App.StakingKeeper.GetValidator(s.Ctx, valAddr1)
 				s.Require().NoError(err)
 
-				s.FundAcc(delegator, sdk.NewCoins(sdk.NewCoin(bondDenom, defaultDelegateAmt.Mul(osmomath.NewInt(2)))))
-				_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, defaultDelegateAmt.Mul(osmomath.NewInt(2)), stakingtypes.Unbonded, validator1, true)
+				s.FundAcc(delegator, sdk.NewCoins(sdk.NewCoin(bondDenom, defaultDelegateAmt.Mul(oasismath.NewInt(2)))))
+				_, err = s.App.StakingKeeper.Delegate(s.Ctx, delegator, defaultDelegateAmt.Mul(oasismath.NewInt(2)), stakingtypes.Unbonded, validator1, true)
 				s.Require().NoError(err)
 
 				expectedValsetPref = types.ValidatorSetPreferences{
 					Preferences: []types.ValidatorPreference{
 						{
 							ValOperAddress: validator0.OperatorAddress,
-							Weight:         osmomath.MustNewDecFromStr("0.333333333333333333"),
+							Weight:         oasismath.MustNewDecFromStr("0.333333333333333333"),
 						},
 						{
-							Weight:         osmomath.MustNewDecFromStr("0.666666666666666667"),
+							Weight:         oasismath.MustNewDecFromStr("0.666666666666666667"),
 							ValOperAddress: validator1.OperatorAddress,
 						},
 					},
@@ -313,25 +313,25 @@ func (s *KeeperTestSuite) TestFormatToValPrefArr() {
 	s.SetupTest()
 
 	tests := map[string]struct {
-		delegationShares       []osmomath.Dec
-		expectedValPrefWeights []osmomath.Dec
+		delegationShares       []oasismath.Dec
+		expectedValPrefWeights []oasismath.Dec
 		invalidDelegation      bool
 
 		expectedError error
 	}{
 		"Single delegation": {
-			delegationShares:       []osmomath.Dec{osmomath.NewDec(100)},
-			expectedValPrefWeights: []osmomath.Dec{osmomath.NewDec(1)},
+			delegationShares:       []oasismath.Dec{oasismath.NewDec(100)},
+			expectedValPrefWeights: []oasismath.Dec{oasismath.NewDec(1)},
 		},
 		"Multiple Delegations": {
-			delegationShares: []osmomath.Dec{osmomath.NewDec(100), osmomath.NewDec(200)},
-			expectedValPrefWeights: []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.333333333333333333"),
-				osmomath.MustNewDecFromStr("0.666666666666666667"),
+			delegationShares: []oasismath.Dec{oasismath.NewDec(100), oasismath.NewDec(200)},
+			expectedValPrefWeights: []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.333333333333333333"),
+				oasismath.MustNewDecFromStr("0.666666666666666667"),
 			},
 		},
 		"No Delegation": {
-			expectedValPrefWeights: []osmomath.Dec{},
+			expectedValPrefWeights: []oasismath.Dec{},
 		},
 		"Invalid delegation (validator doesn't exist)": {
 			invalidDelegation: true,
@@ -383,7 +383,7 @@ func (s *KeeperTestSuite) TestFormatToValPrefArr() {
 					DelegatorAddress: defaultDelegator.String(),
 					// Generate random but valid validator address
 					ValidatorAddress: sdk.ValAddress(secp256k1.GenPrivKey().PubKey().Address()).String(),
-					Shares:           osmomath.NewDec(100),
+					Shares:           oasismath.NewDec(100),
 				})
 			}
 

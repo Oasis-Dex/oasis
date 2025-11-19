@@ -9,7 +9,7 @@ import (
 
 	"cosmossdk.io/math"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 
@@ -69,7 +69,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidityPoolTWAP() {
 	s.T().Log("initial twap check")
 	initialTwapBOverA, err := chainANode.QueryGeometricTwapToNow(concentratedPool.GetId(), concentratedPool.GetToken1(), concentratedPool.GetToken0(), timeBeforePositionCreationBeforeSwap)
 	s.Require().Error(err)
-	s.Require().Equal(osmomath.Dec{}, initialTwapBOverA)
+	s.Require().Equal(oasismath.Dec{}, initialTwapBOverA)
 
 	// Create a position and check that TWAP now returns a value.
 	s.T().Log("creating first position")
@@ -78,7 +78,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidityPoolTWAP() {
 	chainA.WaitForNumHeights(2)
 	firstPositionTwapBOverA, err := chainANode.QueryGeometricTwapToNow(concentratedPool.GetId(), concentratedPool.GetToken1(), concentratedPool.GetToken0(), timeAfterPositionCreationBeforeSwap)
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.MustNewDecFromStr("0.5"), firstPositionTwapBOverA)
+	s.Require().Equal(oasismath.MustNewDecFromStr("0.5"), firstPositionTwapBOverA)
 
 	// Run a swap and check that the TWAP updates.
 	s.T().Log("run swap")
@@ -107,7 +107,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidityPoolTWAP() {
 	s.T().Log("querying for the TWAP from after pool drained")
 	afterRemoveTwapBOverA, err := chainANode.QueryGeometricTwapToNow(concentratedPool.GetId(), concentratedPool.GetToken1(), concentratedPool.GetToken0(), timeAfterSwapPlus1Height)
 	s.Require().Error(err)
-	s.Require().Equal(osmomath.Dec{}, afterRemoveTwapBOverA)
+	s.Require().Equal(oasismath.Dec{}, afterRemoveTwapBOverA)
 
 	// Create a position and check that TWAP now returns a value.
 	s.T().Log("creating position")
@@ -117,7 +117,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidityPoolTWAP() {
 	chainANode.WaitForNumHeights(1)
 	secondTwapBOverA, err := chainANode.QueryGeometricTwapToNow(concentratedPool.GetId(), concentratedPool.GetToken1(), concentratedPool.GetToken0(), timeAfterSwapRemoveAndCreate)
 	s.Require().NoError(err)
-	s.Require().Equal(osmomath.NewDec(2), secondTwapBOverA)
+	s.Require().Equal(oasismath.NewDec(2), secondTwapBOverA)
 }
 
 func (s *IntegrationTestSuite) enablePermissionlessCL(chain *chain.Config, chainNode *chain.NodeConfig) {
@@ -145,8 +145,8 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 		denom1                 = appparams.BaseCoinUnit
 		tickSpacing     uint64 = 100
 		spreadFactor           = "0.001" // 0.1%
-		spreadFactorDec        = osmomath.MustNewDecFromStr("0.001")
-		takerFee               = osmomath.MustNewDecFromStr("0.0015")
+		spreadFactorDec        = oasismath.MustNewDecFromStr("0.001")
+		takerFee               = oasismath.MustNewDecFromStr("0.0015")
 	)
 
 	// Use chain B node since it has taker fee enabled.
@@ -185,15 +185,15 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 
 	// Sanity check that pool initialized with valid parameters (the ones that we haven't explicitly specified)
 	s.Require().Equal(concentratedPool.GetCurrentTick(), int64(0))
-	s.Require().Equal(concentratedPool.GetCurrentSqrtPrice(), osmomath.ZeroBigDec())
-	s.Require().Equal(concentratedPool.GetLiquidity(), osmomath.ZeroDec())
+	s.Require().Equal(concentratedPool.GetCurrentSqrtPrice(), oasismath.ZeroBigDec())
+	s.Require().Equal(concentratedPool.GetLiquidity(), oasismath.ZeroDec())
 
 	// Assert contents of the pool are valid (that we explicitly specified)
 	s.Require().Equal(concentratedPool.GetId(), poolID)
 	s.Require().Equal(concentratedPool.GetToken0(), denom0)
 	s.Require().Equal(concentratedPool.GetToken1(), denom1)
 	s.Require().Equal(concentratedPool.GetTickSpacing(), tickSpacing)
-	s.Require().Equal(concentratedPool.GetSpreadFactor(sdk.Context{}), osmomath.MustNewDecFromStr(spreadFactor))
+	s.Require().Equal(concentratedPool.GetSpreadFactor(sdk.Context{}), oasismath.MustNewDecFromStr(spreadFactor))
 
 	fundTokens := []string{"100000000uosmo", "100000000uion", "100000000stake"}
 
@@ -205,7 +205,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 
 	// When claiming rewards, a small portion of dust is forfeited and is redistributed to everyone. We must track the total
 	// liquidity across all positions (even if not active), in order to calculate how much to increase the reward growth global per share by.
-	totalLiquidity := osmomath.ZeroDec()
+	totalLiquidity := oasismath.ZeroDec()
 
 	// not sure what this is
 	createPosFormat := fmt.Sprintf("10000000%s,10000000%s", denom0, denom1)
@@ -266,7 +266,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 
 	var (
 		// spreadRewardGrowthGlobal is a variable for tracking global spread reward growth
-		spreadRewardGrowthGlobal = osmomath.ZeroDec()
+		spreadRewardGrowthGlobal = oasismath.ZeroDec()
 		outMinAmt                = "1"
 	)
 
@@ -276,19 +276,19 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Asserts that spread rewards are correctly collected for non cross-tick swaps
 	var (
 		// Swap parameters
-		uosmoInDec_Swap1 = osmomath.NewBigDec(3465198)
+		uosmoInDec_Swap1 = oasismath.NewBigDec(3465198)
 		uosmoIn_Swap1    = fmt.Sprintf("%suosmo", uosmoInDec_Swap1.Dec().String())
 	)
 	// Perform swap (not crossing initialized ticks)
 	chainBNode.SwapExactAmountIn(uosmoIn_Swap1, outMinAmt, fmt.Sprintf("%d", poolID), denom0, initialization.ValidatorWalletName)
 	// Calculate and track global spread reward growth for swap 1
-	uosmoInDec_Swap1_SubTakerFee := uosmoInDec_Swap1.Dec().Mul(osmomath.OneDec().Sub(takerFee)).TruncateDec()
-	uosmoInDec_Swap1_SubTakerFee_SubSpreadFactor := uosmoInDec_Swap1_SubTakerFee.Mul(osmomath.OneDec().Sub(spreadFactorDec))
+	uosmoInDec_Swap1_SubTakerFee := uosmoInDec_Swap1.Dec().Mul(oasismath.OneDec().Sub(takerFee)).TruncateDec()
+	uosmoInDec_Swap1_SubTakerFee_SubSpreadFactor := uosmoInDec_Swap1_SubTakerFee.Mul(oasismath.OneDec().Sub(spreadFactorDec))
 	totalSpreadReward := uosmoInDec_Swap1_SubTakerFee.Sub(uosmoInDec_Swap1_SubTakerFee_SubSpreadFactor).TruncateDec()
 
 	spreadRewardGrowthGlobal.AddMut(calculateSpreadRewardGrowthGlobal(totalSpreadReward, concentratedPool.GetLiquidity()))
 	// Check swap properties
-	expectedSqrtPriceDelta := osmomath.BigDecFromDec(uosmoInDec_Swap1_SubTakerFee_SubSpreadFactor).QuoTruncate(osmomath.BigDecFromDec(concentratedPool.GetLiquidity())) // Δ(sqrtPrice) = Δy / L
+	expectedSqrtPriceDelta := oasismath.BigDecFromDec(uosmoInDec_Swap1_SubTakerFee_SubSpreadFactor).QuoTruncate(oasismath.BigDecFromDec(concentratedPool.GetLiquidity())) // Δ(sqrtPrice) = Δy / L
 	concentratedPoolAfterSwap := s.updatedConcentratedPool(chainBNode, poolID)
 	s.assertClSwap(concentratedPool, concentratedPoolAfterSwap, expectedSqrtPriceDelta)
 	concentratedPool = concentratedPoolAfterSwap
@@ -308,9 +308,9 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Calculate uncollected spread rewards for address1 position1
 	spreadRewardsUncollectedAddress1Position1_Swap1 := calculateUncollectedSpreadRewards(
 		positionsAddress1[0].Position.Liquidity,
-		osmomath.ZeroDec(), // no growth below
-		osmomath.ZeroDec(), // no growth above
-		osmomath.ZeroDec(), // no spreadRewardGrowthInsideLast - it is the first swap
+		oasismath.ZeroDec(), // no growth below
+		oasismath.ZeroDec(), // no growth above
+		oasismath.ZeroDec(), // no spreadRewardGrowthInsideLast - it is the first swap
 		spreadRewardGrowthGlobal,
 	)
 
@@ -375,12 +375,12 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 
 		// uosmoInDec_Swap2_NoSpreadReward is calculated such that swapping this amount (not considering spread reward) moves the price over the next initialized tick
 		uosmoInDec_Swap2_NoSpreadReward = amountInToGetToNextInitTick.Add(amountInToGetToTickAfterInitialized)
-		uosmoInDec_Swap2                = uosmoInDec_Swap2_NoSpreadReward.Quo(osmomath.OneDec().Sub(spreadFactorDec)).TruncateDec() // account for spread factor of 1%
+		uosmoInDec_Swap2                = uosmoInDec_Swap2_NoSpreadReward.Quo(oasismath.OneDec().Sub(spreadFactorDec)).TruncateDec() // account for spread factor of 1%
 
 		spreadRewardGrowthGlobal_Swap1 = spreadRewardGrowthGlobalBeforeDustRedistribution.Clone()
 	)
 
-	uosmoInDec_Swap2_AddTakerFee := uosmoInDec_Swap2.Quo(osmomath.OneDec().Sub(takerFee)).TruncateDec() // account for taker fee
+	uosmoInDec_Swap2_AddTakerFee := uosmoInDec_Swap2.Quo(oasismath.OneDec().Sub(takerFee)).TruncateDec() // account for taker fee
 	uosmoIn_Swap2 := fmt.Sprintf("%suosmo", uosmoInDec_Swap2_AddTakerFee.String())
 
 	// Perform a swap
@@ -404,7 +404,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Step1: amountIn is uosmo tokens that are swapped + uosmo tokens that are paid for spread reward
 	// hasReachedTarget in SwapStep is true, hence, to find spread rewards, calculate:
 	// spreadRewardCharge = amountIn * spreadFactor / (1 - spreadFactor)
-	spreadRewardCharge_Swap2_Step1 := amountInToGetToNextInitTick.Mul(spreadFactorDec).Quo(osmomath.OneDec().Sub(spreadFactorDec))
+	spreadRewardCharge_Swap2_Step1 := amountInToGetToNextInitTick.Mul(spreadFactorDec).Quo(oasismath.OneDec().Sub(spreadFactorDec))
 
 	// Step2: hasReachedTarget in SwapStep is false (nextTick is 120000), hence, to find spread rewards, calculate:
 	// spreadRewardCharge = amountRemaining - amountOne
@@ -433,7 +433,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Calculate uncollected spread rewards for position, which liquidity will only be live part of the swap
 	spreadRewardsUncollectedAddress1Position1_Swap2 := calculateUncollectedSpreadRewards(
 		positionsAddress1[0].Position.Liquidity,
-		osmomath.ZeroDec(),
+		oasismath.ZeroDec(),
 		spreadRewardCharge_Swap2_Step2,
 		spreadRewardGrowthGlobal_Swap1,
 		spreadRewardGrowthGlobal,
@@ -455,18 +455,18 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Calculate uncollected spread rewards for address3 position2 earned from Swap 1
 	spreadRewardsUncollectedAddress3Position2_Swap1 := calculateUncollectedSpreadRewards(
 		positionsAddress3[1].Position.Liquidity,
-		osmomath.ZeroDec(),
-		osmomath.ZeroDec(),
-		osmomath.ZeroDec(),
+		oasismath.ZeroDec(),
+		oasismath.ZeroDec(),
+		oasismath.ZeroDec(),
 		spreadRewardGrowthGlobal_Swap1,
 	)
 
 	// Calculate uncollected spread rewards for address3 position2 (was active throughout both swap steps): Swap2
 	spreadRewardsUncollectedAddress3Position2_Swap2 := calculateUncollectedSpreadRewards(
 		positionsAddress3[1].Position.Liquidity,
-		osmomath.ZeroDec(),
-		osmomath.ZeroDec(),
-		calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal_Swap1, osmomath.ZeroDec(), osmomath.ZeroDec()),
+		oasismath.ZeroDec(),
+		oasismath.ZeroDec(),
+		calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal_Swap1, oasismath.ZeroDec(), oasismath.ZeroDec()),
 		spreadRewardGrowthGlobal,
 	)
 
@@ -524,14 +524,14 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	var (
 		// Swap parameters
 		uionInDec_Swap3_NoSpreadReward = amountInToGetToNextInitTick.Add(amountInToGetToTickBelowInitialized)                     // amount of uion to move price from current to desired (not considering spreadFactor)
-		uionInDec_Swap3                = uionInDec_Swap3_NoSpreadReward.Quo(osmomath.OneDec().Sub(spreadFactorDec)).TruncateDec() // consider spreadFactor
+		uionInDec_Swap3                = uionInDec_Swap3_NoSpreadReward.Quo(oasismath.OneDec().Sub(spreadFactorDec)).TruncateDec() // consider spreadFactor
 
 		// Save variables from previous swaps
 		spreadRewardGrowthGlobal_Swap2                = spreadRewardGrowthGlobal.Clone()
 		spreadRewardGrowthInsideAddress1Position1Last = spreadRewardGrowthGlobal.Sub(spreadRewardCharge_Swap2_Step2).Clone()
 	)
 
-	uionInDec_Swap3_AddTakerFee := uionInDec_Swap3.Quo(osmomath.OneDec().Sub(takerFee)).TruncateDec() // account for taker fee
+	uionInDec_Swap3_AddTakerFee := uionInDec_Swap3.Quo(oasismath.OneDec().Sub(takerFee)).TruncateDec() // account for taker fee
 	uionIn_Swap3 := fmt.Sprintf("%suion", uionInDec_Swap3_AddTakerFee.String())
 
 	// Perform a swap
@@ -556,7 +556,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Step1: amountIn is uion tokens that are swapped + uion tokens that are paid for spread reward
 	// hasReachedTarget in SwapStep is true, hence, to find spread rewards, calculate:
 	// spreadRewardCharge = amountIn * spreadFactor / (1 - spreadFactor)
-	spreadRewardCharge_Swap3_Step1 := amountInToGetToNextInitTick.Mul(spreadFactorDec).Quo(osmomath.OneDec().Sub(spreadFactorDec))
+	spreadRewardCharge_Swap3_Step1 := amountInToGetToNextInitTick.Mul(spreadFactorDec).Quo(oasismath.OneDec().Sub(spreadFactorDec))
 
 	// Step2: hasReachedTarget in SwapStep is false (next initialized tick is -20000), hence, to find spread rewards, calculate:
 	// spreadRewardCharge = amountRemaining - amountZero
@@ -575,7 +575,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Only collects spread rewards for second swap step
 	spreadRewardsUncollectedAddress1Position1_Swap3 := calculateUncollectedSpreadRewards(
 		positionsAddress1[0].Position.Liquidity,
-		osmomath.ZeroDec(),
+		oasismath.ZeroDec(),
 		spreadRewardCharge_Swap2_Step2.Add(spreadRewardCharge_Swap3_Step1), // spread rewards acquired by swap2 step2 and swap3 step1 (steps happened above upper tick of this position)
 		spreadRewardGrowthInsideAddress1Position1Last,                      // spreadRewardGrowthInside from first and second swaps
 		spreadRewardGrowthGlobal,
@@ -602,18 +602,18 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 	// Step 1
 	spreadRewardsUncollectedAddress3Position2_Swap3_Step1 := calculateUncollectedSpreadRewards(
 		positionsAddress3[1].Position.Liquidity,
-		osmomath.ZeroDec(), // no growth below
-		osmomath.ZeroDec(), // no growth above
-		calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal_Swap2, osmomath.ZeroDec(), osmomath.ZeroDec()), // snapshot of spread reward growth at swap 2
+		oasismath.ZeroDec(), // no growth below
+		oasismath.ZeroDec(), // no growth above
+		calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal_Swap2, oasismath.ZeroDec(), oasismath.ZeroDec()), // snapshot of spread reward growth at swap 2
 		spreadRewardGrowthGlobal.Sub(spreadRewardCharge_Swap3_Step2),                                              // step 1 hasn't earned spread rewards from step 2
 	)
 
 	// Step 2
 	spreadRewardsUncollectedAddress3Position2_Swap3_Step2 := calculateUncollectedSpreadRewards(
 		positionsAddress3[1].Position.Liquidity,
-		osmomath.ZeroDec(), // no growth below
-		osmomath.ZeroDec(), // no growth above
-		calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal_Swap2, osmomath.ZeroDec(), osmomath.ZeroDec()), // snapshot of spread reward growth at swap 2
+		oasismath.ZeroDec(), // no growth below
+		oasismath.ZeroDec(), // no growth above
+		calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal_Swap2, oasismath.ZeroDec(), oasismath.ZeroDec()), // snapshot of spread reward growth at swap 2
 		spreadRewardGrowthGlobal.Sub(spreadRewardCharge_Swap3_Step1),                                              // step 2 hasn't earned spread rewards from step 1
 	)
 
@@ -656,7 +656,7 @@ func (s *IntegrationTestSuite) ConcentratedLiquidity() {
 			chainBNode.WithdrawPosition(addr, defaultLiquidityRemoval, posSet[0].Position.PositionId)
 			// assert
 			createdPositions[i] = chainBNode.QueryConcentratedPositions(addr)
-			s.Require().Equal(posLiquidityBefore, createdPositions[i][0].Position.Liquidity.Add(osmomath.MustNewDecFromStr(defaultLiquidityRemoval)))
+			s.Require().Equal(posLiquidityBefore, createdPositions[i][0].Position.Liquidity.Add(oasismath.MustNewDecFromStr(defaultLiquidityRemoval)))
 
 			// remove 0th position for addr 1 and 2
 			if i >= 2 {
@@ -724,7 +724,7 @@ func (s *IntegrationTestSuite) TickSpacingUpdateProp() {
 	s.Require().Equal(newTickSpacing, concentratedPool.GetTickSpacing())
 }
 
-func (s *IntegrationTestSuite) assertClSwap(clpoolStart types.ConcentratedPoolExtension, clPoolAfter types.ConcentratedPoolExtension, expectedSqrtPriceDelta osmomath.BigDec) {
+func (s *IntegrationTestSuite) assertClSwap(clpoolStart types.ConcentratedPoolExtension, clPoolAfter types.ConcentratedPoolExtension, expectedSqrtPriceDelta oasismath.BigDec) {
 	// Update pool and track liquidity and sqrt price
 	liquidityBeforeSwap := clpoolStart.GetLiquidity()
 	sqrtPriceBeforeSwap := clpoolStart.GetCurrentSqrtPrice()
@@ -743,7 +743,7 @@ func (s *IntegrationTestSuite) assertClSwap(clpoolStart types.ConcentratedPoolEx
 // amountIn - amount being swapped
 // spreadFactor - pool's spread factor
 // poolLiquidity - current pool liquidity
-func calculateSpreadRewardGrowthGlobal(spreadRewardChargeTotal, poolLiquidity osmomath.Dec) osmomath.Dec {
+func calculateSpreadRewardGrowthGlobal(spreadRewardChargeTotal, poolLiquidity oasismath.Dec) oasismath.Dec {
 	// First we get total spread reward charge for the swap (ΔY * spreadFactor)
 
 	// Calculating spread reward growth global (dividing by pool liquidity to find spread reward growth per unit of virtual liquidity)
@@ -756,7 +756,7 @@ func calculateSpreadRewardGrowthGlobal(spreadRewardChargeTotal, poolLiquidity os
 // spreadRewardGrowthBelow - spread reward growth below lower tick
 // spreadRewardGrowthAbove - spread reward growth above upper tick
 // Formula: spreadRewardGrowthGlobal - spreadRewardGrowthBelowLowerTick - spreadRewardGrowthAboveUpperTick
-func calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal, spreadRewardGrowthBelow, spreadRewardGrowthAbove osmomath.Dec) osmomath.Dec {
+func calculateSpreadRewardGrowthInside(spreadRewardGrowthGlobal, spreadRewardGrowthBelow, spreadRewardGrowthAbove oasismath.Dec) oasismath.Dec {
 	return spreadRewardGrowthGlobal.Sub(spreadRewardGrowthBelow).Sub(spreadRewardGrowthAbove)
 }
 

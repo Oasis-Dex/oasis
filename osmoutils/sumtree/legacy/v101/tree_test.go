@@ -19,7 +19,7 @@ import (
 	iavlstore "cosmossdk.io/store/iavl"
 	storetypes "cosmossdk.io/store/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/sumtree"
 	v101 "github.com/osmosis-labs/osmosis/osmoutils/sumtree/legacy/v101"
 	"github.com/osmosis-labs/osmosis/osmoutils/wrapper"
@@ -59,7 +59,7 @@ func compareBranch(oldValueBz []byte, valueBz []byte) (err error) {
 }
 
 func compareLeaf(oldValueBz []byte, valueBz []byte) (err error) {
-	oldValue := osmomath.ZeroInt()
+	oldValue := oasismath.ZeroInt()
 	value := sumtree.Leaf{}
 	err = json.Unmarshal(oldValueBz, &oldValue)
 	if err != nil {

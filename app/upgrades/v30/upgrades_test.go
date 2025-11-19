@@ -15,7 +15,7 @@ import (
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	v30 "github.com/dubious-tom/oasis/v31/app/upgrades/v30"
 )
@@ -55,7 +55,7 @@ func (s *UpgradeTestSuite) TestTopOfBlockAuctionFundTransferUpgrade() {
 	s.preModule = upgrade.NewAppModule(s.App.UpgradeKeeper, addresscodec.NewBech32Codec("osmo"))
 
 	usdcDenom := "ibc/498A0751C798A0D9A389AA3691123DADA57DAA4FE165D5C75894505B876BA6E4"
-	auctionRev := sdk.NewCoins(sdk.NewCoin(usdcDenom, osmomath.NewInt(999999999999999999)))
+	auctionRev := sdk.NewCoins(sdk.NewCoin(usdcDenom, oasismath.NewInt(999999999999999999)))
 	s.FundModuleAcc(auctiontypes.ModuleName, auctionRev)
 
 	// Run the upgrade
@@ -71,8 +71,8 @@ func (s *UpgradeTestSuite) TestTopOfBlockAuctionFundTransferUpgrade() {
 	auctionModuleBalance := s.App.BankKeeper.GetBalance(s.Ctx, auctionModuleAccountAddr, usdcDenom)
 	distributionModuleBalance := s.App.BankKeeper.GetBalance(s.Ctx, distributionModuleAccountAddr, usdcDenom)
 
-	s.Require().Equal(sdk.NewCoin(usdcDenom, osmomath.NewInt(0)), auctionModuleBalance)
-	s.Require().Equal(sdk.NewCoin(usdcDenom, osmomath.NewInt(999999999999999999)), distributionModuleBalance)
+	s.Require().Equal(sdk.NewCoin(usdcDenom, oasismath.NewInt(0)), auctionModuleBalance)
+	s.Require().Equal(sdk.NewCoin(usdcDenom, oasismath.NewInt(999999999999999999)), distributionModuleBalance)
 }
 
 func (s *UpgradeTestSuite) TestUpgradeWithCustomAuthorizedQuoteDenoms() {

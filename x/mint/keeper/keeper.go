@@ -7,7 +7,7 @@ import (
 
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/mint/types"
 	poolincentivestypes "github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
@@ -31,7 +31,7 @@ type Keeper struct {
 }
 
 type invalidRatioError struct {
-	ActualRatio osmomath.Dec
+	ActualRatio oasismath.Dec
 }
 
 func (e invalidRatioError) Error() string {
@@ -39,8 +39,8 @@ func (e invalidRatioError) Error() string {
 }
 
 type insufficientDevVestingBalanceError struct {
-	ActualBalance         osmomath.Int
-	AttemptedDistribution osmomath.Int
+	ActualBalance         oasismath.Int
+	AttemptedDistribution oasismath.Int
 }
 
 func (e insufficientDevVestingBalanceError) Error() string {
@@ -158,7 +158,7 @@ func (k Keeper) DistributeMintedCoin(ctx sdk.Context, mintedCoin sdk.Coin) error
 
 // GetInflation calculates the current inflation rate.
 // Formula: ((Epoch provisions * (1 - Community Pool proportion)) * 365) / Total Supply
-func (k Keeper) GetInflation(ctx sdk.Context) (osmomath.Dec, error) {
+func (k Keeper) GetInflation(ctx sdk.Context) (oasismath.Dec, error) {
 	// Get current epoch provisions
 	minter := k.GetMinter(ctx)
 	epochProvisions := minter.EpochProvisions
@@ -171,11 +171,11 @@ func (k Keeper) GetInflation(ctx sdk.Context) (osmomath.Dec, error) {
 	totalSupply := k.bankKeeper.GetSupplyWithOffset(ctx, params.MintDenom)
 
 	// Calculate circulating provisions: epoch provisions * (1 - community pool proportion)
-	oneMinusCommunityPool := osmomath.OneDec().Sub(communityPoolProportion)
+	oneMinusCommunityPool := oasismath.OneDec().Sub(communityPoolProportion)
 	circulatingProvisions := epochProvisions.Mul(oneMinusCommunityPool)
 
 	// Calculate annualized provisions: circulating provisions * 365
-	annualizedProvisions := circulatingProvisions.Mul(osmomath.NewDec(365))
+	annualizedProvisions := circulatingProvisions.Mul(oasismath.NewDec(365))
 
 	// Calculate inflation rate: annualized provisions / total supply
 	if totalSupply.Amount.IsPositive() {
@@ -183,7 +183,7 @@ func (k Keeper) GetInflation(ctx sdk.Context) (osmomath.Dec, error) {
 		return annualizedProvisions.Quo(totalSupplyDec), nil
 	}
 
-	return osmomath.ZeroDec(), nil
+	return oasismath.ZeroDec(), nil
 }
 
 // getLastReductionEpochNum returns last reduction epoch number.
@@ -214,15 +214,15 @@ func (k Keeper) mintCoins(ctx sdk.Context, newCoins sdk.Coins) error {
 	return k.bankKeeper.MintCoins(ctx, types.ModuleName, newCoins)
 }
 
-// distributeToModule distributes mintedCoin multiplied by proportion to the recepientModule account.osmomath.Dec
-func (k Keeper) distributeToModule(ctx sdk.Context, recipientModule string, mintedCoin sdk.Coin, proportion osmomath.Dec) (osmomath.Int, error) {
+// distributeToModule distributes mintedCoin multiplied by proportion to the recepientModule account.oasismath.Dec
+func (k Keeper) distributeToModule(ctx sdk.Context, recipientModule string, mintedCoin sdk.Coin, proportion oasismath.Dec) (oasismath.Int, error) {
 	distributionCoin, err := getProportions(mintedCoin, proportion)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	ctx.Logger().Info("distributeToModule", "module", types.ModuleName, "recepientModule", recipientModule, "distributionCoin", distributionCoin, "height", ctx.BlockHeight())
 	if err := k.bankKeeper.SendCoinsFromModuleToModule(ctx, types.ModuleName, recipientModule, sdk.NewCoins(distributionCoin)); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	return distributionCoin.Amount, nil
 }
@@ -241,24 +241,24 @@ func (k Keeper) distributeToModule(ctx sdk.Context, recipientModule string, mint
 // - the balance of mint module is less than totalMintedCoin * developerRewardsProportion.
 // CONTRACT:
 // - weights in developerRewardsReceivers add up to 1.
-// - addresses in developerRewardsReceivers are valid or empty string.osmomath.Dec
-func (k Keeper) distributeDeveloperRewards(ctx sdk.Context, totalMintedCoin sdk.Coin, developerRewardsProportion osmomath.Dec, developerRewardsReceivers []types.WeightedAddress) (osmomath.Int, error) {
+// - addresses in developerRewardsReceivers are valid or empty string.oasismath.Dec
+func (k Keeper) distributeDeveloperRewards(ctx sdk.Context, totalMintedCoin sdk.Coin, developerRewardsProportion oasismath.Dec, developerRewardsReceivers []types.WeightedAddress) (oasismath.Int, error) {
 	devRewardCoin, err := getProportions(totalMintedCoin, developerRewardsProportion)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	developerRewardsModuleAccountAddress := k.accountKeeper.GetModuleAddress(types.DeveloperVestingModuleAcctName)
 	developerAccountBalance := k.bankKeeper.GetBalance(ctx, developerRewardsModuleAccountAddress, totalMintedCoin.Denom)
 	if developerAccountBalance.Amount.LT(devRewardCoin.Amount) {
-		return osmomath.Int{}, insufficientDevVestingBalanceError{ActualBalance: developerAccountBalance.Amount, AttemptedDistribution: devRewardCoin.Amount}
+		return oasismath.Int{}, insufficientDevVestingBalanceError{ActualBalance: developerAccountBalance.Amount, AttemptedDistribution: devRewardCoin.Amount}
 	}
 
 	devRewardCoins := sdk.NewCoins(devRewardCoin)
 	// TODO: https://github.com/osmosis-labs/osmosis/issues/2025
 	// Avoid over-allocating from the mint module address and have to later burn it here:
 	if err := k.bankKeeper.BurnCoins(ctx, types.ModuleName, devRewardCoins); err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Take the current balance of the developer rewards pool and remove it from the supply offset
@@ -270,14 +270,14 @@ func (k Keeper) distributeDeveloperRewards(ctx sdk.Context, totalMintedCoin sdk.
 	if len(developerRewardsReceivers) == 0 {
 		err = k.communityPoolKeeper.FundCommunityPool(ctx, devRewardCoins, developerRewardsModuleAccountAddress)
 		if err != nil {
-			return osmomath.Int{}, err
+			return oasismath.Int{}, err
 		}
 	} else {
 		// allocate developer rewards to addresses by weight
 		for _, w := range developerRewardsReceivers {
 			devPortionCoin, err := getProportions(devRewardCoin, w.Weight)
 			if err != nil {
-				return osmomath.Int{}, err
+				return oasismath.Int{}, err
 			}
 			devRewardPortionCoins := sdk.NewCoins(devPortionCoin)
 			// fund community pool when rewards address is empty.
@@ -285,18 +285,18 @@ func (k Keeper) distributeDeveloperRewards(ctx sdk.Context, totalMintedCoin sdk.
 				err := k.communityPoolKeeper.FundCommunityPool(ctx, devRewardPortionCoins,
 					k.accountKeeper.GetModuleAddress(types.DeveloperVestingModuleAcctName))
 				if err != nil {
-					return osmomath.Int{}, err
+					return oasismath.Int{}, err
 				}
 			} else {
 				devRewardsAddr, err := sdk.AccAddressFromBech32(w.Address)
 				if err != nil {
-					return osmomath.Int{}, err
+					return oasismath.Int{}, err
 				}
 				// If recipient is vesting account, pay to account according to its vesting condition
 				err = k.bankKeeper.SendCoinsFromModuleToAccount(
 					ctx, types.DeveloperVestingModuleAcctName, devRewardsAddr, devRewardPortionCoins)
 				if err != nil {
-					return osmomath.Int{}, err
+					return oasismath.Int{}, err
 				}
 			}
 		}
@@ -312,9 +312,9 @@ func (k Keeper) distributeDeveloperRewards(ctx sdk.Context, totalMintedCoin sdk.
 // getProportions gets the balance of the `MintedDenom` from minted coins and returns coins according to the
 // allocation ratio. Returns error if ratio is greater than 1.
 // TODO: this currently rounds down and is the cause of rounding discrepancies.
-// To be fixed in: https://github.com/osmosis-losmomath.Decosis/issues/1917
-func getProportions(mintedCoin sdk.Coin, ratio osmomath.Dec) (sdk.Coin, error) {
-	if ratio.GT(osmomath.OneDec()) {
+// To be fixed in: https://github.com/osmosis-loasismath.Decosis/issues/1917
+func getProportions(mintedCoin sdk.Coin, ratio oasismath.Dec) (sdk.Coin, error) {
+	if ratio.GT(oasismath.OneDec()) {
 		return sdk.Coin{}, invalidRatioError{ratio}
 	}
 	return sdk.NewCoin(mintedCoin.Denom, mintedCoin.Amount.ToLegacyDec().Mul(ratio).TruncateInt()), nil

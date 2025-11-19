@@ -1,7 +1,7 @@
 package cosmwasmpool
 
 import (
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	clmath "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 )
 
@@ -66,7 +66,7 @@ func (d *OrderbookDirection) IterationStep() (int, error) {
 }
 
 // Converts an amount of token in to the value of token out given a tick price and target direction
-func OrderbookValueInOppositeDirection(sourceDirectionAmount osmomath.BigDec, tickPrice osmomath.BigDec, targetDirection OrderbookDirection, roundingDirection RoundingDirection) osmomath.BigDec {
+func OrderbookValueInOppositeDirection(sourceDirectionAmount oasismath.BigDec, tickPrice oasismath.BigDec, targetDirection OrderbookDirection, roundingDirection RoundingDirection) oasismath.BigDec {
 	switch targetDirection {
 	case ASK:
 		if roundingDirection == ROUND_UP {
@@ -81,7 +81,7 @@ func OrderbookValueInOppositeDirection(sourceDirectionAmount osmomath.BigDec, ti
 			return sourceDirectionAmount.QuoTruncate(tickPrice)
 		}
 	default:
-		return osmomath.ZeroBigDec()
+		return oasismath.ZeroBigDec()
 	}
 }
 
@@ -91,8 +91,8 @@ type OrderbookData struct {
 	BaseDenom                      string          `json:"base_denom"`
 	NextBidTickIndex               int             `json:"next_bid_tick_index"`                 // tick index of the next bid tick, -1 if no bid tick
 	NextAskTickIndex               int             `json:"next_ask_tick_index"`                 // tick index of the next ask tick, -1 if no ask tick
-	BidAmountToExhaustAskLiquidity osmomath.BigDec `json:"bid_amount_to_exhaust_ask_liquidity"` // bid amount (in quote denom) to exhaust all ask liquidity, updated on ingest
-	AskAmountToExhaustBidLiquidity osmomath.BigDec `json:"ask_amount_to_exhaust_bid_liquidity"` // ask amount (in base denom) to exhaust all bid liquidity, updated on ingest
+	BidAmountToExhaustAskLiquidity oasismath.BigDec `json:"bid_amount_to_exhaust_ask_liquidity"` // bid amount (in quote denom) to exhaust all ask liquidity, updated on ingest
+	AskAmountToExhaustBidLiquidity oasismath.BigDec `json:"ask_amount_to_exhaust_bid_liquidity"` // ask amount (in base denom) to exhaust all bid liquidity, updated on ingest
 	Ticks                          []OrderbookTick `json:"ticks"`
 }
 
@@ -136,13 +136,13 @@ func (d *OrderbookData) GetStartTickIndex(direction OrderbookDirection) (int, er
 // It is split into two parts for the ask and bid directions.
 type OrderbookTickLiquidity struct {
 	// Total Amount of Liquidity at tick (TAL) for the bid direction of the tick
-	BidLiquidity osmomath.BigDec `json:"bid_liquidity"`
+	BidLiquidity oasismath.BigDec `json:"bid_liquidity"`
 	// Total Amount of Liquidity at tick (TAL) for the ask direction of the tick
-	AskLiquidity osmomath.BigDec `json:"ask_liquidity"`
+	AskLiquidity oasismath.BigDec `json:"ask_liquidity"`
 }
 
 // Returns the related liquidity for a given direction on the current tick
-func (tl *OrderbookTickLiquidity) ByDirection(direction OrderbookDirection) osmomath.BigDec {
+func (tl *OrderbookTickLiquidity) ByDirection(direction OrderbookDirection) oasismath.BigDec {
 	if direction == ASK {
 		return tl.AskLiquidity
 	} else { // BID
@@ -151,7 +151,7 @@ func (tl *OrderbookTickLiquidity) ByDirection(direction OrderbookDirection) osmo
 }
 
 // Determines how much of a given amount can be filled by the current tick state (independent for each direction)
-func (tl *OrderbookTickLiquidity) GetFillableAmount(input osmomath.BigDec, direction OrderbookDirection) osmomath.BigDec {
+func (tl *OrderbookTickLiquidity) GetFillableAmount(input oasismath.BigDec, direction OrderbookDirection) oasismath.BigDec {
 	tickLiquidity := tl.ByDirection(direction)
 	if input.LT(tickLiquidity) {
 		return input
@@ -168,15 +168,15 @@ type OrderbookTick struct {
 // - orderDirection is the direction of the order to be placed and liquidity to be exhausted will be in the opposite direction.
 // - startingIndex is the index of the tick to start the calculation from. This should be starting index form the opposite direction from the order direction.
 // - ticks is the list of ticks in the orderbook, assumed to be ordered by tick id in ascending order.
-func CalcAmountInToExhaustOrderbookLiquidity(directionIn OrderbookDirection, startingIndex int, ticks []OrderbookTick) (osmomath.BigDec, error) {
+func CalcAmountInToExhaustOrderbookLiquidity(directionIn OrderbookDirection, startingIndex int, ticks []OrderbookTick) (oasismath.BigDec, error) {
 	directionOut := directionIn.Opposite()
 
 	directionOutIterationStep, err := directionOut.IterationStep()
 	if err != nil {
-		return osmomath.ZeroBigDec(), err
+		return oasismath.ZeroBigDec(), err
 	}
 
-	requiredAmountIn := osmomath.ZeroBigDec()
+	requiredAmountIn := oasismath.ZeroBigDec()
 
 	// Iterate over the ticks in the orderbook
 	// starting from the given starting index
@@ -188,7 +188,7 @@ func CalcAmountInToExhaustOrderbookLiquidity(directionIn OrderbookDirection, sta
 		tickLiquidity := tick.TickLiquidity.ByDirection(directionOut)
 		tickPrice, err := clmath.TickToPrice(tick.TickId)
 		if err != nil {
-			return osmomath.ZeroBigDec(), err
+			return oasismath.ZeroBigDec(), err
 		}
 
 		// convert current tick liquidity to value required in the order direction

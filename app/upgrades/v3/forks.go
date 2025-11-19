@@ -23,7 +23,7 @@ func RunForkLogic(ctx sdk.Context, keepers *keepers.AppKeepers) {
 func FixMinDepositDenom(ctx sdk.Context, gov *govkeeper.Keeper) {
 	// GetDepositParams no longer exists, keeping commented for historical purposes
 	// params := gov.GetDepositParams(ctx)
-	// params.MinDeposit = sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(500000000)))
+	// params.MinDeposit = sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(500000000)))
 	// gov.SetDepositParams(ctx, params)
 }
 

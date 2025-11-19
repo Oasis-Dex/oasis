@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
@@ -21,13 +21,13 @@ type RangeTestParams struct {
 	// Base number of positions for each range
 	baseNumPositions int
 	// Base amount to swap for each swap
-	baseSwapAmount osmomath.Int
+	baseSwapAmount oasismath.Int
 	// Base amount to add after each new position
 	baseTimeBetweenJoins time.Duration
 	// Base incentive amount to have on each incentive record
-	baseIncentiveAmount osmomath.Int
+	baseIncentiveAmount oasismath.Int
 	// Base emission rate per second for incentive
-	baseEmissionRate osmomath.Dec
+	baseEmissionRate oasismath.Dec
 	// Base denom for each incentive record (ID appended to this)
 	baseIncentiveDenom string
 	// List of addresses to swap from (randomly selected for each swap)
@@ -35,7 +35,7 @@ type RangeTestParams struct {
 
 	// -- Pool params --
 
-	spreadFactor osmomath.Dec
+	spreadFactor oasismath.Dec
 	tickSpacing  uint64
 
 	// -- Fuzz params --
@@ -67,12 +67,12 @@ var (
 	DefaultRangeTestParams = RangeTestParams{
 		// Base amounts
 		baseNumPositions:     10,
-		baseAssets:           sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(5000000000)), sdk.NewCoin(USDC, osmomath.NewInt(5000000000))),
+		baseAssets:           sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(5000000000)), sdk.NewCoin(USDC, oasismath.NewInt(5000000000))),
 		baseTimeBetweenJoins: time.Hour,
-		baseSwapAmount:       osmomath.NewInt(10000000),
+		baseSwapAmount:       oasismath.NewInt(10000000),
 		numSwapAddresses:     10,
-		baseIncentiveAmount:  osmomath.NewInt(1000000000000000000),
-		baseEmissionRate:     osmomath.NewDec(1),
+		baseIncentiveAmount:  oasismath.NewInt(1000000000000000000),
+		baseEmissionRate:     oasismath.NewDec(1),
 		baseIncentiveDenom:   "incentiveDenom",
 
 		// Pool params
@@ -88,12 +88,12 @@ var (
 	RangeTestParamsLargeSwap = RangeTestParams{
 		// Base amounts
 		baseNumPositions:     10,
-		baseAssets:           sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(5000000000)), sdk.NewCoin(USDC, osmomath.NewInt(5000000000))),
+		baseAssets:           sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(5000000000)), sdk.NewCoin(USDC, oasismath.NewInt(5000000000))),
 		baseTimeBetweenJoins: time.Hour,
-		baseSwapAmount:       osmomath.Int(osmomath.MustNewDecFromStr("100000000000000000000000000000000000000")),
+		baseSwapAmount:       oasismath.Int(oasismath.MustNewDecFromStr("100000000000000000000000000000000000000")),
 		numSwapAddresses:     10,
-		baseIncentiveAmount:  osmomath.NewInt(1000000000000000000),
-		baseEmissionRate:     osmomath.NewDec(1),
+		baseIncentiveAmount:  oasismath.NewInt(1000000000000000000),
+		baseEmissionRate:     oasismath.NewDec(1),
 		baseIncentiveDenom:   "incentiveDenom",
 
 		// Pool params
@@ -108,10 +108,10 @@ var (
 	RangeTestParamsNoFuzzNoSwap = RangeTestParams{
 		// Base amounts
 		baseNumPositions:     1,
-		baseAssets:           sdk.NewCoins(sdk.NewCoin(ETH, osmomath.NewInt(5000000000)), sdk.NewCoin(USDC, osmomath.NewInt(5000000000))),
+		baseAssets:           sdk.NewCoins(sdk.NewCoin(ETH, oasismath.NewInt(5000000000)), sdk.NewCoin(USDC, oasismath.NewInt(5000000000))),
 		baseTimeBetweenJoins: time.Hour,
-		baseIncentiveAmount:  osmomath.NewInt(1000000000000000000),
-		baseEmissionRate:     osmomath.NewDec(1),
+		baseIncentiveAmount:  oasismath.NewInt(1000000000000000000),
+		baseEmissionRate:     oasismath.NewDec(1),
 		baseIncentiveDenom:   "incentiveDenom",
 
 		// Pool params
@@ -136,7 +136,7 @@ func withTickSpacing(params RangeTestParams, tickSpacing uint64) RangeTestParams
 }
 
 func withNoSwap(params RangeTestParams) RangeTestParams {
-	params.baseSwapAmount = osmomath.Int{}
+	params.baseSwapAmount = oasismath.Int{}
 	return params
 }
 
@@ -162,7 +162,7 @@ func (s *KeeperTestSuite) setupRangesAndAssertInvariants(pool types.Concentrated
 
 	// --- Incentive setup ---
 
-	if testParams.baseIncentiveAmount != (osmomath.Int{}) {
+	if testParams.baseIncentiveAmount != (oasismath.Int{}) {
 		incentiveAddr := apptesting.CreateRandomAccounts(1)[0]
 		incentiveAmt := testParams.baseIncentiveAmount
 		emissionRate := testParams.baseEmissionRate
@@ -178,7 +178,7 @@ func (s *KeeperTestSuite) setupRangesAndAssertInvariants(pool types.Concentrated
 	// 1. Set up a position
 	// 2. Let time elapse
 	// 3. Execute a swap
-	totalLiquidity, totalAssets, totalTimeElapsed, allPositionIds, lastVisitedBlockIndex, cumulativeEmittedIncentives, lastIncentiveTrackerUpdate := osmomath.ZeroDec(), sdk.NewCoins(), time.Duration(0), []uint64{}, 0, sdk.DecCoins{}, s.Ctx.BlockTime()
+	totalLiquidity, totalAssets, totalTimeElapsed, allPositionIds, lastVisitedBlockIndex, cumulativeEmittedIncentives, lastIncentiveTrackerUpdate := oasismath.ZeroDec(), sdk.NewCoins(), time.Duration(0), []uint64{}, 0, sdk.DecCoins{}, s.Ctx.BlockTime()
 	for curRange := range ranges {
 		curBlock := 0
 		startNumPositions := len(allPositionIds)
@@ -202,7 +202,7 @@ func (s *KeeperTestSuite) setupRangesAndAssertInvariants(pool types.Concentrated
 				curAssets = s.getInitialPositionAssets(pool, testParams.startingCurrentTick)
 			}
 
-			roundingError := sdk.NewCoins(sdk.NewCoin(pool.GetToken0(), osmomath.OneInt()), sdk.NewCoin(pool.GetToken1(), osmomath.OneInt()))
+			roundingError := sdk.NewCoins(sdk.NewCoin(pool.GetToken0(), oasismath.OneInt()), sdk.NewCoin(pool.GetToken1(), oasismath.OneInt()))
 			s.FundAcc(curAddr, curAssets.Add(roundingError...))
 
 			// Double fund LP address if applicable
@@ -216,7 +216,7 @@ func (s *KeeperTestSuite) setupRangesAndAssertInvariants(pool types.Concentrated
 			cumulativeEmittedIncentives, lastIncentiveTrackerUpdate = s.trackEmittedIncentives(cumulativeEmittedIncentives, lastIncentiveTrackerUpdate)
 
 			// Set up position
-			positionData, err := s.Clk.CreatePosition(s.Ctx, pool.GetId(), curAddr, curAssets, osmomath.ZeroInt(), osmomath.ZeroInt(), ranges[curRange][0], ranges[curRange][1])
+			positionData, err := s.Clk.CreatePosition(s.Ctx, pool.GetId(), curAddr, curAssets, oasismath.ZeroInt(), oasismath.ZeroInt(), ranges[curRange][0], ranges[curRange][1])
 			s.Require().NoError(err)
 
 			// Ensure position was set up correctly and didn't break global invariants
@@ -234,7 +234,7 @@ func (s *KeeperTestSuite) setupRangesAndAssertInvariants(pool types.Concentrated
 			// Track changes to state
 			actualAddedCoins := sdk.NewCoins(sdk.NewCoin(pool.GetToken0(), positionData.Amount0), sdk.NewCoin(pool.GetToken1(), positionData.Amount1))
 			totalAssets = totalAssets.Add(actualAddedCoins...)
-			if testParams.baseSwapAmount != (osmomath.Int{}) {
+			if testParams.baseSwapAmount != (oasismath.Int{}) {
 				totalAssets = totalAssets.Add(swappedIn).Sub(sdk.NewCoins(swappedOut)...)
 			}
 			totalLiquidity = totalLiquidity.Add(positionData.Liquidity)
@@ -302,9 +302,9 @@ func (s *KeeperTestSuite) prepareNumPositionSlice(ranges [][]int64, baseNumPosit
 // The direction of the swap is chosen randomly, but the swap function used is always SwapInGivenOut to
 // ensure it is always possible to swap against the pool without having to use lower level calc functions.
 // TODO: Make swaps that target getting to a tick boundary exactly
-func (s *KeeperTestSuite) executeRandomizedSwap(pool types.ConcentratedPoolExtension, swapAddresses []sdk.AccAddress, baseSwapAmount osmomath.Int, fuzzSwap bool) (sdk.Coin, sdk.Coin) {
+func (s *KeeperTestSuite) executeRandomizedSwap(pool types.ConcentratedPoolExtension, swapAddresses []sdk.AccAddress, baseSwapAmount oasismath.Int, fuzzSwap bool) (sdk.Coin, sdk.Coin) {
 	// Quietly skip if no swap assets or swap addresses provided
-	if (baseSwapAmount == osmomath.Int{}) || len(swapAddresses) == 0 {
+	if (baseSwapAmount == oasismath.Int{}) || len(swapAddresses) == 0 {
 		return sdk.Coin{}, sdk.Coin{}
 	}
 
@@ -332,13 +332,13 @@ func (s *KeeperTestSuite) executeRandomizedSwap(pool types.ConcentratedPoolExten
 	}
 
 	// TODO: pick a more granular amount to fund without losing ability to swap at really high/low ticks
-	swapInFunded := sdk.NewCoin(swapInDenom, osmomath.Int(osmomath.MustNewDecFromStr("10000000000000000000000000000000000000000")))
+	swapInFunded := sdk.NewCoin(swapInDenom, oasismath.Int(oasismath.MustNewDecFromStr("10000000000000000000000000000000000000000")))
 	s.FundAcc(swapAddress, sdk.NewCoins(swapInFunded))
 
-	baseSwapOutAmount := osmomath.MinInt(baseSwapAmount, poolLiquidity.AmountOf(swapOutDenom).ToLegacyDec().Mul(osmomath.MustNewDecFromStr("0.5")).TruncateInt())
+	baseSwapOutAmount := oasismath.MinInt(baseSwapAmount, poolLiquidity.AmountOf(swapOutDenom).ToLegacyDec().Mul(oasismath.MustNewDecFromStr("0.5")).TruncateInt())
 	if fuzzSwap {
 		// Fuzz +/- 100% of base swap amount
-		baseSwapOutAmount = osmomath.NewInt(fuzzInt64(baseSwapOutAmount.Int64(), 2))
+		baseSwapOutAmount = oasismath.NewInt(fuzzInt64(baseSwapOutAmount.Int64(), 2))
 	}
 
 	swapOutCoin := sdk.NewCoin(swapOutDenom, baseSwapOutAmount)
@@ -349,7 +349,7 @@ func (s *KeeperTestSuite) executeRandomizedSwap(pool types.ConcentratedPoolExten
 		s.Require().NoError(err)
 
 		poolSpotPrice := pool.GetCurrentSqrtPrice().PowerInteger(2)
-		minSwapOutAmount := poolSpotPrice.Mul(osmomath.SmallestBigDec()).TruncateDec().Dec().TruncateInt()
+		minSwapOutAmount := poolSpotPrice.Mul(oasismath.SmallestBigDec()).TruncateDec().Dec().TruncateInt()
 		poolBalances := s.App.BankKeeper.GetAllBalances(s.Ctx, pool.GetAddress())
 		if poolBalances.AmountOf(swapOutDenom).LTE(minSwapOutAmount) {
 			return sdk.Coin{}, sdk.Coin{}
@@ -357,7 +357,7 @@ func (s *KeeperTestSuite) executeRandomizedSwap(pool types.ConcentratedPoolExten
 	}
 
 	// Note that we set the price limit to zero to ensure that the swap can execute in either direction (gets automatically set to correct limit)
-	swappedIn, swappedOut, _, err := s.Clk.SwapInAmtGivenOut(s.Ctx, swapAddress, pool, swapOutCoin, swapInDenom, pool.GetSpreadFactor(s.Ctx), osmomath.ZeroBigDec())
+	swappedIn, swappedOut, _, err := s.Clk.SwapInAmtGivenOut(s.Ctx, swapAddress, pool, swapOutCoin, swapInDenom, pool.GetSpreadFactor(s.Ctx), oasismath.ZeroBigDec())
 	s.Require().NoError(err)
 
 	return swappedIn, swappedOut
@@ -409,15 +409,15 @@ func (s *KeeperTestSuite) trackEmittedIncentives(cumulativeTrackedIncentives sdk
 			continue
 		}
 
-		secondsEmitted := osmomath.ZeroDec()
+		secondsEmitted := oasismath.ZeroDec()
 		if recordStartTime.Before(lastTrackerUpdateTime) {
 			// If the record started emitting prior to the last incentiveCreationTime (the last time we checkpointed),
 			// then we assume it has been emitting for the whole period since then.
-			secondsEmitted = osmomath.NewDec(int64(s.Ctx.BlockTime().Sub(lastTrackerUpdateTime))).QuoInt64(int64(time.Second))
+			secondsEmitted = oasismath.NewDec(int64(s.Ctx.BlockTime().Sub(lastTrackerUpdateTime))).QuoInt64(int64(time.Second))
 		} else if recordStartTime.Before(s.Ctx.BlockTime()) {
 			// If the record started emitting between the last incentiveCreationTime and now, then we only track the
 			// emissions between when it started and now.
-			secondsEmitted = osmomath.NewDec(int64(s.Ctx.BlockTime().Sub(recordStartTime))).QuoInt64(int64(time.Second))
+			secondsEmitted = oasismath.NewDec(int64(s.Ctx.BlockTime().Sub(recordStartTime))).QuoInt64(int64(time.Second))
 		}
 
 		emissionRate := incentiveRecord.IncentiveRecordBody.EmissionRate
@@ -438,8 +438,8 @@ func (s *KeeperTestSuite) getInitialPositionAssets(pool types.ConcentratedPoolEx
 	s.Require().NoError(err)
 
 	// Calculate asset amounts that would be required to get the required spot price (rounding up on asset1 to ensure we stay in the intended tick)
-	asset0Amount := osmomath.NewInt(100000000000000)
-	asset1Amount := osmomath.BigDecFromDec(osmomath.NewDecFromInt(asset0Amount)).Mul(requiredPrice).Ceil().Dec().TruncateInt()
+	asset0Amount := oasismath.NewInt(100000000000000)
+	asset1Amount := oasismath.BigDecFromDec(oasismath.NewDecFromInt(asset0Amount)).Mul(requiredPrice).Ceil().Dec().TruncateInt()
 
 	assetCoins := sdk.NewCoins(
 		sdk.NewCoin(pool.GetToken0(), asset0Amount),
@@ -457,7 +457,7 @@ func getRandomizedAssets(baseAssets sdk.Coins, fuzzAssets bool) sdk.Coins {
 		for coinIndex, coin := range baseAssets {
 			// Fuzz +/- 100% of current amount
 			newAmount := fuzzInt64(coin.Amount.Int64(), 2)
-			fuzzedAssets[coinIndex] = sdk.NewCoin(coin.Denom, osmomath.NewInt(newAmount))
+			fuzzedAssets[coinIndex] = sdk.NewCoin(coin.Denom, oasismath.NewInt(newAmount))
 		}
 
 		finalAssets = fuzzedAssets

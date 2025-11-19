@@ -3,22 +3,22 @@ package concentrated_liquidity_test
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/client/queryproto"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/math"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types/genesis"
 )
 
-var tenDec = osmomath.NewDec(10)
-var negTenDec = osmomath.NewDec(-10)
-var twentyDec = osmomath.NewDec(20)
-var negTwentyDec = osmomath.NewDec(-20)
-var fortyDec = osmomath.NewDec(40)
-var negFortyDec = osmomath.NewDec(-40)
-var fiftyDec = osmomath.NewDec(50)
-var negFiftyDec = osmomath.NewDec(-50)
-var sixtyDec = osmomath.NewDec(60)
-var hundredDec = osmomath.NewDec(100)
+var tenDec = oasismath.NewDec(10)
+var negTenDec = oasismath.NewDec(-10)
+var twentyDec = oasismath.NewDec(20)
+var negTwentyDec = oasismath.NewDec(-20)
+var fortyDec = oasismath.NewDec(40)
+var negFortyDec = oasismath.NewDec(-40)
+var fiftyDec = oasismath.NewDec(50)
+var negFiftyDec = oasismath.NewDec(-50)
+var sixtyDec = oasismath.NewDec(60)
+var hundredDec = oasismath.NewDec(100)
 
 // This test validates GetTickLiquidityForFullRange query by force-setting the tick and their net liquidity
 // values as well as the current pool tick.
@@ -170,7 +170,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityForFullRange() {
 				withLiquidityNetandTickIndex(defaultTick, 10, fiftyDec),
 				withLiquidityNetandTickIndex(defaultTick, 30, negFiftyDec),
 				withLiquidityNetandTickIndex(defaultTick, 11, hundredDec),
-				withLiquidityNetandTickIndex(defaultTick, 13, osmomath.NewDec(-100)),
+				withLiquidityNetandTickIndex(defaultTick, 13, oasismath.NewDec(-100)),
 			},
 			currentTickIndex: 30,
 
@@ -186,7 +186,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityForFullRange() {
 					UpperTick:       11,
 				},
 				{
-					LiquidityAmount: osmomath.NewDec(160),
+					LiquidityAmount: oasismath.NewDec(160),
 					LowerTick:       11,
 					UpperTick:       13,
 				},
@@ -217,7 +217,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityForFullRange() {
 			// Set current tick to the configured value
 			concentratedPool.SetCurrentTick(test.currentTickIndex)
 
-			currentTickLiquidity := osmomath.ZeroDec()
+			currentTickLiquidity := oasismath.ZeroDec()
 			for i, tick := range test.presetTicks {
 				if i > 0 {
 					lowerTick := test.presetTicks[i-1].TickIndex
@@ -260,7 +260,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityForFullRange_CreatePosition() {
 		positionTwoLowerTick = int64(-100000)
 		positionTwoUpperTick = int64(1250000)
 
-		defaultTokenAmount = osmomath.NewInt(1000000000000000000)
+		defaultTokenAmount = oasismath.NewInt(1000000000000000000)
 		defaultToken0      = sdk.NewCoin(ETH, defaultTokenAmount)
 		defaultToken1      = sdk.NewCoin(USDC, defaultTokenAmount.MulRaw(5))
 		defaultCoins       = sdk.NewCoins(defaultToken0, defaultToken1)
@@ -268,19 +268,19 @@ func (s *KeeperTestSuite) TestGetTickLiquidityForFullRange_CreatePosition() {
 		expectedLiquidityDepthForRange = []queryproto.LiquidityDepthWithRange{
 			{
 				// This gets initializes after position creation
-				LiquidityAmount: osmomath.ZeroDec(),
+				LiquidityAmount: oasismath.ZeroDec(),
 				LowerTick:       positionOneLowerTick,
 				UpperTick:       positionTwoLowerTick,
 			},
 			{
 				// This gets initializes after position creation
-				LiquidityAmount: osmomath.ZeroDec(),
+				LiquidityAmount: oasismath.ZeroDec(),
 				LowerTick:       positionTwoLowerTick,
 				UpperTick:       posititionOneUpperTick,
 			},
 			{
 				// This gets initializes after position creation
-				LiquidityAmount: osmomath.ZeroDec(),
+				LiquidityAmount: oasismath.ZeroDec(),
 				LowerTick:       posititionOneUpperTick,
 				UpperTick:       positionTwoUpperTick,
 			},
@@ -297,11 +297,11 @@ func (s *KeeperTestSuite) TestGetTickLiquidityForFullRange_CreatePosition() {
 	s.FundAcc(s.TestAccs[0], defaultCoins.Add(defaultCoins...))
 
 	// Create first position
-	positionOneData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), s.TestAccs[0], defaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), positionOneLowerTick, posititionOneUpperTick)
+	positionOneData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), s.TestAccs[0], defaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), positionOneLowerTick, posititionOneUpperTick)
 	s.Require().NoError(err)
 
 	// Create second position
-	positionTwoData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), s.TestAccs[0], defaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), positionTwoLowerTick, positionTwoUpperTick)
+	positionTwoData, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), s.TestAccs[0], defaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), positionTwoLowerTick, positionTwoUpperTick)
 	s.Require().NoError(err)
 
 	s.Require().Len(expectedLiquidityDepthForRange, 3)
@@ -329,8 +329,8 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 		poolId          uint64
 		tokenIn         string
 		currentPoolTick int64
-		startTick       osmomath.Int
-		boundTick       osmomath.Int
+		startTick       oasismath.Int
+		boundTick       oasismath.Int
 
 		// expected values
 		expectedLiquidityDepths []queryproto.TickLiquidityNet
@@ -345,7 +345,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   ETH,
-			boundTick: osmomath.Int{},
+			boundTick: oasismath.Int{},
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: tenDec,
@@ -362,7 +362,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   USDC,
-			boundTick: osmomath.Int{},
+			boundTick: oasismath.Int{},
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: negTenDec,
@@ -381,7 +381,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   ETH,
-			boundTick: osmomath.Int{},
+			boundTick: oasismath.Int{},
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: tenDec,
@@ -400,7 +400,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   USDC,
-			boundTick: osmomath.Int{},
+			boundTick: oasismath.Int{},
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: twentyDec,
@@ -427,7 +427,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   ETH,
-			boundTick: osmomath.NewInt(-15),
+			boundTick: oasismath.NewInt(-15),
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: twentyDec,
@@ -444,7 +444,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:                  defaultPoolId,
 			tokenIn:                 ETH,
-			boundTick:               osmomath.NewInt(-5),
+			boundTick:               oasismath.NewInt(-5),
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{},
 		},
 		{
@@ -458,7 +458,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   USDC,
-			boundTick: osmomath.NewInt(10),
+			boundTick: oasismath.NewInt(10),
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: negTwentyDec,
@@ -479,7 +479,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   ETH,
-			boundTick: osmomath.Int{},
+			boundTick: oasismath.Int{},
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: twentyDec,
@@ -504,7 +504,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:    defaultPoolId,
 			tokenIn:   USDC,
-			boundTick: osmomath.Int{},
+			boundTick: oasismath.Int{},
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: fortyDec,
@@ -533,8 +533,8 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			tokenIn:         ETH,
 			currentPoolTick: 10,
-			startTick:       osmomath.NewInt(10),
-			boundTick:       osmomath.NewInt(-15),
+			startTick:       oasismath.NewInt(10),
+			boundTick:       oasismath.NewInt(-15),
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: negTwentyDec,
@@ -555,8 +555,8 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			tokenIn:         ETH,
 			currentPoolTick: 21,
-			startTick:       osmomath.NewInt(10),
-			boundTick:       osmomath.NewInt(-15),
+			startTick:       oasismath.NewInt(10),
+			boundTick:       oasismath.NewInt(-15),
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 
@@ -579,8 +579,8 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			tokenIn:         USDC,
 			currentPoolTick: 5,
-			startTick:       osmomath.NewInt(5),
-			boundTick:       osmomath.NewInt(15),
+			startTick:       oasismath.NewInt(5),
+			boundTick:       oasismath.NewInt(15),
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: negTwentyDec,
@@ -597,8 +597,8 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			tokenIn:         USDC,
 			currentPoolTick: -50,
-			startTick:       osmomath.NewInt(5),
-			boundTick:       osmomath.NewInt(15),
+			startTick:       oasismath.NewInt(5),
+			boundTick:       oasismath.NewInt(15),
 			expectedLiquidityDepths: []queryproto.TickLiquidityNet{
 				{
 					LiquidityNet: negTwentyDec,
@@ -617,7 +617,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:        5,
 			tokenIn:       "invalid_token",
-			boundTick:     osmomath.NewInt(-5),
+			boundTick:     oasismath.NewInt(-5),
 			expectedError: true,
 		},
 		{
@@ -629,7 +629,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:        defaultPoolId,
 			tokenIn:       "invalid_token",
-			boundTick:     osmomath.NewInt(-5),
+			boundTick:     oasismath.NewInt(-5),
 			expectedError: true,
 		},
 		{
@@ -643,7 +643,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:        defaultPoolId,
 			tokenIn:       USDC,
-			boundTick:     osmomath.NewInt(-5),
+			boundTick:     oasismath.NewInt(-5),
 			expectedError: true,
 		},
 		{
@@ -655,7 +655,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:        defaultPoolId,
 			tokenIn:       USDC,
-			boundTick:     osmomath.NewInt(DefaultMaxTick + 1),
+			boundTick:     oasismath.NewInt(DefaultMaxTick + 1),
 			expectedError: true,
 		},
 		{
@@ -667,7 +667,7 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			poolId:        defaultPoolId,
 			tokenIn:       ETH,
-			boundTick:     osmomath.NewInt(DefaultMinCurrentTick - 1),
+			boundTick:     oasismath.NewInt(DefaultMinCurrentTick - 1),
 			expectedError: true,
 		},
 		{
@@ -679,8 +679,8 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			tokenIn:         ETH,
 			currentPoolTick: 10,
-			startTick:       osmomath.NewInt(21),
-			boundTick:       osmomath.NewInt(-15),
+			startTick:       oasismath.NewInt(21),
+			boundTick:       oasismath.NewInt(-15),
 			expectedError:   true,
 		},
 		{
@@ -692,8 +692,8 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 
 			tokenIn:         USDC,
 			currentPoolTick: 5,
-			startTick:       osmomath.NewInt(-50),
-			boundTick:       osmomath.NewInt(15),
+			startTick:       oasismath.NewInt(-50),
+			boundTick:       oasismath.NewInt(15),
 			expectedError:   true,
 		},
 	}
@@ -716,12 +716,12 @@ func (s *KeeperTestSuite) TestGetTickLiquidityNetInDirection() {
 			// Force initialize current sqrt price to 1.
 			// Normally, initialized during position creation.
 			// We only initialize ticks in this test for simplicity.
-			curPrice := osmomath.OneDec()
+			curPrice := oasismath.OneDec()
 			// TODO: consider adding tests for GetTickLiquidityNetInDirection
 			// with tick spacing > 1, requiring price to tick conversion with rounding.
-			curTick, err := math.CalculateSqrtPriceToTick(osmomath.BigDecFromDec(osmomath.MustMonotonicSqrt(curPrice)))
+			curTick, err := math.CalculateSqrtPriceToTick(oasismath.BigDecFromDec(oasismath.MustMonotonicSqrt(curPrice)))
 			s.Require().NoError(err)
-			var curSqrtPrice osmomath.BigDec = osmomath.OneBigDec()
+			var curSqrtPrice oasismath.BigDec = oasismath.OneBigDec()
 			if test.currentPoolTick > 0 {
 				sqrtPrice, err := math.TickToSqrtPrice(test.currentPoolTick)
 				s.Require().NoError(err)
@@ -999,10 +999,10 @@ func (s *KeeperTestSuite) TestGetNumNextInitializedTicks() {
 			// Force initialize current sqrt price to 1.
 			// Normally, initialized during position creation.
 			// We only initialize ticks in this test for simplicity.
-			curPrice := osmomath.OneDec()
-			curTick, err := math.CalculateSqrtPriceToTick(osmomath.BigDecFromDec(osmomath.MustMonotonicSqrt(curPrice)))
+			curPrice := oasismath.OneDec()
+			curTick, err := math.CalculateSqrtPriceToTick(oasismath.BigDecFromDec(oasismath.MustMonotonicSqrt(curPrice)))
 			s.Require().NoError(err)
-			var curSqrtPrice osmomath.BigDec = osmomath.OneBigDec()
+			var curSqrtPrice oasismath.BigDec = oasismath.OneBigDec()
 			if test.currentPoolTick > 0 {
 				sqrtPrice, err := math.TickToSqrtPrice(test.currentPoolTick)
 				s.Require().NoError(err)

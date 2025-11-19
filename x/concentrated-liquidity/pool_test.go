@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
@@ -30,7 +30,7 @@ func (s *KeeperTestSuite) TestInitializePool() {
 	s.Require().NoError(err)
 
 	// Create a concentrated liquidity pool with unauthorized spread factor
-	invalidSpreadFactor := osmomath.MustNewDecFromStr("0.1")
+	invalidSpreadFactor := oasismath.MustNewDecFromStr("0.1")
 	invalidSpreadFactorConcentratedPool, err := clmodel.NewConcentratedLiquidityPool(3, ETH, USDC, DefaultTickSpacing, invalidSpreadFactor)
 	s.Require().NoError(err)
 
@@ -290,7 +290,7 @@ func (s *KeeperTestSuite) TestCalculateSpotPrice() {
 	spotPrice, err := s.App.ConcentratedLiquidityKeeper.CalculateSpotPrice(s.Ctx, poolId, ETH, USDC)
 	s.Require().Error(err)
 	s.Require().ErrorAs(err, &types.NoSpotPriceWhenNoLiquidityError{PoolId: poolId})
-	s.Require().Equal(osmomath.BigDec{}, spotPrice)
+	s.Require().Equal(oasismath.BigDec{}, spotPrice)
 
 	// set up default position to have proper spot price
 	s.SetupDefaultPosition(defaultPoolId)
@@ -307,7 +307,7 @@ func (s *KeeperTestSuite) TestCalculateSpotPrice() {
 	s.Require().NoError(err)
 	// TODO: remove Dec truncation before https://github.com/osmosis-labs/osmosis/issues/5726 is complete
 	// Currently exists for state-compatibility with v19.x
-	s.Require().Equal(spotPriceBaseUSDC.Dec(), osmomath.OneBigDec().Quo(DefaultCurrSqrtPrice.PowerInteger(2)).Dec())
+	s.Require().Equal(spotPriceBaseUSDC.Dec(), oasismath.OneBigDec().Quo(DefaultCurrSqrtPrice.PowerInteger(2)).Dec())
 
 	// try getting spot price from a non-existent pool
 	spotPrice, err = s.App.ConcentratedLiquidityKeeper.CalculateSpotPrice(s.Ctx, poolId+1, USDC, ETH)
@@ -320,7 +320,7 @@ func (s *KeeperTestSuite) TestValidateSpreadFactor() {
 	params := s.App.ConcentratedLiquidityKeeper.GetParams(s.Ctx)
 	tests := []struct {
 		name         string
-		spreadFactor osmomath.Dec
+		spreadFactor oasismath.Dec
 		expectValid  bool
 	}{
 		{
@@ -330,7 +330,7 @@ func (s *KeeperTestSuite) TestValidateSpreadFactor() {
 		},
 		{
 			name:         "Invalid spread factor",
-			spreadFactor: params.AuthorizedSpreadFactors[0].Add(osmomath.SmallestDec()),
+			spreadFactor: params.AuthorizedSpreadFactors[0].Add(oasismath.SmallestDec()),
 			expectValid:  false,
 		},
 	}
@@ -381,14 +381,14 @@ func (s *KeeperTestSuite) TestSetPool() {
 		Address:              s.TestAccs[0].String(),
 		IncentivesAddress:    s.TestAccs[1].String(),
 		Id:                   1,
-		CurrentTickLiquidity: osmomath.ZeroDec(),
+		CurrentTickLiquidity: oasismath.ZeroDec(),
 		Token0:               ETH,
 		Token1:               USDC,
-		CurrentSqrtPrice:     osmomath.OneBigDec(),
+		CurrentSqrtPrice:     oasismath.OneBigDec(),
 		CurrentTick:          0,
 		TickSpacing:          DefaultTickSpacing,
 		ExponentAtPriceOne:   -6,
-		SpreadFactor:         osmomath.MustNewDecFromStr("0.003"),
+		SpreadFactor:         oasismath.MustNewDecFromStr("0.003"),
 		LastLiquidityUpdate:  s.Ctx.BlockTime(),
 	}
 	tests := []struct {
@@ -486,11 +486,11 @@ func (s *KeeperTestSuite) TestDecreaseConcentratedPoolTickSpacing() {
 			concentratedPool := s.PrepareConcentratedPoolWithCoinsAndFullRangePosition(ETH, USDC)
 
 			// Create a position in the pool that is divisible by the tick spacing
-			_, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), owner, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), -100, 100)
+			_, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), owner, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), -100, 100)
 			s.Require().NoError(err)
 
 			// Attempt to create a position that is not divisible by the tick spacing
-			_, err = s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), owner, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), test.position.lowerTick, test.position.upperTick)
+			_, err = s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), owner, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), test.position.lowerTick, test.position.upperTick)
 			s.Require().Error(err)
 
 			// Alter the tick spacing of the pool
@@ -503,7 +503,7 @@ func (s *KeeperTestSuite) TestDecreaseConcentratedPoolTickSpacing() {
 			s.Require().NoError(err)
 
 			// Attempt to create a position that was previously not divisible by the tick spacing but now is
-			_, err = s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), owner, DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), test.position.lowerTick, test.position.upperTick)
+			_, err = s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, concentratedPool.GetId(), owner, DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), test.position.lowerTick, test.position.upperTick)
 			if test.expectedCreatePositionErr != nil {
 				s.Require().Error(err)
 				s.Require().ErrorContains(err, test.expectedCreatePositionErr.Error())
@@ -516,9 +516,9 @@ func (s *KeeperTestSuite) TestDecreaseConcentratedPoolTickSpacing() {
 
 func (s *KeeperTestSuite) TestGetTotalPoolLiquidity() {
 	var (
-		defaultPoolCoinOne = sdk.NewCoin(USDC, osmomath.OneInt())
-		defaultPoolCoinTwo = sdk.NewCoin(ETH, osmomath.NewInt(2))
-		nonPoolCool        = sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(3))
+		defaultPoolCoinOne = sdk.NewCoin(USDC, oasismath.OneInt())
+		defaultPoolCoinTwo = sdk.NewCoin(ETH, oasismath.NewInt(2))
+		nonPoolCool        = sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(3))
 
 		defaultCoins = sdk.NewCoins(defaultPoolCoinOne, defaultPoolCoinTwo)
 	)
@@ -636,18 +636,18 @@ func (s *KeeperTestSuite) TestValidateTickSpacingUpdate() {
 func (s *KeeperTestSuite) TestGetUserUnbondingPositions() {
 	var (
 		defaultFooAsset balancer.PoolAsset = balancer.PoolAsset{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin("foo", osmomath.NewInt(10000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin("foo", oasismath.NewInt(10000)),
 		}
 		defaultBondDenomAsset balancer.PoolAsset = balancer.PoolAsset{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(10000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(10000)),
 		}
 		defaultPoolAssets []balancer.PoolAsset = []balancer.PoolAsset{defaultFooAsset, defaultBondDenomAsset}
 		defaultAddress                         = s.TestAccs[0]
-		defaultFunds                           = sdk.NewCoins(defaultPoolAssets[0].Token, sdk.NewCoin("stake", osmomath.NewInt(5000000000)))
+		defaultFunds                           = sdk.NewCoins(defaultPoolAssets[0].Token, sdk.NewCoin("stake", oasismath.NewInt(5000000000)))
 		defaultBlockTime                       = time.Unix(1, 1).UTC()
-		defaultLockedAmt                       = sdk.NewCoins(sdk.NewCoin("cl/pool/1", osmomath.NewInt(10000)))
+		defaultLockedAmt                       = sdk.NewCoins(sdk.NewCoin("cl/pool/1", oasismath.NewInt(10000)))
 	)
 
 	tests := []struct {
@@ -668,7 +668,7 @@ func (s *KeeperTestSuite) TestGetUserUnbondingPositions() {
 						LowerTick:  types.MinInitializedTick,
 						UpperTick:  types.MaxTick,
 						JoinTime:   defaultBlockTime,
-						Liquidity:  osmomath.MustNewDecFromStr("10000.000000000000001000"),
+						Liquidity:  oasismath.MustNewDecFromStr("10000.000000000000001000"),
 					},
 					Locks: lockuptypes.PeriodLock{
 
@@ -746,7 +746,7 @@ func (s *KeeperTestSuite) TestGetUserUnbondingPositions() {
 func (s *KeeperTestSuite) TestMigrateIncentivesAccumulatorToScalingFactor() {
 	const incentiveDenom = appparams.BaseCoinUnit
 
-	var emissionRatePerSecDec = osmomath.OneDec()
+	var emissionRatePerSecDec = oasismath.OneDec()
 
 	s.SetupTest()
 
@@ -759,7 +759,7 @@ func (s *KeeperTestSuite) TestMigrateIncentivesAccumulatorToScalingFactor() {
 	positionOneID, positionOneLiquidity := s.CreateFullRangePosition(concentratedPool, DefaultCoins)
 
 	// Create incentive
-	totalIncentiveAmount := sdk.NewCoin(incentiveDenom, osmomath.NewInt(1000000))
+	totalIncentiveAmount := sdk.NewCoin(incentiveDenom, oasismath.NewInt(1000000))
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(totalIncentiveAmount))
 	_, err := s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, poolID, s.TestAccs[0], totalIncentiveAmount, emissionRatePerSecDec, s.Ctx.BlockTime(), types.DefaultAuthorizedUptimes[0])
 	s.Require().NoError(err)
@@ -775,7 +775,7 @@ func (s *KeeperTestSuite) TestMigrateIncentivesAccumulatorToScalingFactor() {
 	// Create position two (narrow)
 	// It has non-zero position accumulator snapshot
 	s.FundAcc(s.TestAccs[0], DefaultCoins)
-	positionDataTwo, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, poolID, s.TestAccs[0], DefaultCoins, osmomath.ZeroInt(), osmomath.ZeroInt(), currentTick-100, currentTick+100)
+	positionDataTwo, err := s.App.ConcentratedLiquidityKeeper.CreatePosition(s.Ctx, poolID, s.TestAccs[0], DefaultCoins, oasismath.ZeroInt(), oasismath.ZeroInt(), currentTick-100, currentTick+100)
 	s.Require().NoError(err)
 	positionTwoID := positionDataTwo.ID
 
@@ -796,7 +796,7 @@ func (s *KeeperTestSuite) TestMigrateIncentivesAccumulatorToScalingFactor() {
 	s.Require().NoError(err)
 
 	// Ensure that the accumulator has been properly initialized
-	expectedInitialAccumulatorGrowth := sdk.NewDecCoins(sdk.NewDecCoinFromDec(incentiveDenom, osmomath.NewDec(60).MulMut(cl.PerUnitLiqScalingFactor).QuoTruncate(positionOneLiquidity)))
+	expectedInitialAccumulatorGrowth := sdk.NewDecCoins(sdk.NewDecCoinFromDec(incentiveDenom, oasismath.NewDec(60).MulMut(cl.PerUnitLiqScalingFactor).QuoTruncate(positionOneLiquidity)))
 	s.Require().Equal(len(types.SupportedUptimes), len(uptimeAcc))
 	s.Require().Equal(expectedInitialAccumulatorGrowth.String(), uptimeAcc[0].GetValue().String())
 
@@ -839,7 +839,7 @@ func (s *KeeperTestSuite) TestMigrateIncentivesAccumulatorToScalingFactor() {
 	positionOneCompareID, _ := s.CreateFullRangePosition(concentratedPool, DefaultCoins)
 
 	// Create incentive
-	totalIncentiveAmount = sdk.NewCoin(incentiveDenom, osmomath.NewInt(1000000))
+	totalIncentiveAmount = sdk.NewCoin(incentiveDenom, oasismath.NewInt(1000000))
 	s.FundAcc(s.TestAccs[0], sdk.NewCoins(totalIncentiveAmount))
 	_, err = s.App.ConcentratedLiquidityKeeper.CreateIncentive(s.Ctx, poolID, s.TestAccs[0], totalIncentiveAmount, emissionRatePerSecDec, s.Ctx.BlockTime(), types.DefaultAuthorizedUptimes[0])
 	s.Require().NoError(err)
@@ -868,15 +868,15 @@ func (s *KeeperTestSuite) TestMigrateSpreadFactorAccumulatorToScalingFactor() {
 	s.SetupTest()
 	s.App.ConcentratedLiquidityKeeper.SetSpreadFactorPoolIDMigrationThreshold(s.Ctx, 1000)
 
-	spreadRewardAccumValue := sdk.NewDecCoins(sdk.NewDecCoinFromDec(USDC, osmomath.MustNewDecFromStr("276701288297")))
-	positionAccumValue := sdk.NewDecCoins(sdk.NewDecCoinFromDec(USDC, osmomath.MustNewDecFromStr("276701288297").Quo(osmomath.MustNewDecFromStr("2"))))
+	spreadRewardAccumValue := sdk.NewDecCoins(sdk.NewDecCoinFromDec(USDC, oasismath.MustNewDecFromStr("276701288297")))
+	positionAccumValue := sdk.NewDecCoins(sdk.NewDecCoinFromDec(USDC, oasismath.MustNewDecFromStr("276701288297").Quo(oasismath.MustNewDecFromStr("2"))))
 
 	// Create CL pool that will not be migrated
-	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, osmomath.MustNewDecFromStr("0.003"))
+	concentratedPool := s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, oasismath.MustNewDecFromStr("0.003"))
 	poolIDNonMigrated := concentratedPool.GetId()
 
 	// Create CL pool that will be migrated
-	concentratedPool = s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, osmomath.MustNewDecFromStr("0.003"))
+	concentratedPool = s.PrepareCustomConcentratedPool(s.TestAccs[0], ETH, USDC, DefaultTickSpacing, oasismath.MustNewDecFromStr("0.003"))
 	poolIDMigrated := concentratedPool.GetId()
 
 	// Create a position in pool that will not be migrated

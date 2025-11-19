@@ -10,7 +10,7 @@ import (
 
 	distributiontypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
@@ -26,16 +26,16 @@ const testExpectedPoolId = 3
 
 var (
 	testPoolCreationFee          = sdk.Coins{sdk.NewInt64Coin(sdk.DefaultBondDenom, 1000_000_000)}
-	testDefaultTakerFee          = osmomath.MustNewDecFromStr("0.0015")
+	testDefaultTakerFee          = oasismath.MustNewDecFromStr("0.0015")
 	testOsmoTakerFeeDistribution = types.TakerFeeDistributionPercentage{
-		StakingRewards: osmomath.MustNewDecFromStr("0.3"),
-		CommunityPool:  osmomath.MustNewDecFromStr("0.7"),
-		Burn:           osmomath.MustNewDecFromStr("0.0"),
+		StakingRewards: oasismath.MustNewDecFromStr("0.3"),
+		CommunityPool:  oasismath.MustNewDecFromStr("0.7"),
+		Burn:           oasismath.MustNewDecFromStr("0.0"),
 	}
 	testNonOsmoTakerFeeDistribution = types.TakerFeeDistributionPercentage{
-		StakingRewards: osmomath.MustNewDecFromStr("0.2"),
-		CommunityPool:  osmomath.MustNewDecFromStr("0.8"),
-		Burn:           osmomath.MustNewDecFromStr("0.0"),
+		StakingRewards: oasismath.MustNewDecFromStr("0.2"),
+		CommunityPool:  oasismath.MustNewDecFromStr("0.8"),
+		Burn:           oasismath.MustNewDecFromStr("0.0"),
 	}
 	testAdminAddresses                                 = []string{"osmo106x8q2nv7xsg7qrec2zgdf3vvq0t3gn49zvaha", "osmo105l5r3rjtynn7lg362r2m9hkpfvmgmjtkglsn9"}
 	testCommunityPoolDenomToSwapNonWhitelistedAssetsTo = "uusdc"
@@ -53,19 +53,19 @@ var (
 	}
 
 	testTakerFeesTracker = types.TakerFeesTracker{
-		TakerFeesToStakers:         sdk.Coins{sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(1000))},
-		TakerFeesToCommunityPool:   sdk.Coins{sdk.NewCoin("uusdc", osmomath.NewInt(1000))},
+		TakerFeesToStakers:         sdk.Coins{sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(1000))},
+		TakerFeesToCommunityPool:   sdk.Coins{sdk.NewCoin("uusdc", oasismath.NewInt(1000))},
 		HeightAccountingStartsFrom: 100,
 	}
 
 	testPoolVolumes = []*types.PoolVolume{
 		{
 			PoolId:     1,
-			PoolVolume: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(10000000))),
+			PoolVolume: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(10000000))),
 		},
 		{
 			PoolId:     2,
-			PoolVolume: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(20000000))),
+			PoolVolume: sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(20000000))),
 		},
 	}
 
@@ -73,12 +73,12 @@ var (
 		{
 			TokenInDenom:  "uion",
 			TokenOutDenom: appparams.BaseCoinUnit,
-			TakerFee:      osmomath.MustNewDecFromStr("0.0016"),
+			TakerFee:      oasismath.MustNewDecFromStr("0.0016"),
 		},
 		{
 			TokenInDenom:  "uatom",
 			TokenOutDenom: appparams.BaseCoinUnit,
-			TakerFee:      osmomath.MustNewDecFromStr("0.002"),
+			TakerFee:      oasismath.MustNewDecFromStr("0.002"),
 		},
 	}
 )
@@ -104,12 +104,12 @@ func (s *KeeperTestSuite) SetupTest() {
 // createBalancerPoolsFromCoinsWithSpreadFactor creates balancer pools from given sets of coins and respective spread factors.
 // Where element 1 of the input corresponds to the first pool created,
 // element 2 to the second pool created, up until the last element.
-func (s *KeeperTestSuite) createBalancerPoolsFromCoinsWithSpreadFactor(poolCoins []sdk.Coins, spreadFactor []osmomath.Dec) {
+func (s *KeeperTestSuite) createBalancerPoolsFromCoinsWithSpreadFactor(poolCoins []sdk.Coins, spreadFactor []oasismath.Dec) {
 	for i, curPoolCoins := range poolCoins {
 		s.FundAcc(s.TestAccs[0], curPoolCoins)
 		s.PrepareCustomBalancerPoolFromCoins(curPoolCoins, balancer.PoolParams{
 			SwapFee: spreadFactor[i],
-			ExitFee: osmomath.ZeroDec(),
+			ExitFee: oasismath.ZeroDec(),
 		})
 	}
 }
@@ -121,8 +121,8 @@ func (s *KeeperTestSuite) createBalancerPoolsFromCoins(poolCoins []sdk.Coins) {
 	for _, curPoolCoins := range poolCoins {
 		s.FundAcc(s.TestAccs[0], curPoolCoins)
 		s.PrepareCustomBalancerPoolFromCoins(curPoolCoins, balancer.PoolParams{
-			SwapFee: osmomath.ZeroDec(),
-			ExitFee: osmomath.ZeroDec(),
+			SwapFee: oasismath.ZeroDec(),
+			ExitFee: oasismath.ZeroDec(),
 		})
 	}
 }
@@ -271,7 +271,7 @@ func (s *KeeperTestSuite) TestBeginBlock() {
 				differentCachedTakerFeeShareAgreement := map[string]types.TakerFeeShareAgreement{
 					defaultTakerFeeShareAgreements[0].Denom: {
 						Denom:       defaultTakerFeeShareAgreements[0].Denom,
-						SkimPercent: osmomath.MustNewDecFromStr("0.02"),
+						SkimPercent: oasismath.MustNewDecFromStr("0.02"),
 						SkimAddress: defaultTakerFeeShareAgreements[0].SkimAddress,
 					},
 				}
@@ -281,7 +281,7 @@ func (s *KeeperTestSuite) TestBeginBlock() {
 						TakerFeeShareAgreements: []types.TakerFeeShareAgreement{
 							{
 								Denom:       defaultTakerFeeShareAgreements[0].Denom,
-								SkimPercent: osmomath.MustNewDecFromStr("0.02"),
+								SkimPercent: oasismath.MustNewDecFromStr("0.02"),
 								SkimAddress: defaultTakerFeeShareAgreements[0].SkimAddress,
 							},
 						},
@@ -292,7 +292,7 @@ func (s *KeeperTestSuite) TestBeginBlock() {
 			expectedCachedTakerFeeShareAgreementMap: map[string]types.TakerFeeShareAgreement{
 				defaultTakerFeeShareAgreements[0].Denom: {
 					Denom:       defaultTakerFeeShareAgreements[0].Denom,
-					SkimPercent: osmomath.MustNewDecFromStr("0.02"),
+					SkimPercent: oasismath.MustNewDecFromStr("0.02"),
 					SkimAddress: defaultTakerFeeShareAgreements[0].SkimAddress,
 				},
 			},
@@ -302,7 +302,7 @@ func (s *KeeperTestSuite) TestBeginBlock() {
 					TakerFeeShareAgreements: []types.TakerFeeShareAgreement{
 						{
 							Denom:       defaultTakerFeeShareAgreements[0].Denom,
-							SkimPercent: osmomath.MustNewDecFromStr("0.02"),
+							SkimPercent: oasismath.MustNewDecFromStr("0.02"),
 							SkimAddress: defaultTakerFeeShareAgreements[0].SkimAddress,
 						},
 					},
@@ -366,9 +366,9 @@ func (s *KeeperTestSuite) TestEndBlock() {
 				s.JoinTransmuterPool(s.TestAccs[0], 1, joinCoins)
 			},
 			registerPool: true,
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.66666666666666666"),
-				osmomath.MustNewDecFromStr("0.33333333333333333"),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.66666666666666666"),
+				oasismath.MustNewDecFromStr("0.33333333333333333"),
 			}),
 		},
 		"alloyed pool registered, non alloyed pool changes, alloy composition does not change at multiple of alloyedAssetCompositionUpdateRate": {
@@ -378,9 +378,9 @@ func (s *KeeperTestSuite) TestEndBlock() {
 				s.App.PoolManagerKeeper.SetRegisteredAlloyedPool(s.Ctx, 1)
 			},
 			registerPool: true,
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.5"),
-				osmomath.MustNewDecFromStr("0.5"),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.5"),
+				oasismath.MustNewDecFromStr("0.5"),
 			}),
 		},
 		"alloyed pool registered, alloy composition does not change at non-multiple of alloyedAssetCompositionUpdateRate": {
@@ -391,9 +391,9 @@ func (s *KeeperTestSuite) TestEndBlock() {
 				s.JoinTransmuterPool(s.TestAccs[0], 1, joinCoins)
 			},
 			registerPool: true,
-			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []osmomath.Dec{
-				osmomath.MustNewDecFromStr("0.5"),
-				osmomath.MustNewDecFromStr("0.5"),
+			expectedTakerFeeShareAgreements: modifySkimPercent(defaultTakerFeeShareAgreements[:2], []oasismath.Dec{
+				oasismath.MustNewDecFromStr("0.5"),
+				oasismath.MustNewDecFromStr("0.5"),
 			}),
 		},
 		"pool not registered, no changes to alloy composition": {

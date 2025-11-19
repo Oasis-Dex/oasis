@@ -19,7 +19,7 @@ import (
 
 	wasmkeeper "github.com/CosmWasm/wasmd/x/wasm/keeper"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -74,7 +74,7 @@ func TestIBCHooksTestSuite(t *testing.T) {
 func (suite *HooksTestSuite) SetupTest() {
 	suite.SkipIfWSL()
 	// TODO: This needs to get removed. Waiting on https://github.com/cosmos/ibc-go/issues/3123
-	txfeetypes.ConsensusMinFee = osmomath.ZeroDec()
+	txfeetypes.ConsensusMinFee = oasismath.ZeroDec()
 
 	suite.Setup()
 	ibctesting.DefaultTestingAppInit = osmosisibctesting.SetupTestingApp
@@ -255,7 +255,7 @@ func (suite *HooksTestSuite) TestDeriveIntermediateSender() {
 func (suite *HooksTestSuite) TestOnRecvPacketHooks() {
 	var (
 		trace    transfertypes.DenomTrace
-		amount   osmomath.Int
+		amount   oasismath.Int
 		receiver string
 		status   testutils.Status
 	)
@@ -285,7 +285,7 @@ func (suite *HooksTestSuite) TestOnRecvPacketHooks() {
 			receiver = suite.chainB.SenderAccount.GetAddress().String() // must be explicitly changed in malleate
 			status = testutils.Status{}
 
-			amount = osmomath.NewInt(100) // must be explicitly changed in malleate
+			amount = oasismath.NewInt(100) // must be explicitly changed in malleate
 			seq := uint64(1)
 
 			trace = transfertypes.ParseDenomTrace(sdk.DefaultBondDenom)
@@ -406,7 +406,7 @@ func (suite *HooksTestSuite) TestFundsAreTransferredToTheContract() {
 	// Check that the contract has no funds
 	localDenom := osmoutils.MustExtractDenomFromPacketOnRecv(suite.makeMockPacket("", "", 0))
 	balance := suite.chainA.GetOsmosisApp().BankKeeper.GetBalance(suite.chainA.GetContext(), addr, localDenom)
-	suite.Require().Equal(osmomath.NewInt(0), balance.Amount)
+	suite.Require().Equal(oasismath.NewInt(0), balance.Amount)
 
 	// Execute the contract via IBC
 	ackBytes := suite.receivePacket(addr.String(), fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": {"echo": {"msg": "test"} } } }`, addr))
@@ -420,7 +420,7 @@ func (suite *HooksTestSuite) TestFundsAreTransferredToTheContract() {
 
 	// Check that the token has now been transferred to the contract
 	balance = suite.chainA.GetOsmosisApp().BankKeeper.GetBalance(suite.chainA.GetContext(), addr, localDenom)
-	suite.Require().Equal(osmomath.NewInt(1), balance.Amount)
+	suite.Require().Equal(oasismath.NewInt(1), balance.Amount)
 }
 
 // If the wasm call wails, the contract acknowledgement should be an error and the funds returned
@@ -432,7 +432,7 @@ func (suite *HooksTestSuite) TestFundsAreReturnedOnFailedContractExec() {
 	// Check that the contract has no funds
 	localDenom := osmoutils.MustExtractDenomFromPacketOnRecv(suite.makeMockPacket("", "", 0))
 	balance := suite.chainA.GetOsmosisApp().BankKeeper.GetBalance(suite.chainA.GetContext(), addr, localDenom)
-	suite.Require().Equal(osmomath.NewInt(0), balance.Amount)
+	suite.Require().Equal(oasismath.NewInt(0), balance.Amount)
 
 	// Execute the contract via IBC with a message that the contract will reject
 	ackBytes := suite.receivePacket(addr.String(), fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": {"not_echo": {"msg": "test"} } } }`, addr))
@@ -446,7 +446,7 @@ func (suite *HooksTestSuite) TestFundsAreReturnedOnFailedContractExec() {
 	// Check that the token has now been transferred to the contract
 	balance = suite.chainA.GetOsmosisApp().BankKeeper.GetBalance(suite.chainA.GetContext(), addr, localDenom)
 	fmt.Println(balance)
-	suite.Require().Equal(osmomath.NewInt(0), balance.Amount)
+	suite.Require().Equal(oasismath.NewInt(0), balance.Amount)
 }
 
 func (suite *HooksTestSuite) TestPacketsThatShouldBeSkipped() {
@@ -500,7 +500,7 @@ func (suite *HooksTestSuite) TestFundTracking() {
 	// Check that the contract has no funds
 	localDenom := osmoutils.MustExtractDenomFromPacketOnRecv(suite.makeMockPacket("", "", 0))
 	balance := suite.chainA.GetOsmosisApp().BankKeeper.GetBalance(suite.chainA.GetContext(), addr, localDenom)
-	suite.Require().Equal(osmomath.NewInt(0), balance.Amount)
+	suite.Require().Equal(oasismath.NewInt(0), balance.Amount)
 
 	// Execute the contract via IBC
 	suite.receivePacket(
@@ -536,7 +536,7 @@ func (suite *HooksTestSuite) TestFundTracking() {
 
 	// Check that the token has now been transferred to the contract
 	balance = suite.chainA.GetOsmosisApp().BankKeeper.GetBalance(suite.chainA.GetContext(), addr, localDenom)
-	suite.Require().Equal(osmomath.NewInt(2), balance.Amount)
+	suite.Require().Equal(oasismath.NewInt(2), balance.Amount)
 }
 
 // custom MsgTransfer constructor that supports Memo
@@ -645,7 +645,7 @@ func (suite *HooksTestSuite) TestAcks() {
 	// Generate swap instructions for the contract
 	callbackMemo := fmt.Sprintf(`{"ibc_callback":"%s"}`, addr)
 	// Send IBC transfer with the memo with crosschain-swap instructions
-	transferMsg := NewMsgTransfer(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1000)), suite.chainA.SenderAccount.GetAddress().String(), addr.String(), "channel-0", callbackMemo)
+	transferMsg := NewMsgTransfer(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1000)), suite.chainA.SenderAccount.GetAddress().String(), addr.String(), "channel-0", callbackMemo)
 	_, _, _, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
 
@@ -670,7 +670,7 @@ func (suite *HooksTestSuite) TestTimeouts() {
 	// Generate swap instructions for the contract
 	callbackMemo := fmt.Sprintf(`{"ibc_callback":"%s"}`, addr)
 	// Send IBC transfer with the memo with crosschain-swap instructions
-	transferMsg := NewMsgTransfer(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1000)), suite.chainA.SenderAccount.GetAddress().String(), addr.String(), "channel-0", callbackMemo)
+	transferMsg := NewMsgTransfer(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1000)), suite.chainA.SenderAccount.GetAddress().String(), addr.String(), "channel-0", callbackMemo)
 	transferMsg.TimeoutTimestamp = uint64(suite.coordinator.CurrentTime.Add(time.Minute).UnixNano())
 	sendResult, err := suite.chainA.SendMsgsNoCheck(transferMsg)
 	suite.Require().NoError(err)
@@ -697,14 +697,14 @@ func (suite *HooksTestSuite) TestTimeouts() {
 
 func (suite *HooksTestSuite) TestSendWithoutMemo() {
 	// Sending a packet without memo to ensure that the ibc_callback middleware doesn't interfere with a regular send
-	transferMsg := NewMsgTransfer(sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1000)), suite.chainA.SenderAccount.GetAddress().String(), suite.chainA.SenderAccount.GetAddress().String(), "channel-0", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1000)), suite.chainA.SenderAccount.GetAddress().String(), suite.chainA.SenderAccount.GetAddress().String(), "channel-0", "")
 	_, _, ack, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
 	suite.Require().Contains(ack, "result")
 }
 
 // This is a copy of the SetupGammPoolsWithBondDenomMultiplier from the  test helpers, but using chainA instead of the default
-func (suite *HooksTestSuite) SetupPools(chainName Chain, multipliers []osmomath.Dec) []gammtypes.CFMMPoolI {
+func (suite *HooksTestSuite) SetupPools(chainName Chain, multipliers []oasismath.Dec) []gammtypes.CFMMPoolI {
 	chain := suite.GetChain(chainName)
 	acc1 := chain.SenderAccount.GetAddress()
 	bondDenom, err := chain.GetOsmosisApp().StakingKeeper.BondDenom(chain.GetContext())
@@ -720,20 +720,20 @@ func (suite *HooksTestSuite) SetupPools(chainName Chain, multipliers []osmomath.
 
 			// pool assets
 			defaultFooAsset = balancer.PoolAsset{
-				Weight: osmomath.NewInt(100),
+				Weight: oasismath.NewInt(100),
 				Token:  sdk.NewCoin(bondDenom, uosmoAmount),
 			}
 			defaultBarAsset = balancer.PoolAsset{
-				Weight: osmomath.NewInt(100),
-				Token:  sdk.NewCoin(token, osmomath.NewInt(10000)),
+				Weight: oasismath.NewInt(100),
+				Token:  sdk.NewCoin(token, oasismath.NewInt(10000)),
 			}
 
 			poolAssets = []balancer.PoolAsset{defaultFooAsset, defaultBarAsset}
 		)
 
 		poolParams := balancer.PoolParams{
-			SwapFee: osmomath.NewDecWithPrec(1, 2),
-			ExitFee: osmomath.ZeroDec(),
+			SwapFee: oasismath.NewDecWithPrec(1, 2),
+			ExitFee: oasismath.ZeroDec(),
 		}
 		msg := balancer.NewMsgCreateBalancerPool(acc1, poolParams, poolAssets, defaultFutureGovernor)
 
@@ -762,7 +762,7 @@ func (suite *HooksTestSuite) SetupCrosschainSwaps(chainName Chain, setupForwardi
 
 	// Fund the account with some uosmo and some stake
 	bankKeeper := chain.GetOsmosisApp().BankKeeper
-	i, ok := osmomath.NewIntFromString("20000000000000000000000")
+	i, ok := oasismath.NewIntFromString("20000000000000000000000")
 	suite.Require().True(ok)
 	amounts := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, i), sdk.NewCoin(sdk.DefaultBondDenom, i), sdk.NewCoin("token0", i), sdk.NewCoin("token1", i))
 	err := bankKeeper.MintCoins(chain.GetContext(), minttypes.ModuleName, amounts)
@@ -770,7 +770,7 @@ func (suite *HooksTestSuite) SetupCrosschainSwaps(chainName Chain, setupForwardi
 	err = bankKeeper.SendCoinsFromModuleToAccount(chain.GetContext(), minttypes.ModuleName, owner, amounts)
 	suite.Require().NoError(err)
 
-	suite.SetupPools(chainName, []osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	suite.SetupPools(chainName, []oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 	// Setup contract
 	chain.StoreContractCode(&suite.Suite, "./bytecode/swaprouter.wasm")
@@ -806,7 +806,7 @@ func (suite *HooksTestSuite) SetupCrosschainSwaps(chainName Chain, setupForwardi
 func (suite *HooksTestSuite) fundAccount(chain *osmosisibctesting.TestChain, owner sdk.AccAddress) {
 	// TODO: allow this function to fund with custom token names (calling them tokenA, tokenB, etc. would make tests easier to read, I think)
 	bankKeeper := chain.GetOsmosisApp().BankKeeper
-	i, ok := osmomath.NewIntFromString("20000000000000000000000")
+	i, ok := oasismath.NewIntFromString("20000000000000000000000")
 	suite.Require().True(ok)
 	amounts := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, i), sdk.NewCoin(sdk.DefaultBondDenom, i), sdk.NewCoin("token0", i), sdk.NewCoin("token1", i))
 	err := bankKeeper.MintCoins(chain.GetContext(), minttypes.ModuleName, amounts)
@@ -825,7 +825,7 @@ func (suite *HooksTestSuite) SetupCrosschainRegistry(chainName Chain) (sdk.AccAd
 	}
 
 	// Setup pools
-	suite.SetupPools(chainName, []osmomath.Dec{osmomath.NewDec(20), osmomath.NewDec(20)})
+	suite.SetupPools(chainName, []oasismath.Dec{oasismath.NewDec(20), oasismath.NewDec(20)})
 
 	// Setup contract
 	chain.StoreContractCode(&suite.Suite, "./bytecode/crosschain_registry.wasm")
@@ -834,19 +834,19 @@ func (suite *HooksTestSuite) SetupCrosschainRegistry(chainName Chain) (sdk.AccAd
 	suite.Require().NoError(err)
 
 	// Send some token0 tokens from C to B
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), suite.chainC.SenderAccount.GetAddress().String(), suite.chainB.SenderAccount.GetAddress().String(), "channel-1", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), suite.chainC.SenderAccount.GetAddress().String(), suite.chainB.SenderAccount.GetAddress().String(), "channel-1", "")
 	_, _, _, err = suite.FullSend(transferMsg, CtoB)
 	suite.Require().NoError(err)
 
 	// Send some token0 tokens from B to A
-	transferMsg = NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), suite.chainB.SenderAccount.GetAddress().String(), suite.chainA.SenderAccount.GetAddress().String(), "channel-0", "")
+	transferMsg = NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), suite.chainB.SenderAccount.GetAddress().String(), suite.chainA.SenderAccount.GetAddress().String(), "channel-0", "")
 	_, _, _, err = suite.FullSend(transferMsg, BtoA)
 	suite.Require().NoError(err)
 
 	// Send some token0 tokens from C to B to A
 	denomTrace0CB := transfertypes.ParseDenomTrace(transfertypes.GetPrefixedDenom("transfer", suite.pathBC.EndpointA.ChannelID, "token0"))
 	token0CB := denomTrace0CB.IBCDenom()
-	transferMsg = NewMsgTransfer(sdk.NewCoin(token0CB, osmomath.NewInt(2000)), suite.chainB.SenderAccount.GetAddress().String(), suite.chainA.SenderAccount.GetAddress().String(), "channel-0", "")
+	transferMsg = NewMsgTransfer(sdk.NewCoin(token0CB, oasismath.NewInt(2000)), suite.chainB.SenderAccount.GetAddress().String(), suite.chainA.SenderAccount.GetAddress().String(), "channel-0", "")
 	_, _, _, err = suite.FullSend(transferMsg, BtoA)
 	suite.Require().NoError(err)
 
@@ -1052,10 +1052,10 @@ func (suite *HooksTestSuite) TestUnwrapToken() {
 		receiverChain := suite.GetChain(tc.intoChain)
 		receiverApp := receiverChain.GetOsmosisApp()
 		initialSenderBalance := osmosisApp.BankKeeper.GetBalance(suite.chainA.GetContext(), owner, tc.sentToken)
-		sentAmount := osmomath.NewInt(100)
+		sentAmount := oasismath.NewInt(100)
 		suite.Require().Greater(initialSenderBalance.Amount.Int64(), sentAmount.Int64())
 		initialReceiverBalance := receiverApp.BankKeeper.GetBalance(receiverChain.GetContext(), receiver, tc.receivedToken)
-		suite.Require().Equal(osmomath.NewInt(0), initialReceiverBalance.Amount)
+		suite.Require().Equal(oasismath.NewInt(0), initialReceiverBalance.Amount)
 
 		msg := fmt.Sprintf(`{
 		"unwrap_coin": {
@@ -1100,7 +1100,7 @@ func (suite *HooksTestSuite) TestCrosschainSwaps() {
 	msg := fmt.Sprintf(`{"osmosis_swap":{"output_denom":"token1","slippage":{"twap": {"window_seconds": 1, "slippage_percentage":"20"}},"receiver":"chainB/%s", "on_failed_delivery": "do_nothing"}}`,
 		suite.chainB.SenderAccount.GetAddress(),
 	)
-	res, err := contractKeeper.Execute(ctx, crosschainAddr, owner, []byte(msg), sdk.NewCoins(sdk.NewCoin("token0", osmomath.NewInt(1000))))
+	res, err := contractKeeper.Execute(ctx, crosschainAddr, owner, []byte(msg), sdk.NewCoins(sdk.NewCoin("token0", oasismath.NewInt(1000))))
 	suite.Require().NoError(err)
 	var responseJson map[string]interface{}
 	err = json.Unmarshal(res, &responseJson)
@@ -1133,7 +1133,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCTest() {
 	initializer := suite.chainB.SenderAccount.GetAddress()
 	_, crosschainAddr := suite.SetupCrosschainSwaps(ChainA, true)
 	// Send some token0 tokens to B so that there are ibc tokens to send to A and crosschain-swap
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
 	_, _, _, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
 
@@ -1157,7 +1157,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCTest() {
 	// Generate full memo
 	msg := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": %s } }`, crosschainAddr, swapMsg)
 	// Send IBC transfer with the memo with crosschain-swap instructions
-	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, osmomath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
+	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, oasismath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
 	_, receiveResult, _, err := suite.FullSend(transferMsg, BtoA)
 
 	// We use the receive result here because the receive adds another packet to be sent back
@@ -1184,7 +1184,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCBadAck() {
 	initializer := suite.chainB.SenderAccount.GetAddress()
 	_, crosschainAddr := suite.SetupCrosschainSwaps(ChainA, true)
 	// Send some token0 tokens to B so that there are ibc tokens to send to A and crosschain-swap
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
 	_, _, _, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
 
@@ -1207,7 +1207,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCBadAck() {
 	// Generate full memo
 	msg := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": %s } }`, crosschainAddr, swapMsg)
 	// Send IBC transfer with the memo with crosschain-swap instructions
-	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, osmomath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
+	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, oasismath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
 	_, receiveResult, _, err := suite.FullSend(transferMsg, BtoA)
 
 	// We use the receive result here because the receive adds another packet to be sent back
@@ -1239,7 +1239,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCBadAck() {
 	)
 	// Generate full memo
 	msg2 := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": %s } }`, crosschainAddr, swapMsg2)
-	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, osmomath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg2)
+	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, oasismath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg2)
 	_, receiveResult, _, err = suite.FullSend(transferMsg, BtoA)
 
 	// We use the receive result here because the receive adds another packet to be sent back
@@ -1282,7 +1282,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCBadSwap() {
 	initializer := suite.chainB.SenderAccount.GetAddress()
 	_, crosschainAddr := suite.SetupCrosschainSwaps(ChainA, true)
 	// Send some token0 tokens to B so that there are ibc tokens to send to A and crosschain-swap
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
 	_, _, _, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
 
@@ -1306,7 +1306,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCBadSwap() {
 	// Generate full memo
 	msg := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": %s } }`, crosschainAddr, swapMsg)
 	// Send IBC transfer with the memo with crosschain-swap instructions
-	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, osmomath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
+	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, oasismath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
 	_, receiveResult, ack, err := suite.FullSend(transferMsg, BtoA)
 
 	// We use the receive result here because the receive adds another packet to be sent back
@@ -1325,7 +1325,7 @@ func (suite *HooksTestSuite) TestBadCrosschainSwapsNextMemoMessages() {
 	initializer := suite.chainB.SenderAccount.GetAddress()
 	_, crosschainAddr := suite.SetupCrosschainSwaps(ChainA, true)
 	// Send some token0 tokens to B so that there are ibc tokens to send to A and crosschain-swap
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(20000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(20000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
 	_, _, _, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
 
@@ -1361,7 +1361,7 @@ func (suite *HooksTestSuite) TestBadCrosschainSwapsNextMemoMessages() {
 		msg := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": %s } }`, crosschainAddr, tc.memo)
 		// Send IBC transfer with the memo with crosschain-swap instructions
 		fmt.Println(msg)
-		transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, osmomath.NewInt(10)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
+		transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, oasismath.NewInt(10)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
 		_, _, ack, _ := suite.FullSend(transferMsg, BtoA)
 		if tc.expPass {
 			fmt.Println(ack)
@@ -1372,7 +1372,7 @@ func (suite *HooksTestSuite) TestBadCrosschainSwapsNextMemoMessages() {
 	}
 }
 
-func (suite *HooksTestSuite) CreateIBCPoolOnChain(chainName Chain, denom1, denom2 string, amount1 osmomath.Int) uint64 {
+func (suite *HooksTestSuite) CreateIBCPoolOnChain(chainName Chain, denom1, denom2 string, amount1 oasismath.Int) uint64 {
 	chain := suite.GetChain(chainName)
 	acc1 := chain.SenderAccount.GetAddress()
 
@@ -1380,19 +1380,19 @@ func (suite *HooksTestSuite) CreateIBCPoolOnChain(chainName Chain, denom1, denom
 
 	// pool assets
 	defaultFooAsset := balancer.PoolAsset{
-		Weight: osmomath.NewInt(100),
+		Weight: oasismath.NewInt(100),
 		Token:  sdk.NewCoin(denom1, amount1),
 	}
 	defaultBarAsset := balancer.PoolAsset{
-		Weight: osmomath.NewInt(100),
-		Token:  sdk.NewCoin(denom2, osmomath.NewInt(defaultPoolAmount)),
+		Weight: oasismath.NewInt(100),
+		Token:  sdk.NewCoin(denom2, oasismath.NewInt(defaultPoolAmount)),
 	}
 
 	poolAssets := []balancer.PoolAsset{defaultFooAsset, defaultBarAsset}
 
 	poolParams := balancer.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}
 	msg := balancer.NewMsgCreateBalancerPool(acc1, poolParams, poolAssets, defaultFutureGovernor)
 	poolId, err := chain.GetOsmosisApp().PoolManagerKeeper.CreatePool(chain.GetContext(), msg)
@@ -1408,7 +1408,7 @@ func (suite *HooksTestSuite) CreateIBCNativePoolOnChain(chainName Chain, denom s
 	bondDenom, err := chain.GetOsmosisApp().StakingKeeper.BondDenom(chain.GetContext())
 	suite.Require().NoError(err)
 
-	multiplier := osmomath.NewDec(20)
+	multiplier := oasismath.NewDec(20)
 
 	uosmoAmount := gammtypes.InitPoolSharesSupply.ToLegacyDec().Mul(multiplier).RoundInt()
 
@@ -1476,10 +1476,10 @@ func (suite *HooksTestSuite) TestCrosschainForwardWithMemo() {
 	_, crosschainAddrA := suite.SetupCrosschainSwaps(ChainA, true)
 	swaprouterAddrB, crosschainAddrB := suite.SetupCrosschainSwaps(ChainB, false)
 	// Send some token0 and token1 tokens to B so that there are ibc token0 to send to A and crosschain-swap, and token1 to create the pool
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(500000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(500000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
 	_, _, _, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
-	transferMsg1 := NewMsgTransfer(sdk.NewCoin("token1", osmomath.NewInt(500000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
+	transferMsg1 := NewMsgTransfer(sdk.NewCoin("token1", oasismath.NewInt(500000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
 	_, _, _, err = suite.FullSend(transferMsg1, AtoB)
 	suite.Require().NoError(err)
 	denom := suite.GetIBCDenom(ChainA, ChainB, "token1")
@@ -1516,7 +1516,7 @@ func (suite *HooksTestSuite) TestCrosschainForwardWithMemo() {
 	// Generate full memo
 	msg := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": %s } }`, crosschainAddrA, swapMsg)
 	// Send IBC transfer with the memo with crosschain-swap instructions
-	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, osmomath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddrA.String(), "channel-0", msg)
+	transferMsg = NewMsgTransfer(sdk.NewCoin(token0IBC, oasismath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddrA.String(), "channel-0", msg)
 	_, receiveResult, _, err := suite.FullSend(transferMsg, BtoA)
 
 	// We use the receive result here because the receive adds another packet to be sent back
@@ -1549,7 +1549,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCMultiHop() {
 
 	// Send A's token0 all the way to B (A->C->B)
 	transferMsg := NewMsgTransfer(
-		sdk.NewCoin("token0", osmomath.NewInt(2000)),
+		sdk.NewCoin("token0", oasismath.NewInt(2000)),
 		accountA.String(),
 		accountC.String(),
 		suite.pathAC.EndpointA.ChannelID,
@@ -1560,7 +1560,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCMultiHop() {
 
 	token0AC := transfertypes.ParseDenomTrace(transfertypes.GetPrefixedDenom("transfer", suite.pathAC.EndpointB.ChannelID, "token0")).IBCDenom()
 	transferMsg = NewMsgTransfer(
-		sdk.NewCoin(token0AC, osmomath.NewInt(2000)),
+		sdk.NewCoin(token0AC, oasismath.NewInt(2000)),
 		accountC.String(),
 		accountB.String(),
 		suite.pathBC.EndpointB.ChannelID,
@@ -1590,7 +1590,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCMultiHop() {
 	// Generate full memo
 	msg := fmt.Sprintf(`{"wasm": {"contract": "%s", "msg": %s } }`, crosschainAddr, swapMsg)
 	// Send IBC transfer with the memo with crosschain-swap instructions
-	transferMsg = NewMsgTransfer(sdk.NewCoin(token0ACB, osmomath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
+	transferMsg = NewMsgTransfer(sdk.NewCoin(token0ACB, oasismath.NewInt(1000)), suite.chainB.SenderAccount.GetAddress().String(), crosschainAddr.String(), "channel-0", msg)
 	_, res, _, err := suite.FullSend(transferMsg, BtoA)
 	// We use the receive result here because the receive adds another packet to be sent back
 	suite.Require().NoError(err)
@@ -1625,7 +1625,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsViaIBCMultiHop() {
 }
 
 // simple transfer
-func (suite *HooksTestSuite) SimpleNativeTransfer(token string, amount osmomath.Int, path []Chain) string {
+func (suite *HooksTestSuite) SimpleNativeTransfer(token string, amount oasismath.Int, path []Chain) string {
 	prev := path[0]
 	prevPrefix := ""
 	denom := token
@@ -1676,7 +1676,7 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 
 	swapRouterAddr, crosschainAddr := suite.SetupCrosschainSwaps(ChainA, true)
 
-	sendAmount := osmomath.NewInt(100)
+	sendAmount := oasismath.NewInt(100)
 
 	actorChainB := ChainActorDefinition{
 		Chain:   ChainB,
@@ -1724,7 +1724,7 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 			receivedToken:    suite.GetIBCDenom(ChainA, ChainB, "token0"),
 			initialDirection: BtoA,
 			setupInitialToken: func() string {
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(defaultPoolAmount), []Chain{ChainC, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(defaultPoolAmount), []Chain{ChainC, ChainA})
 
 				denom := suite.GetIBCDenom(ChainC, ChainA, "token0")
 				poolId := suite.CreateIBCNativePoolOnChain(ChainA, denom)
@@ -1745,9 +1745,9 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 			receivedToken:    transfertypes.DenomTrace{Path: suite.GetPath(ChainA, ChainB), BaseDenom: "token0"}.IBCDenom(),
 			initialDirection: BtoA,
 			setupInitialToken: func() string {
-				suite.SimpleNativeTransfer("token1", osmomath.NewInt(defaultPoolAmount), []Chain{ChainB, ChainA})
+				suite.SimpleNativeTransfer("token1", oasismath.NewInt(defaultPoolAmount), []Chain{ChainB, ChainA})
 
-				suite.SimpleNativeTransfer("token1", osmomath.NewInt(10000), []Chain{ChainB, ChainA})
+				suite.SimpleNativeTransfer("token1", oasismath.NewInt(10000), []Chain{ChainB, ChainA})
 				denom := suite.GetIBCDenom(ChainB, ChainA, "token1")
 				poolId := suite.CreateIBCNativePoolOnChain(ChainA, denom)
 				suite.SetupIBCRouteOnChain(swapRouterAddr, suite.chainA.SenderAccount.GetAddress(), poolId, ChainA, denom)
@@ -1767,10 +1767,10 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 			initialDirection: BtoA,
 			setupInitialToken: func() string {
 				// Send ibc token to chainB
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(500), []Chain{ChainA, ChainB})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(500), []Chain{ChainA, ChainB})
 
 				// Setup pool
-				suite.SimpleNativeTransfer("token1", osmomath.NewInt(defaultPoolAmount), []Chain{ChainB, ChainA})
+				suite.SimpleNativeTransfer("token1", oasismath.NewInt(defaultPoolAmount), []Chain{ChainB, ChainA})
 				denom := suite.GetIBCDenom(ChainB, ChainA, "token1")
 				poolId := suite.CreateIBCNativePoolOnChain(ChainA, denom)
 				suite.SetupIBCRouteOnChain(swapRouterAddr, suite.chainA.SenderAccount.GetAddress(), poolId, ChainA, denom)
@@ -1790,10 +1790,10 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 			initialDirection: CtoA,
 			setupInitialToken: func() string {
 				// First, send tokenChain's native token to SwapperChain
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainB, ChainC})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainB, ChainC})
 
 				// Setup pool on XCSChain (ChainA) between its native token0 and tokenChain's token
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(defaultPoolAmount), []Chain{ChainB, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(defaultPoolAmount), []Chain{ChainB, ChainA})
 				tokenCNative := suite.GetIBCDenom(ChainB, ChainA, "token0")
 				poolId := suite.CreateIBCNativePoolOnChain(ChainA, tokenCNative)
 				suite.SetupIBCRouteOnChain(swapRouterAddr, suite.chainA.SenderAccount.GetAddress(), poolId, ChainA, tokenCNative)
@@ -1819,14 +1819,14 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 			receivedToken:    suite.GetIBCDenom(ChainC, ChainB, "token0"),
 			initialDirection: BtoA,
 			setupInitialToken: func() string {
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainC, ChainA})
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainB, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainC, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainB, ChainA})
 
 				token0BA := suite.GetIBCDenom(ChainB, ChainA, "token0")
 				token0CA := suite.GetIBCDenom(ChainC, ChainA, "token0")
 
 				// Setup pool
-				poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, osmomath.NewInt(defaultPoolAmount))
+				poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, oasismath.NewInt(defaultPoolAmount))
 				suite.SetupIBCSimpleRouteOnChain(swapRouterAddr, suite.chainA.SenderAccount.GetAddress(), poolId, ChainA, token0BA, token0CA)
 
 				return "token0"
@@ -1843,14 +1843,14 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 			receivedToken:    suite.GetIBCDenom(ChainC, ChainB, "token0"),
 			initialDirection: BtoA,
 			setupInitialToken: func() string {
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainC, ChainA})
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainB, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainC, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainB, ChainA})
 
 				token0BA := suite.GetIBCDenom(ChainB, ChainA, "token0")
 				token0CA := suite.GetIBCDenom(ChainC, ChainA, "token0")
 
 				// Setup pool
-				poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, osmomath.NewInt(defaultPoolAmount))
+				poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, oasismath.NewInt(defaultPoolAmount))
 
 				customRoute = fmt.Sprintf(`[{"pool_id": "%d", "token_out_denom": "%s"}]`, poolId, token0CA)
 
@@ -1872,16 +1872,16 @@ func (suite *HooksTestSuite) TestMultiHopXCS() {
 			receivedToken:    suite.GetIBCDenom(ChainB, ChainC, "token0"),
 			initialDirection: BtoA,
 			setupInitialToken: func() string {
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainC, ChainA})
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainB, ChainA})
-				suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainC, ChainB})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainC, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainB, ChainA})
+				suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainC, ChainB})
 
 				token0BA := suite.GetIBCDenom(ChainB, ChainA, "token0")
 				token0CB := suite.GetIBCDenom(ChainC, ChainB, "token0")
 				token0CA := suite.GetIBCDenom(ChainC, ChainA, "token0")
 
 				// Setup pool
-				poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, osmomath.NewInt(defaultPoolAmount))
+				poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, oasismath.NewInt(defaultPoolAmount))
 				suite.SetupIBCSimpleRouteOnChain(swapRouterAddr, suite.chainA.SenderAccount.GetAddress(), poolId, ChainA, token0BA, token0CA)
 
 				return token0CB
@@ -2002,7 +2002,7 @@ func (suite *HooksTestSuite) TestSwapErrorAfterPreSwapUnwind() {
 
 	swapRouterAddr, crosschainAddr := suite.SetupCrosschainSwaps(ChainA, true)
 
-	sendAmount := osmomath.NewInt(100)
+	sendAmount := oasismath.NewInt(100)
 
 	sender := ChainActorDefinition{
 		Chain:   ChainB,
@@ -2017,16 +2017,16 @@ func (suite *HooksTestSuite) TestSwapErrorAfterPreSwapUnwind() {
 	}
 
 	//setup initial tokens
-	suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainC, ChainA})
-	suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainB, ChainA})
-	suite.SimpleNativeTransfer("token0", osmomath.NewInt(12000000), []Chain{ChainC, ChainB})
+	suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainC, ChainA})
+	suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainB, ChainA})
+	suite.SimpleNativeTransfer("token0", oasismath.NewInt(12000000), []Chain{ChainC, ChainB})
 
 	token0BA := suite.GetIBCDenom(ChainB, ChainA, "token0")
 	token0CB := suite.GetIBCDenom(ChainC, ChainB, "token0")
 	token0CA := suite.GetIBCDenom(ChainC, ChainA, "token0")
 
 	// Setup pool
-	poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, osmomath.NewInt(defaultPoolAmount))
+	poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, oasismath.NewInt(defaultPoolAmount))
 	suite.SetupIBCSimpleRouteOnChain(swapRouterAddr, suite.chainA.SenderAccount.GetAddress(), poolId, ChainA, token0BA, token0CA)
 
 	initialToken := token0CB
@@ -2073,7 +2073,7 @@ func (suite *HooksTestSuite) ExecuteOutpostSwap(initializer, receiverAddr sdk.Ac
 		fmt.Sprintf(`{"crosschain_swaps_contract": "%s", "osmosis_channel": "channel-0"}`, crosschainAddr), 1)
 
 	// Send some token0 tokens to B so that there are ibc tokens to send to A and crosschain-swap
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(2000)), suite.chainA.SenderAccount.GetAddress().String(), initializer.String(), "channel-0", "")
 	_, _, _, err := suite.FullSend(transferMsg, AtoB)
 	suite.Require().NoError(err)
 
@@ -2097,7 +2097,7 @@ func (suite *HooksTestSuite) ExecuteOutpostSwap(initializer, receiverAddr sdk.Ac
 	// Call the outpost
 	contractKeeper := wasmkeeper.NewDefaultPermissionKeeper(osmosisAppB.WasmKeeper)
 	ctxB := suite.chainB.GetContext()
-	_, err = contractKeeper.Execute(ctxB, outpostAddr, initializer, []byte(swapMsg), sdk.NewCoins(sdk.NewCoin(token0IBC, osmomath.NewInt(1000))))
+	_, err = contractKeeper.Execute(ctxB, outpostAddr, initializer, []byte(swapMsg), sdk.NewCoins(sdk.NewCoin(token0IBC, oasismath.NewInt(1000))))
 	suite.Require().NoError(err)
 	suite.chainB.NextBlock()
 	err = suite.pathAB.EndpointA.UpdateClient()
@@ -2161,8 +2161,8 @@ func (suite *HooksTestSuite) TestCrosschainSwapsFinalMemoMultipleHops() {
 	suite.Require().Greater(defaultPoolAmount, swapAmount)
 
 	// Setup initial tokens
-	suite.SimpleNativeTransfer("token0", osmomath.NewInt(transferAmount), []Chain{ChainB, ChainA})
-	suite.SimpleNativeTransfer("token0", osmomath.NewInt(transferAmount), []Chain{ChainC, ChainA})
+	suite.SimpleNativeTransfer("token0", oasismath.NewInt(transferAmount), []Chain{ChainB, ChainA})
+	suite.SimpleNativeTransfer("token0", oasismath.NewInt(transferAmount), []Chain{ChainC, ChainA})
 
 	// Balance of token0 on C should have decreased by the transfer amt
 	postToken0BalanceOnC := suite.chainC.GetOsmosisApp().BankKeeper.GetBalance(suite.chainC.GetContext(), accountC, "token0")
@@ -2176,7 +2176,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsFinalMemoMultipleHops() {
 	token0BA := suite.GetIBCDenom(ChainB, ChainA, "token0")
 	token0CA := suite.GetIBCDenom(ChainC, ChainA, "token0")
 
-	poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, osmomath.NewInt(defaultPoolAmount))
+	poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0CA, oasismath.NewInt(defaultPoolAmount))
 	suite.SetupIBCSimpleRouteOnChain(swapRouterAddr, accountA, poolId, ChainA, token0BA, token0CA)
 
 	// Generate forward instructions to receive natve token0 on C
@@ -2197,7 +2197,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsFinalMemoMultipleHops() {
 
 	// Send IBC transfer with the memo with crosschain-swap instructions
 	channelBA := suite.GetSenderChannel(ChainB, ChainA)
-	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", osmomath.NewInt(swapAmount)), accountB.String(), crosschainAddr.String(), channelBA, msg)
+	transferMsg := NewMsgTransfer(sdk.NewCoin("token0", oasismath.NewInt(swapAmount)), accountB.String(), crosschainAddr.String(), channelBA, msg)
 	_, res, _, err := suite.FullSend(transferMsg, BtoA)
 	suite.Require().NoError(err)
 	suite.Require().NotNil(res)
@@ -2220,7 +2220,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsFinalMemoMultipleHops() {
 
 	// Declare the expected amounts on C
 	expectedPreToken0BalanceOnC2 := postToken0BalanceOnC.Amount
-	expectedPostToken0BalanceOnC2 := postToken0BalanceOnC.Amount.Add(osmomath.NewInt(receiveAmount))
+	expectedPostToken0BalanceOnC2 := postToken0BalanceOnC.Amount.Add(oasismath.NewInt(receiveAmount))
 
 	preToken0BalanceOnC2 := suite.chainC.GetOsmosisApp().BankKeeper.GetBalance(suite.chainC.GetContext(), accountC, "token0")
 	suite.Require().Equal(expectedPreToken0BalanceOnC2, preToken0BalanceOnC2.Amount)
@@ -2336,8 +2336,8 @@ func (suite *HooksTestSuite) TestCrosschainSwapsFinalMemoOneHop() {
 	suite.Require().Greater(defaultPoolAmount, swapAmount)
 
 	// Setup initial tokens
-	suite.SimpleNativeTransfer("token0", osmomath.NewInt(transferAmount), []Chain{ChainB, ChainA})
-	suite.SimpleNativeTransfer("token0", osmomath.NewInt(transferAmount), []Chain{ChainC, ChainA})
+	suite.SimpleNativeTransfer("token0", oasismath.NewInt(transferAmount), []Chain{ChainB, ChainA})
+	suite.SimpleNativeTransfer("token0", oasismath.NewInt(transferAmount), []Chain{ChainC, ChainA})
 
 	// Balance of token0 on B should have decreased by the transfer amt
 	postToken0BalanceOnB := suite.chainB.GetOsmosisApp().BankKeeper.GetBalance(suite.chainB.GetContext(), accountB, "token0")
@@ -2347,7 +2347,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsFinalMemoOneHop() {
 	token0BA := suite.GetIBCDenom(ChainB, ChainA, "token0")
 	token0 := "token0"
 
-	poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0, osmomath.NewInt(defaultPoolAmount))
+	poolId := suite.CreateIBCPoolOnChain(ChainA, token0BA, token0, oasismath.NewInt(defaultPoolAmount))
 	suite.SetupIBCSimpleRouteOnChain(swapRouterAddr, accountA, poolId, ChainA, token0BA, token0)
 
 	// Generate next memo
@@ -2367,7 +2367,7 @@ func (suite *HooksTestSuite) TestCrosschainSwapsFinalMemoOneHop() {
 
 	// Send IBC transfer with the memo with crosschain-swap instructions
 	channelBA := suite.GetSenderChannel(ChainB, ChainA)
-	transferMsg := NewMsgTransfer(sdk.NewCoin(token0, osmomath.NewInt(swapAmount)), accountB.String(), crosschainAddr.String(), channelBA, msg)
+	transferMsg := NewMsgTransfer(sdk.NewCoin(token0, oasismath.NewInt(swapAmount)), accountB.String(), crosschainAddr.String(), channelBA, msg)
 	_, res, _, err := suite.FullSend(transferMsg, BtoA)
 	suite.Require().NoError(err)
 	suite.Require().NotNil(res)

@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/superfluid"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
@@ -19,7 +19,7 @@ import (
 func TestAuthzMsg(t *testing.T) {
 	pk1 := ed25519.GenPrivKey().PubKey()
 	addr1 := sdk.AccAddress(pk1.Address()).String()
-	coin := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1))
+	coin := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1))
 
 	testCases := []struct {
 		name string
@@ -96,7 +96,7 @@ func TestUnbondConvertAndStakeMsg(t *testing.T) {
 				LockId:          2,
 				Sender:          addr1,
 				ValAddr:         valAddr,
-				MinAmtToStake:   osmomath.NewInt(10),
+				MinAmtToStake:   oasismath.NewInt(10),
 				SharesToConvert: sdk.NewInt64Coin("foo", 10),
 			},
 		},
@@ -106,7 +106,7 @@ func TestUnbondConvertAndStakeMsg(t *testing.T) {
 				LockId:          0,
 				Sender:          addr1,
 				ValAddr:         valAddr,
-				MinAmtToStake:   osmomath.NewInt(10),
+				MinAmtToStake:   oasismath.NewInt(10),
 				SharesToConvert: sdk.NewInt64Coin("foo", 10),
 			},
 		},
@@ -115,7 +115,7 @@ func TestUnbondConvertAndStakeMsg(t *testing.T) {
 			msg: &types.MsgUnbondConvertAndStake{
 				LockId:          0,
 				Sender:          addr1,
-				MinAmtToStake:   osmomath.NewInt(10),
+				MinAmtToStake:   oasismath.NewInt(10),
 				SharesToConvert: sdk.NewInt64Coin("foo", 10),
 			},
 		},
@@ -125,7 +125,7 @@ func TestUnbondConvertAndStakeMsg(t *testing.T) {
 				LockId:          0,
 				Sender:          "abcd",
 				ValAddr:         valAddr,
-				MinAmtToStake:   osmomath.NewInt(10),
+				MinAmtToStake:   oasismath.NewInt(10),
 				SharesToConvert: sdk.NewInt64Coin("foo", 10),
 			},
 			expectedError: true,
@@ -135,7 +135,7 @@ func TestUnbondConvertAndStakeMsg(t *testing.T) {
 			msg: &types.MsgUnbondConvertAndStake{
 				LockId:          0,
 				Sender:          addr1,
-				MinAmtToStake:   osmomath.NewInt(10).Neg(),
+				MinAmtToStake:   oasismath.NewInt(10).Neg(),
 				SharesToConvert: sdk.NewInt64Coin("foo", 10),
 			},
 			expectedError: true,

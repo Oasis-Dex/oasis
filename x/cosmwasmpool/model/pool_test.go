@@ -6,7 +6,7 @@ import (
 	storetypes "cosmossdk.io/store/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 )
 
@@ -30,7 +30,7 @@ func (s *CosmWasmPoolSuite) SetupTest() {
 // TestGetSpreadFactor validates that spread factor is set to zero.
 func (s *CosmWasmPoolSuite) TestGetSpreadFactor() {
 	var (
-		expectedSwapFee = osmomath.ZeroDec()
+		expectedSwapFee = oasismath.ZeroDec()
 	)
 
 	pool := s.PrepareCosmWasmPool()
@@ -42,7 +42,7 @@ func (s *CosmWasmPoolSuite) TestGetSpreadFactor() {
 
 // TestSpotPrice validates that spot price is returned as one.
 func (s *CosmWasmPoolSuite) TestSpotPrice() {
-	var expectedSpotPrice = osmomath.OneBigDec()
+	var expectedSpotPrice = oasismath.OneBigDec()
 
 	pool := s.PrepareCosmWasmPool()
 

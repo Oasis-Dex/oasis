@@ -6,7 +6,7 @@ import (
 	sdkmath "cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
 
@@ -18,19 +18,19 @@ type ConcentratedPoolExtension interface {
 	GetSpreadRewardsAddress() sdk.AccAddress
 	GetToken0() string
 	GetToken1() string
-	GetCurrentSqrtPrice() osmomath.BigDec
+	GetCurrentSqrtPrice() oasismath.BigDec
 	GetCurrentTick() int64
 	GetExponentAtPriceOne() int64
 	GetTickSpacing() uint64
 	GetLiquidity() sdkmath.LegacyDec
 	GetLastLiquidityUpdate() time.Time
-	SetCurrentSqrtPrice(newSqrtPrice osmomath.BigDec)
+	SetCurrentSqrtPrice(newSqrtPrice oasismath.BigDec)
 	SetCurrentTick(newTick int64)
 	SetTickSpacing(newTickSpacing uint64)
 	SetLastLiquidityUpdate(newTime time.Time)
 
-	UpdateLiquidity(newLiquidity osmomath.Dec)
-	ApplySwap(newLiquidity osmomath.Dec, newCurrentTick int64, newCurrentSqrtPrice osmomath.BigDec) error
-	CalcActualAmounts(ctx sdk.Context, lowerTick, upperTick int64, liquidityDelta osmomath.Dec) (actualAmountDenom0 osmomath.Dec, actualAmountDenom1 osmomath.Dec, err error)
-	UpdateLiquidityIfActivePosition(ctx sdk.Context, lowerTick, upperTick int64, liquidityDelta osmomath.Dec) bool
+	UpdateLiquidity(newLiquidity oasismath.Dec)
+	ApplySwap(newLiquidity oasismath.Dec, newCurrentTick int64, newCurrentSqrtPrice oasismath.BigDec) error
+	CalcActualAmounts(ctx sdk.Context, lowerTick, upperTick int64, liquidityDelta oasismath.Dec) (actualAmountDenom0 oasismath.Dec, actualAmountDenom1 oasismath.Dec, err error)
+	UpdateLiquidityIfActivePosition(ctx sdk.Context, lowerTick, upperTick int64, liquidityDelta oasismath.Dec) bool
 }

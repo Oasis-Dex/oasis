@@ -9,7 +9,7 @@ import (
 	"cosmossdk.io/store/prefix"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	incentivetypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
@@ -39,8 +39,8 @@ func (q Querier) GaugeIds(ctx context.Context, req *types.QueryGaugeIdsRequest) 
 
 	distrInfo := q.Keeper.GetDistrInfo(sdkCtx)
 	totalWeightDec := distrInfo.TotalWeight.ToLegacyDec()
-	incentivePercentage := osmomath.NewDec(0)
-	percentMultiplier := osmomath.NewInt(100)
+	incentivePercentage := oasismath.NewDec(0)
+	percentMultiplier := oasismath.NewInt(100)
 
 	pool, err := q.Keeper.poolmanagerKeeper.GetPool(sdkCtx, req.PoolId)
 	if err != nil {

@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	simapp "github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/x/superfluid"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
@@ -21,7 +21,7 @@ var now = time.Now().UTC()
 
 var testGenesis = types.GenesisState{
 	Params: types.Params{
-		MinimumRiskFactor: osmomath.NewDecWithPrec(5, 1), // 50%
+		MinimumRiskFactor: oasismath.NewDecWithPrec(5, 1), // 50%
 	},
 	SuperfluidAssets: []types.SuperfluidAsset{
 		{
@@ -33,7 +33,7 @@ var testGenesis = types.GenesisState{
 		{
 			EpochNumber: 1,
 			Denom:       DefaultGammAsset,
-			Multiplier:  osmomath.NewDec(1000),
+			Multiplier:  oasismath.NewDec(1000),
 		},
 	},
 	IntermediaryAccounts: []types.SuperfluidIntermediaryAccount{

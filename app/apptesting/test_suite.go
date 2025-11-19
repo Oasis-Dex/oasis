@@ -33,7 +33,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app"
 
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
@@ -90,7 +90,7 @@ type SupportedPoolAndGaugeInfo struct {
 
 var (
 	SecondaryDenom       = "uion"
-	SecondaryAmount      = osmomath.NewInt(100000000)
+	SecondaryAmount      = oasismath.NewInt(100000000)
 	baseTestAccts        = []sdk.AccAddress{}
 	defaultTestStartTime = time.Now().UTC()
 	testDescription      = stakingtypes.NewDescription("test_moniker", "test_identity", "test_website", "test_security_contact", "test_details")
@@ -363,7 +363,7 @@ func (s *KeeperTestHelper) SetupValidator(bondStatus stakingtypes.BondStatus) sd
 
 	stakingCoin := sdk.Coin{Denom: sdk.DefaultBondDenom, Amount: selfBond[0].Amount}
 	ZeroCommission := stakingtypes.NewCommissionRates(zeroDec, zeroDec, zeroDec)
-	valCreateMsg, err := stakingtypes.NewMsgCreateValidator(valAddr.String(), valPub, stakingCoin, testDescription, ZeroCommission, osmomath.OneInt())
+	valCreateMsg, err := stakingtypes.NewMsgCreateValidator(valAddr.String(), valPub, stakingCoin, testDescription, ZeroCommission, oasismath.OneInt())
 	s.Require().NoError(err)
 	stakingMsgSvr := stakingkeeper.NewMsgServerImpl(s.App.StakingKeeper)
 	res, err := stakingMsgSvr.CreateValidator(s.Ctx, valCreateMsg)
@@ -477,7 +477,7 @@ func (s *KeeperTestHelper) RunMsg(msg sdk.Msg) (*sdk.Result, error) {
 }
 
 // AllocateRewardsToValidator allocates reward tokens to a distribution module then allocates rewards to the validator address.
-func (s *KeeperTestHelper) AllocateRewardsToValidator(valAddr sdk.ValAddress, rewardAmt osmomath.Int) {
+func (s *KeeperTestHelper) AllocateRewardsToValidator(valAddr sdk.ValAddress, rewardAmt oasismath.Int) {
 	validator, err := s.App.StakingKeeper.GetValidator(s.Ctx, valAddr)
 	s.Require().NoError(err)
 
@@ -488,13 +488,13 @@ func (s *KeeperTestHelper) AllocateRewardsToValidator(valAddr sdk.ValAddress, re
 
 	// allocate rewards to validator
 	s.Ctx = s.Ctx.WithBlockHeight(s.Ctx.BlockHeight() + 1)
-	decTokens := sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: osmomath.NewDec(20000)}}
+	decTokens := sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: oasismath.NewDec(20000)}}
 	err = s.App.DistrKeeper.AllocateTokensToValidator(s.Ctx, validator, decTokens)
 	s.Require().NoError(err)
 }
 
 // SetupGammPoolsWithBondDenomMultiplier uses given multipliers to set initial pool supply of bond denom.
-func (s *KeeperTestHelper) SetupGammPoolsWithBondDenomMultiplier(multipliers []osmomath.Dec) []gammtypes.CFMMPoolI {
+func (s *KeeperTestHelper) SetupGammPoolsWithBondDenomMultiplier(multipliers []oasismath.Dec) []gammtypes.CFMMPoolI {
 	bondDenom, err := s.App.StakingKeeper.BondDenom(s.Ctx)
 	s.Require().NoError(err)
 	// TODO: use sdk crypto instead of tendermint to generate address
@@ -508,7 +508,7 @@ func (s *KeeperTestHelper) SetupGammPoolsWithBondDenomMultiplier(multipliers []o
 		uosmoAmount := gammtypes.InitPoolSharesSupply.ToLegacyDec().Mul(multiplier).RoundInt()
 
 		s.FundAcc(acc1, sdk.NewCoins(
-			sdk.NewCoin(bondDenom, uosmoAmount.Mul(osmomath.NewInt(10))),
+			sdk.NewCoin(bondDenom, uosmoAmount.Mul(oasismath.NewInt(10))),
 			sdk.NewInt64Coin(token, 100000),
 		).Add(params.PoolCreationFee...))
 
@@ -517,20 +517,20 @@ func (s *KeeperTestHelper) SetupGammPoolsWithBondDenomMultiplier(multipliers []o
 
 			// pool assets
 			defaultFooAsset = balancer.PoolAsset{
-				Weight: osmomath.NewInt(100),
+				Weight: oasismath.NewInt(100),
 				Token:  sdk.NewCoin(bondDenom, uosmoAmount),
 			}
 			defaultBarAsset = balancer.PoolAsset{
-				Weight: osmomath.NewInt(100),
-				Token:  sdk.NewCoin(token, osmomath.NewInt(10000)),
+				Weight: oasismath.NewInt(100),
+				Token:  sdk.NewCoin(token, oasismath.NewInt(10000)),
 			}
 
 			poolAssets = []balancer.PoolAsset{defaultFooAsset, defaultBarAsset}
 		)
 
 		poolParams := balancer.PoolParams{
-			SwapFee: osmomath.NewDecWithPrec(1, 2),
-			ExitFee: osmomath.Dec(osmomath.ZeroInt()),
+			SwapFee: oasismath.NewDecWithPrec(1, 2),
+			ExitFee: oasismath.Dec(oasismath.ZeroInt()),
 		}
 		msg := balancer.NewMsgCreateBalancerPool(acc1, poolParams, poolAssets, defaultFutureGovernor)
 
@@ -548,7 +548,7 @@ func (s *KeeperTestHelper) SetupGammPoolsWithBondDenomMultiplier(multipliers []o
 
 // SwapAndSetSpotPrice runs a swap to set Spot price of a pool using arbitrary values
 // returns spot price after the arbitrary swap.
-func (s *KeeperTestHelper) SwapAndSetSpotPrice(poolId uint64, fromAsset sdk.Coin, toAsset sdk.Coin) osmomath.BigDec {
+func (s *KeeperTestHelper) SwapAndSetSpotPrice(poolId uint64, fromAsset sdk.Coin, toAsset sdk.Coin) oasismath.BigDec {
 	// create a dummy account
 	acc1 := sdk.AccAddress(ed25519.GenPrivKey().PubKey().Address().Bytes())
 
@@ -568,7 +568,7 @@ func (s *KeeperTestHelper) SwapAndSetSpotPrice(poolId uint64, fromAsset sdk.Coin
 		route,
 		fromAsset.Amount,
 		sdk.NewCoin(toAsset.Denom,
-			toAsset.Amount.Quo(osmomath.NewInt(4))))
+			toAsset.Amount.Quo(oasismath.NewInt(4))))
 	s.Require().NoError(err)
 
 	spotPrice, err := s.App.GAMMKeeper.CalculateSpotPrice(s.Ctx, poolId, fromAsset.Denom, toAsset.Denom)
@@ -705,7 +705,7 @@ func GenerateTestAddrs() (string, string) {
 
 // sets up the volume for the pools in the group
 // mutates poolIDToVolumeMap
-func (s *KeeperTestHelper) SetupVolumeForPools(poolIDs []uint64, volumesForEachPool []osmomath.Int, poolIDToVolumeMap map[uint64]math.Int) {
+func (s *KeeperTestHelper) SetupVolumeForPools(poolIDs []uint64, volumesForEachPool []oasismath.Int, poolIDToVolumeMap map[uint64]math.Int) {
 	bondDenom, err := s.App.StakingKeeper.BondDenom(s.Ctx)
 	s.Require().NoError(err)
 
@@ -731,8 +731,8 @@ func (s *KeeperTestHelper) SetupVolumeForPools(poolIDs []uint64, volumesForEachP
 }
 
 // initializes or increases the volumes for the given pools
-func (s *KeeperTestHelper) IncreaseVolumeForPools(poolIDs []uint64, volumesForEachPool []osmomath.Int) {
-	s.SetupVolumeForPools(poolIDs, volumesForEachPool, map[uint64]osmomath.Int{})
+func (s *KeeperTestHelper) IncreaseVolumeForPools(poolIDs []uint64, volumesForEachPool []oasismath.Int) {
+	s.SetupVolumeForPools(poolIDs, volumesForEachPool, map[uint64]oasismath.Int{})
 }
 
 // RequireDecCoinsSlice compares two slices of DecCoins

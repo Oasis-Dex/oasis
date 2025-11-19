@@ -7,7 +7,7 @@ import (
 
 	"gopkg.in/yaml.v2"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 
 	errorsmod "cosmossdk.io/errors"
@@ -17,12 +17,12 @@ import (
 
 type poolAssetPretty struct {
 	Token  sdk.Coin     `json:"token" yaml:"token"`
-	Weight osmomath.Dec `json:"weight" yaml:"weight"`
+	Weight oasismath.Dec `json:"weight" yaml:"weight"`
 }
 
 // validates a pool asset, to check if it has a valid weight.
 func (pa PoolAsset) validateWeight() error {
-	if pa.Weight.LTE(osmomath.ZeroInt()) {
+	if pa.Weight.LTE(oasismath.ZeroInt()) {
 		return fmt.Errorf("a token's weight in the pool must be greater than 0")
 	}
 
@@ -34,7 +34,7 @@ func (pa PoolAsset) validateWeight() error {
 
 func (pa PoolAsset) prettify() poolAssetPretty {
 	return poolAssetPretty{
-		Weight: osmomath.NewDecFromInt(pa.Weight).QuoInt64(GuaranteedWeightPrecision),
+		Weight: oasismath.NewDecFromInt(pa.Weight).QuoInt64(GuaranteedWeightPrecision),
 		Token:  pa.Token,
 	}
 }

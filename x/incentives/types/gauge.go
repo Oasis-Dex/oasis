@@ -6,7 +6,7 @@ import (
 	"strings"
 	time "time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -14,9 +14,9 @@ import (
 
 var (
 	// CreateGaugeFee is the fee required to create a new gauge.
-	CreateGaugeFee = osmomath.NewInt(50 * 1_000_000)
+	CreateGaugeFee = oasismath.NewInt(50 * 1_000_000)
 	// AddToGagugeFee is the fee required to add to gauge.
-	AddToGaugeFee = osmomath.NewInt(25 * 1_000_000)
+	AddToGaugeFee = oasismath.NewInt(25 * 1_000_000)
 )
 
 // NewGauge creates a new gauge struct given the required gauge parameters.

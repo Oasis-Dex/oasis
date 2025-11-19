@@ -10,7 +10,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	"github.com/cosmos/gogoproto/proto"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	appParams "github.com/dubious-tom/oasis/v31/app/params"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -19,15 +19,15 @@ import (
 
 type valSet struct {
 	ValAddr string
-	Amount  osmomath.Dec
+	Amount  oasismath.Dec
 }
 
 type ValRatio struct {
 	ValAddr       sdk.ValAddress
-	Weight        osmomath.Dec
-	DelegatedAmt  osmomath.Int
-	UndelegateAmt osmomath.Int
-	VRatio        osmomath.Dec
+	Weight        oasismath.Dec
+	DelegatedAmt  oasismath.Int
+	UndelegateAmt oasismath.Int
+	VRatio        oasismath.Dec
 }
 
 // SetValidatorSetPreferences sets a new valset position for a delegator in modules state.
@@ -94,8 +94,8 @@ func (k Keeper) DelegateToValidatorSet(ctx sdk.Context, delegatorAddr string, co
 	}
 
 	// totalDelAmt is the amount that keeps running track of the amount of tokens delegated
-	totalDelAmt := osmomath.NewInt(0)
-	tokenAmt := osmomath.NewInt(0)
+	totalDelAmt := oasismath.NewInt(0)
+	tokenAmt := oasismath.NewInt(0)
 
 	// loop through the validatorSetPreference and delegate the proportion of the tokens based on weights
 	for i, val := range existingSet.Preferences {
@@ -159,11 +159,11 @@ func (k Keeper) UndelegateFromValidatorSet(ctx sdk.Context, delegatorAddr string
 		return valSetRatio[i].VRatio.GT(valSetRatio[j].VRatio)
 	})
 
-	totalUnDelAmt := osmomath.NewInt(0)
-	var amountToUnDelegate osmomath.Int
+	totalUnDelAmt := oasismath.NewInt(0)
+	var amountToUnDelegate oasismath.Int
 	// Step 4: if largest V Ratio is under 1, happy path, simply
 	// undelegate target amount from each validator
-	if valSetRatio[0].VRatio.LTE(osmomath.OneDec()) {
+	if valSetRatio[0].VRatio.LTE(oasismath.OneDec()) {
 		for index, val := range valSetRatio {
 			validator := validators[val.ValAddr.String()]
 
@@ -193,7 +193,7 @@ func (k Keeper) UndelegateFromValidatorSet(ctx sdk.Context, delegatorAddr string
 	// `targetRatio`: This is a threshold value that is used to decide how to unbond tokens from validators.
 	// It starts as 1 and is recalculated each time a validator is fully unbonded and removed from the unbonding process.
 	// By reducing the target ratio using the ratio of the removed validator, we adjust the proportions we are aiming for with the remaining validators.
-	targetRatio := osmomath.OneDec()
+	targetRatio := oasismath.OneDec()
 	amountRemaining := undelegation.Amount
 
 	// Step 6
@@ -203,7 +203,7 @@ func (k Keeper) UndelegateFromValidatorSet(ctx sdk.Context, delegatorAddr string
 			return err
 		}
 		amountRemaining = amountRemaining.Sub(valSetRatio[0].DelegatedAmt)
-		targetRatio = targetRatio.Mul(osmomath.OneDec().Sub(valSetRatio[0].Weight))
+		targetRatio = targetRatio.Mul(oasismath.OneDec().Sub(valSetRatio[0].Weight))
 		valSetRatio = valSetRatio[1:]
 	}
 
@@ -272,12 +272,12 @@ func (k Keeper) UndelegateFromRebalancedValidatorSet(ctx sdk.Context, delegatorA
 		return valSetRatio[i].VRatio.GT(valSetRatio[j].VRatio)
 	})
 
-	totalUnDelAmt := osmomath.NewInt(0)
-	var amountToUnDelegate osmomath.Int
+	totalUnDelAmt := oasismath.NewInt(0)
+	var amountToUnDelegate oasismath.Int
 
 	// Ensure largest VRatio is under 1.
 	// Since we called GetValSetPreferencesWithDelegations, there should be no VRatio > 1
-	if valSetRatio[0].VRatio.GT(osmomath.OneDec()) {
+	if valSetRatio[0].VRatio.GT(oasismath.OneDec()) {
 		return types.ValsetRatioGreaterThanOneError{ValsetRatio: valSetRatio[0].VRatio}
 	}
 
@@ -298,7 +298,7 @@ func (k Keeper) UndelegateFromRebalancedValidatorSet(ctx sdk.Context, delegatorA
 			}
 			delegationToVal := delegation.Shares.TruncateInt()
 			calculatedUndelegationAmt := undelegation.Amount.Sub(totalUnDelAmt).ToLegacyDec().TruncateInt()
-			amountToUnDelegate = osmomath.MinInt(delegationToVal, calculatedUndelegationAmt)
+			amountToUnDelegate = oasismath.MinInt(delegationToVal, calculatedUndelegationAmt)
 		} else {
 			// Calculate the amount to undelegate based on the existing weightxs
 			amountToUnDelegate = val.UndelegateAmt
@@ -320,9 +320,9 @@ func (k Keeper) UndelegateFromRebalancedValidatorSet(ctx sdk.Context, delegatorA
 // getValsetRatios returns the valRatio array calculated based on the given delegator, valset prefs, and undelegating amount.
 // Errors when given delegator does not have delegation towards all of the validators given in the valsetPrefs
 func (k Keeper) getValsetRatios(ctx sdk.Context, delegator sdk.AccAddress,
-	prefs []types.ValidatorPreference, undelegateAmt osmomath.Int) ([]ValRatio, map[string]stakingtypes.Validator, osmomath.Dec, error) {
+	prefs []types.ValidatorPreference, undelegateAmt oasismath.Int) ([]ValRatio, map[string]stakingtypes.Validator, oasismath.Dec, error) {
 	// total amount user has delegated
-	totalDelegatedAmt := osmomath.ZeroDec()
+	totalDelegatedAmt := oasismath.ZeroDec()
 	var valSetRatios []ValRatio
 	validators := map[string]stakingtypes.Validator{}
 
@@ -330,18 +330,18 @@ func (k Keeper) getValsetRatios(ctx sdk.Context, delegator sdk.AccAddress,
 		amountToUnDelegate := val.Weight.MulInt(undelegateAmt).TruncateInt()
 		valAddr, validator, err := k.getValAddrAndVal(ctx, val.ValOperAddress)
 		if err != nil {
-			return nil, map[string]stakingtypes.Validator{}, osmomath.ZeroDec(), err
+			return nil, map[string]stakingtypes.Validator{}, oasismath.ZeroDec(), err
 		}
 		validators[valAddr.String()] = validator
 
 		delegation, err := k.stakingKeeper.GetDelegation(ctx, delegator, valAddr)
 		if err != nil {
-			return nil, map[string]stakingtypes.Validator{}, osmomath.ZeroDec(), err
+			return nil, map[string]stakingtypes.Validator{}, oasismath.ZeroDec(), err
 		}
 
 		undelegateSharesAmt, err := validator.SharesFromTokens(amountToUnDelegate)
 		if err != nil {
-			return nil, map[string]stakingtypes.Validator{}, osmomath.ZeroDec(), err
+			return nil, map[string]stakingtypes.Validator{}, oasismath.ZeroDec(), err
 		}
 
 		// vRatio = undelegating amount / total delegated shares
@@ -377,7 +377,7 @@ func (k Keeper) getValsetRatios(ctx sdk.Context, delegator sdk.AccAddress,
 func (k Keeper) PreformRedelegation(ctx sdk.Context, delegator sdk.AccAddress, existingSet []types.ValidatorPreference, newSet []types.ValidatorPreference) error {
 	var existingValSet []valSet
 	var newValSet []valSet
-	totalTokenAmount := osmomath.NewDec(0)
+	totalTokenAmount := oasismath.NewDec(0)
 
 	// Rearranging the exisingValSet and newValSet to to add extra validator padding
 	for _, existingVals := range existingSet {
@@ -429,7 +429,7 @@ func (k Keeper) PreformRedelegation(ctx sdk.Context, delegator sdk.AccAddress, e
 						return err
 					}
 
-					transferAmount := osmomath.MinDec(diffVal.Amount, targetDiffVal.Amount.Abs()).TruncateDec()
+					transferAmount := oasismath.MinDec(diffVal.Amount, targetDiffVal.Amount.Abs()).TruncateDec()
 					if transferAmount.IsZero() {
 						break
 					}
@@ -563,7 +563,7 @@ func (k Keeper) IsPreferenceValid(ctx sdk.Context, preferences []types.Validator
 	var weightsRoundedValPrefList []types.ValidatorPreference
 	for _, val := range preferences {
 		// round up weights
-		valWeightStr := osmomath.SigFigRound(val.Weight, osmomath.NewDec(10).Power(2).TruncateInt())
+		valWeightStr := oasismath.SigFigRound(val.Weight, oasismath.NewDec(10).Power(2).TruncateInt())
 
 		_, _, err := k.GetValidatorInfo(ctx, val.ValOperAddress)
 		if err != nil {
@@ -623,7 +623,7 @@ func (k Keeper) GetValidatorInfo(ctx sdk.Context, existingValAddr string) (sdk.V
 // GetValSetStruct initializes valSet struct with valAddr, weight and amount.
 // It also creates an extra struct with zero amount, that can be appended to newValSet that will be created.
 // We do this to make sure the struct array length is the same to calculate their difference.
-func (k Keeper) GetValSetStruct(validator types.ValidatorPreference, amountFromShares osmomath.Dec) (valStruct valSet, valStructZeroAmt valSet) {
+func (k Keeper) GetValSetStruct(validator types.ValidatorPreference, amountFromShares oasismath.Dec) (valStruct valSet, valStructZeroAmt valSet) {
 	val_struct := valSet{
 		ValAddr: validator.ValOperAddress,
 		Amount:  amountFromShares,
@@ -631,29 +631,29 @@ func (k Keeper) GetValSetStruct(validator types.ValidatorPreference, amountFromS
 
 	val_struct_zero_amount := valSet{
 		ValAddr: validator.ValOperAddress,
-		Amount:  osmomath.NewDec(0),
+		Amount:  oasismath.NewDec(0),
 	}
 
 	return val_struct, val_struct_zero_amount
 }
 
 // check if lock owner matches the delegator, contains only uosmo and is bonded for <= 2weeks
-func (k Keeper) validateLockForForceUnlock(ctx sdk.Context, lockID uint64, delegatorAddr string) (*lockuptypes.PeriodLock, osmomath.Int, error) {
+func (k Keeper) validateLockForForceUnlock(ctx sdk.Context, lockID uint64, delegatorAddr string) (*lockuptypes.PeriodLock, oasismath.Int, error) {
 	// Checks if sender is lock ID owner
 	lock, err := k.lockupKeeper.GetLockByID(ctx, lockID)
 	if err != nil {
-		return nil, osmomath.Int{}, err
+		return nil, oasismath.Int{}, err
 	}
 	if lock.GetOwner() != delegatorAddr {
-		return nil, osmomath.Int{}, fmt.Errorf("delegator (%s) and lock owner (%s) does not match", delegatorAddr, lock.Owner)
+		return nil, oasismath.Int{}, fmt.Errorf("delegator (%s) and lock owner (%s) does not match", delegatorAddr, lock.Owner)
 	}
 
-	lockedOsmoAmount := osmomath.NewInt(0)
+	lockedOsmoAmount := oasismath.NewInt(0)
 
 	// check that lock contains only 1 token
 	coin, err := lock.SingleCoin()
 	if err != nil {
-		return nil, osmomath.Int{}, errors.New("lock fails to meet expected invariant, it contains multiple coins")
+		return nil, oasismath.Int{}, errors.New("lock fails to meet expected invariant, it contains multiple coins")
 	}
 
 	// check that the lock denom is uosmo
@@ -662,13 +662,13 @@ func (k Keeper) validateLockForForceUnlock(ctx sdk.Context, lockID uint64, deleg
 	}
 
 	// check if there is enough uosmo token in the lock
-	if lockedOsmoAmount.LTE(osmomath.NewInt(0)) {
-		return nil, osmomath.Int{}, errors.New("lock does not contain osmo denom, or there isn't enough osmo to unbond")
+	if lockedOsmoAmount.LTE(oasismath.NewInt(0)) {
+		return nil, oasismath.Int{}, errors.New("lock does not contain osmo denom, or there isn't enough osmo to unbond")
 	}
 
 	// Checks if lock ID is bonded and ensure that the duration is <= 2 weeks
 	if lock.IsUnlocking() || lock.Duration > time.Hour*24*7*2 {
-		return nil, osmomath.Int{}, errors.New("the tokens have to bonded and the duration has to be <= 2weeks")
+		return nil, oasismath.Int{}, errors.New("the tokens have to bonded and the duration has to be <= 2weeks")
 	}
 
 	return lock, lockedOsmoAmount, nil

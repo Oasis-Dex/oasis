@@ -3,19 +3,19 @@ package poolstransformer_test
 import (
 	ingesttypes "github.com/dubious-tom/oasis/v31/ingest/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolstransformer "github.com/dubious-tom/oasis/v31/ingest/sqs/pools/transformer"
 )
 
 var (
 	// The taker fee that is set for specific pairs
-	defaultCustomTakerFee = osmomath.NewDecWithPrec(3, 2)
+	defaultCustomTakerFee = oasismath.NewDecWithPrec(3, 2)
 
 	// Another custom taker fee set for specific pairs
-	otherCustomTakerFee = osmomath.NewDecWithPrec(4, 2)
+	otherCustomTakerFee = oasismath.NewDecWithPrec(4, 2)
 
 	// The taker fee taken from the pool manager params
-	defaultPoolManagerTakerFee = osmomath.NewDecWithPrec(5, 2)
+	defaultPoolManagerTakerFee = oasismath.NewDecWithPrec(5, 2)
 )
 
 // Tests that the taker fee is correctly retrieved for the given denoms
@@ -23,7 +23,7 @@ var (
 func (s *PoolTransformerTestSuite) TestRetrieveTakerFeeToMapIfNotExists() {
 	type denomPairTakerFee struct {
 		denomPair ingesttypes.DenomPair
-		takerFee  osmomath.Dec
+		takerFee  oasismath.Dec
 	}
 
 	tests := map[string]struct {

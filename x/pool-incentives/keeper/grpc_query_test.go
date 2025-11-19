@@ -7,7 +7,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -76,22 +76,22 @@ func (s *KeeperTestSuite) TestDistrInfo() {
 	for _, tc := range []struct {
 		desc                 string
 		poolCreated          bool
-		weights              []osmomath.Int
-		expectedTotalWeight  osmomath.Int
+		weights              []oasismath.Int
+		expectedTotalWeight  oasismath.Int
 		expectedRecordLength int
 	}{
 		{
 			desc:                 "No pool exists",
 			poolCreated:          false,
-			weights:              []osmomath.Int{},
-			expectedTotalWeight:  osmomath.NewInt(0),
+			weights:              []oasismath.Int{},
+			expectedTotalWeight:  oasismath.NewInt(0),
 			expectedRecordLength: 0,
 		},
 		{
 			desc:                 "Happy case",
 			poolCreated:          true,
-			weights:              []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300)},
-			expectedTotalWeight:  osmomath.NewInt(600),
+			weights:              []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300)},
+			expectedTotalWeight:  oasismath.NewInt(600),
 			expectedRecordLength: 3,
 		},
 	} {
@@ -163,26 +163,26 @@ func (s *KeeperTestSuite) TestIncentivizedPools() {
 	for _, tc := range []struct {
 		desc                     string
 		poolCreated              bool
-		weights                  []osmomath.Int
+		weights                  []oasismath.Int
 		setupPerpetualGroupGauge bool
 		expectedRecordLength     int
 	}{
 		{
 			desc:                 "No pool exist",
 			poolCreated:          false,
-			weights:              []osmomath.Int{},
+			weights:              []oasismath.Int{},
 			expectedRecordLength: 0,
 		},
 		{
 			desc:                 "Normal case",
 			poolCreated:          true,
-			weights:              []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300), osmomath.NewInt(400)},
+			weights:              []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300), oasismath.NewInt(400)},
 			expectedRecordLength: 4, // three for gamm pool, one for cl pool
 		},
 		{
 			desc:                     "Perpetual Group Gauge",
 			poolCreated:              true,
-			weights:                  []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300), osmomath.NewInt(400), osmomath.NewInt(500)},
+			weights:                  []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300), oasismath.NewInt(400), oasismath.NewInt(500)},
 			setupPerpetualGroupGauge: true,
 			expectedRecordLength:     6, // three for gamm pool, one for cl pool, one for group gauge pointing to gamm pool, one for group gauge pointing to cl pool
 		},
@@ -206,7 +206,7 @@ func (s *KeeperTestSuite) TestIncentivizedPools() {
 			// s.Require().Equal(3, len(lockableDurations))
 
 			if tc.poolCreated {
-				balancerPoolId = s.PrepareBalancerPoolWithCoins(sdk.NewCoin("eth", osmomath.NewInt(100000000000)), sdk.NewCoin("usdc", osmomath.NewInt(100000000000)))
+				balancerPoolId = s.PrepareBalancerPoolWithCoins(sdk.NewCoin("eth", oasismath.NewInt(100000000000)), sdk.NewCoin("usdc", oasismath.NewInt(100000000000)))
 
 				var distRecords []types.DistrRecord
 
@@ -233,7 +233,7 @@ func (s *KeeperTestSuite) TestIncentivizedPools() {
 
 				if tc.setupPerpetualGroupGauge {
 					// If test case requires, create a perpetual group gauge with both balancer and cl pool
-					s.SetupVolumeForPools(groupPoolIDs, []osmomath.Int{osmomath.NewInt(3000000), osmomath.NewInt(3000000)}, map[uint64]osmomath.Int{})
+					s.SetupVolumeForPools(groupPoolIDs, []oasismath.Int{oasismath.NewInt(3000000), oasismath.NewInt(3000000)}, map[uint64]oasismath.Int{})
 					groupGaugeID, err := s.App.IncentivesKeeper.CreateGroup(s.Ctx, sdk.Coins{}, incentivestypes.PerpetualNumEpochsPaidOver, s.TestAccs[0], groupPoolIDs)
 					s.Require().NoError(err)
 					// Add this group gauge to the distribution records
@@ -265,29 +265,29 @@ func (s *KeeperTestSuite) TestExternalIncentiveGauges() {
 
 	tests := map[string]struct {
 		poolCreated          bool
-		internalGaugeWeights []osmomath.Int
+		internalGaugeWeights []oasismath.Int
 		externalGauges       []externalGauge
 		clPoolWithGauge      bool
-		clGaugeWeight        osmomath.Int
+		clGaugeWeight        oasismath.Int
 
 		expectedNumExternalGauges int
 		expectedGaugeIDs          []uint64
 	}{
 		"No pool exist": {
 			poolCreated:          false,
-			internalGaugeWeights: []osmomath.Int{},
+			internalGaugeWeights: []oasismath.Int{},
 
 			expectedNumExternalGauges: 0,
 		},
 		"All gauges are internal (no external gauges)": {
 			poolCreated:          true,
-			internalGaugeWeights: []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300)},
+			internalGaugeWeights: []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300)},
 
 			expectedNumExternalGauges: 0,
 		},
 		"Mixed internal and external gauges": {
 			poolCreated:          true,
-			internalGaugeWeights: []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300)},
+			internalGaugeWeights: []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300)},
 			externalGauges:       []externalGauge{{isPerpetual: true}, {isPerpetual: false}},
 
 			// Since there is no concentrated pool, there are only 3 internal gauges, one for each lockup duration
@@ -296,7 +296,7 @@ func (s *KeeperTestSuite) TestExternalIncentiveGauges() {
 		},
 		"More external gauges than internal gauges": {
 			poolCreated:          true,
-			internalGaugeWeights: []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300)},
+			internalGaugeWeights: []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300)},
 			externalGauges:       []externalGauge{{isPerpetual: true}, {isPerpetual: false}, {isPerpetual: true}, {isPerpetual: true}, {isPerpetual: false}},
 
 			// Since there is no concentrated pool, there are only 3 internal gauges, one for each lockup duration
@@ -305,7 +305,7 @@ func (s *KeeperTestSuite) TestExternalIncentiveGauges() {
 		},
 		"Same number of external gauges as internal gauges": {
 			poolCreated:          true,
-			internalGaugeWeights: []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300)},
+			internalGaugeWeights: []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300)},
 			externalGauges:       []externalGauge{{isPerpetual: true}, {isPerpetual: false}, {isPerpetual: true}},
 
 			// Since there is no concentrated pool, there are only 3 internal gauges, one for each lockup duration
@@ -315,8 +315,8 @@ func (s *KeeperTestSuite) TestExternalIncentiveGauges() {
 		"Internal gauge for concentrated pool exists": {
 			poolCreated:          true,
 			clPoolWithGauge:      true,
-			clGaugeWeight:        osmomath.NewInt(100),
-			internalGaugeWeights: []osmomath.Int{osmomath.NewInt(100), osmomath.NewInt(200), osmomath.NewInt(300)},
+			clGaugeWeight:        oasismath.NewInt(100),
+			internalGaugeWeights: []oasismath.Int{oasismath.NewInt(100), oasismath.NewInt(200), oasismath.NewInt(300)},
 			externalGauges:       []externalGauge{{isPerpetual: true}, {isPerpetual: false}, {isPerpetual: true}, {isPerpetual: true}, {isPerpetual: false}},
 
 			// Since there is a concentrated pool, there are 4 internal gauges, one for each lockup duration and one for the epoch duration
@@ -439,7 +439,7 @@ func (s *KeeperTestSuite) TestExternalIncentiveGauges_NoLock() {
 	)
 
 	var (
-		defaultCoins = sdk.NewCoins(sdk.NewCoin(defaultDenom, osmomath.NewInt(10000000000)))
+		defaultCoins = sdk.NewCoins(sdk.NewCoin(defaultDenom, oasismath.NewInt(10000000000)))
 
 		defaultLockableDuration = s.App.IncentivesKeeper.GetLockableDurations(s.Ctx)[0]
 
@@ -563,13 +563,13 @@ func (s *KeeperTestSuite) TestGaugeIncentivePercentage() {
 	// Create 3 records
 	err = keeper.UpdateDistrRecords(s.Ctx, types.DistrRecord{
 		GaugeId: gauge1Id,
-		Weight:  osmomath.NewInt(100),
+		Weight:  oasismath.NewInt(100),
 	}, types.DistrRecord{
 		GaugeId: gauge2Id,
-		Weight:  osmomath.NewInt(200),
+		Weight:  oasismath.NewInt(200),
 	}, types.DistrRecord{
 		GaugeId: gauge3Id,
-		Weight:  osmomath.NewInt(300),
+		Weight:  oasismath.NewInt(300),
 	})
 	s.Require().NoError(err)
 

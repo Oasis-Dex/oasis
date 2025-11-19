@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 )
 
@@ -17,7 +17,7 @@ const (
 )
 
 var (
-	twentyFiveBaseUnitsAmount = osmomath.NewInt(25_000_000)
+	twentyFiveBaseUnitsAmount = oasismath.NewInt(25_000_000)
 
 	// Note: These are iniialized in such a way as it makes
 	// it easier to reason about the test cases.
@@ -73,7 +73,7 @@ var (
 				TokenOutDenom: baz,
 			},
 		},
-		TokenInAmount: osmomath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
+		TokenInAmount: oasismath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
 	}
 
 	// Amount out default routes
@@ -121,7 +121,7 @@ var (
 				TokenInDenom: uosmo,
 			},
 		},
-		TokenOutAmount: osmomath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
+		TokenOutAmount: oasismath.NewInt(twentyFiveBaseUnitsAmount.Int64() * 3),
 	}
 )
 
@@ -153,7 +153,7 @@ func TestValidateSwapAmountInSplitRoute(t *testing.T) {
 			routes: []SwapAmountInSplitRoute{
 				{
 					Pools:         []SwapAmountInRoute{},
-					TokenInAmount: osmomath.OneInt(),
+					TokenInAmount: oasismath.OneInt(),
 				},
 			},
 			expectErr: ErrEmptyRoutes,
@@ -169,7 +169,7 @@ func TestValidateSwapAmountInSplitRoute(t *testing.T) {
 							TokenOutDenom: bar,
 						},
 					},
-					TokenInAmount: osmomath.OneInt(),
+					TokenInAmount: oasismath.OneInt(),
 				},
 				{
 					Pools: []SwapAmountInRoute{
@@ -178,7 +178,7 @@ func TestValidateSwapAmountInSplitRoute(t *testing.T) {
 							TokenOutDenom: baz,
 						},
 					},
-					TokenInAmount: osmomath.OneInt(),
+					TokenInAmount: oasismath.OneInt(),
 				},
 			},
 			expectErr: InvalidFinalTokenOutError{TokenOutGivenA: bar, TokenOutGivenB: baz},
@@ -235,7 +235,7 @@ func TestValidateSwapAmountOutSplitRoute(t *testing.T) {
 			routes: []SwapAmountOutSplitRoute{
 				{
 					Pools:          []SwapAmountOutRoute{},
-					TokenOutAmount: osmomath.OneInt(),
+					TokenOutAmount: oasismath.OneInt(),
 				},
 			},
 			expectErr: ErrEmptyRoutes,
@@ -251,7 +251,7 @@ func TestValidateSwapAmountOutSplitRoute(t *testing.T) {
 							TokenInDenom: bar,
 						},
 					},
-					TokenOutAmount: osmomath.OneInt(),
+					TokenOutAmount: oasismath.OneInt(),
 				},
 				{
 					Pools: []SwapAmountOutRoute{
@@ -260,7 +260,7 @@ func TestValidateSwapAmountOutSplitRoute(t *testing.T) {
 							TokenInDenom: baz,
 						},
 					},
-					TokenOutAmount: osmomath.OneInt(),
+					TokenOutAmount: oasismath.OneInt(),
 				},
 			},
 			expectErr: InvalidFinalTokenOutError{TokenOutGivenA: bar, TokenOutGivenB: baz},

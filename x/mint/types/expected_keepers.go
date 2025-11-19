@@ -3,7 +3,7 @@ package types // noalias
 import (
 	context "context"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	epochstypes "github.com/osmosis-labs/osmosis/x/epochs/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -27,7 +27,7 @@ type BankKeeper interface {
 	SendCoinsFromModuleToModule(ctx context.Context, senderModule, recipientModule string, amt sdk.Coins) error
 	MintCoins(ctx context.Context, name string, amt sdk.Coins) error
 	BurnCoins(ctx context.Context, name string, amt sdk.Coins) error
-	AddSupplyOffset(ctx context.Context, denom string, offsetAmount osmomath.Int)
+	AddSupplyOffset(ctx context.Context, denom string, offsetAmount oasismath.Int)
 	GetSupplyWithOffset(ctx context.Context, denom string) sdk.Coin
 }
 

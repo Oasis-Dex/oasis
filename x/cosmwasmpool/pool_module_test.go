@@ -8,7 +8,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	clmodel "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	"github.com/dubious-tom/oasis/v31/x/cosmwasmpool/model"
@@ -34,7 +34,7 @@ type PoolModuleSuite struct {
 }
 
 var (
-	defaultAmount       = osmomath.NewInt(100)
+	defaultAmount       = oasismath.NewInt(100)
 	initalDefaultSupply = sdk.NewCoins(sdk.NewCoin(denomA, defaultAmount), sdk.NewCoin(denomB, defaultAmount))
 
 	defaultDenoms = []string{denomA, denomB}
@@ -174,8 +174,8 @@ func (s *PoolModuleSuite) TestCalcOutAmtGivenIn_SwapOutAmtGivenIn() {
 		initialCoins      sdk.Coins
 		tokenIn           sdk.Coin
 		tokenOutDenom     string
-		tokenOutMinAmount osmomath.Int
-		swapFee           osmomath.Dec
+		tokenOutMinAmount oasismath.Int
+		swapFee           oasismath.Dec
 		isInvalidPool     bool
 
 		expectedTokenOut     sdk.Coin
@@ -183,34 +183,34 @@ func (s *PoolModuleSuite) TestCalcOutAmtGivenIn_SwapOutAmtGivenIn() {
 	}{
 		"calc amount less than supply": {
 			initialCoins:     initalDefaultSupply,
-			tokenIn:          sdk.NewCoin(denomA, defaultAmount.Sub(osmomath.OneInt())),
+			tokenIn:          sdk.NewCoin(denomA, defaultAmount.Sub(oasismath.OneInt())),
 			tokenOutDenom:    denomB,
-			expectedTokenOut: sdk.NewCoin(denomB, defaultAmount.Sub(osmomath.OneInt())),
-			swapFee:          osmomath.ZeroDec(),
+			expectedTokenOut: sdk.NewCoin(denomB, defaultAmount.Sub(oasismath.OneInt())),
+			swapFee:          oasismath.ZeroDec(),
 		},
 		"calc amount equal to supply": {
 			initialCoins:     initalDefaultSupply,
 			tokenIn:          sdk.NewCoin(denomA, defaultAmount),
 			tokenOutDenom:    denomB,
 			expectedTokenOut: sdk.NewCoin(denomB, defaultAmount),
-			swapFee:          osmomath.ZeroDec(),
+			swapFee:          oasismath.ZeroDec(),
 		},
 		"calc amount greater than supply": {
 			initialCoins:         initalDefaultSupply,
-			tokenIn:              sdk.NewCoin(denomA, defaultAmount.Add(osmomath.OneInt())),
+			tokenIn:              sdk.NewCoin(denomA, defaultAmount.Add(oasismath.OneInt())),
 			tokenOutDenom:        denomB,
-			expectedErrorMessage: fmt.Sprintf("Insufficient pool asset: required: %s, available: %s", sdk.NewCoin(denomB, defaultAmount.Add(osmomath.OneInt())), sdk.NewCoin(denomB, defaultAmount)),
+			expectedErrorMessage: fmt.Sprintf("Insufficient pool asset: required: %s, available: %s", sdk.NewCoin(denomB, defaultAmount.Add(oasismath.OneInt())), sdk.NewCoin(denomB, defaultAmount)),
 		},
 		"non-zero swap fee": {
 			initialCoins:         initalDefaultSupply,
-			tokenIn:              sdk.NewCoin(denomA, defaultAmount.Sub(osmomath.OneInt())),
+			tokenIn:              sdk.NewCoin(denomA, defaultAmount.Sub(oasismath.OneInt())),
 			tokenOutDenom:        denomB,
-			swapFee:              osmomath.MustNewDecFromStr(nonZeroFeeStr),
-			expectedErrorMessage: fmt.Sprintf("Invalid swap fee: expected: %s, actual: %s", osmomath.ZeroInt(), nonZeroFeeStr),
+			swapFee:              oasismath.MustNewDecFromStr(nonZeroFeeStr),
+			expectedErrorMessage: fmt.Sprintf("Invalid swap fee: expected: %s, actual: %s", oasismath.ZeroInt(), nonZeroFeeStr),
 		},
 		"invalid pool given": {
 			initialCoins:  sdk.NewCoins(sdk.NewCoin(denomA, defaultAmount), sdk.NewCoin(denomB, defaultAmount)),
-			tokenIn:       sdk.NewCoin(denomA, defaultAmount.Sub(osmomath.OneInt())),
+			tokenIn:       sdk.NewCoin(denomA, defaultAmount.Sub(oasismath.OneInt())),
 			tokenOutDenom: denomB,
 			isInvalidPool: true,
 
@@ -295,8 +295,8 @@ func (s *PoolModuleSuite) TestCalcInAmtGivenOut_SwapInAmtGivenOut() {
 		initialCoins     sdk.Coins
 		tokenOut         sdk.Coin
 		tokenInDenom     string
-		tokenInMaxAmount osmomath.Int
-		swapFee          osmomath.Dec
+		tokenInMaxAmount oasismath.Int
+		swapFee          oasismath.Dec
 		isInvalidPool    bool
 
 		expectedTokenIn      sdk.Coin
@@ -304,11 +304,11 @@ func (s *PoolModuleSuite) TestCalcInAmtGivenOut_SwapInAmtGivenOut() {
 	}{
 		"calc amount less than supply": {
 			initialCoins:     initalDefaultSupply,
-			tokenOut:         sdk.NewCoin(denomA, defaultAmount.Sub(osmomath.OneInt())),
+			tokenOut:         sdk.NewCoin(denomA, defaultAmount.Sub(oasismath.OneInt())),
 			tokenInDenom:     denomB,
-			expectedTokenIn:  sdk.NewCoin(denomB, defaultAmount.Sub(osmomath.OneInt())),
+			expectedTokenIn:  sdk.NewCoin(denomB, defaultAmount.Sub(oasismath.OneInt())),
 			tokenInMaxAmount: defaultAmount,
-			swapFee:          osmomath.ZeroDec(),
+			swapFee:          oasismath.ZeroDec(),
 		},
 		"calc amount equal to supply": {
 			initialCoins:     initalDefaultSupply,
@@ -316,28 +316,28 @@ func (s *PoolModuleSuite) TestCalcInAmtGivenOut_SwapInAmtGivenOut() {
 			tokenInDenom:     denomB,
 			expectedTokenIn:  sdk.NewCoin(denomB, defaultAmount),
 			tokenInMaxAmount: defaultAmount,
-			swapFee:          osmomath.ZeroDec(),
+			swapFee:          oasismath.ZeroDec(),
 		},
 		"calc amount greater than supply": {
 			initialCoins:         initalDefaultSupply,
-			tokenOut:             sdk.NewCoin(denomA, defaultAmount.Add(osmomath.OneInt())),
+			tokenOut:             sdk.NewCoin(denomA, defaultAmount.Add(oasismath.OneInt())),
 			tokenInDenom:         denomB,
-			tokenInMaxAmount:     defaultAmount.Sub(osmomath.OneInt()),
-			expectedErrorMessage: fmt.Sprintf("Insufficient pool asset: required: %s, available: %s", sdk.NewCoin(denomA, defaultAmount.Add(osmomath.OneInt())), sdk.NewCoin(denomA, defaultAmount)),
+			tokenInMaxAmount:     defaultAmount.Sub(oasismath.OneInt()),
+			expectedErrorMessage: fmt.Sprintf("Insufficient pool asset: required: %s, available: %s", sdk.NewCoin(denomA, defaultAmount.Add(oasismath.OneInt())), sdk.NewCoin(denomA, defaultAmount)),
 		},
 		"non-zero swap fee": {
 			initialCoins:         initalDefaultSupply,
-			tokenOut:             sdk.NewCoin(denomA, defaultAmount.Sub(osmomath.OneInt())),
+			tokenOut:             sdk.NewCoin(denomA, defaultAmount.Sub(oasismath.OneInt())),
 			tokenInDenom:         denomB,
-			tokenInMaxAmount:     defaultAmount.Sub(osmomath.OneInt()),
-			swapFee:              osmomath.MustNewDecFromStr(nonZeroFeeStr),
-			expectedErrorMessage: fmt.Sprintf("Invalid swap fee: expected: %s, actual: %s", osmomath.ZeroInt(), nonZeroFeeStr),
+			tokenInMaxAmount:     defaultAmount.Sub(oasismath.OneInt()),
+			swapFee:              oasismath.MustNewDecFromStr(nonZeroFeeStr),
+			expectedErrorMessage: fmt.Sprintf("Invalid swap fee: expected: %s, actual: %s", oasismath.ZeroInt(), nonZeroFeeStr),
 		},
 		"invalid pool given": {
 			initialCoins:     sdk.NewCoins(sdk.NewCoin(denomA, defaultAmount), sdk.NewCoin(denomB, defaultAmount)),
-			tokenOut:         sdk.NewCoin(denomA, defaultAmount.Sub(osmomath.OneInt())),
+			tokenOut:         sdk.NewCoin(denomA, defaultAmount.Sub(oasismath.OneInt())),
 			tokenInDenom:     denomB,
-			tokenInMaxAmount: defaultAmount.Sub(osmomath.OneInt()),
+			tokenInMaxAmount: defaultAmount.Sub(oasismath.OneInt()),
 			isInvalidPool:    true,
 
 			expectedErrorMessage: types.InvalidPoolTypeError{

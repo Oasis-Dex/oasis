@@ -6,7 +6,7 @@ import (
 	db "github.com/cosmos/cosmos-db"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/accum"
 	events "github.com/dubious-tom/oasis/v31/x/poolmanager/events"
 
@@ -26,19 +26,19 @@ type SwapState struct {
 	// if in given out, amount of token being swapped out.
 	// Initialized to the amount of the token specified by the user.
 	// Updated after every swap step.
-	amountSpecifiedRemaining osmomath.Dec
+	amountSpecifiedRemaining oasismath.Dec
 
 	// Amount of the other token that is calculated from the specified token.
 	// if out given in, amount of token swapped out.
 	// if in given out, amount of token swapped in.
 	// Initialized to zero.
 	// Updated after every swap step.
-	amountCalculated osmomath.Dec
+	amountCalculated oasismath.Dec
 
 	// Current sqrt price while calculating swap.
 	// Initialized to the pool's current sqrt price.
 	// Updated after every swap step.
-	sqrtPrice osmomath.BigDec
+	sqrtPrice oasismath.BigDec
 
 	// Current tick while calculating swap.
 	// Initialized to the pool's current tick.
@@ -48,13 +48,13 @@ type SwapState struct {
 	// Current liqudiity within the active tick.
 	// Initialized to the pool's current tick's liquidity.
 	// Updated each time a tick is crossed.
-	liquidity osmomath.Dec
+	liquidity oasismath.Dec
 
 	// Global spread reward growth per-current swap.
 	// Initialized to zero.
 	// Updated after every swap step.
 	// This value is persisted in the pool's tick accumulators.
-	globalSpreadRewardGrowthPerUnitLiquidity osmomath.Dec
+	globalSpreadRewardGrowthPerUnitLiquidity oasismath.Dec
 
 	// Global spread reward growth
 	// This value is not persisted in the pool's tick accumulators, and is instead
@@ -62,7 +62,7 @@ type SwapState struct {
 	//
 	// NOTE: Even if there is a scaling factor, this value is not scaled.
 	// The scaling factor only applies when we are updating the pool's tick accumulators.
-	globalSpreadRewardGrowth osmomath.Dec
+	globalSpreadRewardGrowth oasismath.Dec
 
 	swapStrategy swapstrategy.SwapStrategy
 }
@@ -70,9 +70,9 @@ type SwapState struct {
 // SwapResult represents the result from computing
 // the swap state.
 type SwapResult struct {
-	AmountIn      osmomath.Int
-	AmountOut     osmomath.Int
-	SpreadRewards osmomath.Dec
+	AmountIn      oasismath.Int
+	AmountOut     oasismath.Int
+	SpreadRewards oasismath.Dec
 }
 
 // swapNoProgressLimit is the maximum number of iterations that can be performed
@@ -83,15 +83,15 @@ type SwapResult struct {
 // progress. However, we leave a buffer of 1_000 to account for any unforeseen edge cases.
 const swapNoProgressLimit = 100
 
-func newSwapState(specifiedAmount osmomath.Int, p types.ConcentratedPoolExtension, strategy swapstrategy.SwapStrategy) SwapState {
+func newSwapState(specifiedAmount oasismath.Int, p types.ConcentratedPoolExtension, strategy swapstrategy.SwapStrategy) SwapState {
 	return SwapState{
 		amountSpecifiedRemaining:                 specifiedAmount.ToLegacyDec(),
-		amountCalculated:                         osmomath.ZeroDec(),
+		amountCalculated:                         oasismath.ZeroDec(),
 		sqrtPrice:                                p.GetCurrentSqrtPrice(),
 		tick:                                     p.GetCurrentTick(),
 		liquidity:                                p.GetLiquidity(),
-		globalSpreadRewardGrowthPerUnitLiquidity: osmomath.ZeroDec(),
-		globalSpreadRewardGrowth:                 osmomath.ZeroDec(),
+		globalSpreadRewardGrowthPerUnitLiquidity: oasismath.ZeroDec(),
+		globalSpreadRewardGrowth:                 oasismath.ZeroDec(),
 		swapStrategy:                             strategy,
 	}
 }
@@ -104,12 +104,12 @@ type SwapDetails struct {
 
 type PoolUpdates struct {
 	NewCurrentTick int64
-	NewLiquidity   osmomath.Dec
-	NewSqrtPrice   osmomath.BigDec
+	NewLiquidity   oasismath.Dec
+	NewSqrtPrice   oasismath.BigDec
 }
 
 var (
-	smallestDec = osmomath.SmallestDec()
+	smallestDec = oasismath.SmallestDec()
 )
 
 // updateSpreadRewardGrowthGlobal updates the swap state's spread reward growth global per unit of liquidity
@@ -121,7 +121,7 @@ var (
 // two has no liquidity and can be skipped.
 //
 // Returns the spread factors accrued per unit of liquidity.
-func (ss *SwapState) updateSpreadRewardGrowthGlobal(spreadRewardChargeTotal osmomath.Dec, scalingFactor osmomath.Dec) (osmomath.Dec, error) {
+func (ss *SwapState) updateSpreadRewardGrowthGlobal(spreadRewardChargeTotal oasismath.Dec, scalingFactor oasismath.Dec) (oasismath.Dec, error) {
 	// Initialize spreadRewardChargeTotalScaled with the original unscaled value
 	spreadRewardChargeTotalScaled := spreadRewardChargeTotal
 
@@ -130,7 +130,7 @@ func (ss *SwapState) updateSpreadRewardGrowthGlobal(spreadRewardChargeTotal osmo
 		var err error
 		spreadRewardChargeTotalScaled, err = scaleUpTotalEmittedAmount(spreadRewardChargeTotal, scalingFactor)
 		if err != nil {
-			return osmomath.ZeroDec(), fmt.Errorf("failed to scale up spread reward charge: %w", err)
+			return oasismath.ZeroDec(), fmt.Errorf("failed to scale up spread reward charge: %w", err)
 		}
 	}
 
@@ -142,7 +142,7 @@ func (ss *SwapState) updateSpreadRewardGrowthGlobal(spreadRewardChargeTotal osmo
 
 	// If liquidity is zero, return early to avoid division by zero
 	if ss.liquidity.IsZero() {
-		return osmomath.ZeroDec(), nil
+		return oasismath.ZeroDec(), nil
 	}
 
 	// Calculate spread factors accrued per unit of liquidity, rounding down to avoid overdistribution
@@ -160,24 +160,24 @@ func (k Keeper) SwapExactAmountIn(
 	poolI poolmanagertypes.PoolI,
 	tokenIn sdk.Coin,
 	tokenOutDenom string,
-	tokenOutMinAmount osmomath.Int,
-	spreadFactor osmomath.Dec,
-) (tokenOutAmount osmomath.Int, err error) {
+	tokenOutMinAmount oasismath.Int,
+	spreadFactor oasismath.Dec,
+) (tokenOutAmount oasismath.Int, err error) {
 	if tokenIn.Denom == tokenOutDenom {
-		return osmomath.Int{}, types.DenomDuplicatedError{TokenInDenom: tokenIn.Denom, TokenOutDenom: tokenOutDenom}
+		return oasismath.Int{}, types.DenomDuplicatedError{TokenInDenom: tokenIn.Denom, TokenOutDenom: tokenOutDenom}
 	}
 
 	// Convert pool interface to CL pool type
 	pool, err := asConcentrated(poolI)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Trigger before hook for SwapExactAmountIn prior to mutating state.
 	// If no contract is set, this will be a no-op.
 	err = k.BeforeSwapExactAmountIn(ctx, pool.GetId(), sender, tokenIn, tokenOutDenom, tokenOutMinAmount, spreadFactor)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Determine if we are swapping asset0 for asset1 or vice versa
@@ -187,13 +187,13 @@ func (k Keeper) SwapExactAmountIn(
 	priceLimit := swapstrategy.GetPriceLimit(zeroForOne)
 	tokenIn, tokenOut, _, err := k.swapOutAmtGivenIn(ctx, sender, pool, tokenIn, tokenOutDenom, spreadFactor, priceLimit)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	tokenOutAmount = tokenOut.Amount
 
 	// price impact protection.
 	if tokenOutAmount.LT(tokenOutMinAmount) {
-		return osmomath.Int{}, types.AmountLessThanMinError{TokenAmount: tokenOutAmount, TokenMin: tokenOutMinAmount}
+		return oasismath.Int{}, types.AmountLessThanMinError{TokenAmount: tokenOutAmount, TokenMin: tokenOutMinAmount}
 	}
 
 	k.RecordTotalLiquidityIncrease(ctx, sdk.NewCoins(tokenIn))
@@ -203,7 +203,7 @@ func (k Keeper) SwapExactAmountIn(
 	// If no contract is set, this will be a no-op.
 	err = k.AfterSwapExactAmountIn(ctx, pool.GetId(), sender, tokenIn, tokenOutDenom, tokenOutMinAmount, spreadFactor)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return tokenOutAmount, nil
@@ -216,24 +216,24 @@ func (k Keeper) SwapExactAmountOut(
 	sender sdk.AccAddress,
 	poolI poolmanagertypes.PoolI,
 	tokenInDenom string,
-	tokenInMaxAmount osmomath.Int,
+	tokenInMaxAmount oasismath.Int,
 	tokenOut sdk.Coin,
-	spreadFactor osmomath.Dec,
-) (tokenInAmount osmomath.Int, err error) {
+	spreadFactor oasismath.Dec,
+) (tokenInAmount oasismath.Int, err error) {
 	if tokenOut.Denom == tokenInDenom {
-		return osmomath.Int{}, types.DenomDuplicatedError{TokenInDenom: tokenInDenom, TokenOutDenom: tokenOut.Denom}
+		return oasismath.Int{}, types.DenomDuplicatedError{TokenInDenom: tokenInDenom, TokenOutDenom: tokenOut.Denom}
 	}
 
 	pool, err := asConcentrated(poolI)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	// Trigger before hook for SwapExactAmountOut prior to mutating state.
 	// If no contract is set, this will be a no-op.
 	err = k.BeforeSwapExactAmountOut(ctx, pool.GetId(), sender, tokenInDenom, tokenInMaxAmount, tokenOut, spreadFactor)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	zeroForOne := getZeroForOne(tokenInDenom, pool.GetToken0())
@@ -243,13 +243,13 @@ func (k Keeper) SwapExactAmountOut(
 	priceLimit := swapstrategy.GetPriceLimit(zeroForOne)
 	tokenIn, tokenOut, _, err := k.swapInAmtGivenOut(ctx, sender, pool, tokenOut, tokenInDenom, spreadFactor, priceLimit)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 	tokenInAmount = tokenIn.Amount
 
 	// price impact protection.
 	if tokenInAmount.GT(tokenInMaxAmount) {
-		return osmomath.Int{}, types.AmountGreaterThanMaxError{TokenAmount: tokenInAmount, TokenMax: tokenInMaxAmount}
+		return oasismath.Int{}, types.AmountGreaterThanMaxError{TokenAmount: tokenInAmount, TokenMax: tokenInMaxAmount}
 	}
 
 	k.RecordTotalLiquidityIncrease(ctx, sdk.NewCoins(tokenIn))
@@ -259,7 +259,7 @@ func (k Keeper) SwapExactAmountOut(
 	// If no contract is set, this will be a no-op.
 	err = k.AfterSwapExactAmountOut(ctx, pool.GetId(), sender, tokenInDenom, tokenInMaxAmount, tokenOut, spreadFactor)
 	if err != nil {
-		return osmomath.Int{}, err
+		return oasismath.Int{}, err
 	}
 
 	return tokenInAmount, nil
@@ -271,8 +271,8 @@ func (k Keeper) swapOutAmtGivenIn(
 	pool types.ConcentratedPoolExtension,
 	tokenIn sdk.Coin,
 	tokenOutDenom string,
-	spreadFactor osmomath.Dec,
-	priceLimit osmomath.BigDec,
+	spreadFactor oasismath.Dec,
+	priceLimit oasismath.BigDec,
 ) (calcTokenIn, calcTokenOut sdk.Coin, poolUpdates PoolUpdates, err error) {
 	swapResult, poolUpdates, err := k.computeOutAmtGivenIn(ctx, pool.GetId(), tokenIn, tokenOutDenom, spreadFactor, priceLimit, true)
 	if err != nil {
@@ -302,8 +302,8 @@ func (k *Keeper) swapInAmtGivenOut(
 	pool types.ConcentratedPoolExtension,
 	desiredTokenOut sdk.Coin,
 	tokenInDenom string,
-	spreadFactor osmomath.Dec,
-	priceLimit osmomath.BigDec,
+	spreadFactor oasismath.Dec,
+	priceLimit oasismath.BigDec,
 ) (calcTokenIn, calcTokenOut sdk.Coin, poolUpdates PoolUpdates, err error) {
 	swapResult, poolUpdates, err := k.computeInAmtGivenOut(ctx, desiredTokenOut, tokenInDenom, spreadFactor, priceLimit, pool.GetId(), true)
 	if err != nil {
@@ -326,14 +326,14 @@ func (k *Keeper) swapInAmtGivenOut(
 	return tokenIn, tokenOut, poolUpdates, nil
 }
 
-var unboundedPriceLimit = osmomath.ZeroBigDec()
+var unboundedPriceLimit = oasismath.ZeroBigDec()
 
 func (k Keeper) CalcOutAmtGivenIn(
 	ctx sdk.Context,
 	poolI poolmanagertypes.PoolI,
 	tokenIn sdk.Coin,
 	tokenOutDenom string,
-	spreadFactor osmomath.Dec,
+	spreadFactor oasismath.Dec,
 ) (tokenOut sdk.Coin, err error) {
 	cacheCtx, _ := ctx.CacheContext()
 	swapResult, _, err := k.computeOutAmtGivenIn(cacheCtx, poolI.GetId(), tokenIn, tokenOutDenom, spreadFactor, unboundedPriceLimit, false)
@@ -348,7 +348,7 @@ func (k Keeper) CalcInAmtGivenOut(
 	poolI poolmanagertypes.PoolI,
 	tokenOut sdk.Coin,
 	tokenInDenom string,
-	spreadFactor osmomath.Dec,
+	spreadFactor oasismath.Dec,
 ) (sdk.Coin, error) {
 	cacheCtx, _ := ctx.CacheContext()
 	swapResult, _, err := k.computeInAmtGivenOut(cacheCtx, tokenOut, tokenInDenom, spreadFactor, unboundedPriceLimit, poolI.GetId(), false)
@@ -379,10 +379,10 @@ func (k Keeper) swapSetup(ctx sdk.Context,
 // returns next initialized tick, next initialized tick sqrt price, implied sqrt price target, and error
 // the next initialized tick sqrt price return arg is unfortunately there due to some bigdec situations.
 // poolId as an argument is for debug info and should be removed in the future
-func iteratorToNextInitializedTickSqrtPriceTarget(nextInitTickIter db.Iterator, _poolId uint64, swapstrat swapstrategy.SwapStrategy) (int64, osmomath.BigDec, osmomath.BigDec, error) {
+func iteratorToNextInitializedTickSqrtPriceTarget(nextInitTickIter db.Iterator, _poolId uint64, swapstrat swapstrategy.SwapStrategy) (int64, oasismath.BigDec, oasismath.BigDec, error) {
 	// Iterator must be valid to be able to retrieve the next tick from it below.
 	if !nextInitTickIter.Valid() {
-		return 0, osmomath.BigDec{}, osmomath.BigDec{}, types.RanOutOfTicksForPoolError{PoolId: _poolId}
+		return 0, oasismath.BigDec{}, oasismath.BigDec{}, types.RanOutOfTicksForPoolError{PoolId: _poolId}
 	}
 	// We first check to see what the position of the nearest initialized tick is
 	// if zeroForOneStrategy, we look to the left of the tick the current sqrt price is at
@@ -390,13 +390,13 @@ func iteratorToNextInitializedTickSqrtPriceTarget(nextInitTickIter db.Iterator, 
 	// if no ticks are initialized (no users have created liquidity positions) then we return an error
 	nextInitializedTick, err := types.TickIndexFromBytes(nextInitTickIter.Key())
 	if err != nil {
-		return 0, osmomath.BigDec{}, osmomath.BigDec{}, err
+		return 0, oasismath.BigDec{}, oasismath.BigDec{}, err
 	}
 
 	// Utilizing the next initialized tick, we find the corresponding nextInitializedTickSqrtPrice (the target sqrt price).
 	nextInitializedTickSqrtPrice, err := math.TickToSqrtPrice(nextInitializedTick)
 	if err != nil {
-		return 0, osmomath.BigDec{}, osmomath.BigDec{}, fmt.Errorf("could not convert next tick (%v) to nextSqrtPrice", nextInitializedTick)
+		return 0, oasismath.BigDec{}, oasismath.BigDec{}, fmt.Errorf("could not convert next tick (%v) to nextSqrtPrice", nextInitializedTick)
 	}
 
 	// If nextInitializedTickSqrtPrice exceeds the given price limit, we set the sqrtPriceTarget to the price limit.
@@ -414,8 +414,8 @@ func (k Keeper) computeOutAmtGivenIn(
 	poolId uint64,
 	tokenInMin sdk.Coin,
 	tokenOutDenom string,
-	spreadFactor osmomath.Dec,
-	priceLimit osmomath.BigDec,
+	spreadFactor oasismath.Dec,
+	priceLimit oasismath.BigDec,
 	updateAccumulators bool,
 ) (swapResult SwapResult, poolUpdates PoolUpdates, err error) {
 	p, spreadRewardAccumulator, err := k.swapSetup(ctx, poolId, tokenInMin.Denom, tokenOutDenom, updateAccumulators)
@@ -429,7 +429,7 @@ func (k Keeper) computeOutAmtGivenIn(
 		return SwapResult{}, PoolUpdates{}, err
 	}
 
-	var scalingFactor osmomath.Dec
+	var scalingFactor oasismath.Dec
 	if updateAccumulators {
 		// We only need the scaling factor if we are updating the accumulators
 		scalingFactor, err = k.getSpreadFactorScalingFactorForPool(ctx, poolId)
@@ -562,8 +562,8 @@ func (k Keeper) computeInAmtGivenOut(
 	ctx sdk.Context,
 	desiredTokenOut sdk.Coin,
 	tokenInDenom string,
-	spreadFactor osmomath.Dec,
-	priceLimit osmomath.BigDec,
+	spreadFactor oasismath.Dec,
+	priceLimit oasismath.BigDec,
 	poolId uint64,
 	updateAccumulators bool,
 ) (swapResult SwapResult, poolUpdates PoolUpdates, err error) {
@@ -578,7 +578,7 @@ func (k Keeper) computeInAmtGivenOut(
 		return SwapResult{}, PoolUpdates{}, err
 	}
 
-	var scalingFactor osmomath.Dec
+	var scalingFactor oasismath.Dec
 	if updateAccumulators {
 		// We only need the scaling factor if we are updating the accumulators
 		scalingFactor, err = k.getSpreadFactorScalingFactorForPool(ctx, poolId)
@@ -698,7 +698,7 @@ func (k Keeper) computeInAmtGivenOut(
 	}, PoolUpdates{swapState.tick, swapState.liquidity, swapState.sqrtPrice}, nil
 }
 
-func emitSwapDebugLogs(ctx sdk.Context, swapState SwapState, reachedPrice osmomath.BigDec, amountIn, amountOut, spreadCharge osmomath.Dec) {
+func emitSwapDebugLogs(ctx sdk.Context, swapState SwapState, reachedPrice oasismath.BigDec, amountIn, amountOut, spreadCharge oasismath.Dec) {
 	ctx.Logger().Debug("start sqrt price", swapState.sqrtPrice)
 	ctx.Logger().Debug("reached sqrt price", reachedPrice)
 	ctx.Logger().Debug("liquidity", swapState.liquidity)
@@ -772,7 +772,7 @@ func (k Keeper) updatePoolForSwap(
 	pool types.ConcentratedPoolExtension,
 	swapDetails SwapDetails,
 	poolUpdates PoolUpdates,
-	totalSpreadFactors osmomath.Dec,
+	totalSpreadFactors oasismath.Dec,
 ) error {
 	// Fixed gas consumption per swap to prevent spam
 	poolId := pool.GetId()
@@ -854,13 +854,13 @@ func checkDenomValidity(inDenom, outDenom, asset0, asset1 string) error {
 	return nil
 }
 
-func (k Keeper) setupSwapStrategy(p types.ConcentratedPoolExtension, spreadFactor osmomath.Dec, tokenInDenom string, priceLimit osmomath.BigDec) (strategy swapstrategy.SwapStrategy, sqrtPriceLimit osmomath.BigDec, err error) {
+func (k Keeper) setupSwapStrategy(p types.ConcentratedPoolExtension, spreadFactor oasismath.Dec, tokenInDenom string, priceLimit oasismath.BigDec) (strategy swapstrategy.SwapStrategy, sqrtPriceLimit oasismath.BigDec, err error) {
 	zeroForOne := getZeroForOne(tokenInDenom, p.GetToken0())
 
 	// take provided price limit and turn this into a sqrt price limit since formulas use sqrtPrice
 	sqrtPriceLimit, err = swapstrategy.GetSqrtPriceLimit(priceLimit, zeroForOne)
 	if err != nil {
-		return strategy, osmomath.BigDec{}, types.SqrtRootCalculationError{SqrtPriceLimit: sqrtPriceLimit}
+		return strategy, oasismath.BigDec{}, types.SqrtRootCalculationError{SqrtPriceLimit: sqrtPriceLimit}
 	}
 
 	// set the swap strategy
@@ -869,7 +869,7 @@ func (k Keeper) setupSwapStrategy(p types.ConcentratedPoolExtension, spreadFacto
 	// get current sqrt price from pool
 	curSqrtPrice := p.GetCurrentSqrtPrice()
 	if err := swapStrategy.ValidateSqrtPrice(sqrtPriceLimit, curSqrtPrice); err != nil {
-		return strategy, osmomath.BigDec{}, err
+		return strategy, oasismath.BigDec{}, err
 	}
 
 	return swapStrategy, sqrtPriceLimit, nil
@@ -899,14 +899,14 @@ func (k Keeper) getPoolForSwap(ctx sdk.Context, poolId uint64) (types.Concentrat
 // is swapping one for zero (right) directly to the tick. Then, immediately swapping zero for one (left).
 // After the first swap, our sqrtPriceCurrent is the crossed tick's sqrt price. Also sqrtPriceTarget is the crossed tick's sqrt price.
 // In such a case, no amounts are consumed and the swap step is allowed to succeed.
-func validateSwapProgressAndAmountConsumption(computedSqrtPrice, sqrtPriceStart osmomath.BigDec, amountIn, amountOut osmomath.Dec) error {
+func validateSwapProgressAndAmountConsumption(computedSqrtPrice, sqrtPriceStart oasismath.BigDec, amountIn, amountOut oasismath.Dec) error {
 	if computedSqrtPrice.Equal(sqrtPriceStart) && !(amountIn.IsZero() && amountOut.IsZero()) {
 		return types.SwapNoProgressWithConsumptionError{ComputedSqrtPrice: computedSqrtPrice, AmountIn: amountIn, AmountOut: amountOut}
 	}
 	return nil
 }
 
-func edgeCaseInequalityBasedOnSwapStrategy(isZeroForOne bool, nextInitializedTickSqrtPrice, computedSqrtPrice osmomath.BigDec) bool {
+func edgeCaseInequalityBasedOnSwapStrategy(isZeroForOne bool, nextInitializedTickSqrtPrice, computedSqrtPrice oasismath.BigDec) bool {
 	if isZeroForOne {
 		return nextInitializedTickSqrtPrice.GT(computedSqrtPrice)
 	}
@@ -943,7 +943,7 @@ func (k Keeper) ComputeMaxInAmtGivenMaxTicksCrossed(
 	}
 
 	// Setup the swap strategy
-	swapStrategy, _, err := k.setupSwapStrategy(p, p.GetSpreadFactor(cacheCtx), tokenInDenom, osmomath.ZeroBigDec())
+	swapStrategy, _, err := k.setupSwapStrategy(p, p.GetSpreadFactor(cacheCtx), tokenInDenom, oasismath.ZeroBigDec())
 	if err != nil {
 		return sdk.Coin{}, sdk.Coin{}, err
 	}
@@ -957,7 +957,7 @@ func (k Keeper) ComputeMaxInAmtGivenMaxTicksCrossed(
 	nextInitTickIter := swapStrategy.InitializeNextTickIterator(cacheCtx, poolId, swapState.tick)
 	defer nextInitTickIter.Close()
 
-	totalTokenOut := osmomath.ZeroDec()
+	totalTokenOut := oasismath.ZeroDec()
 
 	for i := uint64(0); i < maxTicksCrossed; i++ {
 		// Check if the iterator is valid

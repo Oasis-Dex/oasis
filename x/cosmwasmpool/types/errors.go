@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 var (
@@ -38,9 +38,9 @@ func (e CodeIdNotWhitelistedError) Error() string {
 }
 
 type NegativeExcessiveTokenInAmountError struct {
-	TokenInMaxAmount       osmomath.Int
-	TokenInRequiredAmount  osmomath.Int
-	TokenInExcessiveAmount osmomath.Int
+	TokenInMaxAmount       oasismath.Int
+	TokenInRequiredAmount  oasismath.Int
+	TokenInExcessiveAmount oasismath.Int
 }
 
 func (e NegativeExcessiveTokenInAmountError) Error() string {

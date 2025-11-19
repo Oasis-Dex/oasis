@@ -1,8 +1,8 @@
 package accum
 
-import "github.com/osmosis-labs/osmosis/osmomath"
+import "github.com/osmosis-labs/osmosis/oasismath"
 
-var one = osmomath.OneDec()
+var one = oasismath.OneDec()
 
 // validate returns nil if Options are valid.
 // Error otherwise. Note, that, currently,

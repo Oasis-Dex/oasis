@@ -3,17 +3,17 @@ package domain
 import (
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 type TokenSupply struct {
 	Denom      string       `json:"denom"`
-	Supply     osmomath.Int `json:"supply"`
+	Supply     oasismath.Int `json:"supply"`
 	IngestedAt time.Time    `json:"ingested_at"`
 }
 
 type TokenSupplyOffset struct {
 	Denom        string       `json:"denom"`
-	SupplyOffset osmomath.Int `json:"supply_offset"`
+	SupplyOffset oasismath.Int `json:"supply_offset"`
 	IngestedAt   time.Time    `json:"ingested_at"`
 }

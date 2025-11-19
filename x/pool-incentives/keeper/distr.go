@@ -6,7 +6,7 @@ import (
 
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
 
@@ -138,7 +138,7 @@ func (k Keeper) ReplaceDistrRecords(ctx sdk.Context, records ...types.DistrRecor
 		return err
 	}
 
-	totalWeight := osmomath.NewInt(0)
+	totalWeight := oasismath.NewInt(0)
 
 	for _, record := range records {
 		totalWeight = totalWeight.Add(record.Weight)
@@ -154,7 +154,7 @@ func (k Keeper) ReplaceDistrRecords(ctx sdk.Context, records ...types.DistrRecor
 // UpdateDistrRecords is checked for no err when a proposal is made, and executed when a proposal passes.
 func (k Keeper) UpdateDistrRecords(ctx sdk.Context, records ...types.DistrRecord) error {
 	recordsMap := make(map[uint64]types.DistrRecord)
-	totalWeight := osmomath.NewInt(0)
+	totalWeight := oasismath.NewInt(0)
 
 	for _, existingRecord := range k.GetDistrInfo(ctx).Records {
 		recordsMap[existingRecord.GaugeId] = existingRecord
@@ -180,7 +180,7 @@ func (k Keeper) UpdateDistrRecords(ctx sdk.Context, records ...types.DistrRecord
 	newRecords := []types.DistrRecord{}
 
 	for _, val := range recordsMap {
-		if !val.Weight.Equal(osmomath.ZeroInt()) {
+		if !val.Weight.Equal(oasismath.ZeroInt()) {
 			newRecords = append(newRecords, val)
 		}
 	}

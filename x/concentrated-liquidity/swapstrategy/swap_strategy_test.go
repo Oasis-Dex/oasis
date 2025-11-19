@@ -7,7 +7,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/suite"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmoassert"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	cl "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity"
@@ -32,26 +32,26 @@ const (
 )
 
 var (
-	zero                    = osmomath.NewDec(0)
-	one                     = osmomath.NewDec(1)
-	two                     = osmomath.NewDec(2)
-	three                   = osmomath.NewDec(3)
-	four                    = osmomath.NewDec(4)
-	five                    = osmomath.NewDec(5)
-	zeroBigDec              = osmomath.ZeroBigDec()
-	sqrt5000                = osmomath.MustNewDecFromStr("70.710678118654752440") // 5000
-	defaultSqrtPriceLower   = osmomath.MustNewDecFromStr("70.688664163408836321") // approx 4996.89
+	zero                    = oasismath.NewDec(0)
+	one                     = oasismath.NewDec(1)
+	two                     = oasismath.NewDec(2)
+	three                   = oasismath.NewDec(3)
+	four                    = oasismath.NewDec(4)
+	five                    = oasismath.NewDec(5)
+	zeroBigDec              = oasismath.ZeroBigDec()
+	sqrt5000                = oasismath.MustNewDecFromStr("70.710678118654752440") // 5000
+	defaultSqrtPriceLower   = oasismath.MustNewDecFromStr("70.688664163408836321") // approx 4996.89
 	defaultSqrtPriceUpper   = sqrt5000
-	defaultAmountOne        = osmomath.MustNewDecFromStr("66829187.967824033199646915")
-	defaultAmountZero       = osmomath.MustNewDecFromStr("13369.999999999998920002")
-	defaultAmountZeroBigDec = osmomath.MustNewBigDecFromStr("13369.999999999998920003259839786649584880")
-	defaultLiquidity        = osmomath.MustNewDecFromStr("3035764687.503020836176699298")
-	defaultSpreadReward     = osmomath.MustNewDecFromStr("0.03")
+	defaultAmountOne        = oasismath.MustNewDecFromStr("66829187.967824033199646915")
+	defaultAmountZero       = oasismath.MustNewDecFromStr("13369.999999999998920002")
+	defaultAmountZeroBigDec = oasismath.MustNewBigDecFromStr("13369.999999999998920003259839786649584880")
+	defaultLiquidity        = oasismath.MustNewDecFromStr("3035764687.503020836176699298")
+	defaultSpreadReward     = oasismath.MustNewDecFromStr("0.03")
 	defaultTickSpacing      = uint64(100)
-	defaultAmountReserves   = osmomath.NewInt(1_000_000_000)
+	defaultAmountReserves   = oasismath.NewInt(1_000_000_000)
 	DefaultCoins            = sdk.NewCoins(sdk.NewCoin(ETH, defaultAmountReserves), sdk.NewCoin(USDC, defaultAmountReserves))
-	oneULPDec               = osmomath.SmallestDec()
-	oneULPBigDec            = osmomath.SmallestBigDec()
+	oneULPDec               = oasismath.SmallestDec()
+	oneULPBigDec            = oasismath.SmallestBigDec()
 )
 
 func TestStrategyTestSuite(t *testing.T) {
@@ -73,7 +73,7 @@ type tickIteratorTest struct {
 }
 
 func (suite *StrategyTestSuite) runTickIteratorTest(strategy swapstrategy.SwapStrategy, tc tickIteratorTest) {
-	pool := suite.PrepareCustomConcentratedPool(suite.TestAccs[0], ETH, USDC, tc.tickSpacing, osmomath.ZeroDec())
+	pool := suite.PrepareCustomConcentratedPool(suite.TestAccs[0], ETH, USDC, tc.tickSpacing, oasismath.ZeroDec())
 	suite.setupPresetPositions(pool.GetId(), tc.preSetPositions)
 
 	// refetch pool
@@ -103,9 +103,9 @@ func (suite *StrategyTestSuite) setupPresetPositions(poolId uint64, positions []
 			Sender:          suite.TestAccs[0].String(),
 			LowerTick:       pos.lowerTick,
 			UpperTick:       pos.upperTick,
-			TokensProvided:  DefaultCoins.Add(sdk.NewCoin(USDC, osmomath.OneInt())),
-			TokenMinAmount0: osmomath.ZeroInt(),
-			TokenMinAmount1: osmomath.ZeroInt(),
+			TokensProvided:  DefaultCoins.Add(sdk.NewCoin(USDC, oasismath.OneInt())),
+			TokenMinAmount0: oasismath.ZeroInt(),
+			TokenMinAmount1: oasismath.ZeroInt(),
 		})
 		suite.Require().NoError(err)
 	}
@@ -119,132 +119,132 @@ func (suite *StrategyTestSuite) setupPresetPositions(poolId uint64, positions []
 // computed with x/concentrated-liquidity/python/clmath.py
 func (suite *StrategyTestSuite) TestComputeSwapState_Inverse() {
 	var (
-		errToleranceOne = osmomath.ErrTolerance{
-			AdditiveTolerance: osmomath.OneDec(),
-			RoundingDir:       osmomath.RoundUp,
+		errToleranceOne = oasismath.ErrTolerance{
+			AdditiveTolerance: oasismath.OneDec(),
+			RoundingDir:       oasismath.RoundUp,
 		}
 
-		errToleranceSmall = osmomath.ErrTolerance{
-			AdditiveTolerance: osmomath.NewDecFromIntWithPrec(osmomath.OneInt(), 5),
+		errToleranceSmall = oasismath.ErrTolerance{
+			AdditiveTolerance: oasismath.NewDecFromIntWithPrec(oasismath.OneInt(), 5),
 		}
 	)
 
 	testCases := map[string]struct {
-		sqrtPriceCurrent osmomath.Dec
-		sqrtPriceTarget  osmomath.Dec
-		liquidity        osmomath.Dec
-		amountIn         osmomath.Dec
-		amountOut        osmomath.Dec
+		sqrtPriceCurrent oasismath.Dec
+		sqrtPriceTarget  oasismath.Dec
+		liquidity        oasismath.Dec
+		amountIn         oasismath.Dec
+		amountOut        oasismath.Dec
 		zeroForOne       bool
-		spreadFactor     osmomath.Dec
+		spreadFactor     oasismath.Dec
 
-		expectedSqrtPriceNextOutGivenIn osmomath.BigDec
-		expectedSqrtPriceNextInGivenOut osmomath.BigDec
-		expectedAmountIn                osmomath.Dec
-		expectedAmountOut               osmomath.Dec
+		expectedSqrtPriceNextOutGivenIn oasismath.BigDec
+		expectedSqrtPriceNextInGivenOut oasismath.BigDec
+		expectedAmountIn                oasismath.Dec
+		expectedAmountOut               oasismath.Dec
 	}{
 		"1: one_for_zero__not_equal_target__no_spread_reward": {
 			sqrtPriceCurrent: sqrt5000,                                            // 5000
-			sqrtPriceTarget:  osmomath.MustNewDecFromStr("70.724818840347693039"), // 5002
-			liquidity:        osmomath.MustNewDecFromStr("3035764687.503020836176699298"),
-			amountIn:         osmomath.NewDec(42000000),
-			amountOut:        osmomath.NewDec(8398),
+			sqrtPriceTarget:  oasismath.MustNewDecFromStr("70.724818840347693039"), // 5002
+			liquidity:        oasismath.MustNewDecFromStr("3035764687.503020836176699298"),
+			amountIn:         oasismath.NewDec(42000000),
+			amountOut:        oasismath.NewDec(8398),
 			zeroForOne:       false,
-			spreadFactor:     osmomath.ZeroDec(),
+			spreadFactor:     oasismath.ZeroDec(),
 
 			// get_next_sqrt_price_from_amount1_in_round_down(liquidity, sqrtPriceCurrent, tokenIn)
-			expectedSqrtPriceNextOutGivenIn: osmomath.MustNewBigDecFromStr("70.724513183069625078753200000000838853"), // approx 5001.96
+			expectedSqrtPriceNextOutGivenIn: oasismath.MustNewBigDecFromStr("70.724513183069625078753200000000838853"), // approx 5001.96
 
 			// tokenOut = round_sdk_prec_down(calc_amount_zero_delta(liquidity, Decimal('70.724513183069625078753200000000838853'), sqrtPriceCurrent, False))
 			// get_next_sqrt_price_from_amount0_out_round_up(liquidity, sqrtPriceCurrent, tokenOut)
-			expectedSqrtPriceNextInGivenOut: osmomath.MustNewBigDecFromStr("70.724513183069625078753199315615320286"), // approx 5001.96
+			expectedSqrtPriceNextInGivenOut: oasismath.MustNewBigDecFromStr("70.724513183069625078753199315615320286"), // approx 5001.96
 
-			expectedAmountIn:  osmomath.NewDec(42000000),
-			expectedAmountOut: osmomath.NewDec(8398),
+			expectedAmountIn:  oasismath.NewDec(42000000),
+			expectedAmountOut: oasismath.NewDec(8398),
 		},
 		"2: zero_for_one__not_equal_target_no_spread_reward": {
 			sqrtPriceCurrent: sqrt5000,                                            // 5000
-			sqrtPriceTarget:  osmomath.MustNewDecFromStr("70.682388188289167342"), // 4996
-			liquidity:        osmomath.MustNewDecFromStr("3035764687.503020836176699298"),
-			amountIn:         osmomath.NewDec(13370),
-			amountOut:        osmomath.NewDec(66829187),
+			sqrtPriceTarget:  oasismath.MustNewDecFromStr("70.682388188289167342"), // 4996
+			liquidity:        oasismath.MustNewDecFromStr("3035764687.503020836176699298"),
+			amountIn:         oasismath.NewDec(13370),
+			amountOut:        oasismath.NewDec(66829187),
 			zeroForOne:       true,
-			spreadFactor:     osmomath.ZeroDec(),
+			spreadFactor:     oasismath.ZeroDec(),
 
 			// get_next_sqrt_price_from_amount0_in_round_up(liquidity, sqrtPriceCurrent, tokenIn)
-			expectedSqrtPriceNextOutGivenIn: osmomath.MustNewBigDecFromStr("70.688664163408836319222318760848762802"), // approx 4996.89
+			expectedSqrtPriceNextOutGivenIn: oasismath.MustNewBigDecFromStr("70.688664163408836319222318760848762802"), // approx 4996.89
 
 			// tokenOut = round_sdk_prec_down(calc_amount_one_delta(liquidity, Decimal('70.688664163408836319222318760848762802'), sqrtPriceCurrent, False))
 			// get_next_sqrt_price_from_amount1_out_round_down(liquidity, sqrtPriceCurrent, tokenOut)
-			expectedSqrtPriceNextInGivenOut: osmomath.MustNewBigDecFromStr("70.688664163408836319222318761064639455"), // approx 4996.89
+			expectedSqrtPriceNextInGivenOut: oasismath.MustNewBigDecFromStr("70.688664163408836319222318761064639455"), // approx 4996.89
 
-			expectedAmountIn:  osmomath.NewDec(13370),
-			expectedAmountOut: osmomath.NewDec(66829187),
+			expectedAmountIn:  oasismath.NewDec(13370),
+			expectedAmountOut: oasismath.NewDec(66829187),
 		},
 		"3: one_for_zero__equal_target__no_spread_reward": {
 			sqrtPriceCurrent: sqrt5000,                                            // 5000
-			sqrtPriceTarget:  osmomath.MustNewDecFromStr("70.724513183069625078"), // approx 5001.96
-			liquidity:        osmomath.MustNewDecFromStr("3035764687.503020836176699298"),
-			amountIn:         osmomath.NewDec(42000000),
-			amountOut:        osmomath.NewDec(8398),
-			spreadFactor:     osmomath.ZeroDec(),
+			sqrtPriceTarget:  oasismath.MustNewDecFromStr("70.724513183069625078"), // approx 5001.96
+			liquidity:        oasismath.MustNewDecFromStr("3035764687.503020836176699298"),
+			amountIn:         oasismath.NewDec(42000000),
+			amountOut:        oasismath.NewDec(8398),
+			spreadFactor:     oasismath.ZeroDec(),
 
 			zeroForOne: false,
 			// same as target
-			expectedSqrtPriceNextOutGivenIn: osmomath.MustNewBigDecFromStr("70.724513183069625078"), // approx 5001.96
+			expectedSqrtPriceNextOutGivenIn: oasismath.MustNewBigDecFromStr("70.724513183069625078"), // approx 5001.96
 
 			// tokenOut = round_sdk_prec_down(calc_amount_zero_delta(liquidity, Decimal('70.724513183069625078'), sqrtPriceCurrent, False))
 			// get_next_sqrt_price_from_amount0_out_round_up(liquidity, sqrtPriceCurrent, tokenOut)
-			expectedSqrtPriceNextInGivenOut: osmomath.MustNewBigDecFromStr("70.724513183069625077999998811165066229"), // approx 5001.96
+			expectedSqrtPriceNextInGivenOut: oasismath.MustNewBigDecFromStr("70.724513183069625077999998811165066229"), // approx 5001.96
 
-			expectedAmountIn:  osmomath.NewDec(42000000),
-			expectedAmountOut: osmomath.NewDec(8398),
+			expectedAmountIn:  oasismath.NewDec(42000000),
+			expectedAmountOut: oasismath.NewDec(8398),
 		},
 		"4: zero_for_one__equal_target__no_spread_reward": {
 			sqrtPriceCurrent: sqrt5000,                                            // 5000
-			sqrtPriceTarget:  osmomath.MustNewDecFromStr("70.688664163408836320"), // approx 4996.89
-			liquidity:        osmomath.MustNewDecFromStr("3035764687.503020836176699298"),
-			amountIn:         osmomath.NewDec(13370),
-			amountOut:        osmomath.NewDec(66829187),
+			sqrtPriceTarget:  oasismath.MustNewDecFromStr("70.688664163408836320"), // approx 4996.89
+			liquidity:        oasismath.MustNewDecFromStr("3035764687.503020836176699298"),
+			amountIn:         oasismath.NewDec(13370),
+			amountOut:        oasismath.NewDec(66829187),
 			zeroForOne:       true,
-			spreadFactor:     osmomath.ZeroDec(),
+			spreadFactor:     oasismath.ZeroDec(),
 
 			// same as target
-			expectedSqrtPriceNextOutGivenIn: osmomath.MustNewBigDecFromStr("70.688664163408836320"), // approx 4996.89
+			expectedSqrtPriceNextOutGivenIn: oasismath.MustNewBigDecFromStr("70.688664163408836320"), // approx 4996.89
 
 			// tokenOut = round_sdk_prec_down(calc_amount_one_delta(liquidity, Decimal('70.688664163408836320'), sqrtPriceCurrent, False))
 			// get_next_sqrt_price_from_amount1_out_round_down(liquidity, sqrtPriceCurrent, tokenOut)
-			expectedSqrtPriceNextInGivenOut: osmomath.MustNewBigDecFromStr("70.688664163408836320000000000232703515"), // approx 4996.89
+			expectedSqrtPriceNextInGivenOut: oasismath.MustNewBigDecFromStr("70.688664163408836320000000000232703515"), // approx 4996.89
 
-			expectedAmountIn:  osmomath.NewDec(13370),
-			expectedAmountOut: osmomath.NewDec(66829187),
+			expectedAmountIn:  oasismath.NewDec(13370),
+			expectedAmountOut: oasismath.NewDec(66829187),
 		},
 	}
 
 	for name, tc := range testCases {
 		tc := tc
 		suite.Run(name, func() {
-			sut := swapstrategy.New(tc.zeroForOne, osmomath.ZeroBigDec(), suite.App.GetKey(types.ModuleName), osmomath.ZeroDec())
-			sqrtPriceNextOutGivenIn, amountInOutGivenIn, amountOutOutGivenIn, _ := sut.ComputeSwapWithinBucketOutGivenIn(osmomath.BigDecFromDec(tc.sqrtPriceCurrent), osmomath.BigDecFromDec(tc.sqrtPriceTarget), tc.liquidity, tc.amountIn)
+			sut := swapstrategy.New(tc.zeroForOne, oasismath.ZeroBigDec(), suite.App.GetKey(types.ModuleName), oasismath.ZeroDec())
+			sqrtPriceNextOutGivenIn, amountInOutGivenIn, amountOutOutGivenIn, _ := sut.ComputeSwapWithinBucketOutGivenIn(oasismath.BigDecFromDec(tc.sqrtPriceCurrent), oasismath.BigDecFromDec(tc.sqrtPriceTarget), tc.liquidity, tc.amountIn)
 			suite.Require().Equal(tc.expectedSqrtPriceNextOutGivenIn.String(), sqrtPriceNextOutGivenIn.String())
 
 			fmt.Println("amountOutOutGivenIn", amountOutOutGivenIn)
 
-			sqrtPriceNextInGivenOut, amountOutInGivenOut, amountInInGivenOut, _ := sut.ComputeSwapWithinBucketInGivenOut(osmomath.BigDecFromDec(tc.sqrtPriceCurrent), osmomath.BigDecFromDec(tc.sqrtPriceTarget), tc.liquidity, amountOutOutGivenIn)
+			sqrtPriceNextInGivenOut, amountOutInGivenOut, amountInInGivenOut, _ := sut.ComputeSwapWithinBucketInGivenOut(oasismath.BigDecFromDec(tc.sqrtPriceCurrent), oasismath.BigDecFromDec(tc.sqrtPriceTarget), tc.liquidity, amountOutOutGivenIn)
 
 			suite.Require().Equal(tc.expectedSqrtPriceNextInGivenOut.String(), sqrtPriceNextInGivenOut.String())
 
 			// Tolerance of 1 with rounding up because we round up for in given out.
 			// This is to ensure that inflow into the pool is rounded in favor of the pool.
 			osmoassert.Equal(suite.T(), errToleranceOne,
-				osmomath.BigDecFromDec(amountInOutGivenIn),
-				osmomath.BigDecFromDec(amountInInGivenOut),
+				oasismath.BigDecFromDec(amountInOutGivenIn),
+				oasismath.BigDecFromDec(amountInInGivenOut),
 			)
 
 			// These should be approximately equal. The difference stems from minor roundings and truncations in the intermediary calculations.
 			osmoassert.Equal(suite.T(), errToleranceSmall,
-				osmomath.BigDecFromDec(amountOutOutGivenIn),
-				osmomath.BigDecFromDec(amountOutInGivenOut),
+				oasismath.BigDecFromDec(amountOutOutGivenIn),
+				oasismath.BigDecFromDec(amountOutInGivenOut),
 			)
 		})
 	}
@@ -253,7 +253,7 @@ func (suite *StrategyTestSuite) TestComputeSwapState_Inverse() {
 func (suite *StrategyTestSuite) TestGetPriceLimit() {
 	tests := map[string]struct {
 		zeroForOne bool
-		expected   osmomath.BigDec
+		expected   oasismath.BigDec
 	}{
 		"zero for one -> min": {
 			zeroForOne: true,
@@ -291,8 +291,8 @@ func (suite *StrategyTestSuite) TestGetSqrtPriceLimit() {
 
 	tests := map[string]struct {
 		zeroForOne bool
-		priceLimit osmomath.BigDec
-		expected   osmomath.BigDec
+		priceLimit oasismath.BigDec
+		expected   oasismath.BigDec
 
 		expectedError error
 	}{
@@ -332,19 +332,19 @@ func (suite *StrategyTestSuite) TestGetSqrtPriceLimit() {
 			zeroForOne: true,
 			priceLimit: oneULPUnderThreshold,
 
-			expected: osmomath.MustMonotonicSqrtBigDec(oneULPUnderThreshold),
+			expected: oasismath.MustMonotonicSqrtBigDec(oneULPUnderThreshold),
 		},
 		"at 10^-12 price threshold, dec sqrt is used": {
 			zeroForOne: true,
 			priceLimit: atThreshold,
 
-			expected: osmomath.BigDecFromDec(osmomath.MustMonotonicSqrt(atThreshold.Dec())),
+			expected: oasismath.BigDecFromDec(oasismath.MustMonotonicSqrt(atThreshold.Dec())),
 		},
 		"above 10^-12, dec sqrt is used": {
 			zeroForOne: true,
 			priceLimit: oneULPAboveThreshold,
 
-			expected: osmomath.BigDecFromDec(osmomath.MustMonotonicSqrt(oneULPAboveThreshold.Dec())),
+			expected: oasismath.BigDecFromDec(oasismath.MustMonotonicSqrt(oneULPAboveThreshold.Dec())),
 		},
 	}
 

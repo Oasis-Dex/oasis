@@ -3,7 +3,7 @@ package keeper
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 )
@@ -13,7 +13,7 @@ func (k Keeper) InitGenesis(ctx sdk.Context, genState *types.GenesisState) {
 	k.SetLockableDurations(ctx, genState.LockableDurations)
 	if genState.DistrInfo == nil {
 		k.SetDistrInfo(ctx, types.DistrInfo{
-			TotalWeight: osmomath.NewInt(0),
+			TotalWeight: oasismath.NewInt(0),
 			Records:     nil,
 		})
 	} else {

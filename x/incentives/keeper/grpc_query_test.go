@@ -8,7 +8,7 @@ import (
 
 	query "github.com/cosmos/cosmos-sdk/types/query"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	appparams "github.com/dubious-tom/oasis/v31/app/params"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 	lockuptypes "github.com/dubious-tom/oasis/v31/x/lockup/types"
@@ -66,8 +66,8 @@ func (s *KeeperTestSuite) TestGRPCSpecificGauges() {
 	s.FundAcc(s.TestAccs[0], defaultGaugeCreationCoins)
 
 	gaugeCreationCoins := sdk.NewCoins(
-		sdk.NewCoin(appparams.BaseCoinUnit, osmomath.NewInt(200)),
-		sdk.NewCoin("atom", osmomath.NewInt(200)),
+		sdk.NewCoin(appparams.BaseCoinUnit, oasismath.NewInt(200)),
+		sdk.NewCoin("atom", oasismath.NewInt(200)),
 	)
 
 	gaugesToCreate := []struct {
@@ -514,7 +514,7 @@ func (s *KeeperTestSuite) TestRewardsEstWithPoolIncentives() {
 	// take newly created gauge and modify its pool incentives distribution weight to 100
 	distrRecord := pooltypes.DistrRecord{
 		GaugeId: gaugeID,
-		Weight:  osmomath.NewInt(100),
+		Weight:  oasismath.NewInt(100),
 	}
 	err = s.App.PoolIncentivesKeeper.ReplaceDistrRecords(s.Ctx, distrRecord)
 	s.Require().NoError(err)
@@ -534,7 +534,7 @@ func (s *KeeperTestSuite) TestRewardsEstWithPoolIncentives() {
 	s.App.EpochsKeeper.AfterEpochEnd(s.Ctx, epochIdentifier, curEpochNumber)
 	// TODO: Figure out what this number should be
 	// TODO: Respond to this
-	mintCoins := sdk.NewCoin(coins[0].Denom, osmomath.NewInt(1500000))
+	mintCoins := sdk.NewCoin(coins[0].Denom, oasismath.NewInt(1500000))
 
 	// query the rewards of the new address after the 10th epoch
 	// since it is the only address the gauge is paying out to, the future rewards should equal the entirety of the gauge plus the newly minted coins

@@ -9,7 +9,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/incentives"
 	"github.com/dubious-tom/oasis/v31/x/incentives/types"
 	incentivestypes "github.com/dubious-tom/oasis/v31/x/incentives/types"
@@ -385,7 +385,7 @@ func TestAuthzMsg(t *testing.T) {
 	appParams.SetAddressPrefixes()
 	pk1 := ed25519.GenPrivKey().PubKey()
 	addr1 := sdk.AccAddress(pk1.Address()).String()
-	coin := sdk.NewCoin(sdk.DefaultBondDenom, osmomath.NewInt(1))
+	coin := sdk.NewCoin(sdk.DefaultBondDenom, oasismath.NewInt(1))
 	someDate := time.Date(1, 1, 1, 1, 1, 1, 1, time.UTC)
 
 	testCases := []struct {

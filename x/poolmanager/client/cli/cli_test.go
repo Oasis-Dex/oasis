@@ -9,7 +9,7 @@ import (
 
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/osmosis-labs/osmosis/osmoutils"
 	"github.com/osmosis-labs/osmosis/osmoutils/osmocli"
 	"github.com/dubious-tom/oasis/v31/app"
@@ -81,7 +81,7 @@ func TestNewSwapExactAmountOutCmd(t *testing.T) {
 			ExpectedMsg: &types.MsgSwapExactAmountOut{
 				Sender:           testAddresses[0].String(),
 				Routes:           []types.SwapAmountOutRoute{{PoolId: 1, TokenInDenom: "node0token"}},
-				TokenInMaxAmount: osmomath.NewIntFromUint64(20),
+				TokenInMaxAmount: oasismath.NewIntFromUint64(20),
 				TokenOut:         sdk.NewInt64Coin("stake", 10),
 			},
 		},
@@ -180,7 +180,7 @@ func TestNewSwapExactAmountInCmd(t *testing.T) {
 				Sender:            testAddresses[0].String(),
 				Routes:            []types.SwapAmountInRoute{{PoolId: 1, TokenOutDenom: "node0token"}},
 				TokenIn:           sdk.NewInt64Coin("stake", 10),
-				TokenOutMinAmount: osmomath.NewIntFromUint64(3),
+				TokenOutMinAmount: oasismath.NewIntFromUint64(3),
 			},
 		},
 	}
@@ -557,12 +557,12 @@ func TestEstimateTradeBasedOnPriceImpact(t *testing.T) {
 			ExpectedQuery: &queryproto.EstimateTradeBasedOnPriceImpactRequest{
 				FromCoin: sdk.Coin{
 					Denom:  "node0token",
-					Amount: osmomath.NewInt(100),
+					Amount: oasismath.NewInt(100),
 				},
 				ToCoinDenom:    "stake",
 				PoolId:         1,
-				MaxPriceImpact: osmomath.MustNewDecFromStr("0.01"), // equivalent to 0.01
-				ExternalPrice:  osmomath.MustNewDecFromStr("0.02"), // equivalent to 0.02
+				MaxPriceImpact: oasismath.MustNewDecFromStr("0.01"), // equivalent to 0.01
+				ExternalPrice:  oasismath.MustNewDecFromStr("0.02"), // equivalent to 0.02
 			},
 		},
 	}

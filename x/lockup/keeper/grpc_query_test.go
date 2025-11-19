@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/lockup/types"
 )
 
@@ -528,7 +528,7 @@ func (s *KeeperTestSuite) TestLockedDenom() {
 			s.Ctx,
 			&types.LockedDenomRequest{Denom: "stake", Duration: duration})
 		s.Require().NoError(err)
-		s.Require().Equal(res.Amount, osmomath.NewInt(expectedAmount))
+		s.Require().Equal(res.Amount, oasismath.NewInt(expectedAmount))
 	}
 
 	// lock coins

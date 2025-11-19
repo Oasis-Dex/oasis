@@ -3,7 +3,7 @@ package v25
 import (
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/upgrades"
 
 	store "cosmossdk.io/store/types"
@@ -49,9 +49,9 @@ var Upgrade = upgrades.Upgrade{
 // AuctionParams expected initial params for the block-sdk
 var AuctionParams = auctiontypes.Params{
 	MaxBundleSize:          5,
-	ReserveFee:             sdk.NewCoin(AuctionUSDCDenom, osmomath.NewInt(1000000)),
-	MinBidIncrement:        sdk.NewCoin(AuctionUSDCDenom, osmomath.NewInt(1000000)),
+	ReserveFee:             sdk.NewCoin(AuctionUSDCDenom, oasismath.NewInt(1000000)),
+	MinBidIncrement:        sdk.NewCoin(AuctionUSDCDenom, oasismath.NewInt(1000000)),
 	EscrowAccountAddress:   auctiontypes.DefaultEscrowAccountAddress,
 	FrontRunningProtection: true,
-	ProposerFee:            osmomath.MustNewDecFromStr("0.05"),
+	ProposerFee:            oasismath.MustNewDecFromStr("0.05"),
 }

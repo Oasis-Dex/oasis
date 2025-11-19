@@ -7,7 +7,7 @@ import (
 
 	wasmvmtypes "github.com/CosmWasm/wasmvm/v2/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 // Action prefixes for pool actions
@@ -83,8 +83,8 @@ type BeforeCreatePositionMsg struct {
 	PoolId         uint64             `json:"pool_id"`
 	Owner          sdk.AccAddress     `json:"owner"`
 	TokensProvided []wasmvmtypes.Coin `json:"tokens_provided"`
-	Amount0Min     osmomath.Int       `json:"amount_0_min"`
-	Amount1Min     osmomath.Int       `json:"amount_1_min"`
+	Amount0Min     oasismath.Int       `json:"amount_0_min"`
+	Amount1Min     oasismath.Int       `json:"amount_1_min"`
 	LowerTick      int64              `json:"lower_tick"`
 	UpperTick      int64              `json:"upper_tick"`
 }
@@ -93,8 +93,8 @@ type AfterCreatePositionMsg struct {
 	PoolId         uint64             `json:"pool_id"`
 	Owner          sdk.AccAddress     `json:"owner"`
 	TokensProvided []wasmvmtypes.Coin `json:"tokens_provided"`
-	Amount0Min     osmomath.Int       `json:"amount_0_min"`
-	Amount1Min     osmomath.Int       `json:"amount_1_min"`
+	Amount0Min     oasismath.Int       `json:"amount_0_min"`
+	Amount1Min     oasismath.Int       `json:"amount_1_min"`
 	LowerTick      int64              `json:"lower_tick"`
 	UpperTick      int64              `json:"upper_tick"`
 }
@@ -103,14 +103,14 @@ type BeforeWithdrawPositionMsg struct {
 	PoolId           uint64         `json:"pool_id"`
 	Owner            sdk.AccAddress `json:"owner"`
 	PositionId       uint64         `json:"position_id"`
-	AmountToWithdraw osmomath.Dec   `json:"amount_to_withdraw"`
+	AmountToWithdraw oasismath.Dec   `json:"amount_to_withdraw"`
 }
 
 type AfterWithdrawPositionMsg struct {
 	PoolId           uint64         `json:"pool_id"`
 	Owner            sdk.AccAddress `json:"owner"`
 	PositionId       uint64         `json:"position_id"`
-	AmountToWithdraw osmomath.Dec   `json:"amount_to_withdraw"`
+	AmountToWithdraw oasismath.Dec   `json:"amount_to_withdraw"`
 }
 
 type BeforeSwapExactAmountInMsg struct {
@@ -118,8 +118,8 @@ type BeforeSwapExactAmountInMsg struct {
 	Sender            sdk.AccAddress   `json:"sender"`
 	TokenIn           wasmvmtypes.Coin `json:"token_in"`
 	TokenOutDenom     string           `json:"token_out_denom"`
-	TokenOutMinAmount osmomath.Int     `json:"token_out_min_amount"`
-	SpreadFactor      osmomath.Dec     `json:"spread_factor"`
+	TokenOutMinAmount oasismath.Int     `json:"token_out_min_amount"`
+	SpreadFactor      oasismath.Dec     `json:"spread_factor"`
 }
 
 type AfterSwapExactAmountInMsg struct {
@@ -127,24 +127,24 @@ type AfterSwapExactAmountInMsg struct {
 	Sender            sdk.AccAddress   `json:"sender"`
 	TokenIn           wasmvmtypes.Coin `json:"token_in"`
 	TokenOutDenom     string           `json:"token_out_denom"`
-	TokenOutMinAmount osmomath.Int     `json:"token_out_min_amount"`
-	SpreadFactor      osmomath.Dec     `json:"spread_factor"`
+	TokenOutMinAmount oasismath.Int     `json:"token_out_min_amount"`
+	SpreadFactor      oasismath.Dec     `json:"spread_factor"`
 }
 
 type BeforeSwapExactAmountOutMsg struct {
 	PoolId           uint64           `json:"pool_id"`
 	Sender           sdk.AccAddress   `json:"sender"`
 	TokenInDenom     string           `json:"token_in_denom"`
-	TokenInMaxAmount osmomath.Int     `json:"token_in_max_amount"`
+	TokenInMaxAmount oasismath.Int     `json:"token_in_max_amount"`
 	TokenOut         wasmvmtypes.Coin `json:"token_out"`
-	SpreadFactor     osmomath.Dec     `json:"spread_factor"`
+	SpreadFactor     oasismath.Dec     `json:"spread_factor"`
 }
 
 type AfterSwapExactAmountOutMsg struct {
 	PoolId           uint64           `json:"pool_id"`
 	Sender           sdk.AccAddress   `json:"sender"`
 	TokenInDenom     string           `json:"token_in_denom"`
-	TokenInMaxAmount osmomath.Int     `json:"token_in_max_amount"`
+	TokenInMaxAmount oasismath.Int     `json:"token_in_max_amount"`
 	TokenOut         wasmvmtypes.Coin `json:"token_out"`
-	SpreadFactor     osmomath.Dec     `json:"spread_factor"`
+	SpreadFactor     oasismath.Dec     `json:"spread_factor"`
 }

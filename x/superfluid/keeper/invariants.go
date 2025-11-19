@@ -5,7 +5,7 @@ import (
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 )
 
@@ -27,7 +27,7 @@ func AllInvariants(keeper Keeper) sdk.Invariant {
 func TotalSuperfluidDelegationInvariant(keeper Keeper) sdk.Invariant {
 	return func(ctx sdk.Context) (string, bool) {
 		accs := keeper.GetAllIntermediaryAccounts(ctx)
-		totalSuperfluidDelegationTokens := osmomath.ZeroDec()
+		totalSuperfluidDelegationTokens := oasismath.ZeroDec()
 
 		// Compute the total amount delegated from all intermediary accounts
 		for _, acc := range accs {
@@ -50,7 +50,7 @@ func TotalSuperfluidDelegationInvariant(keeper Keeper) sdk.Invariant {
 
 		// Compute the total delegation amount expected
 		// from every lockID intermediary account connections
-		totalExpectedSuperfluidAmount := osmomath.ZeroInt()
+		totalExpectedSuperfluidAmount := oasismath.ZeroInt()
 		connections := keeper.GetAllLockIdIntermediaryAccountConnections(ctx)
 		for _, connection := range connections {
 			lockId := connection.LockId

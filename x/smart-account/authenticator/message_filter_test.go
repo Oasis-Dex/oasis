@@ -10,7 +10,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	bank "github.com/cosmos/cosmos-sdk/x/bank/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app"
 	"github.com/dubious-tom/oasis/v31/app/params"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
@@ -152,8 +152,8 @@ func (s *MessageFilterTest) TestBankSend() {
 			fmt.Sprintf(`{"@type":"/cosmos.bank.v1beta1.MsgSend","from_address":"%s","to_address":"to", "amount": []}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			true,
 			false,
@@ -203,8 +203,8 @@ func (s *MessageFilterTest) TestPoolManagerSwapExactAmountIn() {
 			fmt.Sprintf(`{"@type":"/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn","sender":"%s","token_in":{"denom":"inputDenom", "amount":"500"}, "token_out_min_amount": "100"}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			true,
 		},
@@ -213,8 +213,8 @@ func (s *MessageFilterTest) TestPoolManagerSwapExactAmountIn() {
 			fmt.Sprintf(`{"@type":"/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn","sender":"%s"}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			true,
 		},
@@ -223,8 +223,8 @@ func (s *MessageFilterTest) TestPoolManagerSwapExactAmountIn() {
 			fmt.Sprintf(`{"@type":"/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn","sender":"%s", "token_in":{"denom":"inputDenom"}}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			true,
 		},
@@ -233,8 +233,8 @@ func (s *MessageFilterTest) TestPoolManagerSwapExactAmountIn() {
 			fmt.Sprintf(`{"@type":"/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn","sender":"%s", "token_in":{"denom":"inputDenom"}}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			true,
 		},
@@ -243,8 +243,8 @@ func (s *MessageFilterTest) TestPoolManagerSwapExactAmountIn() {
 			fmt.Sprintf(`{"@type":"/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn","sender":"%s", "token_in":{"denom":"wrongDenom"}}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			false,
 		},
@@ -253,8 +253,8 @@ func (s *MessageFilterTest) TestPoolManagerSwapExactAmountIn() {
 			fmt.Sprintf(`{"@type":"/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn","sender":"%s", "token_out_min_amount":"100"}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			true,
 		},
@@ -263,8 +263,8 @@ func (s *MessageFilterTest) TestPoolManagerSwapExactAmountIn() {
 			fmt.Sprintf(`{"@type":"/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn","sender":"%s", "token_out_min_amount":"200"}`, fromAddr),
 			&poolmanagertypes.MsgSwapExactAmountIn{
 				Sender:            fromAddr,
-				TokenIn:           sdk.NewCoin("inputDenom", osmomath.NewInt(500)),
-				TokenOutMinAmount: osmomath.NewInt(100),
+				TokenIn:           sdk.NewCoin("inputDenom", oasismath.NewInt(500)),
+				TokenOutMinAmount: oasismath.NewInt(100),
 			},
 			false,
 		},
@@ -307,7 +307,7 @@ func (s *MessageFilterTest) TestLimitOrder() {
 				Contract: "osmo16xcfxjd8263srfqhl5stru49y2w3u7dllugn9dkdrlrhfaeu523s85htxv",
 				Msg:      []byte(fmt.Sprintf(`{"place_limit": { "claim_bounty": "%s", "order_direction": "%s", "quantity": "%s", "tick_id": %d}}`, "0.0001", "bid", "47612515", -5257343)),
 				Sender:   fromAddr,
-				Funds:    sdk.NewCoins(sdk.NewCoin("inputDenom", osmomath.NewInt(100))),
+				Funds:    sdk.NewCoins(sdk.NewCoin("inputDenom", oasismath.NewInt(100))),
 			},
 			true,
 			true,
@@ -317,7 +317,7 @@ func (s *MessageFilterTest) TestLimitOrder() {
 			&types.MsgExecuteContract{
 				Contract: "",
 				Msg:      []byte(fmt.Sprintf(`{"place_limit": { "claim_bounty": "%s", "order_direction": "%s", "quantity": "%s", "tick_id": %d}}`, "0.0001", "bid", "47612515", -5257343)),
-				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", osmomath.NewInt(100)))},
+				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", oasismath.NewInt(100)))},
 			true,
 			true,
 		},
@@ -326,7 +326,7 @@ func (s *MessageFilterTest) TestLimitOrder() {
 			&types.MsgExecuteContract{
 				Contract: "",
 				Msg:      []byte(fmt.Sprintf(`{"place_limit": { "claim_bounty": "%s", "order_direction": "%s", "quantity": "%s", "tick_id": %d}}`, "0.0001", "bid", "47612515", -5257343)),
-				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", osmomath.NewInt(100)))},
+				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", oasismath.NewInt(100)))},
 			true,
 			true,
 		},
@@ -335,7 +335,7 @@ func (s *MessageFilterTest) TestLimitOrder() {
 			&types.MsgExecuteContract{
 				Contract: "osmo1aufrskevnmtvafnvflea9ypllkqqz333tzfcs3cwsg9mfk7946yqprspug",
 				Msg:      []byte(fmt.Sprintf(`{"place_limit": { "claim_bounty": "%s", "order_direction": "%s", "quantity": "%s", "tick_id": %d}}`, "0.0001", "bid", "47612515", -5257343)),
-				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", osmomath.NewInt(100)))},
+				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", oasismath.NewInt(100)))},
 			true,
 			true,
 		},
@@ -344,7 +344,7 @@ func (s *MessageFilterTest) TestLimitOrder() {
 			&types.MsgExecuteContract{
 				Contract: "",
 				Msg:      []byte(fmt.Sprintf(`{"place_limit": { "claim_bounty": "%s", "order_direction": "%s", "quantity": "%s", "tick_id": %d}}`, "0.0001", "bid", "47612515", -5257343)),
-				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", osmomath.NewInt(100)))},
+				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", oasismath.NewInt(100)))},
 			true,
 			false,
 		},
@@ -353,7 +353,7 @@ func (s *MessageFilterTest) TestLimitOrder() {
 			&types.MsgExecuteContract{
 				Contract: "",
 				Msg:      []byte(fmt.Sprintf(`{"place_limit": { "claim_bounty": "%s", "order_direction": "%s", "quantity": "%s", "tick_id": %d}}`, "0.0001", "bid", "47612515", -5257343)),
-				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", osmomath.NewInt(100)))},
+				Sender:   fromAddr, Funds: sdk.NewCoins(sdk.NewCoin("inputDenom", oasismath.NewInt(100)))},
 			true,
 			false,
 		},

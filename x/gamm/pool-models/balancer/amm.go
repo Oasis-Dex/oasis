@@ -7,7 +7,7 @@ import (
 
 	errorsmod "cosmossdk.io/errors"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/gamm/types"
 )
 
@@ -56,7 +56,7 @@ func addPoolAssetWeights(base []PoolAsset, other []PoolAsset) []PoolAsset {
 }
 
 // assumes 0 < d < 1
-func poolAssetsMulDec(base []PoolAsset, d osmomath.Dec) []PoolAsset {
+func poolAssetsMulDec(base []PoolAsset, d oasismath.Dec) []PoolAsset {
 	newWeights := make([]PoolAsset, len(base))
 	for i, asset := range base {
 		// TODO: This can adversarially panic at the moment! (as can Pool.TotalWeight)
@@ -71,7 +71,7 @@ func poolAssetsMulDec(base []PoolAsset, d osmomath.Dec) []PoolAsset {
 // ValidateUserSpecifiedWeight ensures that a weight that is provided from user-input anywhere
 // for creating a pool obeys the expected guarantees.
 // Namely, that the weight is in the range [1, MaxUserSpecifiedWeight)
-func ValidateUserSpecifiedWeight(weight osmomath.Int) error {
+func ValidateUserSpecifiedWeight(weight oasismath.Int) error {
 	if !weight.IsPositive() {
 		return errorsmod.Wrap(types.ErrNotPositiveWeight, weight.String())
 	}
@@ -97,8 +97,8 @@ func solveConstantFunctionInvariant(
 	tokenBalanceFixedAfter,
 	tokenWeightFixed,
 	tokenBalanceUnknownBefore,
-	tokenWeightUnknown osmomath.Dec,
-) osmomath.Dec {
+	tokenWeightUnknown oasismath.Dec,
+) oasismath.Dec {
 	// weightRatio = (weightX/weightY)
 	weightRatio := tokenWeightFixed.Quo(tokenWeightUnknown)
 
@@ -106,7 +106,7 @@ func solveConstantFunctionInvariant(
 	y := tokenBalanceFixedBefore.Quo(tokenBalanceFixedAfter)
 
 	// amountY = balanceY * (1 - (y ^ weightRatio))
-	yToWeightRatio := osmomath.Pow(y, weightRatio)
+	yToWeightRatio := oasismath.Pow(y, weightRatio)
 	paranthetical := oneDec.Sub(yToWeightRatio)
 	amountY := paranthetical.MulMut(tokenBalanceUnknownBefore)
 	return amountY
@@ -119,8 +119,8 @@ func calcPoolSharesOutGivenSingleAssetIn(
 	normalizedTokenWeightIn,
 	poolShares,
 	tokenAmountIn,
-	spreadFactor osmomath.Dec,
-) osmomath.Dec {
+	spreadFactor oasismath.Dec,
+) oasismath.Dec {
 	// deduct spread factor on the in asset.
 	// We don't charge spread factor on the token amount that we imagine as unswapped (the normalized weight).
 	// So effective_swapfee = spread factor * (1 - normalized_token_weight)
@@ -140,7 +140,7 @@ func calcPoolSharesOutGivenSingleAssetIn(
 		tokenBalanceIn,
 		normalizedTokenWeightIn,
 		poolShares,
-		osmomath.OneDec()).Neg()
+		oasismath.OneDec()).Neg()
 	return poolAmountOut
 }
 
@@ -186,8 +186,8 @@ func updateIntermediaryPoolAssetsLiquidity(liquidity sdk.Coins, poolAssetsByDeno
 
 // feeRatio returns the fee ratio that is defined as follows:
 // 1 - ((1 - normalizedTokenWeightOut) * spreadFactor)
-func feeRatio(normalizedWeight, spreadFactor osmomath.Dec) osmomath.Dec {
-	return osmomath.OneDec().Sub((osmomath.OneDec().Sub(normalizedWeight)).Mul(spreadFactor))
+func feeRatio(normalizedWeight, spreadFactor oasismath.Dec) oasismath.Dec {
+	return oasismath.OneDec().Sub((oasismath.OneDec().Sub(normalizedWeight)).Mul(spreadFactor))
 }
 
 // calcSingleAssetInGivenPoolSharesOut returns token amount in with fee included
@@ -197,11 +197,11 @@ func calcSingleAssetInGivenPoolSharesOut(
 	normalizedTokenWeightIn,
 	totalPoolSharesSupply,
 	sharesAmountOut,
-	spreadFactor osmomath.Dec,
-) osmomath.Dec {
+	spreadFactor oasismath.Dec,
+) oasismath.Dec {
 	// delta balanceIn is negative(tokens inside the pool increases)
 	// pool weight is always 1
-	tokenAmountIn := solveConstantFunctionInvariant(totalPoolSharesSupply.Add(sharesAmountOut), totalPoolSharesSupply, osmomath.OneDec(), tokenBalanceIn, normalizedTokenWeightIn).Neg()
+	tokenAmountIn := solveConstantFunctionInvariant(totalPoolSharesSupply.Add(sharesAmountOut), totalPoolSharesSupply, oasismath.OneDec(), tokenBalanceIn, normalizedTokenWeightIn).Neg()
 	// deduct spread factor on the in asset
 	tokenAmountInFeeIncluded := tokenAmountIn.Quo(feeRatio(normalizedTokenWeightIn, spreadFactor))
 	return tokenAmountInFeeIncluded
@@ -216,17 +216,17 @@ func calcPoolSharesInGivenSingleAssetOut(
 	totalPoolSharesSupply,
 	tokenAmountOut,
 	spreadFactor,
-	exitFee osmomath.Dec,
-) osmomath.Dec {
+	exitFee oasismath.Dec,
+) oasismath.Dec {
 	tokenAmountOutFeeIncluded := tokenAmountOut.Quo(feeRatio(normalizedTokenWeightOut, spreadFactor))
 
 	// delta poolSupply is positive(total pool shares decreases)
 	// pool weight is always 1
-	sharesIn := solveConstantFunctionInvariant(tokenBalanceOut.Sub(tokenAmountOutFeeIncluded), tokenBalanceOut, normalizedTokenWeightOut, totalPoolSharesSupply, osmomath.OneDec())
+	sharesIn := solveConstantFunctionInvariant(tokenBalanceOut.Sub(tokenAmountOutFeeIncluded), tokenBalanceOut, normalizedTokenWeightOut, totalPoolSharesSupply, oasismath.OneDec())
 
 	// charge exit fee on the pool token side
 	// pAi = pAiAfterExitFee/(1-exitFee)
-	sharesInFeeIncluded := sharesIn.Quo(osmomath.OneDec().Sub(exitFee))
+	sharesInFeeIncluded := sharesIn.Quo(oasismath.OneDec().Sub(exitFee))
 	return sharesInFeeIncluded
 }
 

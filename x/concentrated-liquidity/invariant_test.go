@@ -3,14 +3,14 @@ package concentrated_liquidity_test
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/model"
 	"github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
 type ExpectedGlobalRewardValues struct {
-	ExpectedAdditiveSpreadRewardTolerance osmomath.Dec
-	ExpectedAdditiveIncentivesTolerance   osmomath.Dec
+	ExpectedAdditiveSpreadRewardTolerance oasismath.Dec
+	ExpectedAdditiveIncentivesTolerance   oasismath.Dec
 	TotalSpreadRewards                    sdk.Coins
 	TotalIncentives                       sdk.Coins
 }
@@ -104,12 +104,12 @@ func (s *KeeperTestSuite) assertTotalRewardsInvariant(expectedGlobalRewardValues
 		totalCollectedIncentives = totalCollectedIncentives.Add(collectedIncentives...)
 	}
 
-	spreadRewardAdditiveTolerance := osmomath.Dec{}
+	spreadRewardAdditiveTolerance := oasismath.Dec{}
 	if !expectedGlobalRewardValues.ExpectedAdditiveSpreadRewardTolerance.IsNil() {
 		spreadRewardAdditiveTolerance = expectedGlobalRewardValues.ExpectedAdditiveSpreadRewardTolerance
 	}
 
-	incentivesAdditiveTolerance := osmomath.Dec{}
+	incentivesAdditiveTolerance := oasismath.Dec{}
 	if !expectedGlobalRewardValues.ExpectedAdditiveIncentivesTolerance.IsNil() {
 		incentivesAdditiveTolerance = expectedGlobalRewardValues.ExpectedAdditiveSpreadRewardTolerance
 	}
@@ -118,14 +118,14 @@ func (s *KeeperTestSuite) assertTotalRewardsInvariant(expectedGlobalRewardValues
 	// This is to allow for cases where we slightly overround, which would otherwise fail here.
 	// TODO: multiplicative tolerance to allow for
 	// tightening this check further.
-	spreadRewardErrTolerance := osmomath.ErrTolerance{
+	spreadRewardErrTolerance := oasismath.ErrTolerance{
 		AdditiveTolerance: spreadRewardAdditiveTolerance,
-		RoundingDir:       osmomath.RoundDown,
+		RoundingDir:       oasismath.RoundDown,
 	}
 
-	incentivesErrTolerance := osmomath.ErrTolerance{
+	incentivesErrTolerance := oasismath.ErrTolerance{
 		AdditiveTolerance: incentivesAdditiveTolerance,
-		RoundingDir:       osmomath.RoundDown,
+		RoundingDir:       oasismath.RoundDown,
 	}
 
 	// Assert total collected spread rewards and incentives equal to expected
@@ -187,8 +187,8 @@ func (s *KeeperTestSuite) assertWithdrawAllInvariant() {
 	// This is to allow for cases where we slightly overround, which would otherwise fail here.
 	// TODO: create ErrTolerance type that allows for additive OR multiplicative tolerance to allow for
 	// tightening this check further.
-	errTolerance := osmomath.ErrTolerance{
-		RoundingDir: osmomath.RoundDown,
+	errTolerance := oasismath.ErrTolerance{
+		RoundingDir: oasismath.RoundDown,
 	}
 
 	// Assert total withdrawn assets equal to expected

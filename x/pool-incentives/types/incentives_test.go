@@ -7,7 +7,7 @@ import (
 	proto "github.com/cosmos/gogoproto/proto"
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/pool-incentives/types"
 )
 
@@ -72,32 +72,32 @@ func TestDistrInfoMarshalUnmarshal(t *testing.T) {
 	}{
 		{ // empty records
 			info: &types.DistrInfo{
-				TotalWeight: osmomath.NewInt(0),
+				TotalWeight: oasismath.NewInt(0),
 				Records:     []types.DistrRecord(nil),
 			},
 		},
 		{ // one record
 			info: &types.DistrInfo{
-				TotalWeight: osmomath.NewInt(1),
+				TotalWeight: oasismath.NewInt(1),
 				Records: []types.DistrRecord{
 					{
 						GaugeId: 1,
-						Weight:  osmomath.NewInt(1),
+						Weight:  oasismath.NewInt(1),
 					},
 				},
 			},
 		},
 		{ // two records
 			info: &types.DistrInfo{
-				TotalWeight: osmomath.NewInt(2),
+				TotalWeight: oasismath.NewInt(2),
 				Records: []types.DistrRecord{
 					{
 						GaugeId: 1,
-						Weight:  osmomath.NewInt(1),
+						Weight:  oasismath.NewInt(1),
 					},
 					{
 						GaugeId: 2,
-						Weight:  osmomath.NewInt(1),
+						Weight:  oasismath.NewInt(1),
 					},
 				},
 			},
@@ -124,7 +124,7 @@ func TestDistrRecordMarshalUnmarshal(t *testing.T) {
 		{ // filled struct
 			info: &types.DistrRecord{
 				GaugeId: 1,
-				Weight:  osmomath.NewInt(1),
+				Weight:  oasismath.NewInt(1),
 			},
 		},
 	}

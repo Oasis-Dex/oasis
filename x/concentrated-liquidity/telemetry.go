@@ -6,13 +6,13 @@ import (
 	"github.com/cosmos/cosmos-sdk/telemetry"
 	"github.com/hashicorp/go-metrics"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	types "github.com/dubious-tom/oasis/v31/x/concentrated-liquidity/types"
 )
 
 // emitAccumulatorUpdateTelemetry emits telemetry for accumulator updates
 // It detects whether an accumulator update does not occur when expected due to truncation or does occur and emits the appropriate telemetry
-func emitAccumulatorUpdateTelemetry(truncatedPlaceholder string, rewardsPerUnitOfLiquidity, rewardsTotal osmomath.Dec, poolID uint64, liquidityInAccum osmomath.Dec, extraKeyVals ...string) {
+func emitAccumulatorUpdateTelemetry(truncatedPlaceholder string, rewardsPerUnitOfLiquidity, rewardsTotal oasismath.Dec, poolID uint64, liquidityInAccum oasismath.Dec, extraKeyVals ...string) {
 	// If truncation occurs, we emit events to alert us of the issue.
 	if rewardsPerUnitOfLiquidity.IsZero() && !rewardsTotal.IsZero() {
 		labels := []metrics.Label{
@@ -55,7 +55,7 @@ func emitAccumulatorUpdateTelemetry(truncatedPlaceholder string, rewardsPerUnitO
 }
 
 // emitIncentiveOverflowTelemetry emits telemetry for incentive overflow in intermediaty calculations
-func emitIncentiveOverflowTelemetry(poolID, incentiveRecordID uint64, timeElapsed, emissionRate osmomath.Dec, err error) {
+func emitIncentiveOverflowTelemetry(poolID, incentiveRecordID uint64, timeElapsed, emissionRate oasismath.Dec, err error) {
 	telemetry.IncrCounterWithLabels([]string{types.IncentiveOverflowTelemetryName}, 1, []metrics.Label{
 		{
 			Name:  "pool_id",

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/keeper/internal/events"
 	"github.com/dubious-tom/oasis/v31/x/superfluid/types"
 	epochstypes "github.com/osmosis-labs/osmosis/x/epochs/types"
@@ -110,7 +110,7 @@ func (h Hooks) AfterUnbondingInitiated(_ context.Context, _ uint64) error {
 	return nil
 }
 
-func (h Hooks) BeforeValidatorSlashed(ctx context.Context, valAddr sdk.ValAddress, slashFactor osmomath.Dec) error {
+func (h Hooks) BeforeValidatorSlashed(ctx context.Context, valAddr sdk.ValAddress, slashFactor oasismath.Dec) error {
 	if slashFactor.IsZero() {
 		return nil
 	}
@@ -118,7 +118,7 @@ func (h Hooks) BeforeValidatorSlashed(ctx context.Context, valAddr sdk.ValAddres
 	return nil
 }
 
-func (h Hooks) AfterValidatorSlashed(ctx context.Context, valAddr sdk.ValAddress, infractionHeight int64, slashFactor osmomath.Dec, effectiveSlashFactor osmomath.Dec) {
+func (h Hooks) AfterValidatorSlashed(ctx context.Context, valAddr sdk.ValAddress, infractionHeight int64, slashFactor oasismath.Dec, effectiveSlashFactor oasismath.Dec) {
 	if slashFactor.IsZero() {
 		return
 	}

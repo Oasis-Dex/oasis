@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 )
 
 const (
@@ -25,11 +25,11 @@ var (
 		Asset1Denom:                 denom1,
 		Height:                      3,
 		Time:                        tPlusOne.Add(time.Second),
-		P0LastSpotPrice:             osmomath.OneDec(),
-		P1LastSpotPrice:             osmomath.OneDec(),
-		P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-		P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-		GeometricTwapAccumulator:    osmomath.OneDec(),
+		P0LastSpotPrice:             oasismath.OneDec(),
+		P1LastSpotPrice:             oasismath.OneDec(),
+		P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+		P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+		GeometricTwapAccumulator:    oasismath.OneDec(),
 	}
 )
 
@@ -53,11 +53,11 @@ func TestGenesisState_Validate(t *testing.T) {
 					Asset1Denom:                 denom1,
 					Height:                      2,
 					Time:                        tPlusOne,
-					P0LastSpotPrice:             osmomath.OneDec(),
-					P1LastSpotPrice:             osmomath.OneDec(),
-					P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-					P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-					GeometricTwapAccumulator:    osmomath.OneDec(),
+					P0LastSpotPrice:             oasismath.OneDec(),
+					P1LastSpotPrice:             oasismath.OneDec(),
+					P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+					P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+					GeometricTwapAccumulator:    oasismath.OneDec(),
 				},
 				{
 					PoolId:                      basePoolId,
@@ -65,16 +65,16 @@ func TestGenesisState_Validate(t *testing.T) {
 					Asset1Denom:                 denom1,
 					Height:                      3,
 					Time:                        tPlusOne.Add(time.Second),
-					P0LastSpotPrice:             osmomath.OneDec(),
-					P1LastSpotPrice:             osmomath.OneDec(),
-					P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-					P1ArithmeticTwapAccumulator: osmomath.OneDec(),
-					GeometricTwapAccumulator:    osmomath.OneDec(),
+					P0LastSpotPrice:             oasismath.OneDec(),
+					P1LastSpotPrice:             oasismath.OneDec(),
+					P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+					P1ArithmeticTwapAccumulator: oasismath.OneDec(),
+					GeometricTwapAccumulator:    oasismath.OneDec(),
 				},
 			})
 	)
 
-	withGeometricAcc := func(record TwapRecord, geometricAcc osmomath.Dec) TwapRecord {
+	withGeometricAcc := func(record TwapRecord, geometricAcc oasismath.Dec) TwapRecord {
 		record.GeometricTwapAccumulator = geometricAcc
 		return record
 	}
@@ -97,10 +97,10 @@ func TestGenesisState_Validate(t *testing.T) {
 			twapGenesis: NewGenesisState(basicParams, []TwapRecord{}),
 		},
 		"valid geometric twap acc is negative": {
-			twapGenesis: NewGenesisState(basicParams, []TwapRecord{withGeometricAcc(baseRecord, osmomath.NewDec(-1))}),
+			twapGenesis: NewGenesisState(basicParams, []TwapRecord{withGeometricAcc(baseRecord, oasismath.NewDec(-1))}),
 		},
 		"invalid geometric twap acc is nil": {
-			twapGenesis: NewGenesisState(basicParams, []TwapRecord{withGeometricAcc(baseRecord, osmomath.Dec{})}),
+			twapGenesis: NewGenesisState(basicParams, []TwapRecord{withGeometricAcc(baseRecord, oasismath.Dec{})}),
 			expectedErr: true,
 		},
 		"invalid genesis - pool ID doesn't exist": {
@@ -113,10 +113,10 @@ func TestGenesisState_Validate(t *testing.T) {
 						Asset1Denom:                 "test2",
 						Height:                      1,
 						Time:                        baseTime,
-						P0LastSpotPrice:             osmomath.OneDec(),
-						P1LastSpotPrice:             osmomath.OneDec(),
-						P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-						P1ArithmeticTwapAccumulator: osmomath.OneDec(),
+						P0LastSpotPrice:             oasismath.OneDec(),
+						P1LastSpotPrice:             oasismath.OneDec(),
+						P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+						P1ArithmeticTwapAccumulator: oasismath.OneDec(),
 					},
 				}),
 
@@ -208,7 +208,7 @@ func TestTWAPRecord_Validate(t *testing.T) {
 		"invalid p0 last spot price: zero": {
 			twapRecord: func() TwapRecord {
 				r := baseRecord
-				r.P0LastSpotPrice = osmomath.ZeroDec()
+				r.P0LastSpotPrice = oasismath.ZeroDec()
 				return r
 			}(),
 
@@ -217,7 +217,7 @@ func TestTWAPRecord_Validate(t *testing.T) {
 		"invalid p0 last spot price: negative": {
 			twapRecord: func() TwapRecord {
 				r := baseRecord
-				r.P0LastSpotPrice = osmomath.OneDec().Neg()
+				r.P0LastSpotPrice = oasismath.OneDec().Neg()
 				return r
 			}(),
 
@@ -227,8 +227,8 @@ func TestTWAPRecord_Validate(t *testing.T) {
 			twapRecord: func() TwapRecord {
 				r := baseRecord
 				r.LastErrorTime = r.Time
-				r.P0LastSpotPrice = osmomath.NewDec(5)
-				r.P1LastSpotPrice = osmomath.ZeroDec() // note that this one is zero due to spot price error.
+				r.P0LastSpotPrice = oasismath.NewDec(5)
+				r.P1LastSpotPrice = oasismath.ZeroDec() // note that this one is zero due to spot price error.
 				return r
 			}(),
 
@@ -238,8 +238,8 @@ func TestTWAPRecord_Validate(t *testing.T) {
 			twapRecord: func() TwapRecord {
 				r := baseRecord
 				r.LastErrorTime = r.Time
-				r.P0LastSpotPrice = osmomath.ZeroDec() // note that this one is zero due to spot price error.
-				r.P1LastSpotPrice = osmomath.ZeroDec() // note that this one is zero due to spot price error.
+				r.P0LastSpotPrice = oasismath.ZeroDec() // note that this one is zero due to spot price error.
+				r.P1LastSpotPrice = oasismath.ZeroDec() // note that this one is zero due to spot price error.
 				return r
 			}(),
 
@@ -249,8 +249,8 @@ func TestTWAPRecord_Validate(t *testing.T) {
 			twapRecord: func() TwapRecord {
 				r := baseRecord
 				r.LastErrorTime = r.Time
-				r.P0LastSpotPrice = osmomath.NewDec(5)
-				r.P1LastSpotPrice = osmomath.NewDecWithPrec(2, 1)
+				r.P0LastSpotPrice = oasismath.NewDec(5)
+				r.P1LastSpotPrice = oasismath.NewDecWithPrec(2, 1)
 				return r
 			}(),
 
@@ -264,9 +264,9 @@ func TestTWAPRecord_Validate(t *testing.T) {
 					Asset1Denom:                 denom1,
 					Height:                      3,
 					Time:                        tPlusOne.Add(time.Second),
-					P1LastSpotPrice:             osmomath.OneDec(),
-					P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-					P1ArithmeticTwapAccumulator: osmomath.OneDec(),
+					P1LastSpotPrice:             oasismath.OneDec(),
+					P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+					P1ArithmeticTwapAccumulator: oasismath.OneDec(),
 				}
 				return r
 			}(),
@@ -281,9 +281,9 @@ func TestTWAPRecord_Validate(t *testing.T) {
 					Asset1Denom:                 denom1,
 					Height:                      3,
 					Time:                        tPlusOne.Add(time.Second),
-					P0LastSpotPrice:             osmomath.OneDec(),
-					P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-					P1ArithmeticTwapAccumulator: osmomath.OneDec(),
+					P0LastSpotPrice:             oasismath.OneDec(),
+					P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+					P1ArithmeticTwapAccumulator: oasismath.OneDec(),
 				}
 				return r
 			}(),
@@ -293,7 +293,7 @@ func TestTWAPRecord_Validate(t *testing.T) {
 		"invalid p0 arithmetic accum: negative": {
 			twapRecord: func() TwapRecord {
 				r := baseRecord
-				r.P0ArithmeticTwapAccumulator = osmomath.OneDec().Neg()
+				r.P0ArithmeticTwapAccumulator = oasismath.OneDec().Neg()
 				return r
 			}(),
 
@@ -307,9 +307,9 @@ func TestTWAPRecord_Validate(t *testing.T) {
 					Asset1Denom:                 denom1,
 					Height:                      3,
 					Time:                        tPlusOne.Add(time.Second),
-					P0LastSpotPrice:             osmomath.OneDec(),
-					P1LastSpotPrice:             osmomath.OneDec(),
-					P1ArithmeticTwapAccumulator: osmomath.OneDec(),
+					P0LastSpotPrice:             oasismath.OneDec(),
+					P1LastSpotPrice:             oasismath.OneDec(),
+					P1ArithmeticTwapAccumulator: oasismath.OneDec(),
 				}
 				return r
 			}(),
@@ -324,9 +324,9 @@ func TestTWAPRecord_Validate(t *testing.T) {
 					Asset1Denom:                 denom1,
 					Height:                      3,
 					Time:                        tPlusOne.Add(time.Second),
-					P0LastSpotPrice:             osmomath.OneDec(),
-					P1LastSpotPrice:             osmomath.OneDec(),
-					P0ArithmeticTwapAccumulator: osmomath.OneDec(),
+					P0LastSpotPrice:             oasismath.OneDec(),
+					P1LastSpotPrice:             oasismath.OneDec(),
+					P0ArithmeticTwapAccumulator: oasismath.OneDec(),
 				}
 				return r
 			}(),
@@ -340,10 +340,10 @@ func TestTWAPRecord_Validate(t *testing.T) {
 					Asset1Denom:                 denom1,
 					Height:                      3,
 					Time:                        tPlusOne.Add(time.Second),
-					P0LastSpotPrice:             osmomath.OneDec(),
-					P1LastSpotPrice:             osmomath.OneDec(),
-					P0ArithmeticTwapAccumulator: osmomath.OneDec(),
-					P1ArithmeticTwapAccumulator: osmomath.OneDec(),
+					P0LastSpotPrice:             oasismath.OneDec(),
+					P1LastSpotPrice:             oasismath.OneDec(),
+					P0ArithmeticTwapAccumulator: oasismath.OneDec(),
+					P1ArithmeticTwapAccumulator: oasismath.OneDec(),
 				}
 				return r
 			}(),

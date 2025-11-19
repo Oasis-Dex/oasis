@@ -10,7 +10,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	"github.com/dubious-tom/oasis/v31/app/apptesting"
 	"github.com/dubious-tom/oasis/v31/x/gamm/pool-models/balancer"
 	gammtypes "github.com/dubious-tom/oasis/v31/x/gamm/types"
@@ -67,21 +67,21 @@ func (s *KeeperTestSuite) SetupTest() {
 	mintParams := s.App.MintKeeper.GetParams(s.Ctx)
 	mintParams.EpochIdentifier = superfluidEpochIdentifer
 	mintParams.DistributionProportions = minttypes.DistributionProportions{
-		Staking:          osmomath.OneDec(),
-		PoolIncentives:   osmomath.ZeroDec(),
-		DeveloperRewards: osmomath.ZeroDec(),
-		CommunityPool:    osmomath.ZeroDec(),
+		Staking:          oasismath.OneDec(),
+		PoolIncentives:   oasismath.ZeroDec(),
+		DeveloperRewards: oasismath.ZeroDec(),
+		CommunityPool:    oasismath.ZeroDec(),
 	}
 	s.App.MintKeeper.SetParams(s.Ctx, mintParams)
-	s.App.MintKeeper.SetMinter(s.Ctx, minttypes.NewMinter(osmomath.NewDec(1_000_000)))
+	s.App.MintKeeper.SetMinter(s.Ctx, minttypes.NewMinter(oasismath.NewDec(1_000_000)))
 
 	distributionParams, err := s.App.DistrKeeper.Params.Get(s.Ctx)
 	s.Require().NoError(err)
-	distributionParams.BaseProposerReward = osmomath.ZeroDec()
-	distributionParams.BonusProposerReward = osmomath.ZeroDec()
-	distributionParams.CommunityTax = osmomath.ZeroDec()
+	distributionParams.BaseProposerReward = oasismath.ZeroDec()
+	distributionParams.BonusProposerReward = oasismath.ZeroDec()
+	distributionParams.CommunityTax = oasismath.ZeroDec()
 	s.App.DistrKeeper.Params.Set(s.Ctx, distributionParams)
-	s.App.IncentivesKeeper.SetParam(s.Ctx, incentivetypes.KeyMinValueForDistr, sdk.NewCoin("stake", osmomath.NewInt(1)))
+	s.App.IncentivesKeeper.SetParam(s.Ctx, incentivetypes.KeyMinValueForDistr, sdk.NewCoin("stake", oasismath.NewInt(1)))
 }
 
 func (s *KeeperTestSuite) SetupDefaultPool() {
@@ -108,8 +108,8 @@ func (s *KeeperTestSuite) createGammPool(denoms []string) uint64 {
 	for _, denom := range denoms {
 		coins = coins.Add(sdk.NewInt64Coin(denom, 1000000000000000000))
 		poolAssets = append(poolAssets, balancer.PoolAsset{
-			Weight: osmomath.NewInt(100),
-			Token:  sdk.NewCoin(denom, osmomath.NewInt(1000000000000000000)),
+			Weight: oasismath.NewInt(100),
+			Token:  sdk.NewCoin(denom, oasismath.NewInt(1000000000000000000)),
 		})
 	}
 
@@ -117,8 +117,8 @@ func (s *KeeperTestSuite) createGammPool(denoms []string) uint64 {
 	s.FundAcc(acc1, coins)
 
 	msg := balancer.NewMsgCreateBalancerPool(acc1, balancer.PoolParams{
-		SwapFee: osmomath.NewDecWithPrec(1, 2),
-		ExitFee: osmomath.ZeroDec(),
+		SwapFee: oasismath.NewDecWithPrec(1, 2),
+		ExitFee: oasismath.ZeroDec(),
 	}, poolAssets, "")
 	poolId, err := s.App.PoolManagerKeeper.CreatePool(s.Ctx, msg)
 	s.Require().NoError(err)
@@ -135,7 +135,7 @@ func (s *KeeperTestSuite) SetupValidators(bondStatuses []stakingtypes.BondStatus
 	return valAddrs
 }
 
-func (s *KeeperTestSuite) SetupGammPoolsAndSuperfluidAssets(multipliers []osmomath.Dec) ([]string, []uint64) {
+func (s *KeeperTestSuite) SetupGammPoolsAndSuperfluidAssets(multipliers []oasismath.Dec) ([]string, []uint64) {
 	pools := s.SetupGammPoolsWithBondDenomMultiplier(multipliers)
 
 	denoms := []string{}
@@ -209,13 +209,13 @@ func (s *KeeperTestSuite) checkIntermediaryAccountDelegations(intermediaryAccs [
 		// check delegation from intermediary account to validator
 		delegation, err := s.App.StakingKeeper.GetDelegation(s.Ctx, acc.GetAccAddress(), valAddr)
 		s.Require().NoError(err)
-		s.Require().True(delegation.Shares.GTE(osmomath.NewDec(10000000)))
+		s.Require().True(delegation.Shares.GTE(oasismath.NewDec(10000000)))
 
 		// check delegated tokens
 		validator, err := s.App.StakingKeeper.GetValidator(s.Ctx, valAddr)
 		s.Require().NoError(err)
 		delegatedTokens := validator.TokensFromShares(delegation.Shares).TruncateInt()
-		s.Require().True(delegatedTokens.GTE(osmomath.NewInt(10000000)))
+		s.Require().True(delegatedTokens.GTE(oasismath.NewInt(10000000)))
 	}
 }
 

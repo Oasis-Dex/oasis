@@ -3,19 +3,19 @@ package keeper
 import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
-	"github.com/osmosis-labs/osmosis/osmomath"
+	"github.com/osmosis-labs/osmosis/oasismath"
 	poolmanagertypes "github.com/dubious-tom/oasis/v31/x/poolmanager/types"
 	"github.com/dubious-tom/oasis/v31/x/protorev/types"
 )
 
-var zeroInt = osmomath.ZeroInt()
+var zeroInt = oasismath.ZeroInt()
 
 // IterateRoutes checks the profitability of every single route that is passed in
 // and returns the optimal route if there is one
-func (k Keeper) IterateRoutes(ctx sdk.Context, routes []RouteMetaData, remainingTxPoolPoints, remainingBlockPoolPoints *uint64) (sdk.Coin, osmomath.Int, poolmanagertypes.SwapAmountInRoutes) {
+func (k Keeper) IterateRoutes(ctx sdk.Context, routes []RouteMetaData, remainingTxPoolPoints, remainingBlockPoolPoints *uint64) (sdk.Coin, oasismath.Int, poolmanagertypes.SwapAmountInRoutes) {
 	var optimalRoute poolmanagertypes.SwapAmountInRoutes
 	var maxProfitInputCoin sdk.Coin
-	maxProfit := osmomath.ZeroInt()
+	maxProfit := oasismath.ZeroInt()
 
 	// Iterate through the routes and find the optimal route for the given swap
 	for index := 0; index < len(routes) && *remainingTxPoolPoints > 0; index++ {
@@ -54,7 +54,7 @@ func (k Keeper) IterateRoutes(ctx sdk.Context, routes []RouteMetaData, remaining
 // ConvertProfits converts the profit denom to uosmo to allow for a fair comparison of profits
 //
 // NOTE: This does not check the underlying pool before swapping so this may go over the MaxTicksCrossed.
-func (k Keeper) ConvertProfits(ctx sdk.Context, inputCoin sdk.Coin, profit osmomath.Int) (osmomath.Int, error) {
+func (k Keeper) ConvertProfits(ctx sdk.Context, inputCoin sdk.Coin, profit oasismath.Int) (oasismath.Int, error) {
 	if inputCoin.Denom == types.OsmosisDenomination {
 		return profit, nil
 	}
@@ -96,26 +96,26 @@ func (k Keeper) ConvertProfits(ctx sdk.Context, inputCoin sdk.Coin, profit osmom
 // EstimateMultihopProfit estimates the profit for a given route
 // by estimating the amount out given the amount in for the first pool in the route
 // and then subtracting the amount in from the amount out to get the profit
-func (k Keeper) EstimateMultihopProfit(ctx sdk.Context, inputDenom string, amount osmomath.Int, route poolmanagertypes.SwapAmountInRoutes) (sdk.Coin, osmomath.Int, error) {
+func (k Keeper) EstimateMultihopProfit(ctx sdk.Context, inputDenom string, amount oasismath.Int, route poolmanagertypes.SwapAmountInRoutes) (sdk.Coin, oasismath.Int, error) {
 	tokenIn := sdk.Coin{Denom: inputDenom, Amount: amount}
 	amtOut, err := k.poolmanagerKeeper.MultihopEstimateOutGivenExactAmountInNoTakerFee(ctx, route, tokenIn)
 	if err != nil {
-		return sdk.Coin{}, osmomath.ZeroInt(), err
+		return sdk.Coin{}, oasismath.ZeroInt(), err
 	}
 	profit := amtOut.Sub(tokenIn.Amount)
 	return tokenIn, profit, nil
 }
 
-var oneInt, twoInt = osmomath.OneInt(), osmomath.NewInt(2)
+var oneInt, twoInt = oasismath.OneInt(), oasismath.NewInt(2)
 
 // FindMaxProfitRoute runs a binary search to find the max profit for a given route
-func (k Keeper) FindMaxProfitForRoute(ctx sdk.Context, route RouteMetaData, remainingTxPoolPoints, remainingBlockPoolPoints *uint64) (sdk.Coin, osmomath.Int, error) {
+func (k Keeper) FindMaxProfitForRoute(ctx sdk.Context, route RouteMetaData, remainingTxPoolPoints, remainingBlockPoolPoints *uint64) (sdk.Coin, oasismath.Int, error) {
 	// Track the tokenIn amount/denom and the profit
 	tokenIn := sdk.Coin{}
-	profit := osmomath.ZeroInt()
+	profit := oasismath.ZeroInt()
 
 	// Track the left and right bounds of the binary search
-	curLeft := osmomath.OneInt()
+	curLeft := oasismath.OneInt()
 	curRight := types.MaxInputAmount
 
 	// Input denom used for cyclic arbitrage
@@ -126,9 +126,9 @@ func (k Keeper) FindMaxProfitForRoute(ctx sdk.Context, route RouteMetaData, rema
 	// If there is no profit, then we can return early and not run the binary search.
 	_, minInProfit, err := k.EstimateMultihopProfit(ctx, inputDenom, curLeft.Mul(route.StepSize), route.Route)
 	if err != nil {
-		return sdk.Coin{}, osmomath.ZeroInt(), err
-	} else if minInProfit.LTE(osmomath.ZeroInt()) {
-		return sdk.Coin{}, osmomath.ZeroInt(), nil
+		return sdk.Coin{}, oasismath.ZeroInt(), err
+	} else if minInProfit.LTE(oasismath.ZeroInt()) {
+		return sdk.Coin{}, oasismath.ZeroInt(), nil
 	}
 
 	// Decrement the number of pool points remaining since we know this route will be profitable
@@ -137,13 +137,13 @@ func (k Keeper) FindMaxProfitForRoute(ctx sdk.Context, route RouteMetaData, rema
 
 	// Increment the number of pool points consumed since we know this route will be profitable
 	if err := k.IncrementPointCountForBlock(ctx, route.PoolPoints); err != nil {
-		return sdk.Coin{}, osmomath.ZeroInt(), err
+		return sdk.Coin{}, oasismath.ZeroInt(), err
 	}
 
 	// Update the search range if the max input amount is too small/large
 	curLeft, curRight, err = k.UpdateSearchRangeIfNeeded(ctx, route, inputDenom, curLeft, curRight)
 	if err != nil {
-		return sdk.Coin{}, osmomath.ZeroInt(), err
+		return sdk.Coin{}, oasismath.ZeroInt(), err
 	}
 
 	// Binary search to find the max profit
@@ -154,13 +154,13 @@ func (k Keeper) FindMaxProfitForRoute(ctx sdk.Context, route RouteMetaData, rema
 		// Short circuit profit searching if there is an error in the GAMM module
 		tokenInMid, profitMid, err := k.EstimateMultihopProfit(ctx, inputDenom, curMid.Mul(route.StepSize), route.Route)
 		if err != nil {
-			return sdk.Coin{}, osmomath.ZeroInt(), err
+			return sdk.Coin{}, oasismath.ZeroInt(), err
 		}
 
 		// Short circuit profit searching if there is an error in the GAMM module
 		tokenInMidPlusOne, profitMidPlusOne, err := k.EstimateMultihopProfit(ctx, inputDenom, curMidPlusOne.Mul(route.StepSize), route.Route)
 		if err != nil {
-			return sdk.Coin{}, osmomath.ZeroInt(), err
+			return sdk.Coin{}, oasismath.ZeroInt(), err
 		}
 
 		// Reduce subspace to search for max profit
@@ -186,12 +186,12 @@ func (k Keeper) UpdateSearchRangeIfNeeded(
 	ctx sdk.Context,
 	route RouteMetaData,
 	inputDenom string,
-	curLeft, curRight osmomath.Int,
-) (osmomath.Int, osmomath.Int, error) {
+	curLeft, curRight oasismath.Int,
+) (oasismath.Int, oasismath.Int, error) {
 	// If there are concentrated liquidity pools in the route, then we may need to reduce the upper bound of the binary search.
 	updatedMax, err := k.CalculateUpperBoundForSearch(ctx, route, inputDenom)
 	if err != nil {
-		return osmomath.ZeroInt(), osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), oasismath.ZeroInt(), err
 	}
 
 	// In the case where the updated upper bound is less than the current upper bound, we know we will not extend
@@ -209,7 +209,7 @@ func (k Keeper) CalculateUpperBoundForSearch(
 	ctx sdk.Context,
 	route RouteMetaData,
 	inputDenom string,
-) (osmomath.Int, error) {
+) (oasismath.Int, error) {
 	var intermidiateCoin sdk.Coin
 
 	poolInfo := k.GetInfoByPoolType(ctx)
@@ -220,7 +220,7 @@ func (k Keeper) CalculateUpperBoundForSearch(
 		hop := route.Route[index]
 		poolType, err := k.poolmanagerKeeper.GetPoolType(ctx, hop.PoolId)
 		if err != nil {
-			return osmomath.ZeroInt(), err
+			return oasismath.ZeroInt(), err
 		}
 
 		tokenInDenom := inputDenom
@@ -240,7 +240,7 @@ func (k Keeper) CalculateUpperBoundForSearch(
 				poolInfo.Concentrated.MaxTicksCrossed,
 			)
 			if err != nil {
-				return osmomath.ZeroInt(), err
+				return oasismath.ZeroInt(), err
 			}
 
 			// if there have been no other CL pools in the route, then we can set the intermediate coin to the max input amount.
@@ -256,14 +256,14 @@ func (k Keeper) CalculateUpperBoundForSearch(
 			// the smaller amount to ensure we do not overstep the max ticks moved.
 			intermidiateCoin, err = k.executeSafeSwap(ctx, hop.PoolId, intermidiateCoin, tokenInDenom)
 			if err != nil {
-				return osmomath.ZeroInt(), err
+				return oasismath.ZeroInt(), err
 			}
 		case !intermidiateCoin.IsNil():
 			// If we have already seen a CL pool in the route, then simply propagate the intermediate coin up
 			// the route.
 			intermidiateCoin, err = k.executeSafeSwap(ctx, hop.PoolId, intermidiateCoin, tokenInDenom)
 			if err != nil {
-				return osmomath.ZeroInt(), err
+				return oasismath.ZeroInt(), err
 			}
 		}
 	}
@@ -292,11 +292,11 @@ func (k Keeper) executeSafeSwap(
 ) (sdk.Coin, error) {
 	liquidity, err := k.poolmanagerKeeper.GetTotalPoolLiquidity(ctx, poolID)
 	if err != nil {
-		return sdk.NewCoin(tokenInDenom, osmomath.ZeroInt()), err
+		return sdk.NewCoin(tokenInDenom, oasismath.ZeroInt()), err
 	}
 
 	// At most we can swap half of the liquidity in the pool
-	liquidTokenAmt := liquidity.AmountOf(outputCoin.Denom).Quo(osmomath.NewInt(4))
+	liquidTokenAmt := liquidity.AmountOf(outputCoin.Denom).Quo(oasismath.NewInt(4))
 	if liquidTokenAmt.LT(outputCoin.Amount) {
 		outputCoin.Amount = liquidTokenAmt
 	}
@@ -312,7 +312,7 @@ func (k Keeper) executeSafeSwap(
 		outputCoin,
 	)
 	if err != nil {
-		return sdk.NewCoin(tokenInDenom, osmomath.ZeroInt()), err
+		return sdk.NewCoin(tokenInDenom, oasismath.ZeroInt()), err
 	}
 
 	return sdk.NewCoin(tokenInDenom, amt), nil
@@ -323,20 +323,20 @@ func (k Keeper) ExtendSearchRangeIfNeeded(
 	ctx sdk.Context,
 	route RouteMetaData,
 	inputDenom string,
-	curLeft, curRight, updatedMax osmomath.Int,
-) (osmomath.Int, osmomath.Int, error) {
+	curLeft, curRight, updatedMax oasismath.Int,
+) (oasismath.Int, oasismath.Int, error) {
 	// Get the profit for the maximum amount in
 	_, maxInProfit, err := k.EstimateMultihopProfit(ctx, inputDenom, curRight.Mul(route.StepSize), route.Route)
 	if err != nil {
-		return osmomath.ZeroInt(), osmomath.ZeroInt(), err
+		return oasismath.ZeroInt(), oasismath.ZeroInt(), err
 	}
 
 	// If the profit for the maximum amount in is still increasing, then we can increase the range of the binary search
-	if maxInProfit.GTE(osmomath.ZeroInt()) {
+	if maxInProfit.GTE(oasismath.ZeroInt()) {
 		// Get the profit for the maximum amount in + 1
-		_, maxInProfitPlusOne, err := k.EstimateMultihopProfit(ctx, inputDenom, curRight.Add(osmomath.OneInt()).Mul(route.StepSize), route.Route)
+		_, maxInProfitPlusOne, err := k.EstimateMultihopProfit(ctx, inputDenom, curRight.Add(oasismath.OneInt()).Mul(route.StepSize), route.Route)
 		if err != nil {
-			return osmomath.ZeroInt(), osmomath.ZeroInt(), err
+			return oasismath.ZeroInt(), oasismath.ZeroInt(), err
 		}
 
 		// Change the range of the binary search if the profit is still increasing

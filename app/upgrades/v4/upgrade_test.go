@@ -136,7 +136,7 @@ func (s *UpgradeTestSuite) TestUpgradePayments() {
 
 				// Kept as comments for recordkeeping. Since SetParams is now private, the changes being tested for can no longer be made:
 				//  	gammParams := s.app.GAMMKeeper.GetParams(suite.ctx)
-				//  	expectedCreationFee := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, osmomath.OneInt()))
+				//  	expectedCreationFee := sdk.NewCoins(sdk.NewCoin(appparams.BaseCoinUnit, oasismath.OneInt()))
 				//  	s.Require().Equal(gammParams.PoolCreationFee, expectedCreationFee)
 			},
 			true,
