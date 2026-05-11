@@ -7,7 +7,7 @@ toolchain go1.24.1
 require (
 	cosmossdk.io/math v1.4.0
 	github.com/cosmos/cosmos-sdk v0.50.6
-	github.com/stretchr/testify v1.10.0
+	github.com/stretchr/testify v1.11.1
 	gopkg.in/yaml.v2 v2.4.0
 )
 
